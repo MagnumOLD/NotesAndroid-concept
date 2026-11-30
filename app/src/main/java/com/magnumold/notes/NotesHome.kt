@@ -56,7 +56,6 @@ internal fun NotesHome(
     onRenameCollection: (Long, String) -> Unit, onDeleteCollection: (Long) -> Unit,
     onMoveCollection: (Long, Int) -> Unit, onTransferSelected: (Set<Long>, Long?) -> Unit,
     onSetCollectionSharing: (Long, Set<AppModule>) -> Unit = { _, _ -> },
-    activeModule: AppModule = AppModule.ALL,
     screenTitle: String = "Заметки", onOpenModules: () -> Unit = {}, timelineMode: Boolean = false,
     interactiveCards: Boolean = false, onQuickAction: (Note) -> Unit = {},
     onResetTimer: (Note) -> Unit = {},
