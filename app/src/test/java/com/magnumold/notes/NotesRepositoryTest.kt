@@ -282,4 +282,29 @@ class NotesRepositoryTest {
         assertEquals(RecordStatus.WAITING, restored.archived.single().note.statusBeforeAutoCompletion)
         assertEquals(RecordStatus.WAITING, restored.trash.single().note.statusBeforeAutoCompletion)
     }
+    @Test
+    fun collectionOwnerAndSharingPersistAcrossRepositoryReload() {
+        val preferences = RuntimeEnvironment.getApplication().getSharedPreferences(
+            "notes_repository_collection_sharing_test", Context.MODE_PRIVATE
+        )
+        preferences.edit().clear().commit()
+        val repository = NotesRepository(preferences)
+        val collection = NoteCollection(
+            id = 100L,
+            name = "Shared ideas",
+            notes = listOf(Note(101L, "", listOf(NoteBlock("Idea")), 101L)),
+            ownerModule = AppModule.NOTES,
+            sharedWith = setOf(AppModule.PURCHASES, AppModule.TASKS)
+        )
+
+        repository.flushSnapshot(PersistenceSnapshot(
+            notes = emptyList(),
+            collections = listOf(collection),
+            archived = emptyList(),
+            trash = emptyList()
+        ))
+
+        assertEquals(collection, NotesRepository(preferences).loadSnapshot().collections.single())
+    }
+
 }
