@@ -38,6 +38,29 @@ class CollectionOperationsTest {
     }
 
     @Test
+    fun collectionBelongsToCreatorAndCanBeSharedWithoutCreatingCopies() {
+        val created = CollectionOperations.create(snapshot(), 40, "Ideas", AppModule.NOTES)
+        val owned = created.collections.single()
+
+        assertEquals(AppModule.NOTES, owned.ownerModule)
+        assertTrue(owned.isVisibleIn(AppModule.NOTES))
+        assertTrue(!owned.isVisibleIn(AppModule.PURCHASES))
+
+        val shared = CollectionOperations.setSharedModules(
+            created,
+            40,
+            setOf(AppModule.PURCHASES, AppModule.TASKS, AppModule.NOTES, AppModule.ALL)
+        )
+        val updated = shared.collections.single()
+
+        assertEquals(setOf(AppModule.PURCHASES, AppModule.TASKS), updated.sharedWith)
+        assertTrue(updated.isVisibleIn(AppModule.PURCHASES))
+        assertTrue(updated.isVisibleIn(AppModule.TASKS))
+        assertTrue(!updated.isVisibleIn(AppModule.WORKOUTS))
+        assertEquals(1, shared.collections.size)
+    }
+
+    @Test
     fun createAndRenameRejectBlankDuplicateNamesAndDuplicateIds() {
         val initial = snapshot(collections = listOf(
             NoteCollection(10, "Work"),
