@@ -89,7 +89,30 @@ internal data class NutritionMealItem(
     val fatPer100g: Double, val carbsPer100g: Double,
     val calories: Double, val protein: Double, val fat: Double, val carbs: Double
 )
-internal data class NoteCollection(val id: Long, val name: String, val notes: List<Note> = emptyList())
+internal data class NoteCollection(
+    val id: Long,
+    val name: String,
+    val notes: List<Note> = emptyList(),
+    val ownerModule: AppModule = AppModule.NOTES,
+    val sharedWith: Set<AppModule> = emptySet()
+) {
+    fun isVisibleIn(module: AppModule): Boolean =
+        if (module == AppModule.ALL) ownerModule == AppModule.ALL
+        else ownerModule == module || module in sharedWith
+
+    fun normalizedSharing(): NoteCollection = copy(
+        sharedWith = sharedWith.filter { it != AppModule.ALL && it != ownerModule }.toSet()
+    )
+}
+
+internal fun inferLegacyCollectionAccess(notes: List<Note>): Pair<AppModule, Set<AppModule>> {
+    val modules = notes.mapNotNull { note ->
+        AppModule.entries.firstOrNull { it.recordType == note.type }
+    }
+    val owner = modules.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
+        ?: AppModule.NOTES
+    return owner to modules.toSet().filter { it != owner }.toSet()
+}
 internal data class PersistenceSnapshot(
     val notes: List<Note>,
     val collections: List<NoteCollection>,
