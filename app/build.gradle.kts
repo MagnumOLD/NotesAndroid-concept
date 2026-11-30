@@ -1,3 +1,12 @@
+val gitCommit = providers.environmentVariable("GITHUB_SHA")
+    .orElse(
+        providers.exec {
+            commandLine("git", "rev-parse", "--short=7", "HEAD")
+        }.standardOutput.asText.map { it.trim() }
+    )
+    .get()
+    .take(7)
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -8,6 +17,10 @@ android {
     namespace = "com.magnumold.notes"
     compileSdk = 35
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     defaultConfig {
         applicationId = "com.magnumold.notes.concept"
         minSdk = 23
@@ -15,6 +28,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         versionCode = 1
         versionName = "1.0.0-concept"
+        buildConfigField("String", "GIT_COMMIT", "\"$gitCommit\"")
     }
 
     testOptions {
