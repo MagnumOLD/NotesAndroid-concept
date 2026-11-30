@@ -383,6 +383,9 @@ internal fun NotesApp(
                             trashRetentionDays = days
                             trashRetentionStore.saveDays(days)
                         },
+                        buildVersion = BuildConfig.VERSION_NAME,
+                        buildCommit = BuildConfig.GIT_COMMIT,
+                        isDebugBuild = BuildConfig.DEBUG,
                         onBack = { navigation.closeSettings() }
                     )
                 } else if (
