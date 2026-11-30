@@ -93,6 +93,42 @@ class ModuleRecordBackupTest {
     }
 
     @Test
+    fun backupRoundTripPreservesCollectionOwnerAndSharedModules() {
+        val collection = NoteCollection(
+            id = 42L,
+            name = "Shared",
+            notes = listOf(Note(43L, "", listOf(NoteBlock("Idea")), 100L)),
+            ownerModule = AppModule.NOTES,
+            sharedWith = setOf(AppModule.PURCHASES, AppModule.TASKS)
+        )
+
+        val decoded = parseBackupJson(
+            createBackupJson(emptyList(), listOf(collection), emptyList(), emptyList())
+        ).collections.single()
+
+        assertEquals(collection, decoded)
+    }
+
+    @Test
+    fun legacyCollectionsInferOwnerAndPreserveAccessForOtherContainedRecordTypes() {
+        val legacy = """{"format":"notes_backup","version":14,"notes":[],"collections":[
+            {"id":10,"name":"Mixed","notes":[
+                {"id":11,"type":"NOTE","blocks":[{"text":"Idea"}]},
+                {"id":12,"type":"NOTE","blocks":[{"text":"Another idea"}]},
+                {"id":13,"type":"PURCHASE","titleText":"Milk","purchaseUnitPrice":2.5,"blocks":[]}
+            ]}
+        ],"archive":[],"trash":[]}"""
+
+        val collection = parseBackupJson(legacy).collections.single()
+
+        assertEquals(AppModule.NOTES, collection.ownerModule)
+        assertEquals(setOf(AppModule.PURCHASES), collection.sharedWith)
+        assertTrue(collection.isVisibleIn(AppModule.NOTES))
+        assertTrue(collection.isVisibleIn(AppModule.PURCHASES))
+        assertTrue(!collection.isVisibleIn(AppModule.TASKS))
+    }
+
+    @Test
     fun malformedVaultEntryRejectsBackupInsteadOfSilentlyDroppingIt() {
         val malformed = """{"format":"notes_backup","version":11,"notes":[],"collections":[],"archive":[{"note":null}]}"""
         try {
