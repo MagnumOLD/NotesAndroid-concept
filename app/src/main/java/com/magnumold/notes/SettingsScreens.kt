@@ -152,6 +152,9 @@ internal fun SettingsScreen(
     enabledModules: Set<AppModule> = ModuleConfiguration().enabled,
     onHomeAddRecordTypeChange: (RecordType) -> Unit = {},
     onTrashRetentionDaysChange: (Int) -> Unit,
+    buildVersion: String,
+    buildCommit: String,
+    isDebugBuild: Boolean,
     onBack: () -> Unit
 ) {
     var colorEditorIndex by remember { mutableStateOf<Int?>(null) }
@@ -555,6 +558,24 @@ internal fun SettingsScreen(
                     icon = NoteIcon.Download,
                     onClick = onImport
                 )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = AppSpacing.screenHorizontal, vertical = AppSpacing.md),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "v$buildVersion" + if (isDebugBuild) " · Debug" else "",
+                        style = AppTypography.metadataStyle(),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = buildCommit,
+                        style = AppTypography.metadataStyle(),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }
