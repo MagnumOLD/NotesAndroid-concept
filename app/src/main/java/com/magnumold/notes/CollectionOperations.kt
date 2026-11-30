@@ -5,13 +5,13 @@ package com.magnumold.notes
  * These functions keep list mutation rules out of the Compose coordinator.
  */
 internal object CollectionOperations {
-    fun create(snapshot: PersistenceSnapshot, id: Long, name: String): PersistenceSnapshot {
+    fun create(snapshot: PersistenceSnapshot, id: Long, name: String, ownerModule: AppModule = AppModule.NOTES): PersistenceSnapshot {
         val normalizedName = name.trim()
         if (normalizedName.isEmpty() || snapshot.collections.any {
                 it.id == id || it.name.equals(normalizedName, ignoreCase = true)
             }
         ) return snapshot
-        val updated = snapshot.copy(collections = snapshot.collections + NoteCollection(id, normalizedName))
+        val updated = snapshot.copy(collections = snapshot.collections + NoteCollection(id, normalizedName, ownerModule = ownerModule))
         return updated.takeIf { it.hasValidIdentifiers() } ?: snapshot
     }
 
@@ -25,6 +25,19 @@ internal object CollectionOperations {
         if (current.name == normalizedName) return snapshot
         return snapshot.copy(collections = snapshot.collections.map { collection ->
             if (collection.id == id) collection.copy(name = normalizedName) else collection
+        })
+    }
+
+    fun setSharedModules(
+        snapshot: PersistenceSnapshot,
+        id: Long,
+        modules: Set<AppModule>
+    ): PersistenceSnapshot {
+        val current = snapshot.collections.firstOrNull { it.id == id } ?: return snapshot
+        val normalized = modules.filter { it != AppModule.ALL && it != current.ownerModule }.toSet()
+        if (current.sharedWith == normalized) return snapshot
+        return snapshot.copy(collections = snapshot.collections.map { collection ->
+            if (collection.id == id) collection.copy(sharedWith = normalized) else collection
         })
     }
 
