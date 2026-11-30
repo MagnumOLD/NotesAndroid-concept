@@ -414,6 +414,7 @@ internal fun NotesApp(
                         dateHeaderTextSize = dateHeaderTextSize,
                         manualHomeOrderIds = manualHomeOrderIds,
                         collections = moduleCollections, activeCollectionId = activeCollectionId,
+                        allCollections = collections,
                         onSelectCollection = { navigation.selectCollection(it) },
                         onCreateCollection = { name ->
                             val id = newRecordId()
