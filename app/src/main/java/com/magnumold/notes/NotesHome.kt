@@ -65,7 +65,8 @@ internal fun NotesHome(
     enabledModules: List<AppModule> = AppModule.entries.filter { it != AppModule.ALL },
     homeButtonLayout: HomeButtonLayout = HomeButtonLayout.VERTICAL_PANEL,
     homeAddRecordType: RecordType = RecordType.NOTE,
-    isMainHome: Boolean = timelineMode
+    isMainHome: Boolean = timelineMode,
+    allCollections: List<NoteCollection> = collections
 ) {
     var selectedNoteIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var showDeleteConfirmation by remember { mutableStateOf(false) }
@@ -816,7 +817,7 @@ internal fun NotesHome(
             text = { OutlinedTextField(value = newCollectionName, onValueChange = { newCollectionName = it }, singleLine = true, placeholder = { Text("Название") }) },
             confirmButton = { TextButton(enabled = newCollectionName.isNotBlank(), onClick = {
                 val name = newCollectionName.trim()
-                if (name.isNotEmpty() && collections.none { it.name.equals(name, true) }) onCreateCollection(name)
+                if (name.isNotEmpty() && allCollections.none { it.name.equals(name, true) }) onCreateCollection(name)
                 showNewCollectionDialog = false
             }) { Text("Создать") } },
             dismissButton = { TextButton(onClick = { showNewCollectionDialog = false }) { Text("Отмена") } })
@@ -826,7 +827,7 @@ internal fun NotesHome(
             text = { OutlinedTextField(value = renameCollectionName, onValueChange = { renameCollectionName = it }, singleLine = true) },
             confirmButton = { TextButton(enabled = renameCollectionName.isNotBlank(), onClick = {
                 val id = renameCollectionId; val name = renameCollectionName.trim()
-                if (id != null && name.isNotEmpty() && collections.none { it.id != id && it.name.equals(name, true) }) onRenameCollection(id, name)
+                if (id != null && name.isNotEmpty() && allCollections.none { it.id != id && it.name.equals(name, true) }) onRenameCollection(id, name)
                 renameCollectionId = null
             }) { Text("Сохранить") } },
             dismissButton = { TextButton(onClick = { renameCollectionId = null }) { Text("Отмена") } })
