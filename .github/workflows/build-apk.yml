@@ -16,6 +16,9 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  APP_GIT_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+
 jobs:
   build-apk:
     name: Build and publish debug APK
