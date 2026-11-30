@@ -157,7 +157,9 @@ internal fun parseVaultArray(array: JSONArray?): List<VaultNote> {
 internal fun collectionsToJson(items: List<NoteCollection>): JSONArray {
     val array = JSONArray()
     items.forEach { item ->
+        val sharedWith = JSONArray().apply { item.sharedWith.forEach { put(it.name) } }
         array.put(JSONObject().put("id", item.id).put("name", item.name)
+            .put("ownerModule", item.ownerModule.name).put("sharedWith", sharedWith)
             .put("notes", notesToJson(item.notes)))
     }
     return array
@@ -166,11 +168,25 @@ internal fun collectionsToJson(items: List<NoteCollection>): JSONArray {
 internal fun parseCollectionsArray(array: JSONArray): List<NoteCollection> =
     (0 until array.length()).map { index ->
         val obj = array.getJSONObject(index)
-        NoteCollection(
-            obj.optLong("id", System.currentTimeMillis() + index),
-            obj.optString("name").ifBlank { "Подборка ${index + 1}" },
-            parseNotesArray(obj.optionalArray("notes"))
-        )
+        run {
+            val notes = parseNotesArray(obj.optionalArray("notes"))
+            val inferredAccess = inferLegacyCollectionAccess(notes)
+            val owner = runCatching { AppModule.valueOf(obj.optString("ownerModule")) }
+                .getOrNull() ?: inferredAccess.first
+            val sharedWith = if (obj.has("sharedWith") && !obj.isNull("sharedWith")) {
+                val shared = obj.getJSONArray("sharedWith")
+                (0 until shared.length()).mapNotNull { itemIndex ->
+                    runCatching { AppModule.valueOf(shared.optString(itemIndex)) }.getOrNull()
+                }.toSet()
+            } else if (obj.has("ownerModule")) emptySet() else inferredAccess.second
+            NoteCollection(
+                obj.optLong("id", System.currentTimeMillis() + index),
+                obj.optString("name").ifBlank { "Подборка ${index + 1}" },
+                notes,
+                owner,
+                sharedWith
+            ).normalizedSharing()
+        }
     }
 
 internal fun createBackupJson(
@@ -185,7 +201,10 @@ internal fun createBackupJson(
 ): String {
     val collectionArray = JSONArray()
     collections.forEach { collection ->
-        collectionArray.put(JSONObject().put("id", collection.id).put("name", collection.name).put("notes", notesToJson(collection.notes)))
+        val sharedWith = JSONArray().apply { collection.sharedWith.forEach { put(it.name) } }
+        collectionArray.put(JSONObject().put("id", collection.id).put("name", collection.name)
+            .put("ownerModule", collection.ownerModule.name).put("sharedWith", sharedWith)
+            .put("notes", notesToJson(collection.notes)))
     }
     val recoveryArray = JSONArray()
     recoveryEntries.forEach { entry ->
@@ -200,7 +219,7 @@ internal fun createBackupJson(
         .put("alertDurationMode", timerSettings.alertDurationMode.name)
         .put("customAlertDurationSeconds", timerSettings.customAlertDurationSeconds)
         .put("defaultSoundUri", timerSettings.defaultSoundUri ?: JSONObject.NULL)
-    return JSONObject().put("format", "notes_backup").put("version", 14).put("exportedAt", System.currentTimeMillis())
+    return JSONObject().put("format", "notes_backup").put("version", 15).put("exportedAt", System.currentTimeMillis())
         .put("notes", notesToJson(items)).put("collections", collectionArray)
         .put("archive", vaultToJson(archived)).put("trash", vaultToJson(trash))
         .put("timeTracking", timeTrackingToJson(timeTracking))
@@ -212,7 +231,7 @@ internal fun createBackupJson(
 internal fun parseBackupJson(raw: String): BackupData {
     val root = JSONObject(raw)
     require(root.optString("format") == "notes_backup") { "Это не резервная копия блокнота" }
-    require(root.optInt("version") in 1..14) { "Неподдерживаемая версия файла" }
+    require(root.optInt("version") in 1..15) { "Неподдерживаемая версия файла" }
     val notes = parseNotesArray(root.getJSONArray("notes"))
     val collections = if (!root.has("collections") || root.isNull("collections")) emptyList()
         else parseCollectionsArray(root.getJSONArray("collections"))
