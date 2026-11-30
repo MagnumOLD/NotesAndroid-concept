@@ -49,9 +49,6 @@ internal fun NotesApp(
             var homeAddRecordType by remember(homeAddRecordTypeStore) {
                 androidx.compose.runtime.mutableStateOf(homeAddRecordTypeStore.load())
             }
-            var collectionVisibleModules by remember(collectionVisibilityStore) {
-                androidx.compose.runtime.mutableStateOf(collectionVisibilityStore.load())
-            }
             var homeCollectionVisible by remember(collectionVisibilityStore) {
                 androidx.compose.runtime.mutableStateOf(collectionVisibilityStore.loadHomeVisible())
             }
@@ -184,6 +181,11 @@ internal fun NotesApp(
             val collections = snapshot.collections
             val navigation = remember { AppNavigationState() }
             val activeCollectionId = navigation.activeCollectionId
+            val moduleCollections = if (navigation.activeModule == AppModule.ALL) {
+                collections
+            } else {
+                collections.filter { it.isVisibleIn(navigation.activeModule) }
+            }
             val screenStateHolder = rememberSaveableStateHolder()
             val notesListStateKey = when {
                 activeCollectionId != null ->
@@ -351,14 +353,6 @@ internal fun NotesApp(
                         interactiveCardsEnabled = interactiveCardsEnabled,
                         cardPreviewFields = cardPreviewFields,
                         onCardPreviewFieldsChange = { fields -> cardPreviewFields = fields; cardPreviewStore.save(fields) },
-                        collectionVisibleModules = collectionVisibleModules,
-                        onCollectionVisibilityChange = { module, visible ->
-                            collectionVisibleModules = if (visible) collectionVisibleModules + module else collectionVisibleModules - module
-                            collectionVisibilityStore.save(collectionVisibleModules)
-                            if (!visible && navigation.activeModule == module && navigation.activeCollectionId != null) {
-                                navigation.selectCollection(null)
-                            }
-                        },
                         homeCollectionVisible = homeCollectionVisible,
                         onHomeCollectionVisibilityChange = { visible ->
                             homeCollectionVisible = visible
@@ -419,11 +413,11 @@ internal fun NotesApp(
                         showTimelineDateHeaders = showTimelineDateHeaders,
                         dateHeaderTextSize = dateHeaderTextSize,
                         manualHomeOrderIds = manualHomeOrderIds,
-                        collections = collections, activeCollectionId = activeCollectionId,
+                        collections = moduleCollections, activeCollectionId = activeCollectionId,
                         onSelectCollection = { navigation.selectCollection(it) },
                         onCreateCollection = { name ->
                             val id = newRecordId()
-                            recordsViewModel.createCollection(id, name)
+                            recordsViewModel.createCollection(id, name, navigation.activeModule)
                             navigation.selectCollection(id)
                         },
                         onRenameCollection = { id, name ->
@@ -436,6 +430,19 @@ internal fun NotesApp(
                         },
                         onMoveCollection = { id, delta ->
                             recordsViewModel.moveCollection(id, delta)
+                        },
+                        onSetCollectionSharing = { id, modules ->
+                            val collection = collections.firstOrNull { it.id == id }
+                            recordsViewModel.setCollectionSharing(id, modules)
+                            if (
+                                activeCollectionId == id &&
+                                navigation.activeModule != AppModule.ALL &&
+                                collection != null &&
+                                collection.ownerModule != navigation.activeModule &&
+                                navigation.activeModule !in modules
+                            ) {
+                                navigation.selectCollection(null)
+                            }
                         },
                         onTransferSelected = { ids, targetId ->
                             if (targetId != activeCollectionId) {
@@ -524,10 +531,9 @@ internal fun NotesApp(
                         showCollections = if (navigation.activeModule == AppModule.ALL) {
                             homeCollectionVisible
                         } else {
-                            navigation.activeModule in collectionVisibleModules
+                            true
                         },
-                        collectionsAvailable = navigation.activeModule == AppModule.ALL ||
-                            navigation.activeModule in collectionVisibleModules,
+                        collectionsAvailable = moduleCollections.isNotEmpty() || activeCollectionId != null,
                         enabledModules = moduleConfiguration.enabledInOrder(),
                         homeButtonLayout = homeButtonLayout,
                         homeAddRecordType = homeAddRecordType,
