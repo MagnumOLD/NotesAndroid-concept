@@ -55,6 +55,8 @@ internal fun NotesHome(
     onSelectCollection: (Long?) -> Unit, onCreateCollection: (String) -> Unit,
     onRenameCollection: (Long, String) -> Unit, onDeleteCollection: (Long) -> Unit,
     onMoveCollection: (Long, Int) -> Unit, onTransferSelected: (Set<Long>, Long?) -> Unit,
+    onSetCollectionSharing: (Long, Set<AppModule>) -> Unit = { _, _ -> },
+    activeModule: AppModule = AppModule.ALL,
     screenTitle: String = "Заметки", onOpenModules: () -> Unit = {}, timelineMode: Boolean = false,
     interactiveCards: Boolean = false, onQuickAction: (Note) -> Unit = {},
     onResetTimer: (Note) -> Unit = {},
@@ -76,6 +78,8 @@ internal fun NotesHome(
     var renameCollectionId by remember { mutableStateOf<Long?>(null) }
     var renameCollectionName by remember { mutableStateOf("") }
     var deleteCollectionId by remember { mutableStateOf<Long?>(null) }
+    var sharingCollectionId by remember { mutableStateOf<Long?>(null) }
+    var sharingModules by remember { mutableStateOf<Set<AppModule>>(emptySet()) }
     var createMenuExpanded by remember { mutableStateOf(false) }
     var showDisabledAddModuleDialog by remember { mutableStateOf(false) }
     var draggingIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
@@ -425,6 +429,11 @@ internal fun NotesHome(
                             DropdownMenu(expanded = collectionMenuId == collection.id, onDismissRequest = { collectionMenuId = null }) {
                                 DropdownMenuItem(text = { Text("Переименовать") }, onClick = {
                                     renameCollectionId = collection.id; renameCollectionName = collection.name; collectionMenuId = null
+                                })
+                                DropdownMenuItem(text = { Text("Доступ в модулях") }, onClick = {
+                                    sharingCollectionId = collection.id
+                                    sharingModules = collection.sharedWith
+                                    collectionMenuId = null
                                 })
                                 DropdownMenuItem(text = { Text("Переместить влево") }, enabled = collections.indexOfFirst { it.id == collection.id } > 0, onClick = {
                                     onMoveCollection(collection.id, -1); collectionMenuId = null
@@ -828,6 +837,39 @@ internal fun NotesHome(
             text = { Text("Её заметки будут возвращены в основной блокнот.") },
             confirmButton = { TextButton(onClick = { deleteCollectionId?.let(onDeleteCollection); deleteCollectionId = null }) { Text("Удалить") } },
             dismissButton = { TextButton(onClick = { deleteCollectionId = null }) { Text("Отмена") } })
+    }
+
+    val sharingCollection = collections.firstOrNull { it.id == sharingCollectionId }
+    if (sharingCollection != null) {
+        AlertDialog(
+            onDismissRequest = { sharingCollectionId = null },
+            title = { Text("Доступ к подборке") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
+                    Text("Подборка создана в разделе «${sharingCollection.ownerModule.title}».")
+                    AppModule.entries.filter { it != AppModule.ALL && it != sharingCollection.ownerModule }.forEach { module ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = module in sharingModules,
+                                onCheckedChange = { checked ->
+                                    sharingModules = if (checked) sharingModules + module else sharingModules - module
+                                }
+                            )
+                            Text(module.title)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    onSetCollectionSharing(sharingCollection.id, sharingModules)
+                    sharingCollectionId = null
+                }) { Text("Сохранить") }
+            },
+            dismissButton = {
+                TextButton(onClick = { sharingCollectionId = null }) { Text("Отмена") }
+            }
+        )
     }
 }
 
