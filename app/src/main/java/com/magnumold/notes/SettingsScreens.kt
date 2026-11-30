@@ -142,8 +142,6 @@ internal fun SettingsScreen(
     onInteractiveCardsEnabledChange: (Boolean) -> Unit = {},
     cardPreviewFields: Set<String> = CardPreviewField.defaults,
     onCardPreviewFieldsChange: (Set<String>) -> Unit = {},
-    collectionVisibleModules: Set<AppModule> = ModuleConfiguration().enabled,
-    onCollectionVisibilityChange: (AppModule, Boolean) -> Unit = { _, _ -> },
     homeCollectionVisible: Boolean = true,
     onHomeCollectionVisibilityChange: (Boolean) -> Unit = {},
     homeButtonLayout: HomeButtonLayout = HomeButtonLayout.VERTICAL_PANEL,
@@ -250,7 +248,7 @@ internal fun SettingsScreen(
                             homePageVisible -> "Главная страница"
                             cardBehaviorVisible -> "Поведение карточек"
                             storageVisible -> "Хранение"
-                            moduleCollectionsVisible -> "Подборки по модулям"
+                            moduleCollectionsVisible -> "Подборки"
                             else -> "Настройки"
                         },
                         style = AppTypography.screenTitleStyle()
@@ -478,8 +476,8 @@ internal fun SettingsScreen(
                 }
             } else if (moduleCollectionsVisible) {
                 ListItem(
-                    headlineContent = { Text("Отображение подборок", style = AppTypography.emphasisBodyStyle()) },
-                    supportingContent = { Text("Выберите, в каких модулях показывать подборки. Скрытие не удаляет подборки и записи внутри них.") },
+                    headlineContent = { Text("Доступ к подборкам", style = AppTypography.emphasisBodyStyle()) },
+                    supportingContent = { Text("Каждая подборка отображается в модуле, где создана. Доступ к другим модулям настраивается в меню самой подборки.") },
                     modifier = Modifier.padding(horizontal = AppSpacing.settingsListItemOuterInset)
                 )
                 ListItem(
@@ -493,17 +491,6 @@ internal fun SettingsScreen(
                     },
                     modifier = Modifier.padding(horizontal = AppSpacing.settingsListItemOuterInset)
                 )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.65f))
-                AppModule.entries.filter { it != AppModule.ALL }.forEach { module ->
-                    ListItem(
-                        headlineContent = { Text(module.title) },
-                        supportingContent = { Text("Показывать подборки в этом модуле") },
-                        trailingContent = {
-                            Switch(checked = module in collectionVisibleModules, onCheckedChange = { onCollectionVisibilityChange(module, it) })
-                        },
-                        modifier = Modifier.padding(horizontal = AppSpacing.settingsListItemOuterInset)
-                    )
-                }
             } else {
                 SettingsNavigationItem(
                     title = "Главная страница",
@@ -530,8 +517,8 @@ internal fun SettingsScreen(
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.65f))
                 SettingsNavigationItem(
-                    title = "Подборки по модулям",
-                    description = "Настройка отображения подборок в каждом модуле",
+                    title = "Подборки",
+                    description = "Доступ между модулями и показ на главной",
                     icon = NoteIcon.Folder,
                     showChevron = true,
                     onClick = { moduleCollectionsVisible = true }
