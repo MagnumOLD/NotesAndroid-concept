@@ -432,6 +432,7 @@ internal fun NotesApp(
                         onMoveCollection = { id, delta ->
                             recordsViewModel.moveCollection(id, delta)
                         },
+                        activeModule = navigation.activeModule,
                         onSetCollectionSharing = { id, modules ->
                             val collection = collections.firstOrNull { it.id == id }
                             recordsViewModel.setCollectionSharing(id, modules)
