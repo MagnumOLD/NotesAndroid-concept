@@ -1,3 +1,9 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
 val gitCommit = providers.environmentVariable("GITHUB_SHA")
     .orElse(
         providers.exec {
@@ -6,12 +12,6 @@ val gitCommit = providers.environmentVariable("GITHUB_SHA")
     )
     .get()
     .take(7)
-
-plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.android")
-    id("org.jetbrains.kotlin.plugin.compose")
-}
 
 android {
     namespace = "com.magnumold.notes"
