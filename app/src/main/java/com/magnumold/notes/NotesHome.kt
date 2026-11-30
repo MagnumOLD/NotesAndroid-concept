@@ -56,6 +56,7 @@ internal fun NotesHome(
     onRenameCollection: (Long, String) -> Unit, onDeleteCollection: (Long) -> Unit,
     onMoveCollection: (Long, Int) -> Unit, onTransferSelected: (Set<Long>, Long?) -> Unit,
     onSetCollectionSharing: (Long, Set<AppModule>) -> Unit = { _, _ -> },
+    activeModule: AppModule = AppModule.ALL,
     screenTitle: String = "Заметки", onOpenModules: () -> Unit = {}, timelineMode: Boolean = false,
     interactiveCards: Boolean = false, onQuickAction: (Note) -> Unit = {},
     onResetTimer: (Note) -> Unit = {},
@@ -427,23 +428,31 @@ internal fun NotesHome(
                                         onLongPress = { collectionMenuId = collection.id })
                                 })
                             DropdownMenu(expanded = collectionMenuId == collection.id, onDismissRequest = { collectionMenuId = null }) {
-                                DropdownMenuItem(text = { Text("Переименовать") }, onClick = {
-                                    renameCollectionId = collection.id; renameCollectionName = collection.name; collectionMenuId = null
-                                })
-                                DropdownMenuItem(text = { Text("Доступ в модулях") }, onClick = {
-                                    sharingCollectionId = collection.id
-                                    sharingModules = collection.sharedWith
-                                    collectionMenuId = null
-                                })
-                                DropdownMenuItem(text = { Text("Переместить влево") }, enabled = collections.indexOfFirst { it.id == collection.id } > 0, onClick = {
-                                    onMoveCollection(collection.id, -1); collectionMenuId = null
-                                })
-                                DropdownMenuItem(text = { Text("Переместить вправо") }, enabled = collections.indexOfFirst { it.id == collection.id } < collections.lastIndex, onClick = {
-                                    onMoveCollection(collection.id, 1); collectionMenuId = null
-                                })
-                                DropdownMenuItem(text = { Text("Удалить подборку") }, onClick = {
-                                    deleteCollectionId = collection.id; collectionMenuId = null
-                                })
+                                if (activeModule == AppModule.ALL || collection.ownerModule == activeModule) {
+                                    DropdownMenuItem(text = { Text("Переименовать") }, onClick = {
+                                        renameCollectionId = collection.id; renameCollectionName = collection.name; collectionMenuId = null
+                                    })
+                                    DropdownMenuItem(text = { Text("Доступ в модулях") }, onClick = {
+                                        sharingCollectionId = collection.id
+                                        sharingModules = collection.sharedWith
+                                        collectionMenuId = null
+                                    })
+                                    DropdownMenuItem(text = { Text("Переместить влево") }, enabled = collections.indexOfFirst { it.id == collection.id } > 0, onClick = {
+                                        onMoveCollection(collection.id, -1); collectionMenuId = null
+                                    })
+                                    DropdownMenuItem(text = { Text("Переместить вправо") }, enabled = collections.indexOfFirst { it.id == collection.id } < collections.lastIndex, onClick = {
+                                        onMoveCollection(collection.id, 1); collectionMenuId = null
+                                    })
+                                    DropdownMenuItem(text = { Text("Удалить подборку") }, onClick = {
+                                        deleteCollectionId = collection.id; collectionMenuId = null
+                                    })
+                                } else {
+                                    DropdownMenuItem(
+                                        text = { Text("Создана в разделе «${collection.ownerModule.title}»") },
+                                        enabled = false,
+                                        onClick = {}
+                                    )
+                                }
                             }
                         }
                     }
