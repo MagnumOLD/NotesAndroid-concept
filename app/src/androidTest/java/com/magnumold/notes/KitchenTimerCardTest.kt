@@ -2,7 +2,7 @@ package com.magnumold.notes
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.test.assertExists
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -50,12 +50,12 @@ class KitchenTimerCardTest {
             }
         }
 
-        composeRule.onNodeWithText("Гречка").assertExists()
-        composeRule.onNodeWithText("На паузе").assertExists()
-        composeRule.onNodeWithText("04:15").assertExists()
+        composeRule.onNodeWithText("Гречка").assertIsDisplayed()
+        composeRule.onNodeWithText("На паузе").assertIsDisplayed()
+        composeRule.onNodeWithText("04:15").assertIsDisplayed()
 
         composeRule.onNodeWithContentDescription("Дополнительные действия").performClick()
-        composeRule.onNodeWithText("Редактировать").assertExists()
-        composeRule.onNodeWithText("Удалить").assertExists()
+        composeRule.onNodeWithText("Редактировать").assertIsDisplayed()
+        composeRule.onNodeWithText("Удалить").assertIsDisplayed()
     }
 }
