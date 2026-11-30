@@ -443,7 +443,7 @@ internal fun mergeImportedCollectionsWithIdMap(
                 notes = mergeImportedNotes(target.notes, incoming.notes, usedIds, importedNoteIdMap),
                 sharedWith = (
                     target.sharedWith + incoming.sharedWith +
-                        if (incoming.ownerModule != target.ownerModule) setOf(incoming.ownerModule) else emptySet()
+                        (if (incoming.ownerModule != target.ownerModule) setOf(incoming.ownerModule) else emptySet())
                     )
             ).normalizedSharing()
             idMap[incoming.id] = target.id
