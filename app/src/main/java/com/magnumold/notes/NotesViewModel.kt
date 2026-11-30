@@ -81,7 +81,7 @@ internal class NotesViewModel(
         _snapshot.update(transform)
     }
 
-    fun createCollection(id: Long, name: String, ownerModule: AppModule) {
+    fun createCollection(id: Long, name: String, ownerModule: AppModule = AppModule.NOTES) {
         updateSnapshot { CollectionOperations.create(it, id, name, ownerModule) }
     }
 
