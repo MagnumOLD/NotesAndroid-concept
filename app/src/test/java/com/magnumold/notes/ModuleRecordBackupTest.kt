@@ -110,6 +110,24 @@ class ModuleRecordBackupTest {
     }
 
     @Test
+    fun mergingSameNamedImportedCollectionPreservesAndCombinesAccess() {
+        val existing = NoteCollection(
+            10L, "Shared", emptyList(),
+            ownerModule = AppModule.NOTES
+        )
+        val incoming = NoteCollection(
+            20L, "Shared", emptyList(),
+            ownerModule = AppModule.PURCHASES,
+            sharedWith = setOf(AppModule.TASKS)
+        )
+
+        val merged = mergeImportedCollectionsWithIdMap(listOf(existing), listOf(incoming)).collections.single()
+
+        assertEquals(AppModule.NOTES, merged.ownerModule)
+        assertEquals(setOf(AppModule.PURCHASES, AppModule.TASKS), merged.sharedWith)
+    }
+
+    @Test
     fun legacyCollectionsInferOwnerAndPreserveAccessForOtherContainedRecordTypes() {
         val legacy = """{"format":"notes_backup","version":14,"notes":[],"collections":[
             {"id":10,"name":"Mixed","notes":[
