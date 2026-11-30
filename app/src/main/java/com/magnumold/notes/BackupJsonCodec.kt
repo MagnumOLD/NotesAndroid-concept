@@ -440,8 +440,12 @@ internal fun mergeImportedCollectionsWithIdMap(
         if (sameName >= 0) {
             val target = result[sameName]
             result[sameName] = target.copy(
-                notes = mergeImportedNotes(target.notes, incoming.notes, usedIds, importedNoteIdMap)
-            )
+                notes = mergeImportedNotes(target.notes, incoming.notes, usedIds, importedNoteIdMap),
+                sharedWith = (
+                    target.sharedWith + incoming.sharedWith +
+                        if (incoming.ownerModule != target.ownerModule) setOf(incoming.ownerModule) else emptySet()
+                    )
+            ).normalizedSharing()
             idMap[incoming.id] = target.id
         } else {
             val usedCollectionIds = result.asSequence().map { it.id }.toHashSet()
