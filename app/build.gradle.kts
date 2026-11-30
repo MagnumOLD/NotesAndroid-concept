@@ -4,7 +4,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val gitCommit = providers.environmentVariable("GITHUB_SHA")
+val gitCommit = providers.environmentVariable("APP_GIT_COMMIT")
+    .orElse(providers.environmentVariable("GITHUB_SHA"))
     .orElse(
         providers.exec {
             commandLine("git", "rev-parse", "--short=7", "HEAD")
