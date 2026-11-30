@@ -81,8 +81,12 @@ internal class NotesViewModel(
         _snapshot.update(transform)
     }
 
-    fun createCollection(id: Long, name: String) {
-        updateSnapshot { CollectionOperations.create(it, id, name) }
+    fun createCollection(id: Long, name: String, ownerModule: AppModule) {
+        updateSnapshot { CollectionOperations.create(it, id, name, ownerModule) }
+    }
+
+    fun setCollectionSharing(id: Long, modules: Set<AppModule>) {
+        updateSnapshot { CollectionOperations.setSharedModules(it, id, modules) }
     }
 
     fun renameCollection(id: Long, name: String) {
