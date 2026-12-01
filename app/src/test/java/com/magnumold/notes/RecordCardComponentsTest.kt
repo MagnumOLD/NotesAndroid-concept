@@ -23,7 +23,7 @@ class RecordCardComponentsTest {
     }
 
     @Test
-    fun purchaseCardPreviewPreservesLargeCalculatedTotal() {
+    fun purchaseCardPreviewPreservesLargeTotalPrice() {
         val previousLocale = java.util.Locale.getDefault()
         try {
             java.util.Locale.setDefault(java.util.Locale.US)
@@ -33,13 +33,41 @@ class RecordCardComponentsTest {
                 blocks = emptyList(),
                 updated = 1L,
                 type = RecordType.PURCHASE,
-                purchaseQuantity = 1.0e12,
+                purchaseQuantity = 1.0,
                 purchaseUnitPrice = 1.0e12
             )
 
-            val preview = recordCardSecondaryText(purchase).orEmpty()
+            val preview = purchaseCardPreview(purchase)
 
-            org.junit.Assert.assertTrue(preview.contains("= 1000000000000000000000000"))
+            assertEquals("1000000000000 ₽", preview?.price)
+            assertEquals("1 ед.", preview?.quantity)
+            assertEquals(null, preview?.unitPrice)
+        } finally {
+            java.util.Locale.setDefault(previousLocale)
+        }
+    }
+
+    @Test
+    fun purchaseCardPreviewShowsTotalAndSingleUnitWithPurchasedStatus() {
+        val previousLocale = java.util.Locale.getDefault()
+        try {
+            java.util.Locale.setDefault(java.util.Locale.US)
+            val purchase = Note(
+                id = 25L,
+                title = "",
+                blocks = emptyList(),
+                updated = 1L,
+                type = RecordType.PURCHASE,
+                status = RecordStatus.COMPLETED,
+                purchaseQuantity = 1.0,
+                purchaseUnitPrice = 150.0
+            )
+            val preview = purchaseCardPreview(purchase)
+            assertEquals("150 ₽", preview?.price)
+            assertEquals("1 ед.", preview?.quantity)
+            assertEquals(null, preview?.unitPrice)
+            assertEquals("Куплено", preview?.status)
+            assertEquals("150 ₽ · 1 ед. · Куплено", recordCardSecondaryText(purchase))
         } finally {
             java.util.Locale.setDefault(previousLocale)
         }
@@ -71,7 +99,7 @@ class RecordCardComponentsTest {
     }
 
     @Test
-    fun purchaseCardPreviewUsesExactDecimalMultiplication() {
+    fun purchaseCardPreviewShowsTotalQuantityAndUnitPriceForMultipleUnits() {
         val previousLocale = java.util.Locale.getDefault()
         try {
             java.util.Locale.setDefault(java.util.Locale.US)
@@ -84,7 +112,12 @@ class RecordCardComponentsTest {
                 purchaseQuantity = 3.0,
                 purchaseUnitPrice = 0.1
             )
-            assertEquals("3 × 0.1 = 0.3 · В списке", recordCardSecondaryText(purchase))
+            val preview = purchaseCardPreview(purchase)
+            assertEquals("0.3 ₽", preview?.price)
+            assertEquals("3 ед.", preview?.quantity)
+            assertEquals("0.1 ₽/ед.", preview?.unitPrice)
+            assertEquals("Ожидает", preview?.status)
+            assertEquals("0.3 ₽ · 3 ед. · 0.1 ₽/ед. · Ожидает", recordCardSecondaryText(purchase))
         } finally {
             java.util.Locale.setDefault(previousLocale)
         }
