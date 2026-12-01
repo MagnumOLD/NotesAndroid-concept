@@ -51,6 +51,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
@@ -217,8 +218,7 @@ internal fun DraggedNotesGroup(
         dark = dark,
         selectionColor = customSelectionColor
     )
-    RecordCardSurface(
-        background = selectedBackground,
+    RecordCardSurface(        background = selectedBackground,
         modifier = modifier.height(rowHeight)
     ) {
         Box(
@@ -316,7 +316,9 @@ internal fun recordCardPrimaryText(note: Note): String {
 internal data class PurchaseCardPreview(
     val details: String?,
     val total: String?,
-    val status: String?
+    val status: String?,
+    val quantity: String?,
+    val unitPrice: String?
 )
 
 internal fun purchaseCardPreview(
@@ -328,11 +330,13 @@ internal fun purchaseCardPreview(
     val hasPrice = on(CardPreviewField.PURCHASE_PRICE) &&
         (note.purchaseUnitPrice > 0 || note.purchaseQuantity != 1.0)
     fun amount(value: Double) = PurchaseOperations.formatAmount(value)
-    val details = when {
-        hasPrice -> "${amount(note.purchaseQuantity)} ед. · ${amount(note.purchaseUnitPrice)} за ед."
+    val quantity = when {
+        hasPrice -> "${amount(note.purchaseQuantity)} ед."
         on(CardPreviewField.PURCHASE_QUANTITY) -> "Кол-во: ${amount(note.purchaseQuantity)}"
         else -> null
     }
+    val unitPrice = if (hasPrice) "${amount(note.purchaseUnitPrice)} за ед." else null
+    val details = listOfNotNull(quantity, unitPrice).joinToString(" · ").takeIf { it.isNotBlank() }
     val total = if (hasPrice) {
         PurchaseOperations.formatAmount(
             PurchaseOperations.totalCost(note.purchaseQuantity, note.purchaseUnitPrice)
@@ -342,7 +346,7 @@ internal fun purchaseCardPreview(
         if (note.status == RecordStatus.COMPLETED) "Куплено" else "В списке"
     } else null
     return if (details == null && status == null && total == null) null
-    else PurchaseCardPreview(details, total, status)
+    else PurchaseCardPreview(details, total, status, quantity, unitPrice)
 }
 
 internal fun recordCardSecondaryText(note: Note, nowMillis: Long = System.currentTimeMillis(), enabledFields: Set<String> = CardPreviewField.defaults): String? {
@@ -437,8 +441,7 @@ internal fun TaskStatusButton(status: RecordStatus, onClick: () -> Unit) {
     Box(
         modifier = Modifier.layout { measurable, _ ->
             val targetSize = AppRowDimensions.controlTouchTarget.roundToPx()
-            val slotWidth = AppRowDimensions.statusGlyphSlot.roundToPx()
-            val placeable = measurable.measure(
+            val slotWidth = AppRowDimensions.statusGlyphSlot.roundToPx()            val placeable = measurable.measure(
                 androidx.compose.ui.unit.Constraints.fixed(targetSize, targetSize)
             )
             layout(slotWidth, targetSize) {
@@ -610,29 +613,50 @@ internal fun NoteRow(
                 if (showSecondaryPreview) {
                     if (note.type == RecordType.PURCHASE) {
                         purchaseCardPreview(note, previewFields)?.let { preview ->
+                            val purchased = note.status == RecordStatus.COMPLETED
                             Row(
                                 modifier = Modifier.fillMaxWidth().padding(top = AppSpacing.xs),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                listOfNotNull(preview.details, preview.status)
-                                    .joinToString(" · ")
-                                    .takeIf { it.isNotBlank() }?.let { details ->
-                                    Text(
-                                        details,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = rowTextColor.copy(alpha = 0.76f),
-                                        modifier = Modifier.weight(1f),
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                                    )
-                                } ?: Spacer(Modifier.weight(1f))
+                                Row(
+                                    modifier = Modifier.weight(1f),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    preview.quantity?.let { quantity ->
+                                        Text(
+                                            quantity,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = rowTextColor.copy(alpha = 0.76f),
+                                            maxLines = 1,
+                                            softWrap = false,
+                                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                        )
+                                    }
+                                    if (preview.quantity != null && preview.unitPrice != null) {
+                                        Text(
+                                            " · ",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = rowTextColor.copy(alpha = if (purchased) 0.52f else 0.76f)
+                                        )
+                                    }
+                                    preview.unitPrice?.let { unitPrice ->
+                                        Text(
+                                            unitPrice,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = rowTextColor.copy(alpha = if (purchased) 0.52f else 0.76f),
+                                            maxLines = 1,
+                                            softWrap = false,
+                                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
                                 preview.total?.let { total ->
                                     Text(
                                         total,
                                         style = MaterialTheme.typography.bodySmall,
-                                        fontWeight = FontWeight.Medium,
-                                        color = rowTextColor
+                                        fontWeight = if (purchased) FontWeight.Normal else FontWeight.Medium,
+                                        color = if (purchased) rowTextColor.copy(alpha = 0.50f) else rowTextColor,
+                                        textDecoration = if (purchased) TextDecoration.LineThrough else TextDecoration.None
                                     )
                                 }
                             }
@@ -657,8 +681,7 @@ internal fun NoteRow(
                             top = CardDimensions.sideRailTopInset,
                             end = CardDimensions.sideRailEndInset
                         ),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    verticalArrangement = Arrangement.spacedBy(6.dp),                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     if (showDragHandle) {
                         Box(
@@ -877,7 +900,6 @@ internal fun AppIcon(
     Icon(
         imageVector = imageVector,
         contentDescription = contentDescription,
-        modifier = modifier.size(iconSize),
-        tint = tint
+        modifier = modifier.size(iconSize),        tint = tint
     )
 }
