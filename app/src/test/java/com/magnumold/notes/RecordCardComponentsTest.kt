@@ -87,6 +87,8 @@ class RecordCardComponentsTest {
             )
             val preview = purchaseCardPreview(purchase)
             assertEquals("3 ед. · 0.1 за ед.", preview?.details)
+            assertEquals("3 ед.", preview?.quantity)
+            assertEquals("0.1 за ед.", preview?.unitPrice)
             assertEquals("В списке", preview?.status)
             assertEquals("0.3", preview?.total)
             assertEquals("3 ед. · 0.1 за ед. · В списке", recordCardSecondaryText(purchase))
