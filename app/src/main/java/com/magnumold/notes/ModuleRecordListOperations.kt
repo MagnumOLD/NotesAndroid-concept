@@ -27,7 +27,7 @@ internal object ModuleRecordListOperations {
             collection.isVisibleIn(module) && collection.notes.any { it.id in ids }
         }
         val rootContainsSelection = snapshot.notes.any { it.id in ids }
-        val ownerCount = matchingCollections.size + if (rootContainsSelection) 1 else 0
+        val ownerCount = matchingCollections.size + (if (rootContainsSelection) 1 else 0)
         if (ownerCount != 1) return snapshot
 
         val collectionId = matchingCollections.singleOrNull()?.id
