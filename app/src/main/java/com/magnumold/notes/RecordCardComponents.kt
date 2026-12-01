@@ -605,15 +605,15 @@ internal fun NoteRow(
                     val preview = purchaseCardPreview(note, previewFields)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.Top
                     ) {
                         Text(
                             firstLine,
                             modifier = Modifier.weight(1f),
                             style = AppTypography.cardPreviewStyle(),
                             color = if (purchasedPurchase) rowTextColor.copy(alpha = 0.58f) else rowTextColor,
-                            maxLines = 1,
-                            softWrap = false,
+                            maxLines = 2,
+                            softWrap = true,
                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                         )
                         preview?.price?.let { price ->
