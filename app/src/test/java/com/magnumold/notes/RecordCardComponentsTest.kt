@@ -47,6 +47,31 @@ class RecordCardComponentsTest {
     }
 
     @Test
+    fun purchaseCardPreviewShowsSingleItemAndPurchasedStatus() {
+        val previousLocale = java.util.Locale.getDefault()
+        try {
+            java.util.Locale.setDefault(java.util.Locale.US)
+            val purchase = Note(
+                id = 25L,
+                title = "",
+                blocks = emptyList(),
+                updated = 1L,
+                type = RecordType.PURCHASE,
+                status = RecordStatus.COMPLETED,
+                purchaseQuantity = 1.0,
+                purchaseUnitPrice = 150.0
+            )
+            val preview = purchaseCardPreview(purchase)
+            assertEquals("150 ₽", preview?.price)
+            assertEquals("1 шт.", preview?.quantity)
+            assertEquals("Куплено", preview?.status)
+            assertEquals("150 ₽ · 1 шт. · Куплено", recordCardSecondaryText(purchase))
+        } finally {
+            java.util.Locale.setDefault(previousLocale)
+        }
+    }
+
+    @Test
     fun dateOnlyTaskPreviewDoesNotShiftInTimeZonesWestOfUtc() {
         val previousZone = java.util.TimeZone.getDefault()
         try {
@@ -72,7 +97,7 @@ class RecordCardComponentsTest {
     }
 
     @Test
-    fun purchaseCardPreviewUsesExactDecimalMultiplication() {
+    fun purchaseCardPreviewShowsUnitPriceAndQuantity() {
         val previousLocale = java.util.Locale.getDefault()
         try {
             java.util.Locale.setDefault(java.util.Locale.US)
