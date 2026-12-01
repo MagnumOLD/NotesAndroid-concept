@@ -1,11 +1,6 @@
 package com.magnumold.notes
 
 internal object ModuleSummaryOperations {
-    private fun purchaseLeafItems(items: List<Note>): List<Note> =
-        items.flatMap { item ->
-            if (item.children.isEmpty()) listOf(item) else purchaseLeafItems(item.children)
-        }
-
     fun summary(title: String, records: List<Note>, todayDay: Long, nowMillis: Long = System.currentTimeMillis()): String? {
         val today = records.filter { timelineDayKey(it) == todayDay }
         return when (title) {
@@ -30,15 +25,14 @@ internal object ModuleSummaryOperations {
                 }
             }
             "Покупки" -> {
-                val lists = records.filter { it.type == RecordType.PURCHASE }
-                if (lists.isEmpty()) "На сегодня покупок нет"
+                val purchases = records.filter { it.type == RecordType.PURCHASE }
+                if (purchases.isEmpty()) "На сегодня покупок нет"
                 else {
-                    val products = lists.flatMap { purchaseLeafItems(it.children) }
-                    val bought = products.count { it.recordStatus(nowMillis) == RecordStatus.COMPLETED }
+                    val bought = purchases.count { it.status == RecordStatus.COMPLETED }
                     val remaining = PurchaseOperations.sumTotalCost(
-                        products.filter { it.recordStatus(nowMillis) != RecordStatus.COMPLETED }
+                        purchases.filter { it.status != RecordStatus.COMPLETED }
                     )
-                    "В списке: ${products.size} · Куплено: $bought · Остаток: ${PurchaseOperations.formatAmount(remaining)}"
+                    "В списке: ${purchases.size} · Куплено: $bought · Остаток: ${PurchaseOperations.formatAmount(remaining)}"
                 }
             }
             "Тренировки" -> {
