@@ -601,60 +601,73 @@ internal fun NoteRow(
                     )
             ) {
                 val purchasedPurchase = note.type == RecordType.PURCHASE && note.status == RecordStatus.COMPLETED
-                MainCardHeader(
-                    text = firstLine,
-                    textColor = if (purchasedPurchase) rowTextColor.copy(alpha = 0.58f) else rowTextColor,
-                    pinned = false,
-                    showDragHandle = false
-                )
-                if (showSecondaryPreview) {
-                    if (note.type == RecordType.PURCHASE) {
-                        purchaseCardPreview(note, previewFields)?.let { preview ->
-                            if (preview.price != null || preview.quantity != null || preview.status != null) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().padding(top = AppSpacing.xs),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Row(
+                if (note.type == RecordType.PURCHASE && showSecondaryPreview) {
+                    purchaseCardPreview(note, previewFields)?.let { preview ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                firstLine,
+                                modifier = Modifier.weight(1f),
+                                style = AppTypography.cardPreviewStyle(),
+                                color = if (purchasedPurchase) rowTextColor.copy(alpha = 0.58f) else rowTextColor,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                            )
+                            preview.price?.let { price ->
+                                Text(
+                                    price,
+                                    modifier = Modifier.padding(start = AppSpacing.sm),
+                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                                    color = rowTextColor.copy(alpha = if (purchasedPurchase) 0.58f else 1f),
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
+                        }
+                        val details = listOfNotNull(preview.quantity, preview.unitPrice).joinToString(" · ")
+                        if (details.isNotBlank() || preview.status != null) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(top = AppSpacing.xs),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                if (details.isNotBlank()) {
+                                    Text(
+                                        details,
                                         modifier = Modifier.weight(1f),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        preview.price?.let { price ->
-                                            Text(
-                                                price,
-                                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
-                                                color = rowTextColor.copy(alpha = if (purchasedPurchase) 0.58f else 1f),
-                                                maxLines = 1,
-                                                softWrap = false
-                                            )
-                                        }
-                                        val details = listOfNotNull(preview.quantity, preview.unitPrice).joinToString(" · ")
-                                        if (details.isNotBlank()) {
-                                            Text(
-                                                (if (preview.price != null) " · " else "") + details,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = rowTextColor.copy(alpha = if (purchasedPurchase) 0.48f else 0.72f),
-                                                maxLines = 1,
-                                                softWrap = false,
-                                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                                            )
-                                        }
-                                    }
-                                    preview.status?.let { status ->
-                                        Text(
-                                            status,
-                                            modifier = Modifier.clickable(onClick = onQuickAction)
-                                                .padding(start = AppSpacing.sm),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = rowTextColor.copy(alpha = 0.76f),
-                                            maxLines = 1,
-                                            softWrap = false
-                                        )
-                                    }
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = rowTextColor.copy(alpha = if (purchasedPurchase) 0.48f else 0.72f),
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                    )
+                                } else {
+                                    Spacer(Modifier.weight(1f))
+                                }
+                                preview.status?.let { status ->
+                                    Text(
+                                        status,
+                                        modifier = Modifier.clickable(onClick = onQuickAction)
+                                            .padding(start = AppSpacing.sm),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = rowTextColor.copy(alpha = 0.76f),
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
                                 }
                             }
                         }
-                    } else {
+                    }
+                } else {
+                    MainCardHeader(
+                        text = firstLine,
+                        textColor = rowTextColor,
+                        pinned = false,
+                        showDragHandle = false
+                    )
+                    if (showSecondaryPreview) {
                         recordCardSecondaryText(note, enabledFields = previewFields)?.let { preview ->
                             Text(
                                 preview,
