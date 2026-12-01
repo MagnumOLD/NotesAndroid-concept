@@ -6,6 +6,24 @@ import java.text.NumberFormat
 import java.util.Locale
 
 internal object PurchaseOperations {
+    /**
+     * Returns purchases for the currently selected purchase list.
+     * With no selected collection, includes unassigned purchases and every
+     * collection visible in the Purchases module.
+     */
+    fun recordsForList(snapshot: PersistenceSnapshot, collectionId: Long?): List<Note> {
+        val source = if (collectionId != null) {
+            snapshot.collections.firstOrNull {
+                it.id == collectionId && it.isVisibleIn(AppModule.PURCHASES)
+            }?.notes.orEmpty()
+        } else {
+            snapshot.notes + snapshot.collections
+                .filter { it.isVisibleIn(AppModule.PURCHASES) }
+                .flatMap { it.notes }
+        }
+        return source.filter { it.type == RecordType.PURCHASE }
+    }
+
     fun normalizeAmount(value: Double): Double =
         if (value.isFinite()) value.coerceAtLeast(0.0) else 0.0
 
