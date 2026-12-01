@@ -38,7 +38,7 @@ internal object ModuleSummaryOperations {
                     val remaining = PurchaseOperations.sumTotalCost(
                         products.filter { it.recordStatus(nowMillis) != RecordStatus.COMPLETED }
                     )
-                    "В списке: ${products.size - bought} · Куплено: $bought · Остаток: ${PurchaseOperations.formatAmount(remaining)}"
+                    "В списке: ${products.size} · Куплено: $bought · Остаток: ${PurchaseOperations.formatAmount(remaining)}"
                 }
             }
             "Тренировки" -> {
