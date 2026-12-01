@@ -615,8 +615,9 @@ internal fun NoteRow(
                 if (showSecondaryPreview) {
                     if (note.type == RecordType.PURCHASE) {
                         purchaseCardPreview(note, previewFields)?.let { preview ->
-                            val purchased = note.status == RecordStatus.COMPLETED
-                            Row(
+                            if (preview.quantity != null || preview.unitPrice != null || preview.total != null) {
+                                val purchased = note.status == RecordStatus.COMPLETED
+                                Row(
                                 modifier = Modifier.fillMaxWidth().padding(top = AppSpacing.xs),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -660,6 +661,7 @@ internal fun NoteRow(
                                         color = if (purchased) rowTextColor.copy(alpha = 0.50f) else rowTextColor,
                                         textDecoration = if (purchased) TextDecoration.LineThrough else TextDecoration.None
                                     )
+                                }
                                 }
                             }
                         }
