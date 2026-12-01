@@ -552,13 +552,14 @@ internal fun NotesHome(
                                 }
                             }
                         }
-                        .pointerInput(Unit) {
+                        .pointerInput(selectionMode) {
                             awaitEachGesture {
                                 val down = awaitFirstDown(
                                     requireUnconsumed = false,
                                     pass = PointerEventPass.Initial
                                 )
-                                if (latestIsDraggingForPointer.value ||
+                                if (!selectionMode ||
+                                    latestIsDraggingForPointer.value ||
                                     !latestSearchBlankForPointer.value
                                 ) return@awaitEachGesture
 
@@ -784,6 +785,7 @@ internal fun NotesHome(
                                                 selectedNoteIds = setOf(note.id)
                                                 showDeleteConfirmation = true
                                             },
+                                            showDragHandle = selectionMode,
                                             showSecondaryPreview = CardPreviewField.forModule(AppModule.entries.firstOrNull { it.recordType == note.type } ?: AppModule.ALL).any { it.key in cardPreviewFields },
                                             previewFields = cardPreviewFields,
                                             onMeasuredHeight = { heightPx ->
@@ -797,7 +799,7 @@ internal fun NotesHome(
                                     // This handle layer belongs to the stable keyed row, not to
                                     // NoteRow. It therefore survives the NoteRow -> group placeholder
                                     // replacement that happens as soon as dragging starts.
-                                    if (search.isBlank()) {
+                                    if (selectionMode && search.isBlank()) {
                                         Box(
                                             Modifier.align(Alignment.TopEnd)
                                                 .padding(top = CardDimensions.handleHitTargetTopOffset, end = CardDimensions.handleHitTargetRightInset)
