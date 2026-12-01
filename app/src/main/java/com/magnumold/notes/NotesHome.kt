@@ -70,6 +70,11 @@ internal fun NotesHome(
     allCollections: List<NoteCollection> = collections
 ) {
     var selectedNoteIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    var cardManagementMode by remember { mutableStateOf(false) }
+    fun exitCardManagementMode() {
+        selectedNoteIds = emptySet()
+        cardManagementMode = false
+    }
     var showDeleteConfirmation by remember { mutableStateOf(false) }
     var showMoveMenu by remember { mutableStateOf(false) }
     var showSelectionActionsMenu by remember { mutableStateOf(false) }
@@ -110,7 +115,7 @@ internal fun NotesHome(
         HomeTimelineOperations.orderedFavoritesByModule(rangeNotes)
     } else rangeNotes
     val filtered = displayNotes.filter { it.matchesSearch(search) }
-    val selectionMode = selectedNoteIds.isNotEmpty()
+    val selectionMode = cardManagementMode
     val activeButtonLayout = if (isMainHome) homeButtonLayout else HomeButtonLayout.SEPARATE
     val homeBarColor = themeColors.topBar
     val homeContentColor = noteTextColor(homeBarColor)
@@ -138,11 +143,8 @@ internal fun NotesHome(
     }
 
     fun startDrag(note: Note, rootY: Float, grabOffsetInRow: Float) {
-        val ids = if (note.id in selectedNoteIds && selectedNoteIds.size > 1) {
-            selectedNoteIds
-        } else {
-            setOf(note.id)
-        }
+        if (note.id !in selectedNoteIds) return
+        val ids = selectedNoteIds
         val rows = NoteReorderModel.createDragRows(rangeNotes, ids, note.id) ?: return
 
         dragBaseRows = rows.associateBy { it.key }
@@ -156,6 +158,7 @@ internal fun NotesHome(
     // Keep gesture tracking on the stable viewport, not on a row that LazyColumn repositions.
     val latestIsDraggingForPointer = rememberUpdatedState(isDragging)
     val latestSearchBlankForPointer = rememberUpdatedState(search.isBlank())
+    val latestSelectionForPointer = rememberUpdatedState(selectedNoteIds)
     val latestRowsForPointer = rememberUpdatedState(visibleDragRows)
     val latestStartDrag = rememberUpdatedState<(Note, Float, Float) -> Unit> { note, pointerY, grabOffset ->
         startDrag(note, pointerY, grabOffset)
@@ -192,8 +195,9 @@ internal fun NotesHome(
                         .padding(start = AppSpacing.screenHorizontal, end = AppSpacing.toolbarControlInset),
                     verticalAlignment = Alignment.CenterVertically                ) {
                     if (selectionMode) {
-                        Text("${selectedNoteIds.size} выбрано", style = AppTypography.screenTitleStyle())
+                        Text(if (selectedNoteIds.isEmpty()) "Управление карточками" else "${selectedNoteIds.size} выбрано", style = AppTypography.screenTitleStyle())
                         Spacer(Modifier.weight(1f))
+                        if (selectedNoteIds.isNotEmpty()) {
                         val selectedRecords = notes.filter { it.id in selectedNoteIds }
                         val allSelectedPinned = selectedRecords.isNotEmpty() && selectedRecords.all { it.pinned }
                         val allSelectedFavorite = selectedRecords.isNotEmpty() && selectedRecords.all { it.favorite }
@@ -217,7 +221,7 @@ internal fun NotesHome(
                                     text = { Text(if (allSelectedFavorite) "Убрать из избранного" else "В избранное") },
                                     onClick = {
                                         onToggleFavorite(selectedNoteIds)
-                                        if (allSelectedFavorite) selectedNoteIds = emptySet()
+                                        if (allSelectedFavorite) exitCardManagementMode()
                                         showSelectionActionsMenu = false
                                     }
                                 )
@@ -226,29 +230,30 @@ internal fun NotesHome(
                                     onClick = {
                                         val show = !allSelectedShownOnHome
                                         onSetShowOnHome(selectedNoteIds, show)
-                                        if (!show) selectedNoteIds = emptySet()
+                                        if (!show) exitCardManagementMode()
                                         showSelectionActionsMenu = false
                                     }
                                 )
                             }
                         }
-                        IconButton(onClick = { onArchiveSelected(selectedNoteIds); selectedNoteIds = emptySet() }) { AppIcon(NoteIcon.Archive, contentDescription = "В архив") }
+                        IconButton(onClick = { onArchiveSelected(selectedNoteIds); exitCardManagementMode() }) { AppIcon(NoteIcon.Archive, contentDescription = "В архив") }
                         IconButton(onClick = { showMoveMenu = true }, enabled = collectionsAvailable) { AppIcon(NoteIcon.Folder, contentDescription = "Переместить заметки") }
                         DropdownMenu(expanded = showMoveMenu, onDismissRequest = { showMoveMenu = false }) {
                             if (activeCollectionId != null) DropdownMenuItem(text = { Text("В основной блокнот") }, onClick = {
-                                onTransferSelected(selectedNoteIds, null); selectedNoteIds = emptySet(); showMoveMenu = false
+                                onTransferSelected(selectedNoteIds, null); exitCardManagementMode(); showMoveMenu = false
                             })
                             collections.filter { it.id != activeCollectionId }.forEach { collection ->
                                 DropdownMenuItem(text = { Text(collection.name) }, onClick = {
-                                    onTransferSelected(selectedNoteIds, collection.id); selectedNoteIds = emptySet(); showMoveMenu = false
+                                    onTransferSelected(selectedNoteIds, collection.id); exitCardManagementMode(); showMoveMenu = false
                                 })
                             }
                             if (collections.isEmpty() || (collections.size == 1 && activeCollectionId != null)) {
                                 DropdownMenuItem(text = { Text("Нет других подборок") }, enabled = false, onClick = {})
                             }
                         }
-                        IconButton(onClick = { selectedNoteIds = emptySet() }) {
-                            AppIcon(NoteIcon.Close, contentDescription = "Отменить выделение")
+                        }
+                        IconButton(onClick = { exitCardManagementMode() }) {
+                            AppIcon(NoteIcon.Close, contentDescription = "Выйти из режима управления")
                         }
                         IconButton(onClick = { showDeleteConfirmation = true }) { AppIcon(NoteIcon.Trash, contentDescription = "Удалить выбранные заметки") }
                     } else {
@@ -416,7 +421,7 @@ internal fun NotesHome(
                     Text("Все",
                         color = if (activeCollectionId == null) themeColors.collectionText else MaterialTheme.colorScheme.onSurfaceVariant,
                         style = AppTypography.collectionLabelStyle(selected = activeCollectionId == null),
-                        modifier = Modifier.pointerInput(activeCollectionId) { detectTapGestures(onTap = { onSelectCollection(null); selectedNoteIds = emptySet() }) })
+                        modifier = Modifier.pointerInput(activeCollectionId) { detectTapGestures(onTap = { onSelectCollection(null); exitCardManagementMode() }) })
                     collections.forEach { collection ->
                         Box {
                             Text(collection.name,
@@ -424,7 +429,7 @@ internal fun NotesHome(
                                 style = AppTypography.collectionLabelStyle(selected = activeCollectionId == collection.id),
                                 maxLines = 1,
                                 modifier = Modifier.pointerInput(collection.id, activeCollectionId) {
-                                    detectTapGestures(onTap = { onSelectCollection(collection.id); selectedNoteIds = emptySet() },
+                                    detectTapGestures(onTap = { onSelectCollection(collection.id); exitCardManagementMode() },
                                         onLongPress = { collectionMenuId = collection.id })
                                 })
                             DropdownMenu(expanded = collectionMenuId == collection.id, onDismissRequest = { collectionMenuId = null }) {
@@ -516,7 +521,7 @@ internal fun NotesHome(
             } else {
                 Box(
                     Modifier.fillMaxSize()
-                        .pointerInput(selectionMode) {
+                         .pointerInput(selectionMode) {
                             if (selectionMode) {
                                 awaitEachGesture {
                                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -542,7 +547,7 @@ internal fun NotesHome(
                                                 if (absY > touchSlop && absY > absX) {
                                                     finished = true
                                                 } else if (absX >= clearDistance && absX > absY * 1.25f) {
-                                                    selectedNoteIds = emptySet()
+                                                    exitCardManagementMode()
                                                     change.consume()
                                                     finished = true
                                                 }
@@ -552,7 +557,8 @@ internal fun NotesHome(
                                 }
                             }
                         }
-                        .pointerInput(Unit) {
+                        .pointerInput(selectionMode) {
+                            if (!selectionMode) return@pointerInput
                             awaitEachGesture {
                                 val down = awaitFirstDown(
                                     requireUnconsumed = false,
@@ -562,28 +568,19 @@ internal fun NotesHome(
                                     !latestSearchBlankForPointer.value
                                 ) return@awaitEachGesture
 
-                                // Hit-test the handle in viewport coordinates. This listener
-                                // remains attached while the keyed row changes its list position.
-                                val handleRight = size.width - CardDimensions.handleHitTargetRightInset.toPx()
-                                val handleLeft = handleRight - CardDimensions.handleTouchTargetSize.toPx()
-                                if (down.position.x < handleLeft ||
-                                    down.position.x > handleRight
-                                ) return@awaitEachGesture
+                                // In management mode the whole selected card is the drag target.
+                                // Ordinary taps and long presses remain handled by the card itself.
 
                                 val item = listState.layoutInfo.visibleItemsInfo.firstOrNull {
                                     down.position.y >= it.offset &&
                                         down.position.y < it.offset + it.size
                                 } ?: return@awaitEachGesture
-                                val handleTop = item.offset + CardDimensions.handleHitTargetTopOffset.toPx()
-                                val handleBottom = handleTop + CardDimensions.handleTouchTargetSize.toPx()
-                                if (down.position.y < handleTop || down.position.y > handleBottom) {
-                                    return@awaitEachGesture
-                                }
                                 val key = item.key as? String ?: return@awaitEachGesture
                                 val row = latestRowsForPointer.value.firstOrNull { it.key == key }
                                     ?: return@awaitEachGesture
                                 val anchorNote = row.notes.firstOrNull()
                                     ?: return@awaitEachGesture
+                                if (anchorNote.id !in latestSelectionForPointer.value) return@awaitEachGesture
 
                                 // Observe movement in the Initial pass so the LazyColumn's
                                 // scroll detector cannot steal a drag that began on the handle.
@@ -774,7 +771,12 @@ internal fun NotesHome(
                                                 if (selectionMode) selectedNoteIds = if (isSelected) selectedNoteIds - note.id else selectedNoteIds + note.id
                                                 else onOpen(note.id)
                                             },
-                                            onLongPress = { selectedNoteIds = selectedNoteIds + note.id },
+                                            onLongPress = {
+                                                if (!cardManagementMode) {
+                                                    selectedNoteIds = emptySet()
+                                                    cardManagementMode = true
+                                                }
+                                            },
                                             colorSwipeEnabled = !selectionMode && !isDragging,
                                             onChangeColor = { next -> onChangeNoteColor(note.id, next) },
                                             interactiveCards = interactiveCards,
@@ -818,7 +820,7 @@ internal fun NotesHome(
     if (showDeleteConfirmation) {
         AlertDialog(onDismissRequest = { showDeleteConfirmation = false }, title = { Text("Удалить выбранное?") },
             text = { Text("Будет удалено элементов: ${selectedNoteIds.size}.") },
-            confirmButton = { TextButton(onClick = { onDeleteSelected(selectedNoteIds); selectedNoteIds = emptySet(); showDeleteConfirmation = false }) { Text("Удалить") } },
+            confirmButton = { TextButton(onClick = { onDeleteSelected(selectedNoteIds); exitCardManagementMode(); showDeleteConfirmation = false }) { Text("Удалить") } },
             dismissButton = { TextButton(onClick = { showDeleteConfirmation = false }) { Text("Отмена") } })
     }
     if (showNewCollectionDialog) {
