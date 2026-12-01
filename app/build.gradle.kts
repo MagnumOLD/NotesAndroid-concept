@@ -4,9 +4,23 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val gitCommit = providers.environmentVariable("APP_GIT_COMMIT")
+    .orElse(providers.environmentVariable("GITHUB_SHA"))
+    .orElse(
+        providers.exec {
+            commandLine("git", "rev-parse", "--short=7", "HEAD")
+        }.standardOutput.asText.map { it.trim() }
+    )
+    .get()
+    .take(7)
+
 android {
     namespace = "com.magnumold.notes"
     compileSdk = 35
+
+    buildFeatures {
+        buildConfig = true
+    }
 
     defaultConfig {
         applicationId = "com.magnumold.notes.concept"
@@ -15,6 +29,16 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         versionCode = 1
         versionName = "1.0.0-concept"
+        buildConfigField("String", "GIT_COMMIT", "\"$gitCommit\"")
+    }
+
+    testOptions {
+        unitTests.all {
+            // The explicit Test receiver is required by the Kotlin DSL action overload.
+            // Use Maven Central's canonical endpoint for Robolectric runtime artifacts.
+            it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
+            it.systemProperty("robolectric.dependency.repo.id", "mavenCentral")
+        }
     }
 
     buildTypes {
