@@ -453,12 +453,10 @@ internal fun NotesApp(
                             }
                         },
                         onTransferSelected = { ids, targetId ->
-                            if (targetId != activeCollectionId) {
-                                if (moduleAllCollectionsMode) {
-                                    recordsViewModel.transferModuleRecords(navigation.activeModule, targetId, ids)
-                                } else {
-                                    recordsViewModel.transferRecords(activeCollectionId, targetId, ids)
-                                }
+                            if (moduleAllCollectionsMode) {
+                                recordsViewModel.transferModuleRecords(navigation.activeModule, targetId, ids)
+                            } else if (targetId != activeCollectionId) {
+                                recordsViewModel.transferRecords(activeCollectionId, targetId, ids)
                             }
                         },
                         onSearch = { navigation.updateSearch(it) },
@@ -591,7 +589,7 @@ internal fun NotesApp(
                                 status = RecordStatus.WAITING,
                                 updated = now
                             )
-                            if (homeTimelineMode || moduleAllCollectionsMode) recordsViewModel.updateHomeRecord(reset)
+                            if (homeTimelineMode) recordsViewModel.updateHomeRecord(reset)
                             else recordsViewModel.updateActiveRecord(activeCollectionId, reset)
                             recordTimerScheduler.sync(reset)
                         },
