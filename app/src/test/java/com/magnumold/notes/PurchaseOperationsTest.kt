@@ -38,18 +38,20 @@ class PurchaseOperationsTest {
     fun selectedPurchaseCollectionShowsOnlyItsOwnPurchases() {
         fun purchase(id: Long) = Note(id, "", emptyList(), 1L, type = RecordType.PURCHASE)
         val snapshot = PersistenceSnapshot(
-            notes = listOf(purchase(1L)),
+            notes = listOf(purchase(1L).copy(purchaseUnitPrice = 10.0)),
             collections = listOf(
-                NoteCollection(10L, "Продукты", listOf(purchase(2L)), ownerModule = AppModule.PURCHASES),
-                NoteCollection(20L, "Техника", listOf(purchase(3L)), ownerModule = AppModule.PURCHASES)
+                NoteCollection(10L, "Продукты", listOf(purchase(2L).copy(purchaseUnitPrice = 20.0)), ownerModule = AppModule.PURCHASES),
+                NoteCollection(20L, "Техника", listOf(purchase(3L).copy(purchaseUnitPrice = 30.0)), ownerModule = AppModule.PURCHASES)
             ),
             archived = emptyList(),
             trash = emptyList()
         )
 
+        val selected = PurchaseOperations.recordsForList(snapshot, 20L)
+        assertEquals(listOf(3L), selected.map { it.id })
         assertEquals(
-            listOf(3L),
-            PurchaseOperations.recordsForList(snapshot, 20L).map { it.id }
+            "В списке: 1 · Куплено: 0 · Остаток: 30",
+            ModuleSummaryOperations.summary("Покупки", selected, 300L)
         )
     }
 
