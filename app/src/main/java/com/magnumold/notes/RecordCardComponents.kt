@@ -548,11 +548,14 @@ internal fun NoteRow(
                 showDragHandle = showDragHandle
             )
         } else {
+        val hasSideRail = showDragHandle || pinned ||
+            (interactiveCards && note.type in setOf(
+                RecordType.TASK, RecordType.PURCHASE, RecordType.TIMER, RecordType.WORKOUT
+            ))
         Row(
             Modifier.fillMaxWidth()
                 .heightIn(min = CardDimensions.contentHeight)
                 .height(IntrinsicSize.Min)
-                
         ) {
             Column(
                 modifier = Modifier.weight(1f).fillMaxHeight()
@@ -565,6 +568,7 @@ internal fun NoteRow(
                     .padding(
                         start = AppSpacing.screenHorizontal,
                         top = AppSpacing.md,
+                        end = if (hasSideRail) 0.dp else AppSpacing.screenHorizontal,
                         bottom = AppSpacing.md
                     )
             ) {
@@ -584,10 +588,6 @@ internal fun NoteRow(
                 }
             }
 
-            val hasSideRail = showDragHandle || pinned ||
-                (interactiveCards && note.type in setOf(
-                    RecordType.TASK, RecordType.PURCHASE, RecordType.TIMER, RecordType.WORKOUT
-                ))
             if (hasSideRail) {
                 Column(
                     modifier = Modifier.fillMaxHeight()
