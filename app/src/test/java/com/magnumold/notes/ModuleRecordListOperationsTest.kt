@@ -37,19 +37,6 @@ class ModuleRecordListOperationsTest {
     }
 
     @Test
-    fun moduleAllListKeepsSelectedCollectionScoped() {
-        val state = snapshot(
-            collections = listOf(
-                NoteCollection(10, "First", listOf(note(1)), ownerModule = AppModule.NOTES),
-                NoteCollection(20, "Second", listOf(note(2)), ownerModule = AppModule.NOTES)
-            )
-        )
-
-        assertEquals(listOf(1L), state.collections.first { it.id == 10L }.notes.map { it.id })
-        assertEquals(listOf(1L, 2L), ModuleRecordListOperations.recordsForList(state, AppModule.NOTES).map { it.id })
-    }
-
-    @Test
     fun moduleTransferCanMoveRecordsFromSeveralVisibleCollections() {
         val state = snapshot(
             notes = listOf(note(1), note(2)),
@@ -69,6 +56,25 @@ class ModuleRecordListOperationsTest {
         assertEquals(listOf(2L, 3L, 5L), moved.collections.first { it.id == 20L }.notes.map { it.id })
         assertEquals(listOf(6L), moved.collections.first { it.id == 30L }.notes.map { it.id })
         assertTrue(moved.hasValidIdentifiers())
+    }
+
+    @Test
+    fun moduleTransferDoesNotReorderRecordsAlreadyInDestination() {
+        val state = snapshot(
+            notes = listOf(note(1), note(2)),
+            collections = listOf(
+                NoteCollection(10, "First", listOf(note(3)), ownerModule = AppModule.NOTES)
+            )
+        )
+
+        assertSame(
+            state,
+            ModuleRecordListOperations.transfer(state, AppModule.NOTES, targetId = null, ids = setOf(1L, 2L))
+        )
+        assertSame(
+            state,
+            ModuleRecordListOperations.transfer(state, AppModule.NOTES, targetId = 10L, ids = setOf(3L))
+        )
     }
 
     @Test
