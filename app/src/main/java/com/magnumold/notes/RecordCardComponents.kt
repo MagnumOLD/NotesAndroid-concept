@@ -316,6 +316,7 @@ internal fun recordCardPrimaryText(note: Note): String {
 internal data class PurchaseCardPreview(
     val price: String?,
     val quantity: String?,
+    val unitPrice: String?,
     val status: String?
 )
 
@@ -328,13 +329,16 @@ internal fun purchaseCardPreview(
     fun amount(value: Double) = PurchaseOperations.formatAmount(value)
     val price = if (on(CardPreviewField.PURCHASE_PRICE) &&
         (note.purchaseUnitPrice > 0 || note.purchaseQuantity != 1.0)
-    ) "${amount(note.purchaseUnitPrice)} ₽" else null
-    val quantity = if (on(CardPreviewField.PURCHASE_QUANTITY)) "${amount(note.purchaseQuantity)} шт." else null
-    val status = if (on(CardPreviewField.PURCHASE_STATUS)) {
-        if (note.status == RecordStatus.COMPLETED) "Куплено" else "В списке"
+    ) "${amount(PurchaseOperations.totalCost(note.purchaseQuantity, note.purchaseUnitPrice))} ₽" else null
+    val quantity = if (on(CardPreviewField.PURCHASE_QUANTITY)) "${amount(note.purchaseQuantity)} ед." else null
+    val unitPrice = if (price != null && quantity != null && note.purchaseQuantity > 1.0) {
+        "${amount(note.purchaseUnitPrice)} ₽/ед."
     } else null
-    return if (price == null && quantity == null && status == null) null
-    else PurchaseCardPreview(price, quantity, status)
+    val status = if (on(CardPreviewField.PURCHASE_STATUS)) {
+        if (note.status == RecordStatus.COMPLETED) "Куплено" else "Ожидает"
+    } else null
+    return if (price == null && quantity == null && unitPrice == null && status == null) null
+    else PurchaseCardPreview(price, quantity, unitPrice, status)
 }
 
 internal fun recordCardSecondaryText(note: Note, nowMillis: Long = System.currentTimeMillis(), enabledFields: Set<String> = CardPreviewField.defaults): String? {
@@ -359,7 +363,7 @@ internal fun recordCardSecondaryText(note: Note, nowMillis: Long = System.curren
         }
         RecordType.PURCHASE -> purchaseCardPreview(note, enabledFields)?.let { preview ->
             listOfNotNull(
-                listOfNotNull(preview.price, preview.quantity).joinToString(" · ").takeIf { it.isNotBlank() },
+                listOfNotNull(preview.price, preview.quantity, preview.unitPrice).joinToString(" · ").takeIf { it.isNotBlank() },
                 preview.status
             )
         }.orEmpty()
@@ -618,24 +622,18 @@ internal fun NoteRow(
                                         preview.price?.let { price ->
                                             Text(
                                                 price,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = rowTextColor.copy(alpha = if (purchasedPurchase) 0.52f else 0.88f),
+                                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                                                color = rowTextColor.copy(alpha = if (purchasedPurchase) 0.58f else 1f),
                                                 maxLines = 1,
                                                 softWrap = false
                                             )
                                         }
-                                        if (preview.price != null && preview.quantity != null) {
+                                        val details = listOfNotNull(preview.quantity, preview.unitPrice).joinToString(" · ")
+                                        if (details.isNotBlank()) {
                                             Text(
-                                                " · ",
+                                                (if (preview.price != null) " · " else "") + details,
                                                 style = MaterialTheme.typography.bodySmall,
-                                                color = rowTextColor.copy(alpha = if (purchasedPurchase) 0.42f else 0.70f)
-                                            )
-                                        }
-                                        preview.quantity?.let { quantity ->
-                                            Text(
-                                                quantity,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = rowTextColor.copy(alpha = if (purchasedPurchase) 0.52f else 0.76f),
+                                                color = rowTextColor.copy(alpha = if (purchasedPurchase) 0.48f else 0.72f),
                                                 maxLines = 1,
                                                 softWrap = false,
                                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis

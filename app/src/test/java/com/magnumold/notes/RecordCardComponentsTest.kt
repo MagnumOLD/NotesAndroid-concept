@@ -23,7 +23,7 @@ class RecordCardComponentsTest {
     }
 
     @Test
-    fun purchaseCardPreviewPreservesLargeUnitPrice() {
+    fun purchaseCardPreviewPreservesLargeTotalPrice() {
         val previousLocale = java.util.Locale.getDefault()
         try {
             java.util.Locale.setDefault(java.util.Locale.US)
@@ -33,21 +33,22 @@ class RecordCardComponentsTest {
                 blocks = emptyList(),
                 updated = 1L,
                 type = RecordType.PURCHASE,
-                purchaseQuantity = 1.0e12,
+                purchaseQuantity = 1.0,
                 purchaseUnitPrice = 1.0e12
             )
 
             val preview = purchaseCardPreview(purchase)
 
             assertEquals("1000000000000 ₽", preview?.price)
-            assertEquals("1000000000000 шт.", preview?.quantity)
+            assertEquals("1 ед.", preview?.quantity)
+            assertEquals(null, preview?.unitPrice)
         } finally {
             java.util.Locale.setDefault(previousLocale)
         }
     }
 
     @Test
-    fun purchaseCardPreviewShowsSingleItemAndPurchasedStatus() {
+    fun purchaseCardPreviewShowsTotalAndSingleUnitWithPurchasedStatus() {
         val previousLocale = java.util.Locale.getDefault()
         try {
             java.util.Locale.setDefault(java.util.Locale.US)
@@ -63,9 +64,10 @@ class RecordCardComponentsTest {
             )
             val preview = purchaseCardPreview(purchase)
             assertEquals("150 ₽", preview?.price)
-            assertEquals("1 шт.", preview?.quantity)
+            assertEquals("1 ед.", preview?.quantity)
+            assertEquals(null, preview?.unitPrice)
             assertEquals("Куплено", preview?.status)
-            assertEquals("150 ₽ · 1 шт. · Куплено", recordCardSecondaryText(purchase))
+            assertEquals("150 ₽ · 1 ед. · Куплено", recordCardSecondaryText(purchase))
         } finally {
             java.util.Locale.setDefault(previousLocale)
         }
@@ -97,7 +99,7 @@ class RecordCardComponentsTest {
     }
 
     @Test
-    fun purchaseCardPreviewShowsUnitPriceAndQuantity() {
+    fun purchaseCardPreviewShowsTotalQuantityAndUnitPriceForMultipleUnits() {
         val previousLocale = java.util.Locale.getDefault()
         try {
             java.util.Locale.setDefault(java.util.Locale.US)
@@ -111,10 +113,11 @@ class RecordCardComponentsTest {
                 purchaseUnitPrice = 0.1
             )
             val preview = purchaseCardPreview(purchase)
-            assertEquals("0.1 ₽", preview?.price)
-            assertEquals("3 шт.", preview?.quantity)
-            assertEquals("В списке", preview?.status)
-            assertEquals("0.1 ₽ · 3 шт. · В списке", recordCardSecondaryText(purchase))
+            assertEquals("0.3 ₽", preview?.price)
+            assertEquals("3 ед.", preview?.quantity)
+            assertEquals("0.1 ₽/ед.", preview?.unitPrice)
+            assertEquals("Ожидает", preview?.status)
+            assertEquals("0.3 ₽ · 3 ед. · 0.1 ₽/ед. · Ожидает", recordCardSecondaryText(purchase))
         } finally {
             java.util.Locale.setDefault(previousLocale)
         }
