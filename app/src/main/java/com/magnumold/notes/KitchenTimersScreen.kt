@@ -266,7 +266,7 @@ private fun KitchenTimerCard(
         onQuickAction = if (timer.status == KitchenTimerStatus.RUNNING) onPause else onStart,
         onResetAction = onReset,
         onDeleteRequest = onDelete,
-        showTimerDragHandle = false
+        showDragHandle = false
     )
 }
 
