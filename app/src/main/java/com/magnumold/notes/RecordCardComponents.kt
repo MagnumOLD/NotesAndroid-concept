@@ -605,11 +605,11 @@ internal fun NoteRow(
                     val preview = purchaseCardPreview(note, previewFields)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.Top
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             firstLine,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).alignByBaseline(),
                             style = AppTypography.cardPreviewStyle(),
                             color = if (purchasedPurchase) rowTextColor.copy(alpha = 0.58f) else rowTextColor,
                             maxLines = 2,
@@ -619,7 +619,7 @@ internal fun NoteRow(
                         preview?.price?.let { price ->
                             Text(
                                 price,
-                                modifier = Modifier.padding(start = AppSpacing.sm),
+                                modifier = Modifier.padding(start = AppSpacing.sm).alignByBaseline(),
                                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                                 color = rowTextColor.copy(alpha = if (purchasedPurchase) 0.58f else 1f),
                                 maxLines = 1,
