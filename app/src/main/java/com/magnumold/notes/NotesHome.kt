@@ -792,17 +792,6 @@ internal fun NotesHome(
                                         )
                                     }
 
-                                    // This handle layer belongs to the stable keyed row, not to
-                                    // NoteRow. It therefore survives the NoteRow -> group placeholder
-                                    // replacement that happens as soon as dragging starts.
-                                    if (search.isBlank()) {
-                                        Box(
-                                            Modifier.align(Alignment.TopEnd)
-                                                .padding(top = CardDimensions.handleHitTargetTopOffset, end = CardDimensions.handleHitTargetRightInset)
-                                                .size(CardDimensions.handleTouchTargetSize)
-                                                .zIndex(2f)
-                                        )
-                                    }
                                 }
                             }
                         }
