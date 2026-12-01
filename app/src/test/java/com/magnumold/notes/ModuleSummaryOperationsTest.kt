@@ -4,6 +4,23 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ModuleSummaryOperationsTest {
+    private fun purchaseProduct(
+        id: Long,
+        title: String,
+        status: RecordStatus = RecordStatus.WAITING,
+        quantity: Double = 1.0,
+        unitPrice: Double = 0.0,
+        children: List<Note> = emptyList()
+    ) = Note(
+        id, "", emptyList(), 1L,
+        type = RecordType.PURCHASE,
+        titleText = title,
+        status = status,
+        purchaseQuantity = quantity,
+        purchaseUnitPrice = unitPrice,
+        children = children
+    )
+
     @Test
     fun nutritionSummaryTotalsOnlyTodayEntries() {
         val today = 200L
@@ -21,17 +38,46 @@ class ModuleSummaryOperationsTest {
     }
 
     @Test
-    fun purchaseSummarySeparatesBoughtAndRemaining() {
+    fun purchaseSummaryCountsProductsAcrossListsAndNestedGroupsRegardlessOfDate() {
         val today = 300L
-        val records = listOf(
-            Note(1, "", listOf(NoteBlock()), 1L, type = RecordType.PURCHASE,
-                titleText = "Хлеб", status = RecordStatus.WAITING, scheduledAt = today * 86_400_000L,
-                purchaseQuantity = 2.0, purchaseUnitPrice = 1.5),
-            Note(2, "", listOf(NoteBlock()), 1L, type = RecordType.PURCHASE,
-                titleText = "Молоко", status = RecordStatus.COMPLETED, scheduledAt = today * 86_400_000L)
+        val firstList = Note(
+            1, "", emptyList(), 1L,
+            type = RecordType.PURCHASE,
+            scheduledAt = (today - 10L) * 86_400_000L,
+            children = listOf(
+                purchaseProduct(11, "Хлеб", quantity = 2.0, unitPrice = 1.5),
+                purchaseProduct(12, "Молоко", status = RecordStatus.COMPLETED, unitPrice = 99.0)
+            )
+        )
+        val secondList = Note(
+            2, "", emptyList(), 1L,
+            type = RecordType.PURCHASE,
+            scheduledAt = (today + 10L) * 86_400_000L,
+            children = listOf(
+                purchaseProduct(21, "Овощи", children = listOf(
+                    purchaseProduct(22, "Картофель", quantity = 1.0, unitPrice = 2.0)
+                ))
+            )
         )
 
-        assertEquals("В списке: 1 · Куплено: 1 · Остаток: 3", ModuleSummaryOperations.summary("Покупки", records, today))
+        assertEquals(
+            "В списке: 2 · Куплено: 1 · Остаток: 5",
+            ModuleSummaryOperations.summary("Покупки", listOf(firstList, secondList), today)
+        )
+    }
+
+    @Test
+    fun purchaseSummaryKeepsEmptyMessageWhenThereAreNoLists() {
+        assertEquals("На сегодня покупок нет", ModuleSummaryOperations.summary("Покупки", emptyList(), 300L))
+    }
+
+    @Test
+    fun purchaseSummaryShowsZeroCountsWhenListsHaveNoProducts() {
+        val emptyList = Note(1, "", emptyList(), 1L, type = RecordType.PURCHASE)
+        assertEquals(
+            "В списке: 0 · Куплено: 0 · Остаток: 0",
+            ModuleSummaryOperations.summary("Покупки", listOf(emptyList), 300L)
+        )
     }
 
     @Test
@@ -112,8 +158,9 @@ class ModuleSummaryOperationsTest {
             type = RecordType.PURCHASE,
             status = RecordStatus.WAITING,
             scheduledAt = today * 86_400_000L,
-            purchaseQuantity = 1_000_000_000_000.0,
-            purchaseUnitPrice = 10_000_000.0
+            children = listOf(purchaseProduct(
+                11, "Крупная покупка", quantity = 1_000_000_000_000.0, unitPrice = 10_000_000.0
+            ))
         )
 
         assertEquals(
@@ -165,8 +212,9 @@ class ModuleSummaryOperationsTest {
             type = RecordType.PURCHASE,
             status = RecordStatus.WAITING,
             scheduledAt = day * 86_400_000L,
-            purchaseQuantity = Double.NaN,
-            purchaseUnitPrice = -50.0
+            children = listOf(purchaseProduct(
+                11, "Некорректная сумма", quantity = Double.NaN, unitPrice = -50.0
+            ))
         )
         assertEquals(
             "В списке: 1 · Куплено: 0 · Остаток: 0",
@@ -180,10 +228,10 @@ class ModuleSummaryOperationsTest {
         val records = listOf(
             Note(1, "", emptyList(), 1L, type = RecordType.PURCHASE,
                 status = RecordStatus.WAITING, scheduledAt = day * 86_400_000L,
-                purchaseQuantity = 3.0, purchaseUnitPrice = 0.1),
+                children = listOf(purchaseProduct(11, "Первый", quantity = 3.0, unitPrice = 0.1))),
             Note(2, "", emptyList(), 1L, type = RecordType.PURCHASE,
                 status = RecordStatus.WAITING, scheduledAt = day * 86_400_000L,
-                purchaseQuantity = 3.0, purchaseUnitPrice = 0.2)
+                children = listOf(purchaseProduct(21, "Второй", quantity = 3.0, unitPrice = 0.2)))
         )
         assertEquals(
             "В списке: 2 · Куплено: 0 · Остаток: 0.9",
