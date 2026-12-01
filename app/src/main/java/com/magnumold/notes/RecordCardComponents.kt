@@ -329,7 +329,7 @@ internal fun purchaseCardPreview(
     fun amount(value: Double) = PurchaseOperations.formatAmount(value)
     val price = if (on(CardPreviewField.PURCHASE_PRICE) &&
         (note.purchaseUnitPrice > 0 || note.purchaseQuantity != 1.0)
-    ) "${amount(PurchaseOperations.totalCost(note.purchaseQuantity, note.purchaseUnitPrice))} ₽" else null
+    ) "${PurchaseOperations.formatAmount(PurchaseOperations.totalCost(note.purchaseQuantity, note.purchaseUnitPrice))} ₽" else null
     val quantity = if (on(CardPreviewField.PURCHASE_QUANTITY)) "${amount(note.purchaseQuantity)} ед." else null
     val unitPrice = if (price != null && quantity != null && note.purchaseQuantity > 1.0) {
         "${amount(note.purchaseUnitPrice)} ₽/ед."
