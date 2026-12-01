@@ -7,8 +7,9 @@ class VerticalHomeActionPanelTest {
 
     @Test
     fun mainHomeUsesConfiguredAddRecordType() {
-        val configuredType = AppModule.entries.first { it.recordType != null }.recordType!!
-        val activeModule = AppModule.entries.first { it.recordType != null }
+        val modules = AppModule.entries.filter { it.recordType != null }
+        val activeModule = modules.last()
+        val configuredType = modules.first { it.recordType != activeModule.recordType }.recordType!!
 
         assertEquals(
             configuredType,
