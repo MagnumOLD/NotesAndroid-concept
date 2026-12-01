@@ -313,6 +313,39 @@ internal fun recordCardPrimaryText(note: Note): String {
 }
 
 
+internal data class PurchaseCardPreview(
+    val details: String?,
+    val total: String?,
+    val status: String?
+)
+
+internal fun purchaseCardPreview(
+    note: Note,
+    enabledFields: Set<String> = CardPreviewField.defaults
+): PurchaseCardPreview? {
+    if (note.type != RecordType.PURCHASE) return null
+    fun on(field: CardPreviewField) = field.key in enabledFields
+    val hasPrice = on(CardPreviewField.PURCHASE_PRICE) &&
+        (note.purchaseUnitPrice > 0 || note.purchaseQuantity != 1.0)
+    val amount = PurchaseOperations::formatAmount
+    val details = when {
+        hasPrice -> "${amount(note.purchaseQuantity)} ед. · ${amount(note.purchaseUnitPrice)} за ед."
+        on(CardPreviewField.PURCHASE_QUANTITY) -> "Кол-во: ${amount(note.purchaseQuantity)}"
+        else -> null
+    }
+    val total = if (hasPrice) {
+        PurchaseOperations.formatAmount(
+            PurchaseOperations.totalCost(note.purchaseQuantity, note.purchaseUnitPrice)
+        )
+    } else null
+    val status = if (on(CardPreviewField.PURCHASE_STATUS)) {
+        if (note.status == RecordStatus.COMPLETED) "Куплено" else "В списке"
+    } else null
+    val leftText = listOfNotNull(details, status).joinToString(" · ").ifBlank { null }
+    return if (leftText == null && total == null) null
+    else PurchaseCardPreview(leftText, total, status)
+}
+
 internal fun recordCardSecondaryText(note: Note, nowMillis: Long = System.currentTimeMillis(), enabledFields: Set<String> = CardPreviewField.defaults): String? {
     fun amount(value: Double) = PurchaseOperations.formatAmount(value)
     fun on(field: CardPreviewField) = field.key in enabledFields
@@ -333,12 +366,9 @@ internal fun recordCardSecondaryText(note: Note, nowMillis: Long = System.curren
             if (on(CardPreviewField.NUTRITION_CARBS)) add("У ${amount(note.nutritionCarbs)}")
             if (on(CardPreviewField.NUTRITION_GRAMS) && note.nutritionGrams > 0) add("${amount(note.nutritionGrams)} г")
         }
-        RecordType.PURCHASE -> buildList {
-            if (on(CardPreviewField.PURCHASE_PRICE) && (note.purchaseUnitPrice > 0 || note.purchaseQuantity != 1.0)) {
-                add("${amount(note.purchaseQuantity)} × ${amount(note.purchaseUnitPrice)} = ${PurchaseOperations.formatAmount(PurchaseOperations.totalCost(note.purchaseQuantity, note.purchaseUnitPrice))}")
-            } else if (on(CardPreviewField.PURCHASE_QUANTITY)) add("Кол-во: ${amount(note.purchaseQuantity)}")
-            if (on(CardPreviewField.PURCHASE_STATUS)) add(if (note.status == RecordStatus.COMPLETED) "Куплено" else "В списке")
-        }
+        RecordType.PURCHASE -> purchaseCardPreview(note, enabledFields)?.let { preview ->
+            listOfNotNull(preview.details, preview.status)
+        }.orEmpty()
         RecordType.WORKOUT -> buildList {
             if (on(CardPreviewField.WORKOUT_SETS)) add("${note.workoutSets} × ${note.workoutReps} повторений")
             if (on(CardPreviewField.WORKOUT_WEIGHT) && note.workoutWeightKg > 0) add("${amount(note.workoutWeightKg)} кг")
@@ -578,13 +608,44 @@ internal fun NoteRow(
                     pinned = false,
                     showDragHandle = false
                 )
-                if (showSecondaryPreview) recordCardSecondaryText(note, enabledFields = previewFields)?.let { preview ->
-                    Text(
-                        preview,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = rowTextColor.copy(alpha = 0.76f),
-                        modifier = Modifier.padding(top = AppSpacing.xs)
-                    )
+                if (showSecondaryPreview) {
+                    if (note.type == RecordType.PURCHASE) {
+                        purchaseCardPreview(note, previewFields)?.let { preview ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(top = AppSpacing.xs),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                preview.details?.let { details ->
+                                    Text(
+                                        details,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = rowTextColor.copy(alpha = 0.76f),
+                                        modifier = Modifier.weight(1f),
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                    )
+                                } ?: Spacer(Modifier.weight(1f))
+                                preview.total?.let { total ->
+                                    Text(
+                                        total,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontWeight = FontWeight.Medium,
+                                        color = rowTextColor
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        recordCardSecondaryText(note, enabledFields = previewFields)?.let { preview ->
+                            Text(
+                                preview,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = rowTextColor.copy(alpha = 0.76f),
+                                modifier = Modifier.padding(top = AppSpacing.xs)
+                            )
+                        }
+                    }
                 }
             }
 
