@@ -528,7 +528,7 @@ class ModuleRecordBackupTest {
         val workout = base.copy(type = RecordType.WORKOUT, workoutSets = 3, workoutReps = 8, workoutWeightKg = 20.0)
 
         assertEquals("250 ккал · Б 20 · Ж 0 · У 0", recordCardSecondaryText(nutrition))
-        assertEquals("2 × 1.5 = 3 · В списке", recordCardSecondaryText(purchase))
+        assertEquals("2 ед. · 1.5 за ед. · В списке", recordCardSecondaryText(purchase))
         assertEquals("3 × 8 повторений · 20 кг", recordCardSecondaryText(workout))
     }
 
