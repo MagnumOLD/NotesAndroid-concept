@@ -37,9 +37,10 @@ class RecordCardComponentsTest {
                 purchaseUnitPrice = 1.0e12
             )
 
-            val preview = recordCardSecondaryText(purchase).orEmpty()
+            val preview = purchaseCardPreview(purchase)
 
-            org.junit.Assert.assertTrue(preview.contains("= 1000000000000000000000000"))
+            assertEquals("1000000000000000000000000 ₽", preview?.price)
+            assertEquals("1000000000000 ед.", preview?.quantity)
         } finally {
             java.util.Locale.setDefault(previousLocale)
         }
@@ -84,7 +85,11 @@ class RecordCardComponentsTest {
                 purchaseQuantity = 3.0,
                 purchaseUnitPrice = 0.1
             )
-            assertEquals("3 × 0.1 = 0.3 · В списке", recordCardSecondaryText(purchase))
+            val preview = purchaseCardPreview(purchase)
+            assertEquals("0.1 ₽", preview?.price)
+            assertEquals("3 ед.", preview?.quantity)
+            assertEquals("В списке", preview?.status)
+            assertEquals("0.1 ₽ · 3 ед. · В списке", recordCardSecondaryText(purchase))
         } finally {
             java.util.Locale.setDefault(previousLocale)
         }
