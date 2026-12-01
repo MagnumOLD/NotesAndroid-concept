@@ -63,7 +63,7 @@ internal fun MainCardHeader(
     onClick: (() -> Unit)? = null,
     onLongPress: (() -> Unit)? = null,
     compressed: Boolean = false,
-    showDragHandle: Boolean = true
+    showDragHandle: Boolean = false
 ) {
     val latestOnClick by rememberUpdatedState(onClick)
     val latestOnLongPress by rememberUpdatedState(onLongPress)
@@ -434,7 +434,7 @@ internal fun NoteRow(
     onQuickAction: () -> Unit = {},
     onResetAction: () -> Unit = {},
     onDeleteRequest: () -> Unit = {},
-    showTimerDragHandle: Boolean = true,
+    showTimerDragHandle: Boolean = false,
     showSecondaryPreview: Boolean = true,
     previewFields: Set<String> = CardPreviewField.defaults,
     onMeasuredHeight: (Int) -> Unit = {}
@@ -593,12 +593,6 @@ internal fun NoteRow(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Box(
-                    modifier = Modifier.size(CardDimensions.sideRailControlSize),
-                    contentAlignment = Alignment.Center
-                ) {
-                    DragHandleIcon(color = rowTextColor)
-                }
                 if (interactiveCards && note.type in setOf(RecordType.TASK, RecordType.PURCHASE, RecordType.TIMER, RecordType.WORKOUT)) {
                     val actionIcon = when (note.type) {
                         RecordType.TIMER -> if (note.timerEndsAtMillis != null) Icons.Outlined.PauseCircleOutline else Icons.Outlined.PlayCircleOutline
@@ -649,7 +643,7 @@ internal fun TimerRecordCardContent(
     onQuickAction: () -> Unit,
     onResetAction: () -> Unit,
     onDeleteRequest: () -> Unit,
-    showDragHandle: Boolean = true
+    showDragHandle: Boolean = false
 ) {
     var nowMillis by remember(note.id) { mutableLongStateOf(System.currentTimeMillis()) }
     var menuExpanded by remember(note.id) { mutableStateOf(false) }
