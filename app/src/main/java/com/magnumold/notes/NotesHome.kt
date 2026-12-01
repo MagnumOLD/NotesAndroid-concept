@@ -279,7 +279,12 @@ internal fun NotesHome(
                 val modulesDiameter = buttonDiameter
                 val addDiameter = buttonDiameter
                 val buttonGap = 8.dp
-                val selectedAddModule = AppModule.entries.firstOrNull { it.recordType == homeAddRecordType }
+                val selectedAddRecordType = homeAddRecordTypeForScreen(
+                    isMainHome = isMainHome,
+                    homeAddRecordType = homeAddRecordType,
+                    activeModule = activeModule
+                )
+                val selectedAddModule = AppModule.entries.firstOrNull { it.recordType == selectedAddRecordType }
                 val addAction: () -> Unit = {
                     if (isMainHome) {
                         if (selectedAddModule == null || selectedAddModule !in enabledModules) {
@@ -288,7 +293,7 @@ internal fun NotesHome(
                             onCreate(homeAddRecordType)
                         }
                     } else {
-                        activeModule.recordType?.let(onCreate) ?: onOpenModules()
+                        selectedAddRecordType?.let(onCreate) ?: onOpenModules()
                     }
                 }
                 val addLongAction: () -> Unit = {
