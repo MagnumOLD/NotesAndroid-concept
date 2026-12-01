@@ -196,6 +196,8 @@ internal fun NotesApp(
             val selectedId = navigation.selectedId
             val homeTimelineMode = navigation.activeModule == AppModule.ALL && activeCollectionId == null
             val sourceNotes = when {
+                navigation.activeModule == AppModule.PURCHASES ->
+                    PurchaseOperations.recordsForList(snapshot, activeCollectionId)
                 activeCollectionId != null -> collections.firstOrNull { it.id == activeCollectionId }?.notes.orEmpty()
                 homeTimelineMode -> HomeTimelineOperations.records(snapshot)
                 else -> notes.toList()
