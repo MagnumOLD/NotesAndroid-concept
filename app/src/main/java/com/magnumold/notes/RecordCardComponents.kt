@@ -329,7 +329,7 @@ internal fun purchaseCardPreview(
     val price = if (on(CardPreviewField.PURCHASE_PRICE) &&
         (note.purchaseUnitPrice > 0 || note.purchaseQuantity != 1.0)
     ) "${amount(note.purchaseUnitPrice)} ₽" else null
-    val quantity = if (on(CardPreviewField.PURCHASE_QUANTITY)) "${amount(note.purchaseQuantity)} ед." else null
+    val quantity = if (on(CardPreviewField.PURCHASE_QUANTITY)) "${amount(note.purchaseQuantity)} шт." else null
     val status = if (on(CardPreviewField.PURCHASE_STATUS)) {
         if (note.status == RecordStatus.COMPLETED) "Куплено" else "В списке"
     } else null
