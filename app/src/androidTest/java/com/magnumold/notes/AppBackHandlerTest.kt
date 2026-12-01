@@ -22,7 +22,11 @@ class AppBackHandlerTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private fun pressBack() {
-        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        // Exercise the same AndroidX dispatcher used by BackHandler.
+        // Sending KEYCODE_BACK from instrumentation bypasses predictive-back callbacks.
+        composeRule.runOnIdle {
+            composeRule.activity.onBackPressedDispatcher.onBackPressed()
+        }
         composeRule.waitForIdle()
     }
 
