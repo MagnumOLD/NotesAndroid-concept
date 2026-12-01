@@ -55,7 +55,14 @@ internal object ModuleRecordListOperations {
             }
         ) return snapshot
 
-        val moving = recordsForList(snapshot, module).filter { it.id in ids }
+        val alreadyInTarget = if (targetId == null) {
+            snapshot.notes.mapTo(mutableSetOf()) { it.id }
+        } else {
+            snapshot.collections.first { it.id == targetId }.notes.mapTo(mutableSetOf()) { it.id }
+        }
+        val moving = recordsForList(snapshot, module).filter {
+            it.id in ids && it.id !in alreadyInTarget
+        }
         if (moving.isEmpty()) return snapshot
         val movingIds = moving.mapTo(mutableSetOf()) { it.id }
         val withoutMoving = snapshot.copy(
