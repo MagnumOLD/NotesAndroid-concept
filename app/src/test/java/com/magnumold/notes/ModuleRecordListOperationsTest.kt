@@ -37,6 +37,36 @@ class ModuleRecordListOperationsTest {
     }
 
     @Test
+    fun moduleSummaryIncludesTodayRecordsFromVisibleCollections() {
+        val todayTimestamp = 1_800_000_000_000L
+        val day = timelineDayKey(todayTimestamp, isDateOnly = false)
+        val state = snapshot(
+            notes = listOf(note(1, RecordType.TASK).copy(created = todayTimestamp)),
+            collections = listOf(
+                NoteCollection(
+                    10,
+                    "Tasks",
+                    listOf(note(2, RecordType.TASK).copy(created = todayTimestamp, status = RecordStatus.COMPLETED)),
+                    ownerModule = AppModule.TASKS
+                ),
+                NoteCollection(
+                    20,
+                    "Hidden",
+                    listOf(note(3, RecordType.TASK).copy(created = todayTimestamp)),
+                    ownerModule = AppModule.WORKOUTS
+                )
+            )
+        )
+        val visibleTasks = ModuleRecordListOperations.recordsForList(state, AppModule.TASKS)
+            .filter { it.type == RecordType.TASK }
+
+        assertEquals(
+            "Задач: 2 · Выполнено: 1 · Просрочено: 0",
+            ModuleSummaryOperations.summary("Задачи", visibleTasks, day, nowMillis = todayTimestamp)
+        )
+    }
+
+    @Test
     fun moduleTransferCanMoveRecordsFromSeveralVisibleCollections() {
         val state = snapshot(
             notes = listOf(note(1), note(2)),
