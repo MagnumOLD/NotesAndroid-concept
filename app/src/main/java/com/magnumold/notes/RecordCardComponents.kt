@@ -434,7 +434,7 @@ internal fun NoteRow(
     onQuickAction: () -> Unit = {},
     onResetAction: () -> Unit = {},
     onDeleteRequest: () -> Unit = {},
-    showTimerDragHandle: Boolean = true,
+    showDragHandle: Boolean = false,
     showSecondaryPreview: Boolean = true,
     previewFields: Set<String> = CardPreviewField.defaults,
     onMeasuredHeight: (Int) -> Unit = {}
@@ -545,7 +545,7 @@ internal fun NoteRow(
                 onQuickAction = onQuickAction,
                 onResetAction = onResetAction,
                 onDeleteRequest = onDeleteRequest,
-                showDragHandle = showTimerDragHandle
+                showDragHandle = showDragHandle
             )
         } else {
         Row(
@@ -593,11 +593,13 @@ internal fun NoteRow(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Box(
-                    modifier = Modifier.size(CardDimensions.sideRailControlSize),
-                    contentAlignment = Alignment.Center
-                ) {
-                    DragHandleIcon(color = rowTextColor)
+                if (showDragHandle) {
+                    Box(
+                        modifier = Modifier.size(CardDimensions.sideRailControlSize),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        DragHandleIcon(color = rowTextColor)
+                    }
                 }
                 if (interactiveCards && note.type in setOf(RecordType.TASK, RecordType.PURCHASE, RecordType.TIMER, RecordType.WORKOUT)) {
                     val actionIcon = when (note.type) {
