@@ -218,7 +218,8 @@ internal fun DraggedNotesGroup(
         dark = dark,
         selectionColor = customSelectionColor
     )
-    RecordCardSurface(        background = selectedBackground,
+    RecordCardSurface(
+        background = selectedBackground,
         modifier = modifier.height(rowHeight)
     ) {
         Box(
@@ -441,7 +442,8 @@ internal fun TaskStatusButton(status: RecordStatus, onClick: () -> Unit) {
     Box(
         modifier = Modifier.layout { measurable, _ ->
             val targetSize = AppRowDimensions.controlTouchTarget.roundToPx()
-            val slotWidth = AppRowDimensions.statusGlyphSlot.roundToPx()            val placeable = measurable.measure(
+            val slotWidth = AppRowDimensions.statusGlyphSlot.roundToPx()
+            val placeable = measurable.measure(
                 androidx.compose.ui.unit.Constraints.fixed(targetSize, targetSize)
             )
             layout(slotWidth, targetSize) {
@@ -681,7 +683,8 @@ internal fun NoteRow(
                             top = CardDimensions.sideRailTopInset,
                             end = CardDimensions.sideRailEndInset
                         ),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),                    horizontalAlignment = Alignment.CenterHorizontally
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     if (showDragHandle) {
                         Box(
@@ -900,6 +903,7 @@ internal fun AppIcon(
     Icon(
         imageVector = imageVector,
         contentDescription = contentDescription,
-        modifier = modifier.size(iconSize),        tint = tint
+        modifier = modifier.size(iconSize),
+        tint = tint
     )
 }
