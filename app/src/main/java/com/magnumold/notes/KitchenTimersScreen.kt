@@ -93,7 +93,8 @@ internal fun KitchenTimersScreen(
     onSettingsChange: (KitchenTimerSettings) -> Unit,
     onRefresh: () -> Unit,
     initialEditingTimerId: Long? = null,
-    onEditorExit: () -> Unit = {}
+    onEditorExit: () -> Unit = {},
+    onOpenModules: () -> Unit = {}
 ) {
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var editingTimer by remember(initialEditingTimerId) {
@@ -183,18 +184,17 @@ internal fun KitchenTimersScreen(
             )
         },
         floatingActionButton = {
-            PrimaryAddButton(
-                color = addButtonColor,
-                onClick = {
+            VerticalHomeActionPanel(
+                addButtonColor = addButtonColor,
+                onOpenModules = onOpenModules,
+                onAddClick = {
                     val nextId = newRecordId()
                     val created = KitchenTimerOperations.create(nextId)
                     editingTimer = created
                     editingIsNew = true
                 },
-                onLongClick = {},
-                modifier = Modifier
-                    .size(PrimaryAddButtonDimensions.diameter)
-                    .offset(y = PrimaryAddButtonDimensions.verticalOffset)
+                onAddLongClick = {},
+                modifier = Modifier.offset(y = PrimaryAddButtonDimensions.verticalOffset)
             )
         }
     ) { padding ->
