@@ -38,48 +38,59 @@ class ModuleSummaryOperationsTest {
     }
 
     @Test
-    fun purchaseSummaryCountsProductsAcrossListsAndNestedGroupsRegardlessOfDate() {
+    fun purchaseSummaryCountsFlatPurchaseRecordsRegardlessOfDate() {
         val today = 300L
-        val firstList = Note(
-            1, "", emptyList(), 1L,
-            type = RecordType.PURCHASE,
-            scheduledAt = (today - 10L) * 86_400_000L,
-            children = listOf(
-                purchaseProduct(11, "Хлеб", quantity = 2.0, unitPrice = 1.5),
-                purchaseProduct(12, "Молоко", status = RecordStatus.COMPLETED, unitPrice = 99.0)
-            )
-        )
-        val secondList = Note(
-            2, "", emptyList(), 1L,
-            type = RecordType.PURCHASE,
-            scheduledAt = (today + 10L) * 86_400_000L,
-            children = listOf(
-                purchaseProduct(21, "Овощи", children = listOf(
-                    purchaseProduct(22, "Картофель", quantity = 1.0, unitPrice = 2.0)
-                ))
+        val purchases = listOf(
+            purchaseProduct(1, "Хлеб", quantity = 2.0, unitPrice = 1.5).copy(
+                scheduledAt = (today - 10L) * 86_400_000L
+            ),
+            purchaseProduct(2, "Молоко", status = RecordStatus.COMPLETED, unitPrice = 99.0).copy(
+                scheduledAt = (today + 10L) * 86_400_000L
+            ),
+            purchaseProduct(3, "Картофель", quantity = 1.0, unitPrice = 2.0).copy(
+                scheduledAt = (today - 30L) * 86_400_000L
             )
         )
 
         assertEquals(
             "В списке: 3 · Куплено: 1 · Остаток: 5",
-            ModuleSummaryOperations.summary("Покупки", listOf(firstList, secondList), today)
+            ModuleSummaryOperations.summary("Покупки", purchases, today)
         )
     }
-
     @Test
     fun purchaseSummaryKeepsEmptyMessageWhenThereAreNoLists() {
         assertEquals("На сегодня покупок нет", ModuleSummaryOperations.summary("Покупки", emptyList(), 300L))
     }
 
     @Test
-    fun purchaseSummaryShowsZeroCountsWhenListsHaveNoProducts() {
-        val emptyList = Note(1, "", emptyList(), 1L, type = RecordType.PURCHASE)
+    fun purchaseSummaryMatchesFlatRecordsRestoredFromBackup() {
+        val pendingPrices = listOf(
+            12_000.0, 20_000.0, 3_500.0, 2_500.0, 1_850.0, 3_000.0, 4_000.0,
+            5_000.0, 3_000.0, 2_500.0, 2_000.0, 1_500.0, 1_000.0, 1_000.0
+        )
+        val pending = pendingPrices.mapIndexed { index, price ->
+            purchaseProduct(index + 1L, "Покупка ${index + 1}", unitPrice = price)
+        }
+        val completed = listOf(
+            purchaseProduct(20L, "Обувница", status = RecordStatus.COMPLETED, unitPrice = 3_000.0),
+            purchaseProduct(21L, "Блендер", status = RecordStatus.COMPLETED, unitPrice = 17_500.0)
+        )
+
         assertEquals(
-            "В списке: 0 · Куплено: 0 · Остаток: 0",
-            ModuleSummaryOperations.summary("Покупки", listOf(emptyList), 300L)
+            "В списке: 16 · Куплено: 2 · Остаток: 62850",
+            ModuleSummaryOperations.summary("Покупки", pending + completed, 900L)
         )
     }
 
+
+    @Test
+    fun purchaseSummaryCountsPurchaseRecordEvenWhenItsAmountsAreZero() {
+        val purchase = purchaseProduct(1, "Пустая по стоимости", quantity = 0.0, unitPrice = 0.0)
+        assertEquals(
+            "В списке: 1 · Куплено: 0 · Остаток: 0",
+            ModuleSummaryOperations.summary("Покупки", listOf(purchase), 300L)
+        )
+    }
     @Test
     fun emptyModuleSummaryIsUseful() {
         assertEquals("Сегодня пока нет записей о питании", ModuleSummaryOperations.summary("КБЖУ", emptyList(), 1L))
@@ -152,23 +163,15 @@ class ModuleSummaryOperationsTest {
 
     @Test
     fun purchaseSummaryFormatsTotalsBeyondLongRangeWithoutSaturation() {
-        val today = 700L
-        val record = Note(
-            1, "", listOf(NoteBlock()), 1L,
-            type = RecordType.PURCHASE,
-            status = RecordStatus.WAITING,
-            scheduledAt = today * 86_400_000L,
-            children = listOf(purchaseProduct(
-                11, "Крупная покупка", quantity = 1_000_000_000_000.0, unitPrice = 10_000_000.0
-            ))
+        val record = purchaseProduct(
+            1, "Крупная покупка", quantity = 1_000_000_000_000.0, unitPrice = 10_000_000.0
         )
 
         assertEquals(
             "В списке: 1 · Куплено: 0 · Остаток: 10000000000000000000",
-            ModuleSummaryOperations.summary("Покупки", listOf(record), today)
+            ModuleSummaryOperations.summary("Покупки", listOf(record), 700L)
         )
     }
-
     @Test
     fun nutritionSummaryIgnoresNegativeAndNonFiniteImportedValues() {
         val day = 800L
@@ -206,36 +209,23 @@ class ModuleSummaryOperationsTest {
 
     @Test
     fun purchaseSummaryIgnoresNegativeAndNonFiniteImportedAmounts() {
-        val day = 801L
-        val entry = Note(
-            1, "", listOf(NoteBlock()), 1L,
-            type = RecordType.PURCHASE,
-            status = RecordStatus.WAITING,
-            scheduledAt = day * 86_400_000L,
-            children = listOf(purchaseProduct(
-                11, "Некорректная сумма", quantity = Double.NaN, unitPrice = -50.0
-            ))
+        val entry = purchaseProduct(
+            1, "Некорректная сумма", quantity = Double.NaN, unitPrice = -50.0
         )
         assertEquals(
             "В списке: 1 · Куплено: 0 · Остаток: 0",
-            ModuleSummaryOperations.summary("Покупки", listOf(entry), day)
+            ModuleSummaryOperations.summary("Покупки", listOf(entry), 801L)
         )
     }
-
     @Test
     fun purchaseSummaryAvoidsBinaryFloatingPointArtifactsAcrossEntries() {
-        val day = 802L
         val records = listOf(
-            Note(1, "", emptyList(), 1L, type = RecordType.PURCHASE,
-                status = RecordStatus.WAITING, scheduledAt = day * 86_400_000L,
-                children = listOf(purchaseProduct(11, "Первый", quantity = 3.0, unitPrice = 0.1))),
-            Note(2, "", emptyList(), 1L, type = RecordType.PURCHASE,
-                status = RecordStatus.WAITING, scheduledAt = day * 86_400_000L,
-                children = listOf(purchaseProduct(21, "Второй", quantity = 3.0, unitPrice = 0.2)))
+            purchaseProduct(1, "Первый", quantity = 3.0, unitPrice = 0.1),
+            purchaseProduct(2, "Второй", quantity = 3.0, unitPrice = 0.2)
         )
         assertEquals(
             "В списке: 2 · Куплено: 0 · Остаток: 0.9",
-            ModuleSummaryOperations.summary("Покупки", records, day)
+            ModuleSummaryOperations.summary("Покупки", records, 802L)
         )
     }
 }
