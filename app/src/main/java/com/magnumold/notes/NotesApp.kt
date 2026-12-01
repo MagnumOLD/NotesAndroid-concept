@@ -624,7 +624,7 @@ internal fun NotesApp(
                         },
                         onChange = { changed ->
                             val updated = changed.copy(updated = System.currentTimeMillis())
-                            if (homeTimelineMode) recordsViewModel.updateHomeRecord(updated)
+                            if (homeTimelineMode || moduleAllCollectionsMode) recordsViewModel.updateHomeRecord(updated)
                             else recordsViewModel.updateActiveRecord(activeCollectionId, updated)
                         }
                     )
@@ -654,7 +654,7 @@ internal fun NotesApp(
                         addButtonColor = activeThemeColors.addButton,
                         onBack = {
                             if (!selected.hasContent()) {
-                                if (homeTimelineMode) recordsViewModel.removeHomeRecord(selected.id)
+                                if (homeTimelineMode || moduleAllCollectionsMode) recordsViewModel.removeHomeRecord(selected.id)
                                 else recordsViewModel.removeActiveRecord(activeCollectionId, selected.id)
                             }
                             navigation.closeEditor()
@@ -662,7 +662,7 @@ internal fun NotesApp(
                         onSaved = { navigation.closeEditor() },
                         onChange = { changed ->
                             val updated = changed.copy(updated = System.currentTimeMillis())
-                            if (homeTimelineMode) recordsViewModel.updateHomeRecord(updated)
+                            if (homeTimelineMode || moduleAllCollectionsMode) recordsViewModel.updateHomeRecord(updated)
                             else recordsViewModel.updateActiveRecord(activeCollectionId, updated)
                         }
                     )
@@ -700,7 +700,7 @@ internal fun NotesApp(
                         },
                         onBack = {
                             if (!selected.hasContent()) {
-                                if (homeTimelineMode) recordsViewModel.removeHomeRecord(selected.id)
+                                if (homeTimelineMode || moduleAllCollectionsMode) recordsViewModel.removeHomeRecord(selected.id)
                                 else recordsViewModel.removeActiveRecord(activeCollectionId, selected.id)
                             }
                             navigation.closeEditor()
@@ -719,7 +719,7 @@ internal fun NotesApp(
                             val index = activeNotes.indexOfFirst { it.id == changed.id }
                             if (index >= 0) {
                                 val updated = changed.copy(updated = now)
-                                if (homeTimelineMode) recordsViewModel.updateHomeRecord(updated)
+                                if (homeTimelineMode || moduleAllCollectionsMode) recordsViewModel.updateHomeRecord(updated)
                                 else recordsViewModel.updateActiveRecord(activeCollectionId, updated)
                             }
                         },
