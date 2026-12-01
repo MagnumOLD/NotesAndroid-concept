@@ -620,7 +620,7 @@ internal fun NoteRow(
                             Text(
                                 price,
                                 modifier = Modifier.padding(start = AppSpacing.sm).alignByBaseline(),
-                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                                style = AppTypography.cardPreviewStyle().copy(fontWeight = FontWeight.SemiBold),
                                 color = rowTextColor.copy(alpha = if (purchasedPurchase) 0.58f else 1f),
                                 maxLines = 1,
                                 softWrap = false
