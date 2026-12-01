@@ -1,6 +1,5 @@
 package com.magnumold.notes
 
-import android.accessibilityservice.AccessibilityService
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
@@ -22,11 +21,11 @@ class AppBackHandlerTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private fun pressBack() {
-        // Use the system Back action. Injected KEYCODE_BACK events do not
-        // reliably invoke predictive-back callbacks on target SDK 35.
-        InstrumentationRegistry.getInstrumentation().uiAutomation.performGlobalAction(
-            AccessibilityService.GLOBAL_ACTION_BACK
-        )
+        // Exercise the same AndroidX dispatcher used by BackHandler.
+        // Sending KEYCODE_BACK from instrumentation bypasses predictive-back callbacks.
+        composeRule.runOnIdle {
+            composeRule.activity.onBackPressedDispatcher.onBackPressed()
+        }
         composeRule.waitForIdle()
     }
 
