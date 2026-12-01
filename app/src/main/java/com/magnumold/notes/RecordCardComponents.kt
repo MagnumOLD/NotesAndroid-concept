@@ -618,50 +618,50 @@ internal fun NoteRow(
                             if (preview.quantity != null || preview.unitPrice != null || preview.total != null) {
                                 val purchased = note.status == RecordStatus.COMPLETED
                                 Row(
-                                modifier = Modifier.fillMaxWidth().padding(top = AppSpacing.xs),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier.fillMaxWidth().padding(top = AppSpacing.xs),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    preview.quantity?.let { quantity ->
+                                    Row(
+                                        modifier = Modifier.weight(1f),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        preview.quantity?.let { quantity ->
+                                            Text(
+                                                quantity,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = rowTextColor.copy(alpha = 0.76f),
+                                                maxLines = 1,
+                                                softWrap = false,
+                                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                            )
+                                        }
+                                        if (preview.quantity != null && preview.unitPrice != null) {
+                                            Text(
+                                                " · ",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = rowTextColor.copy(alpha = if (purchased) 0.52f else 0.76f)
+                                            )
+                                        }
+                                        preview.unitPrice?.let { unitPrice ->
+                                            Text(
+                                                unitPrice,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = rowTextColor.copy(alpha = if (purchased) 0.52f else 0.76f),
+                                                maxLines = 1,
+                                                softWrap = false,
+                                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                            )
+                                        }
+                                    }
+                                    preview.total?.let { total ->
                                         Text(
-                                            quantity,
+                                            total,
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = rowTextColor.copy(alpha = 0.76f),
-                                            maxLines = 1,
-                                            softWrap = false,
-                                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                            fontWeight = if (purchased) FontWeight.Normal else FontWeight.Medium,
+                                            color = if (purchased) rowTextColor.copy(alpha = 0.50f) else rowTextColor,
+                                            textDecoration = if (purchased) TextDecoration.LineThrough else TextDecoration.None
                                         )
                                     }
-                                    if (preview.quantity != null && preview.unitPrice != null) {
-                                        Text(
-                                            " · ",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = rowTextColor.copy(alpha = if (purchased) 0.52f else 0.76f)
-                                        )
-                                    }
-                                    preview.unitPrice?.let { unitPrice ->
-                                        Text(
-                                            unitPrice,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = rowTextColor.copy(alpha = if (purchased) 0.52f else 0.76f),
-                                            maxLines = 1,
-                                            softWrap = false,
-                                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
-                                preview.total?.let { total ->
-                                    Text(
-                                        total,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        fontWeight = if (purchased) FontWeight.Normal else FontWeight.Medium,
-                                        color = if (purchased) rowTextColor.copy(alpha = 0.50f) else rowTextColor,
-                                        textDecoration = if (purchased) TextDecoration.LineThrough else TextDecoration.None
-                                    )
-                                }
                                 }
                             }
                         }
