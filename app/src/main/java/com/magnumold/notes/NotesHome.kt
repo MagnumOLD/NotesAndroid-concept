@@ -780,6 +780,7 @@ internal fun NotesHome(
                                             onResetAction = { onResetTimer(note) },
                                             onDeleteRequest = {
                                                 selectedNoteIds = setOf(note.id)
+                                                cardManagementMode = true
                                                 showDeleteConfirmation = true
                                             },
                                             showSecondaryPreview = CardPreviewField.forModule(AppModule.entries.firstOrNull { it.recordType == note.type } ?: AppModule.ALL).any { it.key in cardPreviewFields },
