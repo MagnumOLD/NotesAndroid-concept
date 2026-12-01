@@ -7,6 +7,53 @@ import java.util.Locale
 
 class PurchaseOperationsTest {
     @Test
+    fun allPurchasesListCombinesUnassignedAndEveryVisiblePurchaseCollection() {
+        fun purchase(id: Long, title: String) = Note(
+            id, "", emptyList(), 1L, type = RecordType.PURCHASE, titleText = title
+        )
+        val unassigned = purchase(1L, "Без группы")
+        val firstGroup = purchase(2L, "Первая группа")
+        val secondGroup = purchase(3L, "Вторая группа")
+        val unrelatedModuleGroup = NoteCollection(
+            30L, "Заметки", listOf(purchase(4L, "Не покупка")), ownerModule = AppModule.NOTES
+        )
+        val snapshot = PersistenceSnapshot(
+            notes = listOf(unassigned),
+            collections = listOf(
+                NoteCollection(10L, "Продукты", listOf(firstGroup), ownerModule = AppModule.PURCHASES),
+                NoteCollection(20L, "Техника", listOf(secondGroup), ownerModule = AppModule.PURCHASES),
+                unrelatedModuleGroup
+            ),
+            archived = emptyList(),
+            trash = emptyList()
+        )
+
+        assertEquals(
+            listOf(1L, 2L, 3L),
+            PurchaseOperations.recordsForList(snapshot, null).map { it.id }
+        )
+    }
+
+    @Test
+    fun selectedPurchaseCollectionShowsOnlyItsOwnPurchases() {
+        fun purchase(id: Long) = Note(id, "", emptyList(), 1L, type = RecordType.PURCHASE)
+        val snapshot = PersistenceSnapshot(
+            notes = listOf(purchase(1L)),
+            collections = listOf(
+                NoteCollection(10L, "Продукты", listOf(purchase(2L)), ownerModule = AppModule.PURCHASES),
+                NoteCollection(20L, "Техника", listOf(purchase(3L)), ownerModule = AppModule.PURCHASES)
+            ),
+            archived = emptyList(),
+            trash = emptyList()
+        )
+
+        assertEquals(
+            listOf(3L),
+            PurchaseOperations.recordsForList(snapshot, 20L).map { it.id }
+        )
+    }
+
+    @Test
     fun largeIntegralPurchaseTotalsDoNotClampToLongMaxValue() {
         assertEquals(
             "1000000000000000000000000",
