@@ -133,8 +133,8 @@ class ModuleRecordListOperationsTest {
             )
         )
 
-        val reordered = ModuleRecordListOperations.reorder(state, AppModule.NOTES, setOf(4L), 3L)
-        assertEquals(listOf(3L, 4L), reordered.collections.single().notes.map { it.id })
+        val reordered = ModuleRecordListOperations.reorder(state, AppModule.NOTES, setOf(3L), 4L)
+        assertEquals(listOf(4L, 3L), reordered.collections.single().notes.map { it.id })
 
         assertSame(
             state,
