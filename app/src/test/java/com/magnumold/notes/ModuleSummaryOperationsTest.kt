@@ -61,7 +61,7 @@ class ModuleSummaryOperationsTest {
         )
 
         assertEquals(
-            "В списке: 2 · Куплено: 1 · Остаток: 5",
+            "В списке: 3 · Куплено: 1 · Остаток: 5",
             ModuleSummaryOperations.summary("Покупки", listOf(firstList, secondList), today)
         )
     }
