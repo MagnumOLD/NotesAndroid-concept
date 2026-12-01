@@ -313,6 +313,30 @@ internal fun recordCardPrimaryText(note: Note): String {
 }
 
 
+internal data class PurchaseCardPreview(
+    val price: String?,
+    val quantity: String?,
+    val status: String?
+)
+
+internal fun purchaseCardPreview(
+    note: Note,
+    enabledFields: Set<String> = CardPreviewField.defaults
+): PurchaseCardPreview? {
+    if (note.type != RecordType.PURCHASE) return null
+    fun on(field: CardPreviewField) = field.key in enabledFields
+    fun amount(value: Double) = PurchaseOperations.formatAmount(value)
+    val price = if (on(CardPreviewField.PURCHASE_PRICE) &&
+        (note.purchaseUnitPrice > 0 || note.purchaseQuantity != 1.0)
+    ) "${amount(note.purchaseUnitPrice)} ₽" else null
+    val quantity = if (on(CardPreviewField.PURCHASE_QUANTITY)) "${amount(note.purchaseQuantity)} ед." else null
+    val status = if (on(CardPreviewField.PURCHASE_STATUS)) {
+        if (note.status == RecordStatus.COMPLETED) "Куплено" else "В списке"
+    } else null
+    return if (price == null && quantity == null && status == null) null
+    else PurchaseCardPreview(price, quantity, status)
+}
+
 internal fun recordCardSecondaryText(note: Note, nowMillis: Long = System.currentTimeMillis(), enabledFields: Set<String> = CardPreviewField.defaults): String? {
     fun amount(value: Double) = PurchaseOperations.formatAmount(value)
     fun on(field: CardPreviewField) = field.key in enabledFields
@@ -333,12 +357,12 @@ internal fun recordCardSecondaryText(note: Note, nowMillis: Long = System.curren
             if (on(CardPreviewField.NUTRITION_CARBS)) add("У ${amount(note.nutritionCarbs)}")
             if (on(CardPreviewField.NUTRITION_GRAMS) && note.nutritionGrams > 0) add("${amount(note.nutritionGrams)} г")
         }
-        RecordType.PURCHASE -> buildList {
-            if (on(CardPreviewField.PURCHASE_PRICE) && (note.purchaseUnitPrice > 0 || note.purchaseQuantity != 1.0)) {
-                add("${amount(note.purchaseQuantity)} × ${amount(note.purchaseUnitPrice)} = ${PurchaseOperations.formatAmount(PurchaseOperations.totalCost(note.purchaseQuantity, note.purchaseUnitPrice))}")
-            } else if (on(CardPreviewField.PURCHASE_QUANTITY)) add("Кол-во: ${amount(note.purchaseQuantity)}")
-            if (on(CardPreviewField.PURCHASE_STATUS)) add(if (note.status == RecordStatus.COMPLETED) "Куплено" else "В списке")
-        }
+        RecordType.PURCHASE -> purchaseCardPreview(note, enabledFields)?.let { preview ->
+            listOfNotNull(
+                listOfNotNull(preview.price, preview.quantity).joinToString(" · ").takeIf { it.isNotBlank() },
+                preview.status
+            )
+        }.orEmpty()
         RecordType.WORKOUT -> buildList {
             if (on(CardPreviewField.WORKOUT_SETS)) add("${note.workoutSets} × ${note.workoutReps} повторений")
             if (on(CardPreviewField.WORKOUT_WEIGHT) && note.workoutWeightKg > 0) add("${amount(note.workoutWeightKg)} кг")
@@ -550,7 +574,7 @@ internal fun NoteRow(
         } else {
         val hasSideRail = showDragHandle || pinned ||
             (interactiveCards && note.type in setOf(
-                RecordType.TASK, RecordType.PURCHASE, RecordType.TIMER, RecordType.WORKOUT
+                RecordType.TASK, RecordType.TIMER, RecordType.WORKOUT
             ))
         Row(
             Modifier.fillMaxWidth()
@@ -572,19 +596,76 @@ internal fun NoteRow(
                         bottom = AppSpacing.md
                     )
             ) {
+                val purchasedPurchase = note.type == RecordType.PURCHASE && note.status == RecordStatus.COMPLETED
                 MainCardHeader(
                     text = firstLine,
-                    textColor = rowTextColor,
+                    textColor = if (purchasedPurchase) rowTextColor.copy(alpha = 0.58f) else rowTextColor,
                     pinned = false,
                     showDragHandle = false
                 )
-                if (showSecondaryPreview) recordCardSecondaryText(note, enabledFields = previewFields)?.let { preview ->
-                    Text(
-                        preview,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = rowTextColor.copy(alpha = 0.76f),
-                        modifier = Modifier.padding(top = AppSpacing.xs)
-                    )
+                if (showSecondaryPreview) {
+                    if (note.type == RecordType.PURCHASE) {
+                        purchaseCardPreview(note, previewFields)?.let { preview ->
+                            if (preview.price != null || preview.quantity != null || preview.status != null) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(top = AppSpacing.xs),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Row(
+                                        modifier = Modifier.weight(1f),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        preview.price?.let { price ->
+                                            Text(
+                                                price,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = rowTextColor.copy(alpha = if (purchasedPurchase) 0.52f else 0.88f),
+                                                maxLines = 1,
+                                                softWrap = false
+                                            )
+                                        }
+                                        if (preview.price != null && preview.quantity != null) {
+                                            Text(
+                                                " · ",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = rowTextColor.copy(alpha = if (purchasedPurchase) 0.42f else 0.70f)
+                                            )
+                                        }
+                                        preview.quantity?.let { quantity ->
+                                            Text(
+                                                quantity,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = rowTextColor.copy(alpha = if (purchasedPurchase) 0.52f else 0.76f),
+                                                maxLines = 1,
+                                                softWrap = false,
+                                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                            )
+                                        }
+                                    }
+                                    preview.status?.let { status ->
+                                        Text(
+                                            status,
+                                            modifier = Modifier.clickable(onClick = onQuickAction)
+                                                .padding(start = AppSpacing.sm),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = rowTextColor.copy(alpha = 0.76f),
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        recordCardSecondaryText(note, enabledFields = previewFields)?.let { preview ->
+                            Text(
+                                preview,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = rowTextColor.copy(alpha = 0.76f),
+                                modifier = Modifier.padding(top = AppSpacing.xs)
+                            )
+                        }
+                    }
                 }
             }
 
@@ -606,7 +687,7 @@ internal fun NoteRow(
                             DragHandleIcon(color = rowTextColor)
                         }
                     }
-                    if (interactiveCards && note.type in setOf(RecordType.TASK, RecordType.PURCHASE, RecordType.TIMER, RecordType.WORKOUT)) {
+                    if (interactiveCards && note.type in setOf(RecordType.TASK, RecordType.TIMER, RecordType.WORKOUT)) {
                         val actionIcon = when (note.type) {
                             RecordType.TIMER -> if (note.timerEndsAtMillis != null) Icons.Outlined.PauseCircleOutline else Icons.Outlined.PlayCircleOutline
                             else -> if (note.status == RecordStatus.COMPLETED) Icons.Outlined.CheckCircle else Icons.Outlined.RadioButtonUnchecked
