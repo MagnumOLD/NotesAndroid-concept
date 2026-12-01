@@ -251,11 +251,11 @@ internal fun NotesHome(
                                 DropdownMenuItem(text = { Text("Нет других подборок") }, enabled = false, onClick = {})
                             }
                         }
+                            IconButton(onClick = { showDeleteConfirmation = true }) { AppIcon(NoteIcon.Trash, contentDescription = "Удалить выбранные заметки") }
                         }
                         IconButton(onClick = { exitCardManagementMode() }) {
                             AppIcon(NoteIcon.Close, contentDescription = "Выйти из режима управления")
                         }
-                        IconButton(onClick = { showDeleteConfirmation = true }) { AppIcon(NoteIcon.Trash, contentDescription = "Удалить выбранные заметки") }
                     } else {
                         Text(screenTitle, style = AppTypography.screenTitleStyle())
                         Spacer(Modifier.weight(1f))
@@ -496,7 +496,7 @@ internal fun NotesHome(
                             modifier = Modifier.pointerInput(range, timelineRange) {
                                 detectTapGestures(onTap = {
                                     timelineRange = range
-                                    selectedNoteIds = emptySet()
+                                    exitCardManagementMode()
                                 })
                             }
                         )
@@ -525,32 +525,28 @@ internal fun NotesHome(
                             if (selectionMode) {
                                 awaitEachGesture {
                                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                                    // Handle touch target: 40dp wide with a 28dp right inset.
-                                    val handleZone = 72.dp.toPx()
-                                    if (down.position.x < size.width - handleZone) {
-                                        var totalX = 0f
-                                        var totalY = 0f
-                                        var finished = false
-                                        val clearDistance = 64.dp.toPx()
-                                        while (!finished) {
-                                            val event = awaitPointerEvent(PointerEventPass.Initial)
-                                            val change = event.changes.firstOrNull() ?: break
-                                            if (!change.pressed) {
+                                    var totalX = 0f
+                                    var totalY = 0f
+                                    var finished = false
+                                    val clearDistance = 64.dp.toPx()
+                                    while (!finished) {
+                                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                                        val change = event.changes.firstOrNull() ?: break
+                                        if (!change.pressed) {
+                                            finished = true
+                                        } else {
+                                            val delta = change.position - change.previousPosition
+                                            totalX += delta.x
+                                            totalY += delta.y
+                                            val absX = kotlin.math.abs(totalX)
+                                            val absY = kotlin.math.abs(totalY)
+                                            val touchSlop = viewConfiguration.touchSlop
+                                            if (absY > touchSlop && absY > absX) {
                                                 finished = true
-                                            } else {
-                                                val delta = change.position - change.previousPosition
-                                                totalX += delta.x
-                                                totalY += delta.y
-                                                val absX = kotlin.math.abs(totalX)
-                                                val absY = kotlin.math.abs(totalY)
-                                                val touchSlop = viewConfiguration.touchSlop
-                                                if (absY > touchSlop && absY > absX) {
-                                                    finished = true
-                                                } else if (absX >= clearDistance && absX > absY * 1.25f) {
-                                                    exitCardManagementMode()
-                                                    change.consume()
-                                                    finished = true
-                                                }
+                                            } else if (absX >= clearDistance && absX > absY * 1.25f) {
+                                                exitCardManagementMode()
+                                                change.consume()
+                                                finished = true
                                             }
                                         }
                                     }
