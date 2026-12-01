@@ -602,61 +602,60 @@ internal fun NoteRow(
             ) {
                 val purchasedPurchase = note.type == RecordType.PURCHASE && note.status == RecordStatus.COMPLETED
                 if (note.type == RecordType.PURCHASE && showSecondaryPreview) {
-                    purchaseCardPreview(note, previewFields)?.let { preview ->
+                    val preview = purchaseCardPreview(note, previewFields)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            firstLine,
+                            modifier = Modifier.weight(1f),
+                            style = AppTypography.cardPreviewStyle(),
+                            color = if (purchasedPurchase) rowTextColor.copy(alpha = 0.58f) else rowTextColor,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
+                        preview?.price?.let { price ->
+                            Text(
+                                price,
+                                modifier = Modifier.padding(start = AppSpacing.sm),
+                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                                color = rowTextColor.copy(alpha = if (purchasedPurchase) 0.58f else 1f),
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
+                    }
+                    val details = listOfNotNull(preview?.quantity, preview?.unitPrice).joinToString(" · ")
+                    if (details.isNotBlank() || preview?.status != null) {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().padding(top = AppSpacing.xs),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                firstLine,
-                                modifier = Modifier.weight(1f),
-                                style = AppTypography.cardPreviewStyle(),
-                                color = if (purchasedPurchase) rowTextColor.copy(alpha = 0.58f) else rowTextColor,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                            )
-                            preview.price?.let { price ->
+                            if (details.isNotBlank()) {
                                 Text(
-                                    price,
-                                    modifier = Modifier.padding(start = AppSpacing.sm),
-                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
-                                    color = rowTextColor.copy(alpha = if (purchasedPurchase) 0.58f else 1f),
+                                    details,
+                                    modifier = Modifier.weight(1f),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = rowTextColor.copy(alpha = if (purchasedPurchase) 0.48f else 0.72f),
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                )
+                            } else {
+                                Spacer(Modifier.weight(1f))
+                            }
+                            preview?.status?.let { status ->
+                                Text(
+                                    status,
+                                    modifier = Modifier.clickable(onClick = onQuickAction)
+                                        .padding(start = AppSpacing.sm),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = rowTextColor.copy(alpha = 0.76f),
                                     maxLines = 1,
                                     softWrap = false
                                 )
-                            }
-                        }
-                        val details = listOfNotNull(preview.quantity, preview.unitPrice).joinToString(" · ")
-                        if (details.isNotBlank() || preview.status != null) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(top = AppSpacing.xs),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                if (details.isNotBlank()) {
-                                    Text(
-                                        details,
-                                        modifier = Modifier.weight(1f),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = rowTextColor.copy(alpha = if (purchasedPurchase) 0.48f else 0.72f),
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                                    )
-                                } else {
-                                    Spacer(Modifier.weight(1f))
-                                }
-                                preview.status?.let { status ->
-                                    Text(
-                                        status,
-                                        modifier = Modifier.clickable(onClick = onQuickAction)
-                                            .padding(start = AppSpacing.sm),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = rowTextColor.copy(alpha = 0.76f),
-                                        maxLines = 1,
-                                        softWrap = false
-                                    )
-                                }
                             }
                         }
                     }
