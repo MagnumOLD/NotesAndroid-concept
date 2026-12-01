@@ -1,5 +1,6 @@
 package com.magnumold.notes
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -500,6 +501,8 @@ private fun NutritionProductFormDialog(
     onDismiss: () -> Unit,
     onSave: (NutritionProduct) -> Unit
 ) {
+    BackHandler(onBack = onDismiss)
+
     var name by remember(product?.id) { mutableStateOf(product?.name.orEmpty()) }
     var kcal by remember(product?.id) { mutableStateOf(product?.caloriesPer100g?.let(DecimalInputOperations::format).orEmpty()) }
     var protein by remember(product?.id) { mutableStateOf(product?.proteinPer100g?.let(DecimalInputOperations::format).orEmpty()) }
