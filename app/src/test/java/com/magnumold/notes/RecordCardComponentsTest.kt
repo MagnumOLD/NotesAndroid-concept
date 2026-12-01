@@ -23,7 +23,7 @@ class RecordCardComponentsTest {
     }
 
     @Test
-    fun purchaseCardPreviewPreservesLargeCalculatedTotal() {
+    fun purchaseCardPreviewPreservesLargeUnitPrice() {
         val previousLocale = java.util.Locale.getDefault()
         try {
             java.util.Locale.setDefault(java.util.Locale.US)
@@ -39,7 +39,7 @@ class RecordCardComponentsTest {
 
             val preview = purchaseCardPreview(purchase)
 
-            assertEquals("1000000000000000000000000 ₽", preview?.price)
+            assertEquals("1000000000000 ₽", preview?.price)
             assertEquals("1000000000000 шт.", preview?.quantity)
         } finally {
             java.util.Locale.setDefault(previousLocale)
