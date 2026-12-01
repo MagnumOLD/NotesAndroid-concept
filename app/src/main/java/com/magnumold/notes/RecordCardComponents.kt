@@ -327,7 +327,7 @@ internal fun purchaseCardPreview(
     fun on(field: CardPreviewField) = field.key in enabledFields
     val hasPrice = on(CardPreviewField.PURCHASE_PRICE) &&
         (note.purchaseUnitPrice > 0 || note.purchaseQuantity != 1.0)
-    val amount = PurchaseOperations::formatAmount
+    fun amount(value: Double) = PurchaseOperations.formatAmount(value)
     val details = when {
         hasPrice -> "${amount(note.purchaseQuantity)} ед. · ${amount(note.purchaseUnitPrice)} за ед."
         on(CardPreviewField.PURCHASE_QUANTITY) -> "Кол-во: ${amount(note.purchaseQuantity)}"
@@ -341,9 +341,8 @@ internal fun purchaseCardPreview(
     val status = if (on(CardPreviewField.PURCHASE_STATUS)) {
         if (note.status == RecordStatus.COMPLETED) "Куплено" else "В списке"
     } else null
-    val leftText = listOfNotNull(details, status).joinToString(" · ").ifBlank { null }
-    return if (leftText == null && total == null) null
-    else PurchaseCardPreview(leftText, total, status)
+    return if (details == null && status == null && total == null) null
+    else PurchaseCardPreview(details, total, status)
 }
 
 internal fun recordCardSecondaryText(note: Note, nowMillis: Long = System.currentTimeMillis(), enabledFields: Set<String> = CardPreviewField.defaults): String? {
@@ -615,7 +614,9 @@ internal fun NoteRow(
                                 modifier = Modifier.fillMaxWidth().padding(top = AppSpacing.xs),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                preview.details?.let { details ->
+                                listOfNotNull(preview.details, preview.status)
+                                    .joinToString(" · ")
+                                    .takeIf { it.isNotBlank() }?.let { details ->
                                     Text(
                                         details,
                                         style = MaterialTheme.typography.bodySmall,
