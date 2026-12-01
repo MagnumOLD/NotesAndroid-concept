@@ -195,11 +195,15 @@ internal fun NotesApp(
             }
             val selectedId = navigation.selectedId
             val homeTimelineMode = navigation.activeModule == AppModule.ALL && activeCollectionId == null
+            val moduleAllCollectionsMode = activeCollectionId == null &&
+                navigation.activeModule !in setOf(AppModule.ALL, AppModule.PURCHASES, AppModule.TIMERS)
             val sourceNotes = when {
                 navigation.activeModule == AppModule.PURCHASES ->
                     PurchaseOperations.recordsForList(snapshot, activeCollectionId)
                 activeCollectionId != null -> collections.firstOrNull { it.id == activeCollectionId }?.notes.orEmpty()
                 homeTimelineMode -> HomeTimelineOperations.records(snapshot)
+                moduleAllCollectionsMode ->
+                    ModuleRecordListOperations.recordsForList(snapshot, navigation.activeModule)
                 else -> notes.toList()
             }
             val enabledSourceNotes = ModuleVisibilityOperations.visibleRecords(sourceNotes, moduleConfiguration.enabled)
@@ -450,7 +454,11 @@ internal fun NotesApp(
                         },
                         onTransferSelected = { ids, targetId ->
                             if (targetId != activeCollectionId) {
-                                recordsViewModel.transferRecords(activeCollectionId, targetId, ids)
+                                if (moduleAllCollectionsMode) {
+                                    recordsViewModel.transferModuleRecords(navigation.activeModule, targetId, ids)
+                                } else {
+                                    recordsViewModel.transferRecords(activeCollectionId, targetId, ids)
+                                }
                             }
                         },
                         onSearch = { navigation.updateSearch(it) },
@@ -471,7 +479,7 @@ internal fun NotesApp(
                             selectedRecords.filter { it.type == RecordType.TIMER }
                                 .forEach { recordTimerScheduler.cancel(it.id) }
                             if (recordIds.isNotEmpty()) {
-                                if (homeTimelineMode) recordsViewModel.moveHomeRecordsToVault(recordIds, toTrash = false)
+                                if (homeTimelineMode || moduleAllCollectionsMode) recordsViewModel.moveHomeRecordsToVault(recordIds, toTrash = false)
                                 else recordsViewModel.moveActiveRecordsToVault(activeCollectionId, recordIds, toTrash = false)
                             }
                         },
@@ -482,7 +490,7 @@ internal fun NotesApp(
                             selectedRecords.filter { it.type == RecordType.TIMER }
                                 .forEach { recordTimerScheduler.cancel(it.id) }
                             if (recordIds.isNotEmpty()) {
-                                if (homeTimelineMode) recordsViewModel.moveHomeRecordsToVault(recordIds, toTrash = true)
+                                if (homeTimelineMode || moduleAllCollectionsMode) recordsViewModel.moveHomeRecordsToVault(recordIds, toTrash = true)
                                 else recordsViewModel.moveActiveRecordsToVault(activeCollectionId, recordIds, toTrash = true)
                             }
                         },
@@ -511,6 +519,8 @@ internal fun NotesApp(
                                     val recordAfterId = afterId
                                     if (homeTimelineMode) {
                                         recordsViewModel.reorderHomeRecords(recordIds, recordAfterId)
+                                    } else if (moduleAllCollectionsMode) {
+                                        recordsViewModel.reorderModuleRecords(navigation.activeModule, recordIds, recordAfterId)
                                     } else {
                                         recordsViewModel.reorderActiveRecords(activeCollectionId, recordIds, recordAfterId)
                                     }
@@ -518,13 +528,13 @@ internal fun NotesApp(
                             }
                         },
                         onTogglePinned = { ids ->
-                            if (homeTimelineMode) recordsViewModel.toggleHomeRecordsPinned(ids)
+                            if (homeTimelineMode || moduleAllCollectionsMode) recordsViewModel.toggleHomeRecordsPinned(ids)
                             else recordsViewModel.toggleActiveRecordsPinned(activeCollectionId, ids)
                         },
                         onToggleFavorite = { ids -> recordsViewModel.toggleRecordsFavorite(ids) },
                         onSetShowOnHome = { ids, show -> recordsViewModel.setRecordsShowOnHome(ids, show) },
                         onChangeNoteColor = { noteId, colorIndex ->
-                            if (homeTimelineMode) recordsViewModel.changeHomeRecordColor(noteId, colorIndex)
+                            if (homeTimelineMode || moduleAllCollectionsMode) recordsViewModel.changeHomeRecordColor(noteId, colorIndex)
                             else recordsViewModel.changeActiveRecordColor(activeCollectionId, noteId, colorIndex)
                         },
                         screenTitle = navigation.activeModule.title,
@@ -564,7 +574,7 @@ internal fun NotesApp(
                                 }
                             }
                             val updated = changed.copy(updated = now)
-                            if (homeTimelineMode) recordsViewModel.updateHomeRecord(updated)
+                            if (homeTimelineMode || moduleAllCollectionsMode) recordsViewModel.updateHomeRecord(updated)
                             else recordsViewModel.updateActiveRecord(activeCollectionId, updated)
                             if (record.type == RecordType.TIMER) recordTimerScheduler.sync(updated)
                         },
@@ -581,7 +591,7 @@ internal fun NotesApp(
                                 status = RecordStatus.WAITING,
                                 updated = now
                             )
-                            if (homeTimelineMode) recordsViewModel.updateHomeRecord(reset)
+                            if (homeTimelineMode || moduleAllCollectionsMode) recordsViewModel.updateHomeRecord(reset)
                             else recordsViewModel.updateActiveRecord(activeCollectionId, reset)
                             recordTimerScheduler.sync(reset)
                         },
@@ -607,7 +617,7 @@ internal fun NotesApp(
                         topBarColor = activeThemeColors.topBar,
                         onBack = {
                             if (!selected.hasContent()) {
-                                if (homeTimelineMode) recordsViewModel.removeHomeRecord(selected.id)
+                                if (homeTimelineMode || moduleAllCollectionsMode) recordsViewModel.removeHomeRecord(selected.id)
                                 else recordsViewModel.removeActiveRecord(activeCollectionId, selected.id)
                             }
                             navigation.closeEditor()
@@ -715,7 +725,7 @@ internal fun NotesApp(
                         },
                         onDelete = { promoteChildren ->
                             closeActiveSessionsForRemoved(listOf(selected))
-                            if (homeTimelineMode) recordsViewModel.moveHomeRecordsToVault(setOf(selected.id), toTrash = true)
+                            if (homeTimelineMode || moduleAllCollectionsMode) recordsViewModel.moveHomeRecordsToVault(setOf(selected.id), toTrash = true)
                             else recordsViewModel.moveActiveRecordsToVault(activeCollectionId, setOf(selected.id), toTrash = true)
                             navigation.closeEditor()
                         },
