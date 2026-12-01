@@ -403,7 +403,8 @@ internal fun NotesApp(
                         dark = dark,
                         onTimersChange = ::updateKitchenTimers,
                         onSettingsChange = recordsViewModel::updateTimerSettings,
-                        onRefresh = { recordsViewModel.refreshTimerStatesFromRepository() }
+                        onRefresh = { recordsViewModel.refreshTimerStatesFromRepository() },
+                        onOpenModules = { navigation.openModules() }
                     )
                 } else if (selected == null) {
                     screenStateHolder.SaveableStateProvider(notesListStateKey) {
