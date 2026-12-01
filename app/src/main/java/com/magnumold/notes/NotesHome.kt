@@ -111,7 +111,7 @@ internal fun NotesHome(
     } else rangeNotes
     val filtered = displayNotes.filter { it.matchesSearch(search) }
     val selectionMode = selectedNoteIds.isNotEmpty()
-    val activeButtonLayout = if (isMainHome) homeButtonLayout else HomeButtonLayout.SEPARATE
+    val activeButtonLayout = if (isMainHome) homeButtonLayout else HomeButtonLayout.VERTICAL_PANEL
     val homeBarColor = themeColors.topBar
     val homeContentColor = noteTextColor(homeBarColor)
     val selectedNoteBackground = themeColors.selection
@@ -288,7 +288,7 @@ internal fun NotesHome(
                             onCreate(homeAddRecordType)
                         }
                     } else {
-                        enabledModules.firstOrNull()?.recordType?.let(onCreate) ?: onOpenModules()
+                        activeModule.recordType?.let(onCreate) ?: onOpenModules()
                     }
                 }
                 val addLongAction: () -> Unit = {
@@ -301,7 +301,14 @@ internal fun NotesHome(
                     horizontalAlignment = Alignment.End,
                     verticalArrangement = Arrangement.spacedBy(buttonGap)
                 ) {
-                    if (activeButtonLayout == HomeButtonLayout.VERTICAL) {
+                    if (activeButtonLayout == HomeButtonLayout.VERTICAL_PANEL) {
+                        VerticalHomeActionPanel(
+                            addButtonColor = themeColors.addButton,
+                            onOpenModules = onOpenModules,
+                            onAddClick = addAction,
+                            onAddLongClick = addLongAction
+                        )
+                    } else if (activeButtonLayout == HomeButtonLayout.VERTICAL) {
                         Box(
                             modifier = Modifier.size(modulesDiameter)
                                 .shadow(3.dp, androidx.compose.foundation.shape.CircleShape)
@@ -315,49 +322,6 @@ internal fun NotesHome(
                             contentAlignment = Alignment.Center
                         ) {
                             AppIcon(NoteIcon.Modules, contentDescription = "Модули")
-                        }
-                    } else if (activeButtonLayout == HomeButtonLayout.VERTICAL_PANEL) {
-                        Column(
-                            modifier = Modifier
-                                .width(56.dp)
-                                .shadow(4.dp, androidx.compose.foundation.shape.CircleShape)
-                                .clip(androidx.compose.foundation.shape.CircleShape)
-                                .background(MaterialTheme.colorScheme.surfaceVariant)
-                                .padding(2.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier.size(modulesDiameter)
-                                    .clip(androidx.compose.foundation.shape.CircleShape)
-                                    .background(MaterialTheme.colorScheme.surface)
-                                    .combinedClickable(
-                                        role = Role.Button,
-                                        onClick = onOpenModules,
-                                        onLongClick = {}
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                AppIcon(NoteIcon.Modules, contentDescription = "Модули")
-                            }
-                            Box(
-                                modifier = Modifier.size(addDiameter)
-                                    .clip(androidx.compose.foundation.shape.CircleShape)
-                                    .background(themeColors.addButton)
-                                    .combinedClickable(
-                                        role = Role.Button,
-                                        onClick = addAction,
-                                        onLongClick = addLongAction
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    "+",
-                                    fontSize = 34.sp,
-                                    fontWeight = FontWeight.Light,
-                                    color = noteTextColor(themeColors.addButton)
-                                )
-                            }
                         }
                     }
 
