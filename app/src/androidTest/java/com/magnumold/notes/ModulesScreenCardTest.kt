@@ -155,8 +155,8 @@ class ModulesScreenCardTest {
         val handleBounds = composeRule.onNodeWithTag(handleTag).getUnclippedBoundsInRoot()
         val viewportBounds = composeRule.onNodeWithTag("modules-reorder-viewport").getUnclippedBoundsInRoot()
         val start = Offset(
-            x = handleBounds.center.x - viewportBounds.left,
-            y = handleBounds.center.y - viewportBounds.top
+            x = with(composeRule.density) { ((handleBounds.left + handleBounds.right) / 2 - viewportBounds.left).toPx() },
+            y = with(composeRule.density) { ((handleBounds.top + handleBounds.bottom) / 2 - viewportBounds.top).toPx() }
         )
         val dragDistance = with(composeRule.density) { distance.toPx() }
 
