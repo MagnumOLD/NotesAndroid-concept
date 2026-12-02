@@ -144,7 +144,7 @@ internal fun RecordCardSurface(
         content()
         if (showDivider) {
             HorizontalDivider(
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.65f),
+                color = LocalAppColors.current.divider.copy(alpha = 0.65f),
                 thickness = CardDimensions.dividerThickness
             )
         }
@@ -245,7 +245,7 @@ internal fun DraggedNotesGroup(
 @Composable
 internal fun DragHandleIcon(
     modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+    color: Color = LocalAppColors.current.secondaryText.copy(alpha = 0.65f),
     compressed: Boolean = false
 ) {
     var pressed by remember { mutableStateOf(false) }
@@ -407,14 +407,7 @@ internal fun recordStatusText(status: RecordStatus): String = recordStatusCompac
 @Composable
 internal fun TaskStatusMarker(status: RecordStatus) {
     val colors = LocalAppColors.current
-    val tint = when (status) {
-        RecordStatus.WAITING -> colors.secondaryText
-        RecordStatus.IN_PROGRESS -> colors.success
-        RecordStatus.PAUSED -> colors.warning
-        RecordStatus.COMPLETED -> colors.accent
-        RecordStatus.CANCELLED -> colors.mutedText
-        RecordStatus.MISSED -> colors.error
-    }
+    val tint = recordStatusColor(status, colors)
     val icon = when (status) {
         RecordStatus.WAITING -> Icons.Outlined.Schedule
         RecordStatus.IN_PROGRESS -> Icons.Outlined.PlayCircleOutline
@@ -721,7 +714,7 @@ internal fun NoteRow(
                             Icon(
                                 imageVector = actionIcon,
                                 contentDescription = actionLabel,
-                                tint = if (note.status == RecordStatus.COMPLETED) Color(0xFF2196F3) else rowTextColor.copy(alpha = 0.82f),
+                                tint = if (note.status == RecordStatus.COMPLETED) LocalAppColors.current.success else rowTextColor.copy(alpha = 0.82f),
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -801,7 +794,7 @@ internal fun TimerRecordCardContent(
             Text(
                 text = statusText,
                 style = AppTypography.helperStyle(),
-                color = if (note.status == RecordStatus.COMPLETED) MaterialTheme.colorScheme.error else textColor.copy(alpha = 0.72f),
+                color = if (note.status == RecordStatus.COMPLETED) LocalAppColors.current.error else textColor.copy(alpha = 0.72f),
                 maxLines = 1,
                 softWrap = false
             )
@@ -809,7 +802,7 @@ internal fun TimerRecordCardContent(
         Text(
             text = TimerOperations.format(remaining),
             style = MaterialTheme.typography.titleMedium,
-            color = if (note.status == RecordStatus.COMPLETED) MaterialTheme.colorScheme.error else textColor,
+            color = if (note.status == RecordStatus.COMPLETED) LocalAppColors.current.error else textColor,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             softWrap = false
