@@ -35,7 +35,7 @@ internal fun TimeTrackingSection(
                 Text(
                     title,
                     style = AppTypography.sectionLabelEmphasisStyle(),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = LocalAppColors.current.secondaryText
                 )
                 Spacer(Modifier.weight(1f))
                 trailingContent()
