@@ -42,6 +42,7 @@ internal data class AppColors(
     val secondaryText: Color,
     val mutedText: Color,
     val accent: Color,
+    val inProgress: Color,
     val success: Color,
     val warning: Color,
     val error: Color,
@@ -55,11 +56,21 @@ internal fun appColorsForTheme(dark: Boolean, themeColors: CustomThemeColors): A
         secondaryText = secondary,
         mutedText = secondary.copy(alpha = 0.65f),
         accent = themeColors.addButton,
+        inProgress = Color(0xFF4CAF50),
         success = if (dark) Color(0xFF86C99A) else Color(0xFF26734D),
         warning = Color(0xFFFF9800),
         error = if (dark) Color(0xFFFFB4AB) else Color(0xFFB3261E),
         divider = if (dark) Color(0xFF38383A) else Color(0xFFD1D1D6)
     )
+}
+
+internal fun recordStatusColor(status: RecordStatus, colors: AppColors): Color = when (status) {
+    RecordStatus.WAITING -> colors.secondaryText
+    RecordStatus.IN_PROGRESS -> colors.inProgress
+    RecordStatus.PAUSED -> colors.warning
+    RecordStatus.COMPLETED -> colors.success
+    RecordStatus.CANCELLED -> colors.mutedText
+    RecordStatus.MISSED -> colors.error
 }
 
 internal val LocalAppColors = androidx.compose.runtime.staticCompositionLocalOf {
