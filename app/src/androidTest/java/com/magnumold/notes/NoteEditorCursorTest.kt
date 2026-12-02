@@ -128,7 +128,7 @@ class NoteEditorCursorTest {
             id = 7003L,
             title = "",
             blocks = listOf(
-                NoteBlock((1..80).joinToString("\\n") { "Line $it" }, id = "body")
+                NoteBlock((1..80).joinToString("\n") { "Line $it" }, id = "body")
             ),
             updated = 1L
         )
