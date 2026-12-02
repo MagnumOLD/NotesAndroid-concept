@@ -233,6 +233,7 @@ internal fun ModulesScreen(
             Modifier.fillMaxSize()
                 .padding(padding)
                 .testTag("modules-reorder-viewport")
+                .semantics { stateDescription = if (isDragging) "dragging" else "idle" }
                 .pointerInput(selectedModules.isNotEmpty()) {
                     awaitEachGesture {
                         val down = awaitFirstDown(
