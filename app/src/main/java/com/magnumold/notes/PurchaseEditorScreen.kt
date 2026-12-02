@@ -526,7 +526,7 @@ internal fun PurchaseEditor(
                         showDivider = index != displayedChildRows.lastIndex,
                         modifier = Modifier.fillMaxWidth()
                             .animateItem(
-                                placementSpec = tween(durationMillis = NOTE_REORDER_ANIMATION_DURATION_MILLIS)
+                                placementSpec = tween(durationMillis = CARD_REORDER_ANIMATION_DURATION_MILLIS)
                             )
                     ) {
                         if (group) {

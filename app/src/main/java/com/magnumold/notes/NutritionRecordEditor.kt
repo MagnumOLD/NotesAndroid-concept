@@ -380,7 +380,7 @@ internal fun NutritionRecordEditor(
                     itemsIndexed(orderedItems, key = { _, item -> item.id }) { _, item ->
                         val itemIndex = note.nutritionItems.indexOfFirst { it.id == item.id }
                         RecordCardSurface(background = LocalAppColors.current.background,
-                            modifier = Modifier.animateItemPlacement(tween(NOTE_REORDER_ANIMATION_DURATION_MILLIS))) {
+                            modifier = Modifier.animateItemPlacement(tween(CARD_REORDER_ANIMATION_DURATION_MILLIS))) {
                             Row(
                                 Modifier.fillMaxWidth().heightIn(min = CardDimensions.contentHeight)
                                     .padding(start = AppSpacing.screenHorizontal, end = AppSpacing.xs,

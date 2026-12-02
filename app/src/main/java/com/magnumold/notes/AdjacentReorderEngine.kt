@@ -1,7 +1,7 @@
 package com.magnumold.notes
 
 /**
- * Pure ordering state machine for note dragging.
+ * Pure ordering state machine for reorderable card lists.
  *
  * It deliberately knows nothing about Compose, pointer coordinates, or animation.
  * The UI supplies a stable ordered key list and acknowledges a committed swap

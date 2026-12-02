@@ -137,28 +137,16 @@ internal fun NotesHome(
         dragReleaseRequested = false
     }
 
-    fun startDrag(note: Note, rootY: Float, grabOffsetInRow: Float) {
-        val ids = if (note.id in selectedNoteIds && selectedNoteIds.size > 1) {
-            selectedNoteIds
-        } else {
-            setOf(note.id)
-        }
-        val rows = NoteReorderModel.createDragRows(rangeNotes, ids, note.id) ?: return
-
+    fun startDrag(note: Note, rootY: Float, grabOffsetInRow: Float): Boolean {
+        val ids = if (note.id in selectedNoteIds && selectedNoteIds.size > 1) selectedNoteIds else setOf(note.id)
+        val rows = NoteReorderModel.createDragRows(rangeNotes, ids, note.id) ?: return false
         dragBaseRows = rows.associateBy { it.key }
         reorderSession = AdjacentReorderEngine.begin(rows.map { it.key }, note.id.toString())
         draggingIds = ids
         dragPointerY = rootY
         dragGrabOffsetPx = grabOffsetInRow
         dragReleaseRequested = false
-    }
-
-    // Keep gesture tracking on the stable viewport, not on a row that LazyColumn repositions.
-    val latestIsDraggingForPointer = rememberUpdatedState(isDragging)
-    val latestSearchBlankForPointer = rememberUpdatedState(search.isBlank())
-    val latestRowsForPointer = rememberUpdatedState(visibleDragRows)
-    val latestStartDrag = rememberUpdatedState<(Note, Float, Float) -> Unit> { note, pointerY, grabOffset ->
-        startDrag(note, pointerY, grabOffset)
+        return true
     }
 
     AdjacentReorderEffect(
@@ -521,104 +509,27 @@ internal fun NotesHome(
                                 }
                             }
                         }
-                        .pointerInput(selectionMode) {
-                            awaitEachGesture {
-                                val down = awaitFirstDown(
-                                    requireUnconsumed = false,
-                                    pass = PointerEventPass.Initial
-                                )
-                                if (!selectionMode ||
-                                    latestIsDraggingForPointer.value ||
-                                    !latestSearchBlankForPointer.value
-                                ) return@awaitEachGesture
-
-                                // Hit-test the handle in viewport coordinates. This listener
-                                // remains attached while the keyed row changes its list position.
-                                val handleRight = size.width - CardDimensions.handleHitTargetRightInset.toPx()
-                                val handleLeft = handleRight - CardDimensions.handleTouchTargetSize.toPx()
-                                if (down.position.x < handleLeft ||
-                                    down.position.x > handleRight
-                                ) return@awaitEachGesture
-
-                                val item = listState.layoutInfo.visibleItemsInfo.firstOrNull {
-                                    down.position.y >= it.offset &&
-                                        down.position.y < it.offset + it.size
-                                } ?: return@awaitEachGesture
-                                val handleTop = item.offset + CardDimensions.handleHitTargetTopOffset.toPx()
-                                val handleBottom = handleTop + CardDimensions.handleTouchTargetSize.toPx()
-                                if (down.position.y < handleTop || down.position.y > handleBottom) {
-                                    return@awaitEachGesture
-                                }
-                                val key = item.key as? String ?: return@awaitEachGesture
-                                val row = latestRowsForPointer.value.firstOrNull { it.key == key }
-                                    ?: return@awaitEachGesture
-                                val anchorNote = row.notes.firstOrNull()
-                                    ?: return@awaitEachGesture
-
-                                // Observe movement in the Initial pass so the LazyColumn's
-                                // scroll detector cannot steal a drag that began on the handle.
-                                // The down event stays unconsumed; vertical intent claims it at slop.
-                                var totalX = 0f
-                                var totalY = 0f
-                                var dragStartY = Float.NaN
-                                while (dragStartY.isNaN()) {
-                                    val event = awaitPointerEvent(PointerEventPass.Initial)
-                                    val change = event.changes.firstOrNull { it.id == down.id }
-                                        ?: break
-                                    if (!change.pressed) break
-
-                                    val delta = change.position - change.previousPosition
-                                    totalX += delta.x
-                                    totalY += delta.y
-                                    val absX = kotlin.math.abs(totalX)
-                                    val absY = kotlin.math.abs(totalY)
-                                    val touchSlop = viewConfiguration.touchSlop
-
-                                    if (absY > touchSlop && absY > absX) {
-                                        change.consume()
-                                        dragStartY = change.position.y
-                                    } else if (absX > touchSlop && absX >= absY) {
-                                        return@awaitEachGesture
-                                    }
-                                }
-                                if (dragStartY.isNaN()) return@awaitEachGesture
-                                if (latestIsDraggingForPointer.value) return@awaitEachGesture
-                                latestStartDrag.value.invoke(
-                                    anchorNote,
-                                    dragStartY,
-                                    dragStartY - item.offset
-                                )
-
-                                var released = false
-                                try {
-                                    var tracking = true
-                                    while (tracking) {
-                                        val event = awaitPointerEvent(PointerEventPass.Initial)
-                                        val change = event.changes.firstOrNull { it.id == down.id }
-                                            ?: break
-                                        if (!change.pressed) {
-                                            released = true
-                                            dragReleaseRequested = true
-                                            tracking = false
-                                        } else {
-                                            dragPointerY = change.position.y
-                                            change.consume()
-                                        }
-                                    }
-                                } finally {
-                                    // Cancellation is not finger-up. Discard the transient session
-                                    // instead of committing a partial reorder accidentally.
-                                    if (!released && draggingIds.isNotEmpty()) {
-                                        draggingIds = emptySet()
-                                        reorderSession = null
-                                        dragBaseRows = emptyMap()
-                                        dragPointerY = 0f
-                                        dragGrabOffsetPx = 0f
-                                        dragReleaseRequested = false
-                                    }
+                        .cardReorderGesture(
+                            enabled = selectionMode && search.isBlank(),
+                            isDragging = isDragging,
+                            listState = listState,
+                            onDragStart = { key, pointerY, grabOffset ->
+                                val note = visibleDragRows.firstOrNull { it.key == key }?.notes?.firstOrNull()
+                                note != null && startDrag(note, pointerY, grabOffset)
+                            },
+                            onDragMove = { dragPointerY = it },
+                            onDragRelease = { dragReleaseRequested = true },
+                            onDragCancel = {
+                                if (draggingIds.isNotEmpty()) {
+                                    draggingIds = emptySet()
+                                    reorderSession = null
+                                    dragBaseRows = emptyMap()
+                                    dragPointerY = 0f
+                                    dragGrabOffsetPx = 0f
+                                    dragReleaseRequested = false
                                 }
                             }
-                        }
+                        )
                 ) {
                     LazyColumn(
                         state = listState,
@@ -717,7 +628,7 @@ internal fun NotesHome(
                                 // including index 0. Toggling it off at the first position
                                 // breaks continuity when a row crosses the top boundary.
                                 val rowPlacementModifier = Modifier.animateItemPlacement(
-                                    animationSpec = tween(durationMillis = NOTE_REORDER_ANIMATION_DURATION_MILLIS)
+                                    animationSpec = tween(durationMillis = CARD_REORDER_ANIMATION_DURATION_MILLIS)
                                 )
                                 Box(
                                     Modifier.fillMaxWidth().then(rowPlacementModifier)
