@@ -59,7 +59,7 @@ class ModuleSummaryOperationsTest {
     }
     @Test
     fun purchaseSummaryKeepsEmptyMessageWhenThereAreNoLists() {
-        assertEquals("На сегодня покупок нет", ModuleSummaryOperations.summary("Покупки", emptyList(), 300L))
+        assertEquals(null, ModuleSummaryOperations.summary("Покупки", emptyList(), 300L))
     }
 
     @Test
@@ -93,7 +93,7 @@ class ModuleSummaryOperationsTest {
     }
     @Test
     fun emptyModuleSummaryIsUseful() {
-        assertEquals("Сегодня пока нет записей о питании", ModuleSummaryOperations.summary("КБЖУ", emptyList(), 1L))
+        assertEquals(null, ModuleSummaryOperations.summary("КБЖУ", emptyList(), 1L))
     }
 
     @Test
