@@ -1052,7 +1052,7 @@ internal fun NoteEditor(
                         selectionColor = selectionColor,
                         showDivider = index != displayedChildRows.lastIndex,
                         modifier = Modifier.fillMaxWidth()
-                            .animateItemPlacement(animationSpec = tween(durationMillis = NOTE_REORDER_ANIMATION_DURATION_MILLIS))
+                            .animateItemPlacement(animationSpec = tween(durationMillis = CARD_REORDER_ANIMATION_DURATION_MILLIS))
                     ) {
                         if (group) {
                             Box(
