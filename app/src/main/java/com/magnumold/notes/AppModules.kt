@@ -152,6 +152,7 @@ internal fun ModulesScreen(
 
     val isDragging = draggingModules.isNotEmpty()
     val dragRows = reorderSession?.keys?.mapNotNull { dragBaseRows[it] }.orEmpty()
+    val visibleDragRows = if (isDragging) dragRows else ordered.map { ModuleDragRow(it.name, listOf(it)) }
 
     fun finishDrag() {
         if (draggingModules.isNotEmpty()) {
@@ -178,6 +179,12 @@ internal fun ModulesScreen(
         dragPointerY = pointerY
         dragGrabOffsetPx = grabOffset
         dragReleaseRequested = false
+    }
+
+    val latestIsDraggingForPointer = rememberUpdatedState(isDragging)
+    val latestRowsForPointer = rememberUpdatedState(visibleDragRows)
+    val latestStartDrag = rememberUpdatedState<(AppModule, Float, Float) -> Unit> { module, pointerY, grabOffset ->
+        startDrag(module, pointerY, grabOffset)
     }
 
     AdjacentReorderEffect(
@@ -222,7 +229,93 @@ internal fun ModulesScreen(
             }
         }
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
+        Box(
+            Modifier.fillMaxSize()
+                .padding(padding)
+                .pointerInput(selectedModules.isNotEmpty()) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(
+                            requireUnconsumed = false,
+                            pass = PointerEventPass.Initial
+                        )
+                        if (selectedModules.isEmpty() ||
+                            latestIsDraggingForPointer.value
+                        ) return@awaitEachGesture
+
+                        // As on the home screen, the drag target is a hit area
+                        // overlaid on the card, not a separately handled row.
+                        val handleRight = size.width - CardDimensions.handleHitTargetRightInset.toPx()
+                        val handleLeft = handleRight - CardDimensions.handleTouchTargetSize.toPx()
+                        if (down.position.x < handleLeft || down.position.x > handleRight) {
+                            return@awaitEachGesture
+                        }
+
+                        val item = listState.layoutInfo.visibleItemsInfo.firstOrNull {
+                            down.position.y >= it.offset && down.position.y < it.offset + it.size
+                        } ?: return@awaitEachGesture
+                        val handleTop = item.offset + CardDimensions.handleHitTargetTopOffset.toPx()
+                        val handleBottom = handleTop + CardDimensions.handleTouchTargetSize.toPx()
+                        if (down.position.y < handleTop || down.position.y > handleBottom) {
+                            return@awaitEachGesture
+                        }
+                        val key = item.key as? String ?: return@awaitEachGesture
+                        val row = latestRowsForPointer.value.firstOrNull { it.key == key }
+                            ?: return@awaitEachGesture
+                        val module = row.modules.firstOrNull() ?: return@awaitEachGesture
+
+                        var totalX = 0f
+                        var totalY = 0f
+                        var dragStartY = Float.NaN
+                        while (dragStartY.isNaN()) {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                            if (!change.pressed) break
+                            val delta = change.position - change.previousPosition
+                            totalX += delta.x
+                            totalY += delta.y
+                            val absX = kotlin.math.abs(totalX)
+                            val absY = kotlin.math.abs(totalY)
+                            val touchSlop = viewConfiguration.touchSlop
+                            if (absY > touchSlop && absY > absX) {
+                                change.consume()
+                                dragStartY = change.position.y
+                            } else if (absX > touchSlop && absX >= absY) {
+                                return@awaitEachGesture
+                            }
+                        }
+                        if (dragStartY.isNaN() || latestIsDraggingForPointer.value) {
+                            return@awaitEachGesture
+                        }
+
+                        latestStartDrag.value.invoke(module, dragStartY, dragStartY - item.offset)
+                        var released = false
+                        try {
+                            var tracking = true
+                            while (tracking) {
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                if (!change.pressed) {
+                                    released = true
+                                    dragReleaseRequested = true
+                                    tracking = false
+                                } else {
+                                    dragPointerY = change.position.y
+                                    change.consume()
+                                }
+                            }
+                        } finally {
+                            if (!released && draggingModules.isNotEmpty()) {
+                                draggingModules = emptySet()
+                                reorderSession = null
+                                dragBaseRows = emptyMap()
+                                dragPointerY = 0f
+                                dragGrabOffsetPx = 0f
+                                dragReleaseRequested = false
+                            }
+                        }
+                    }
+                }
+        ) {
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
@@ -246,8 +339,7 @@ internal fun ModulesScreen(
                         )
                     )
                 }
-                val rows = if (isDragging) dragRows else ordered.map { ModuleDragRow(it.name, listOf(it)) }
-                items(rows, key = { it.key }) { row ->
+                items(visibleDragRows, key = { it.key }) { row ->
                     val module = row.anchor
                     val enabled = module in configuration.enabled
                     val selected = row.isGroup || module in selectedModules
@@ -262,17 +354,19 @@ internal fun ModulesScreen(
                     )
                     val cardTextColor = mainCardTextColor(baseBackground, isBaseColor = true)
 
+                    val showDragHandle = selectedModules.isNotEmpty() && !isDragging
                     RecordCardSurface(
                         background = cardBackground,
                         modifier = Modifier.testTag("module-card-${row.key}")
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth()
-                                .heightIn(min = CardDimensions.contentHeight),
+                                .heightIn(min = CardDimensions.contentHeight)
+                                .height(IntrinsicSize.Min),
                             verticalAlignment = Alignment.Top
                         ) {
                             Column(
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f).fillMaxHeight()
                                     .combinedClickable(
                                         enabled = !row.isGroup,
                                         onClick = {
@@ -289,6 +383,7 @@ internal fun ModulesScreen(
                                     .padding(
                                         start = AppSpacing.screenHorizontal,
                                         top = AppSpacing.md,
+                                        end = if (showDragHandle) 0.dp else AppSpacing.screenHorizontal,
                                         bottom = AppSpacing.md
                                     )
                             ) {
@@ -305,30 +400,23 @@ internal fun ModulesScreen(
                                 )
                             }
 
-                            Box(
-                                modifier = Modifier.padding(
-                                    top = CardDimensions.sideRailTopInset,
-                                    end = CardDimensions.handleHitTargetRightInset
-                                )
-                            ) {
-                                ModuleDragHandle(
-                                    itemKey = row.key,
-                                    listState = listState,
-                                    enabled = !isDragging,
-                                    onStart = { pointerY, grabOffset ->
-                                        startDrag(module, pointerY, grabOffset)
-                                    },
-                                    onPointer = { pointerY -> dragPointerY = pointerY },
-                                    onRelease = { dragReleaseRequested = true },
-                                    onCancel = {
-                                        draggingModules = emptySet()
-                                        reorderSession = null
-                                        dragBaseRows = emptyMap()
-                                        dragPointerY = 0f
-                                        dragGrabOffsetPx = 0f
-                                        dragReleaseRequested = false
+                            if (showDragHandle) {
+                                Column(
+                                    modifier = Modifier.fillMaxHeight()
+                                        .padding(
+                                            top = CardDimensions.sideRailTopInset,
+                                            end = CardDimensions.sideRailEndInset
+                                        ),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Box(
+                                        modifier = Modifier.size(CardDimensions.sideRailControlSize)
+                                            .testTag("module-drag-handle-${row.key}"),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        DragHandleIcon(color = cardTextColor)
                                     }
-                                )
+                                }
                             }
                         }
                     }
@@ -338,77 +426,3 @@ internal fun ModulesScreen(
     }
 }
 
-@Composable
-private fun ModuleDragHandle(
-    itemKey: String,
-    listState: LazyListState,
-    enabled: Boolean,
-    onStart: (pointerY: Float, grabOffset: Float) -> Unit,
-    onPointer: (Float) -> Unit,
-    onRelease: () -> Unit,
-    onCancel: () -> Unit
-) {
-    val latestEnabled by rememberUpdatedState(enabled)
-    val latestOnStart by rememberUpdatedState(onStart)
-    val latestOnPointer by rememberUpdatedState(onPointer)
-    val latestOnRelease by rememberUpdatedState(onRelease)
-    val latestOnCancel by rememberUpdatedState(onCancel)
-
-    Box(
-        modifier = Modifier.size(40.dp).pointerInput(itemKey) {
-            awaitEachGesture {
-                val down = awaitFirstDown(requireUnconsumed = false)
-                if (!latestEnabled) return@awaitEachGesture
-                var totalX = 0f
-                var totalY = 0f
-                var dragStartY = Float.NaN
-                while (dragStartY.isNaN()) {
-                    val event = awaitPointerEvent(PointerEventPass.Initial)
-                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                    if (!change.pressed) break
-                    val delta = change.position - change.previousPosition
-                    totalX += delta.x
-                    totalY += delta.y
-                    val slop = viewConfiguration.touchSlop
-                    if (kotlin.math.abs(totalY) > slop && kotlin.math.abs(totalY) > kotlin.math.abs(totalX)) {
-                        change.consume()
-                        dragStartY = change.position.y
-                    } else if (kotlin.math.abs(totalX) > slop && kotlin.math.abs(totalX) >= kotlin.math.abs(totalY)) {
-                        return@awaitEachGesture
-                    }
-                }
-                if (dragStartY.isNaN()) return@awaitEachGesture
-
-                val item = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == itemKey }
-                    ?: return@awaitEachGesture
-                val handleTopInRow = (item.size - size.height) / 2f
-                val rootY = item.offset + handleTopInRow + dragStartY
-                latestOnStart(rootY, rootY - item.offset)
-
-                var released = false
-                try {
-                    var tracking = true
-                    while (tracking) {
-                        val event = awaitPointerEvent(PointerEventPass.Initial)
-                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                        if (!change.pressed) {
-                            released = true
-                            latestOnRelease()
-                            tracking = false
-                        } else {
-                            val currentItem = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == itemKey }
-                            val currentTop = currentItem?.offset ?: item.offset
-                            latestOnPointer(currentTop + handleTopInRow + change.position.y)
-                            change.consume()
-                        }
-                    }
-                } finally {
-                    if (!released) latestOnCancel()
-                }
-            }
-        },
-        contentAlignment = Alignment.Center
-    ) {
-        DragHandleIcon()
-    }
-}
