@@ -775,8 +775,11 @@ internal fun NoteEditor(
                 },
             verticalArrangement = Arrangement.spacedBy(AppPageLayout.editorListItemSpacing),
             contentPadding = when {
-                note.type == RecordType.NOTE ||
-                    (note.type == RecordType.TASK && !isTaskListItem) -> PaddingValues(0.dp)
+                note.type == RecordType.NOTE -> PaddingValues(
+                    top = AppLayoutContract.pageVerticalInset,
+                    bottom = 0.dp
+                )
+                note.type == RecordType.TASK && !isTaskListItem -> PaddingValues(0.dp)
                 isTaskListItem -> PaddingValues(
                     bottom = AppPageLayout.editorListContentPadding.calculateBottomPadding()
                 )
