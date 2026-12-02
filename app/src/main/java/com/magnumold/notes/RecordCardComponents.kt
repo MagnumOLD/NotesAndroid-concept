@@ -622,7 +622,7 @@ internal fun NoteRow(
                                     .alignByBaseline()
                                     .clickable(onClick = onQuickAction),
                                 style = AppTypography.cardPreviewStyle().copy(fontWeight = FontWeight.SemiBold),
-                                color = rowTextColor,
+                                color = if (purchasedPurchase) cardSecondaryTextColor(rowTextColor, note.colorIndex == 0) else rowTextColor,
                                 maxLines = 1,
                                 softWrap = false
                             )
