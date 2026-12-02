@@ -116,8 +116,8 @@ class RecordCardComponentsTest {
             assertEquals("0.3 ₽", preview?.price)
             assertEquals("3 ед.", preview?.quantity)
             assertEquals("0.1 ₽/ед.", preview?.unitPrice)
-            assertEquals("Ожидает", preview?.status)
-            assertEquals("0.3 ₽ · 3 ед. · 0.1 ₽/ед. · Ожидает", recordCardSecondaryText(purchase))
+            assertEquals(null, preview?.status)
+            assertEquals("0.3 ₽ · 3 ед. · 0.1 ₽/ед.", recordCardSecondaryText(purchase))
         } finally {
             java.util.Locale.setDefault(previousLocale)
         }
