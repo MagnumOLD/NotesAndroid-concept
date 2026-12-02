@@ -196,16 +196,18 @@ internal fun NotesApp(
             val selectedId = navigation.selectedId
             val homeTimelineMode = navigation.activeModule == AppModule.ALL && activeCollectionId == null
             val sourceNotes = when {
-                navigation.activeModule == AppModule.PURCHASES ->
-                    PurchaseOperations.recordsForList(snapshot, activeCollectionId)
                 activeCollectionId != null -> collections.firstOrNull { it.id == activeCollectionId }?.notes.orEmpty()
+                navigation.activeModule == AppModule.PURCHASES ->
+                    PurchaseOperations.recordsForList(snapshot, null)
                 homeTimelineMode -> HomeTimelineOperations.records(snapshot)
                 else -> notes.toList()
             }
-            val enabledSourceNotes = ModuleVisibilityOperations.visibleRecords(sourceNotes, moduleConfiguration.enabled)
-            val activeNotes = enabledSourceNotes.filter {
-                navigation.activeModule.recordType == null || it.type == navigation.activeModule.recordType
-            }
+            val activeNotes = ModuleVisibilityOperations.displayedRecords(
+                records = sourceNotes,
+                enabledModules = moduleConfiguration.enabled,
+                activeModule = navigation.activeModule,
+                collectionSelected = activeCollectionId != null
+            )
             val homeDisplayNotes = activeNotes
             val allHomeRecords = remember(snapshot.notes, snapshot.collections) {
                 HomeTimelineOperations.records(snapshot)
