@@ -13,23 +13,14 @@ internal object NoteReorderModel {
         movingIds: Set<Long>,
         grabbedNoteId: Long
     ): List<DragRow>? {
-        val grabbedIndex = orderedNotes.indexOfFirst { it.id == grabbedNoteId }
-        if (grabbedIndex < 0) return null
-
-        val movingNotes = orderedNotes.filter { it.id in movingIds }
-        if (movingNotes.isEmpty() || movingNotes.none { it.id == grabbedNoteId }) return null
-
-        return buildList {
-            orderedNotes.forEachIndexed { index, note ->
-                if (index == grabbedIndex) {
-                    // The group occupies the grabbed row's original slot.
-                    add(DragRow(movingNotes, grabbedNoteId.toString()))
-                }
-                if (note.id !in movingIds) {
-                    add(DragRow(listOf(note), note.id.toString()))
-                }
-            }
-        }
+        return GroupedReorderModel.createRows(
+            orderedItems = orderedNotes,
+            movingKeys = movingIds,
+            grabbedKey = grabbedNoteId,
+            keyOf = { it.id },
+            rowKey = { it.id.toString() },
+            groupKey = { _, grabbedId -> grabbedId.toString() }
+        )?.map { DragRow(it.items, it.key) }
     }
 
     /**
