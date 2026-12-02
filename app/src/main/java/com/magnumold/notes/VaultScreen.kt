@@ -40,7 +40,7 @@ internal fun VaultScreen(
     ) { padding ->
         if (entries.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                Text(if (isTrash) "Корзина пуста" else "Архив пуст", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(if (isTrash) "Корзина пуста" else "Архив пуст", color = LocalAppColors.current.secondaryText)
             }
         } else {
             LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = AppPageLayout.standardListContentPadding) {
@@ -59,7 +59,7 @@ internal fun VaultScreen(
                             Text(
                                 if (entry.collectionId == null) "Основной блокнот" else "Подборка",
                                 style = AppTypography.metadataStyle(),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = LocalAppColors.current.secondaryText,
                                 modifier = Modifier.padding(top = AppSpacing.xxs)
                             )
                             Row(
