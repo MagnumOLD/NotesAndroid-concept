@@ -111,7 +111,7 @@ internal fun MainCardHeader(
 @Composable
 internal fun mainCardTextColor(color: Color, isBaseColor: Boolean): Color =
     if (isBaseColor) LocalAppColors.current.primaryText
-    else noteTextColor(color, MaterialTheme.colorScheme.background)
+    else noteTextColor(color, LocalAppColors.current.background)
 
 @Composable
 private fun cardSecondaryTextColor(textColor: Color, isBaseColor: Boolean): Color =
@@ -144,7 +144,7 @@ internal fun RecordCardSurface(
         content()
         if (showDivider) {
             HorizontalDivider(
-                color = LocalAppColors.current.divider.copy(alpha = 0.65f),
+                color = LocalAppColors.current.divider,
                 thickness = CardDimensions.dividerThickness
             )
         }
@@ -161,7 +161,7 @@ internal fun NestedRecordCard(
     content: @Composable () -> Unit
 ) {
     val background = mainCardBackground(
-        color = MaterialTheme.colorScheme.background,
+        color = LocalAppColors.current.background,
         selected = selected,
         isBaseColor = true,
         dark = dark,
@@ -208,7 +208,7 @@ internal fun DraggedNotesGroup(
 ) {
     val anchorNote = notes.firstOrNull { it.id == anchorNoteId } ?: notes.first()
     val groupColor = if (anchorNote.colorIndex == 0) {
-        MaterialTheme.colorScheme.background
+        LocalAppColors.current.background
     } else {
         noteColors[anchorNote.colorIndex - 1]
     }
@@ -469,9 +469,9 @@ internal fun NoteRow(
     var swipeProgress by remember(note.id) { mutableFloatStateOf(0f) }
     val fillAnimation = remember(note.id) { Animatable(0f) }
     val scope = rememberCoroutineScope()
-    val rowColor = if (note.colorIndex == 0) MaterialTheme.colorScheme.background else noteColors[note.colorIndex - 1]
+    val rowColor = if (note.colorIndex == 0) LocalAppColors.current.background else noteColors[note.colorIndex - 1]
     val nextColorIndex = (note.colorIndex + 1) % 7
-    val nextColor = if (nextColorIndex == 0) MaterialTheme.colorScheme.background else noteColors[nextColorIndex - 1]
+    val nextColor = if (nextColorIndex == 0) LocalAppColors.current.background else noteColors[nextColorIndex - 1]
     var swipeFromColor by remember(note.id) { mutableStateOf(rowColor) }
     var swipeToColor by remember(note.id) { mutableStateOf(rowColor) }
     var swipeFromIndex by remember(note.id) { mutableIntStateOf(note.colorIndex) }

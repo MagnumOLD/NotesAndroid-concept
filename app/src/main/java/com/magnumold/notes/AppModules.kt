@@ -194,7 +194,7 @@ internal fun ModulesScreen(
     )
 
     AppPageScaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = LocalAppColors.current.background,
         topBar = {
             Surface(color = themeColors.topBar, contentColor = noteTextColor(themeColors.topBar)) {
                 Row(
@@ -251,7 +251,7 @@ internal fun ModulesScreen(
                     val module = row.anchor
                     val enabled = module in configuration.enabled
                     val selected = row.isGroup || module in selectedModules
-                    val baseBackground = MaterialTheme.colorScheme.background
+                    val baseBackground = LocalAppColors.current.background
                     val dark = baseBackground.luminance() < 0.5f
                     val cardBackground = mainCardBackground(
                         color = baseBackground,

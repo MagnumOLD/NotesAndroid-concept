@@ -207,7 +207,7 @@ internal fun PurchaseEditor(
 
     AppPageScaffold(
         modifier = Modifier.fillMaxSize().imePadding(),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = LocalAppColors.current.background,
         topBar = {
             if (note.type == RecordType.PURCHASE && !isPurchaseListItem) {
                 ParentRecordHeader(
@@ -237,7 +237,7 @@ internal fun PurchaseEditor(
                                 Icon(
                                     Icons.Outlined.Description,
                                     contentDescription = "Описание",
-                                    tint = if (note.descriptionEnabled) LocalAppColors.current.accent else LocalContentColor.current
+                                    tint = if (note.descriptionEnabled) LocalAppColors.current.accent else LocalAppColors.current.mutedText
                                 )
                             }
                         }
@@ -496,7 +496,7 @@ internal fun PurchaseEditor(
                                 Text(
                                     "Начните писать…",
                                     style = editorTextStyle.copy(
-                                        color = LocalAppColors.current.secondaryText.copy(alpha = 0.55f)
+                                        color = LocalAppColors.current.mutedText
                                     )
                                 )
                             }

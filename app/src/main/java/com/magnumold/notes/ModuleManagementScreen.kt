@@ -20,7 +20,7 @@ internal fun ModuleManagementScreen(
     val orderedModules = configuration.normalized().order
 
     AppPageScaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = LocalAppColors.current.background,
         topBar = {
             AppPageTopBar(
                 backgroundColor = themeColors.topBar,
@@ -47,7 +47,7 @@ internal fun ModuleManagementScreen(
             }
             items(orderedModules, key = { it.name }) { module ->
                 val enabled = module in configuration.enabled
-                Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
+                Column(Modifier.fillMaxWidth().background(LocalAppColors.current.background)) {
                     Row(
                         modifier = Modifier.fillMaxWidth().heightIn(min = 76.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -79,7 +79,7 @@ internal fun ModuleManagementScreen(
                         )
                     }
                     HorizontalDivider(
-                        color = LocalAppColors.current.divider.copy(alpha = 0.42f),
+                        color = LocalAppColors.current.divider,
                         thickness = 0.7.dp
                     )
                 }

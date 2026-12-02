@@ -171,7 +171,7 @@ internal fun KitchenTimersScreen(
     }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = LocalAppColors.current.background,
         topBar = {
             AppPageTopBar(
                 backgroundColor = topBarColor,
@@ -301,7 +301,7 @@ private fun KitchenTimerEditScreen(
 
     BackHandler(onBack = onBack)
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = LocalAppColors.current.background,
         topBar = {
             AppPageTopBar(
                 backgroundColor = topBarColor,
@@ -474,7 +474,7 @@ private fun KitchenTimerSettingsScreen(
 
     BackHandler(onBack = onBack)
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = LocalAppColors.current.background,
         topBar = {
             AppPageTopBar(
                 backgroundColor = topBarColor,
@@ -555,7 +555,7 @@ private fun KitchenTimerSettingsScreen(
                 }
             }
 
-            HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.65f))
+            HorizontalDivider(color = LocalAppColors.current.divider)
 
             Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
                 Text("Общий звук", style = AppTypography.emphasisBodyStyle())
@@ -592,7 +592,7 @@ private fun KitchenTimerSettingsScreen(
                 }
             }
 
-            HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.65f))
+            HorizontalDivider(color = LocalAppColors.current.divider)
 
             Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
                 Text("Точность срабатывания", style = AppTypography.emphasisBodyStyle())

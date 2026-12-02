@@ -112,7 +112,7 @@ internal fun NutritionRecordEditor(
     }
 
     AppPageScaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = LocalAppColors.current.background,
         topBar = {
             Surface(color = topBarColor, contentColor = noteTextColor(topBarColor)) {
                 Row(
@@ -185,7 +185,7 @@ internal fun NutritionRecordEditor(
                     } else {
                         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
                             itemsIndexed(filtered, key = { _, p -> p.id }) { _, product ->
-                                RecordCardSurface(background = MaterialTheme.colorScheme.background) {
+                                RecordCardSurface(background = LocalAppColors.current.background) {
                                     Row(
                                         Modifier.fillMaxWidth().heightIn(min = CardDimensions.contentHeight)
                                             .padding(horizontal = AppSpacing.screenHorizontal, vertical = AppSpacing.md),
@@ -244,7 +244,7 @@ internal fun NutritionRecordEditor(
                             val matches = NutritionCatalogOperations.search(products, line.query)
                                 .filter { line.selectedProductId == null || it.id != line.selectedProductId }
                                 .take(6)
-                            RecordCardSurface(background = MaterialTheme.colorScheme.background) {
+                            RecordCardSurface(background = LocalAppColors.current.background) {
                                 Column(
                                     Modifier.fillMaxWidth().padding(AppSpacing.md),
                                     verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)
@@ -379,7 +379,7 @@ internal fun NutritionRecordEditor(
                     }
                     itemsIndexed(orderedItems, key = { _, item -> item.id }) { _, item ->
                         val itemIndex = note.nutritionItems.indexOfFirst { it.id == item.id }
-                        RecordCardSurface(background = MaterialTheme.colorScheme.background,
+                        RecordCardSurface(background = LocalAppColors.current.background,
                             modifier = Modifier.animateItemPlacement(tween(NOTE_REORDER_ANIMATION_DURATION_MILLIS))) {
                             Row(
                                 Modifier.fillMaxWidth().heightIn(min = CardDimensions.contentHeight)

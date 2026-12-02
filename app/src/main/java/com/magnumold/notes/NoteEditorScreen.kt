@@ -501,7 +501,7 @@ internal fun NoteEditor(
 
     AppPageScaffold(
         modifier = Modifier.fillMaxSize().imePadding(),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = LocalAppColors.current.background,
         topBar = {
             if (note.type == RecordType.TASK && !isTaskListItem) {
                 ParentRecordHeader(
@@ -526,7 +526,7 @@ internal fun NoteEditor(
                                 Icon(
                                     Icons.Outlined.Description,
                                     contentDescription = "Описание",
-                                    tint = if (note.descriptionEnabled) LocalAppColors.current.accent else LocalContentColor.current
+                                    tint = if (note.descriptionEnabled) LocalAppColors.current.accent else LocalAppColors.current.mutedText
                                 )
                             }
                         }
@@ -845,7 +845,7 @@ internal fun NoteEditor(
                                         if (note.titleText.isEmpty()) {
                                             Text(
                                                 "Название",
-                                                color = LocalAppColors.current.secondaryText.copy(alpha = 0.55f),
+                                                color = LocalAppColors.current.mutedText,
                                                 style = AppTypography.screenTitleStyle()
                                             )
                                         }
@@ -869,7 +869,7 @@ internal fun NoteEditor(
                                         if (note.descriptionText.isEmpty()) {
                                             Text(
                                                 "Описание",
-                                                color = LocalAppColors.current.secondaryText.copy(alpha = 0.55f),
+                                                color = LocalAppColors.current.mutedText,
                                                 style = AppTypography.bodyStyle()
                                             )
                                         }
@@ -979,7 +979,7 @@ internal fun NoteEditor(
                                     Text(
                                         "Начните писать…",
                                         style = editorTextStyle.copy(
-                                            color = LocalAppColors.current.secondaryText.copy(alpha = 0.55f)
+                                            color = LocalAppColors.current.mutedText
                                         )
                                     )
                                 }

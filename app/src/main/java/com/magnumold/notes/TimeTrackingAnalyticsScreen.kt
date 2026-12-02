@@ -55,10 +55,10 @@ internal fun TimeTrackingAnalyticsScreen(
     var adding by remember { mutableStateOf(false) }
 
     AppPageScaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = LocalAppColors.current.background,
         topBar = {
             AppPageTopBar(
-                backgroundColor = MaterialTheme.colorScheme.surface,
+                backgroundColor = LocalAppColors.current.surface,
                 title = { Text("Учёт времени", style = AppTypography.screenTitleStyle()) }
             )
         }
@@ -75,7 +75,7 @@ internal fun TimeTrackingAnalyticsScreen(
                 Text("Статистика", color = if (tab == 1) LocalAppColors.current.accent else LocalAppColors.current.secondaryText)
             }
         }
-        HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.35f), thickness = CardDimensions.dividerThickness)
+        HorizontalDivider(color = LocalAppColors.current.divider, thickness = CardDimensions.dividerThickness)
         if (tab == 0) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("Рабочие сессии", style = AppTypography.emphasisBodyStyle())
@@ -137,7 +137,7 @@ internal fun TimeTrackingAnalyticsScreen(
                                     }
                                 }
                             }
-                            HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.65f))
+                            HorizontalDivider(color = LocalAppColors.current.divider)
                         }
                     }
                 }

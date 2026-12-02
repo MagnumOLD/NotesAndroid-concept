@@ -25,7 +25,7 @@ internal fun VaultScreen(
 ) {
     var confirmEmpty by remember { mutableStateOf(false) }
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = LocalAppColors.current.background,
         topBar = {
             AppPageTopBar(
                 backgroundColor = themeColors.topBar,
@@ -46,7 +46,7 @@ internal fun VaultScreen(
             LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = AppPageLayout.standardListContentPadding) {
                 items(entries, key = { it.note.id }) { entry ->
                     val preview = recordCardPrimaryText(entry.note)
-                    RecordCardSurface(background = MaterialTheme.colorScheme.background) {
+                    RecordCardSurface(background = LocalAppColors.current.background) {
                         Column(
                             Modifier.fillMaxWidth()
                                 .heightIn(min = CardDimensions.contentHeight)

@@ -182,7 +182,7 @@ internal fun NotesHome(
     )
 
     AppPageScaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = LocalAppColors.current.background,
         topBar = {
             Surface(color = homeBarColor, contentColor = homeContentColor) {
                 Row(
@@ -318,7 +318,7 @@ internal fun NotesHome(
                             modifier = Modifier.size(modulesDiameter)
                                 .shadow(3.dp, androidx.compose.foundation.shape.CircleShape)
                                 .clip(androidx.compose.foundation.shape.CircleShape)
-                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                                .background(LocalAppColors.current.surfaceVariant)
                                 .combinedClickable(
                                     role = Role.Button,
                                     onClick = onOpenModules,
@@ -705,7 +705,7 @@ internal fun NotesHome(
                                             )
                                         }
                                         HorizontalDivider(
-                                            color = LocalAppColors.current.divider.copy(alpha = 0.65f),
+                                            color = LocalAppColors.current.divider,
                                             thickness = CardDimensions.dividerThickness
                                         )
                                     }

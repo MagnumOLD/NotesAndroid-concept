@@ -38,6 +38,9 @@ internal val AppMaterialTypography = Typography(
 )
 
 internal data class AppColors(
+    val background: Color,
+    val surface: Color,
+    val surfaceVariant: Color,
     val primaryText: Color,
     val secondaryText: Color,
     val mutedText: Color,
@@ -51,7 +54,11 @@ internal data class AppColors(
 
 internal fun appColorsForTheme(dark: Boolean, themeColors: CustomThemeColors): AppColors {
     val secondary = Color(0xFF8E8E93)
+    val background = if (dark) Color.Black else Color.White
     return AppColors(
+        background = background,
+        surface = background,
+        surfaceVariant = themeColors.topBar,
         primaryText = if (dark) Color.White else Color.Black,
         secondaryText = secondary,
         mutedText = secondary.copy(alpha = 0.65f),

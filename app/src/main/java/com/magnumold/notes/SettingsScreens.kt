@@ -237,7 +237,7 @@ internal fun SettingsScreen(
     }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = LocalAppColors.current.background,
         topBar = {
             AppPageTopBar(
                 backgroundColor = themeColors.topBar,
@@ -281,7 +281,7 @@ internal fun SettingsScreen(
                             .padding(horizontal = AppSpacing.settingsListItemOuterInset)
                     )
                 }
-                HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.65f))
+                HorizontalDivider(color = LocalAppColors.current.divider)
                 ListItem(
                     headlineContent = { Text("Что создавать кнопкой «+»", style = AppTypography.emphasisBodyStyle()) },
                     supportingContent = { Text("Выберите тип новой записи на главной странице") },
@@ -309,7 +309,7 @@ internal fun SettingsScreen(
                     )
                 }
             } else if (personalizationVisible) {
-                HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.65f))
+                HorizontalDivider(color = LocalAppColors.current.divider)
                 ListItem(headlineContent = { Text("Внешний вид", style = AppTypography.emphasisBodyStyle()) }, modifier = Modifier.padding(horizontal = AppSpacing.settingsListItemOuterInset))
                 ListItem(
                     headlineContent = { Text("Системная тема") },
@@ -327,7 +327,7 @@ internal fun SettingsScreen(
                     trailingContent = { RadioButton(selected = themeMode == "dark", onClick = { onThemeModeChange("dark") }) },
                     modifier = Modifier.clickable { onThemeModeChange("dark") }.padding(horizontal = AppSpacing.settingsListItemOuterInset)
                 )
-                HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.65f))
+                HorizontalDivider(color = LocalAppColors.current.divider)
                 ListItem(headlineContent = { Text("Оформление дат", style = AppTypography.emphasisBodyStyle()) }, modifier = Modifier.padding(horizontal = AppSpacing.settingsListItemOuterInset))
                 ListItem(
                     headlineContent = { Text("Заголовки дат") },
@@ -376,7 +376,7 @@ internal fun SettingsScreen(
                 TextButton(onClick = onResetTimelineDateColors, modifier = Modifier.padding(start = AppSpacing.screenHorizontal)) {
                     Text("Сбросить оформление дат")
                 }
-                HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.65f))
+                HorizontalDivider(color = LocalAppColors.current.divider)
                 ListItem(headlineContent = { Text("Настройка цветов темы", style = AppTypography.emphasisBodyStyle()) }, modifier = Modifier.padding(horizontal = AppSpacing.settingsListItemOuterInset))
                 val themeRows = listOf(
                     Triple("topBar", "Панель приложения", themeColors.topBar),
@@ -396,7 +396,7 @@ internal fun SettingsScreen(
                 TextButton(onClick = onResetThemeColors, modifier = Modifier.padding(start = AppSpacing.screenHorizontal)) {
                     Text("Сбросить цвета темы")
                 }
-                HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.65f))
+                HorizontalDivider(color = LocalAppColors.current.divider)
                 ListItem(headlineContent = { Text("Цвета заметок", style = AppTypography.emphasisBodyStyle()) }, modifier = Modifier.padding(horizontal = AppSpacing.settingsListItemOuterInset))
                 noteColors.forEachIndexed { index, color ->
                     ListItem(
@@ -418,7 +418,7 @@ internal fun SettingsScreen(
                     trailingContent = { Switch(checked = interactiveCardsEnabled, onCheckedChange = onInteractiveCardsEnabledChange) },
                     modifier = Modifier.padding(horizontal = AppSpacing.settingsListItemOuterInset)
                 )
-                HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.65f))
+                HorizontalDivider(color = LocalAppColors.current.divider)
                 ListItem(
                     headlineContent = { Text("Состав данных на карточках", style = AppTypography.emphasisBodyStyle()) },
                     supportingContent = { Text("Включайте и отключайте отдельные поля для каждого модуля") },
@@ -499,7 +499,7 @@ internal fun SettingsScreen(
                     showChevron = true,
                     onClick = { homePageVisible = true }
                 )
-                HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.65f))
+                HorizontalDivider(color = LocalAppColors.current.divider)
                 SettingsNavigationItem(
                     title = "Персонализация",
                     description = "Темы и цвета интерфейса и заметок",
@@ -507,7 +507,7 @@ internal fun SettingsScreen(
                     showChevron = true,
                     onClick = { personalizationVisible = true }
                 )
-                HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.65f))
+                HorizontalDivider(color = LocalAppColors.current.divider)
                 SettingsNavigationItem(
                     title = "Поведение карточек",
                     description = "Интерактивность и состав данных на карточках",
@@ -515,7 +515,7 @@ internal fun SettingsScreen(
                     showChevron = true,
                     onClick = { cardBehaviorVisible = true }
                 )
-                HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.65f))
+                HorizontalDivider(color = LocalAppColors.current.divider)
                 SettingsNavigationItem(
                     title = "Подборки",
                     description = "Доступ между модулями и показ на главной",
@@ -523,7 +523,7 @@ internal fun SettingsScreen(
                     showChevron = true,
                     onClick = { moduleCollectionsVisible = true }
                 )
-                HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.65f))
+                HorizontalDivider(color = LocalAppColors.current.divider)
                 SettingsNavigationItem(
                     title = "Хранение",
                     description = "Архив, корзина и срок хранения удалённых записей",
@@ -531,7 +531,7 @@ internal fun SettingsScreen(
                     showChevron = true,
                     onClick = { storageVisible = true }
                 )
-                HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.65f))
+                HorizontalDivider(color = LocalAppColors.current.divider)
                 ListItem(headlineContent = { Text("Данные", style = AppTypography.emphasisBodyStyle()) }, modifier = Modifier.padding(horizontal = AppSpacing.settingsListItemOuterInset))
                 SettingsNavigationItem(
                     title = "Экспорт заметок",
@@ -618,7 +618,7 @@ private fun SettingsChevron() {
 private fun CompactOpacitySlider(value: Float, onValueChange: (Float) -> Unit) {
     val latestOnValueChange by rememberUpdatedState(onValueChange)
     val activeTrack = LocalAppColors.current.accent
-    val inactiveTrack = LocalAppColors.current.divider.copy(alpha = 0.55f)
+    val inactiveTrack = LocalAppColors.current.divider
     val updateAt: (Float, Float) -> Unit = { x, width ->
         if (width > 0f) latestOnValueChange((x / width).coerceIn(0f, 1f))
     }
@@ -687,7 +687,7 @@ private fun ThemeColorEditorScreen(
         try { if (hex.length == 6) Color(android.graphics.Color.parseColor("#$hex")) else null }
         catch (_: Exception) { null }
     }
-    Scaffold(containerColor = MaterialTheme.colorScheme.background, topBar = {
+    Scaffold(containerColor = LocalAppColors.current.background, topBar = {
         AppPageTopBar(
             backgroundColor = topBarColor,
             title = { Text(title, style = AppTypography.screenTitleStyle()) }
@@ -750,7 +750,7 @@ private fun NoteColorEditorScreen(
         catch (_: Exception) { null }
     }
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = LocalAppColors.current.background,
         topBar = {
             AppPageTopBar(
                 backgroundColor = topBarColor,

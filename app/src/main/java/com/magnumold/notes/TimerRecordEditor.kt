@@ -68,7 +68,7 @@ internal fun TimerRecordEditor(
     }
 
     AppPageScaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = LocalAppColors.current.background,
         topBar = {
             AppEditorTopBar(
                 title = "Таймер",

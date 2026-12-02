@@ -219,7 +219,7 @@ internal fun RecordEditor(
 @Composable
 internal fun ChecklistMark(checked: Boolean, onClick: () -> Unit) {
     val markColor = LocalAppColors.current.secondaryText
-    val checkColor = MaterialTheme.colorScheme.background
+    val checkColor = LocalAppColors.current.background
 
     Box(
         modifier = Modifier.width(22.dp).height(24.dp),
