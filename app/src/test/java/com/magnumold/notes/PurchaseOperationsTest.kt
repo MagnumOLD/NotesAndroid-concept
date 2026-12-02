@@ -1,6 +1,7 @@
 package com.magnumold.notes
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Test
 import java.math.BigDecimal
 import java.util.Locale
