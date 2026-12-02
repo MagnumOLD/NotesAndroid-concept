@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.semantics.SemanticsProperties
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -165,8 +166,12 @@ class ModulesScreenCardTest {
             repeat(steps) {
                 moveBy(Offset(0f, dragDistance / steps), delayMillis = delayMillis)
             }
-            up()
         }
+        composeRule.waitUntil(5_000) {
+            composeRule.onNodeWithTag("modules-reorder-viewport")
+                .fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription) == "dragging"
+        }
+        composeRule.onNodeWithTag("modules-reorder-viewport").performTouchInput { up() }
     }
 
 }
