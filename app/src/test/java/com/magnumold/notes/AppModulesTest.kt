@@ -87,47 +87,63 @@ class AppModulesTest {
     }
 
     @Test
-    fun moduleReorderCreatesOneTemporaryGroupAtTheAnchorPosition() {
+    fun sharedReorderModelCreatesOneTemporaryGroupAtTheGrabbedPosition() {
         val order = listOf(
             AppModule.NOTES, AppModule.TASKS, AppModule.TIMERS,
             AppModule.NUTRITION, AppModule.WORKOUTS, AppModule.PURCHASES
         )
-        val rows = ModuleReorderModel.createRows(
-            order,
-            setOf(AppModule.TASKS, AppModule.NUTRITION),
-            AppModule.NUTRITION
+        val rows = GroupedReorderModel.createRows(
+            orderedItems = order,
+            movingKeys = setOf(AppModule.TASKS, AppModule.NUTRITION),
+            grabbedKey = AppModule.NUTRITION,
+            keyOf = { it },
+            rowKey = { it.name },
+            groupKey = { moving, _ -> "module-group-" + moving.joinToString("-") { it.name } }
         )!!
 
         assertEquals(
             listOf("NOTES", "TIMERS", "module-group-TASKS-NUTRITION", "WORKOUTS", "PURCHASES"),
             rows.map { it.key }
         )
-        assertEquals(listOf(AppModule.TASKS, AppModule.NUTRITION), rows[2].modules)
-        assertEquals(listOf(AppModule.NOTES, AppModule.TIMERS, AppModule.TASKS, AppModule.NUTRITION, AppModule.WORKOUTS, AppModule.PURCHASES), ModuleReorderModel.flatten(rows))
+        assertEquals(listOf(AppModule.TASKS, AppModule.NUTRITION), rows[2].items)
+        assertEquals(
+            listOf(AppModule.NOTES, AppModule.TIMERS, AppModule.TASKS, AppModule.NUTRITION, AppModule.WORKOUTS, AppModule.PURCHASES),
+            rows.flatMap { it.items }
+        )
     }
 
     @Test
-    fun moduleReorderKeepsSelectedModulesInOriginalRelativeOrder() {
+    fun sharedReorderModelPreservesSelectedItemsOriginalRelativeOrder() {
         val order = listOf(AppModule.NOTES, AppModule.TASKS, AppModule.TIMERS, AppModule.PURCHASES)
-        val rows = ModuleReorderModel.createRows(
-            order,
-            setOf(AppModule.NOTES, AppModule.TIMERS),
-            AppModule.TIMERS
+        val rows = GroupedReorderModel.createRows(
+            orderedItems = order,
+            movingKeys = setOf(AppModule.NOTES, AppModule.TIMERS),
+            grabbedKey = AppModule.TIMERS,
+            keyOf = { it },
+            rowKey = { it.name },
+            groupKey = { moving, _ -> "module-group-" + moving.joinToString("-") { it.name } }
         )!!
 
         assertEquals(
             listOf(AppModule.TASKS, AppModule.NOTES, AppModule.TIMERS, AppModule.PURCHASES),
-            ModuleReorderModel.flatten(rows)
+            rows.flatMap { it.items }
         )
         assertEquals(1, rows.count { it.isGroup })
     }
 
     @Test
-    fun moduleReorderUsesSingleRowsForSingleSelection() {
+    fun sharedReorderModelKeepsSingleSelectionAsAnOrdinaryRow() {
         val order = listOf(AppModule.NOTES, AppModule.TASKS, AppModule.TIMERS)
-        val rows = ModuleReorderModel.createRows(order, setOf(AppModule.TASKS), AppModule.TASKS)!!
+        val rows = GroupedReorderModel.createRows(
+            orderedItems = order,
+            movingKeys = setOf(AppModule.TASKS),
+            grabbedKey = AppModule.TASKS,
+            keyOf = { it },
+            rowKey = { it.name },
+            groupKey = { moving, _ -> "module-group-" + moving.joinToString("-") { it.name } }
+        )!!
 
-        assertEquals(order, ModuleReorderModel.flatten(rows))
+        assertEquals(order, rows.flatMap { it.items })
         assertTrue(rows.none { it.isGroup })
     }
 }
