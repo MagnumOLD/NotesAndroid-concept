@@ -152,7 +152,13 @@ internal class NotesViewModel(
     }
 
     fun updateActiveRecord(collectionId: Long?, note: Note) {
-        updateSnapshot { RecordListOperations.update(it, collectionId, note) }
+        updateSnapshot {
+            if (note.type == RecordType.PURCHASE && collectionId == null) {
+                PurchaseOperations.updateRecord(it, collectionId, note)
+            } else {
+                RecordListOperations.update(it, collectionId, note)
+            }
+        }
     }
 
     fun removeActiveRecord(collectionId: Long?, noteId: Long) {

@@ -24,6 +24,38 @@ internal object PurchaseOperations {
         return source.filter { it.type == RecordType.PURCHASE }
     }
 
+    /**
+     * Updates a purchase from the Purchases module. The unfiltered module list
+     * includes purchases stored in collections, so a null collectionId must
+     * search all active purchase locations instead of only snapshot.notes.
+     */
+    fun updateRecord(
+        snapshot: PersistenceSnapshot,
+        collectionId: Long?,
+        note: Note
+    ): PersistenceSnapshot {
+        if (note.type != RecordType.PURCHASE) return snapshot
+        if (collectionId != null) {
+            return RecordListOperations.update(snapshot, collectionId, note)
+        }
+
+        if (snapshot.notes.any { it.id == note.id }) {
+            return RecordListOperations.update(snapshot, null, note)
+        }
+
+        val collection = snapshot.collections.firstOrNull { candidate ->
+            candidate.notes.any { it.id == note.id }
+        } ?: return snapshot
+        val updated = snapshot.copy(collections = snapshot.collections.map { candidate ->
+            if (candidate.id == collection.id) {
+                candidate.copy(notes = candidate.notes.map { current ->
+                    if (current.id == note.id) note else current
+                })
+            } else candidate
+        })
+        return updated.takeIf { it.hasUniqueRecordIds() } ?: snapshot
+    }
+
     fun normalizeAmount(value: Double): Double =
         if (value.isFinite()) value.coerceAtLeast(0.0) else 0.0
 

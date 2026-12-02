@@ -13,7 +13,12 @@ class CardInteractionOperationsTest {
         assertEquals(RecordStatus.WAITING, CardInteractionOperations.applyQuickAction(completedTask, 300L)!!.status)
 
         val purchase = task.copy(type = RecordType.PURCHASE)
-        assertEquals(RecordStatus.COMPLETED, CardInteractionOperations.applyQuickAction(purchase, 200L)!!.status)
+        val completedPurchase = CardInteractionOperations.applyQuickAction(purchase, 200L)!!
+        assertEquals(RecordStatus.COMPLETED, completedPurchase.status)
+        assertEquals(
+            RecordStatus.WAITING,
+            CardInteractionOperations.applyQuickAction(completedPurchase, 300L)!!.status
+        )
 
         val workout = task.copy(type = RecordType.WORKOUT)
         assertEquals(RecordStatus.COMPLETED, CardInteractionOperations.applyQuickAction(workout, 200L)!!.status)
