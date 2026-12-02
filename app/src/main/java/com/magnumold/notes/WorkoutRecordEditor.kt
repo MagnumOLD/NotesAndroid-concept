@@ -98,7 +98,7 @@ internal fun WorkoutRecordEditor(
             Text("${WorkoutOperations.formatVolume(volume)} кг", style = MaterialTheme.typography.headlineSmall)
             Text(
                 "${note.workoutSets} подхода × ${note.workoutReps} повторений",
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = LocalAppColors.current.secondaryText
             )
         }
     }
