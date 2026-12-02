@@ -117,4 +117,87 @@ class PurchaseOperationsTest {
             PurchaseOperations.formatAmount(total, Locale.US)
         )
     }
+    @Test
+    fun allPurchasesListCanUpdatePurchaseStoredInsideACollection() {
+        fun purchase(id: Long) = Note(id, "", emptyList(), 1L, type = RecordType.PURCHASE)
+        val unassigned = purchase(1L)
+        val inFirstCollection = purchase(2L)
+        val inSecondCollection = purchase(3L)
+        val snapshot = PersistenceSnapshot(
+            notes = listOf(unassigned),
+            collections = listOf(
+                NoteCollection(10L, "Продукты", listOf(inFirstCollection), ownerModule = AppModule.PURCHASES),
+                NoteCollection(20L, "Техника", listOf(inSecondCollection), ownerModule = AppModule.PURCHASES)
+            ),
+            archived = emptyList(),
+            trash = emptyList()
+        )
+
+        val updated = PurchaseOperations.updateRecord(
+            snapshot,
+            collectionId = null,
+            note = inFirstCollection.copy(status = RecordStatus.COMPLETED)
+        )
+
+        assertEquals(RecordStatus.WAITING, updated.notes.single().status)
+        assertEquals(RecordStatus.COMPLETED, updated.collections[0].notes.single().status)
+        assertEquals(RecordStatus.WAITING, updated.collections[1].notes.single().status)
+    }
+
+    @Test
+    fun allPurchasesListCanUpdateUnassignedPurchase() {
+        val purchase = Note(1L, "", emptyList(), 1L, type = RecordType.PURCHASE)
+        val snapshot = PersistenceSnapshot(
+            notes = listOf(purchase),
+            collections = listOf(
+                NoteCollection(
+                    10L, "Продукты",
+                    listOf(Note(2L, "", emptyList(), 1L, type = RecordType.PURCHASE)),
+                    ownerModule = AppModule.PURCHASES
+                )
+            ),
+            archived = emptyList(),
+            trash = emptyList()
+        )
+
+        val updated = PurchaseOperations.updateRecord(
+            snapshot,
+            collectionId = null,
+            note = purchase.copy(status = RecordStatus.COMPLETED)
+        )
+
+        assertEquals(RecordStatus.COMPLETED, updated.notes.single().status)
+        assertEquals(RecordStatus.WAITING, updated.collections.single().notes.single().status)
+    }
+
+    @Test
+    fun selectedPurchaseCollectionUpdatesOnlyItsOwnRecords() {
+        val first = Note(1L, "", emptyList(), 1L, type = RecordType.PURCHASE)
+        val second = Note(2L, "", emptyList(), 1L, type = RecordType.PURCHASE)
+        val snapshot = PersistenceSnapshot(
+            notes = emptyList(),
+            collections = listOf(
+                NoteCollection(10L, "Продукты", listOf(first), ownerModule = AppModule.PURCHASES),
+                NoteCollection(20L, "Техника", listOf(second), ownerModule = AppModule.PURCHASES)
+            ),
+            archived = emptyList(),
+            trash = emptyList()
+        )
+
+        val updated = PurchaseOperations.updateRecord(
+            snapshot,
+            collectionId = 10L,
+            note = first.copy(status = RecordStatus.COMPLETED)
+        )
+        val missingFromSelectedCollection = PurchaseOperations.updateRecord(
+            snapshot,
+            collectionId = 10L,
+            note = second.copy(status = RecordStatus.COMPLETED)
+        )
+
+        assertEquals(RecordStatus.COMPLETED, updated.collections[0].notes.single().status)
+        assertEquals(RecordStatus.WAITING, updated.collections[1].notes.single().status)
+        assertSame(snapshot, missingFromSelectedCollection)
+    }
+
 }
