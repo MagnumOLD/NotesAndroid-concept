@@ -622,9 +622,9 @@ internal fun NoteRow(
                                 modifier = Modifier
                                     .padding(start = AppSpacing.sm)
                                     .alignByBaseline()
-                                    .then(if (purchasedPurchase) Modifier else Modifier.clickable(onClick = onQuickAction)),
+                                    .clickable(onClick = onQuickAction),
                                 style = AppTypography.cardPreviewStyle().copy(fontWeight = FontWeight.SemiBold),
-                                color = rowTextColor.copy(alpha = if (purchasedPurchase) 0.58f else 1f),
+                                color = rowTextColor.copy(alpha = if (purchasedPurchase) 0.82f else 1f),
                                 maxLines = 1,
                                 softWrap = false
                             )
