@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -241,5 +242,69 @@ class AdjacentReorderEffectTest {
         }
         composeRule.runOnUiThread { dragging = false }
     }
+
+
+    @Test
+    fun keepsScrollingWhenDragPointerIsHeldAtViewportEdge() {
+        val rows = (1L..40L).map { id ->
+            DragRow(listOf(note(id)), id.toString())
+        }
+        var session by mutableStateOf<ReorderSession?>(
+            AdjacentReorderEngine.begin(rows.map { it.key }, "1")
+        )
+        var pointerY by mutableFloatStateOf(0f)
+        var dragging by mutableStateOf(false)
+
+        composeRule.setContent {
+            val density = LocalDensity.current
+            listState = rememberLazyListState()
+            val currentRows = session?.keys?.mapNotNull { key ->
+                rows.firstOrNull { it.key == key }
+            }.orEmpty()
+
+            AdjacentReorderEffect(
+                isDragging = dragging,
+                orderedKeys = currentRows.map { it.key },
+                reorderSession = session,
+                pointerY = pointerY,
+                grabOffsetPx = with(density) { 44.dp.toPx() },
+                releaseRequested = false,
+                listState = listState,
+                density = density,
+                canSwap = { _, _ -> false },
+                onSessionChange = { session = it },
+                onFinishDrag = { dragging = false }
+            )
+
+            LazyColumn(state = listState) {
+                item(key = "notes_reorder_viewport_anchor") { Spacer(Modifier.height(1.dp)) }
+                items(currentRows, key = { it.key }) { row ->
+                    Box(Modifier.fillMaxWidth().height(88.dp)) {
+                        Text(row.key)
+                    }
+                }
+            }
+        }
+
+        composeRule.waitUntil(5_000) {
+            listState.layoutInfo.visibleItemsInfo.any { it.key == "1" } &&
+                listState.layoutInfo.totalItemsCount == rows.size + 1
+        }
+        composeRule.runOnUiThread {
+            pointerY = listState.layoutInfo.viewportEndOffset.toFloat() -
+                with(composeRule.density) { 2.dp.toPx() }
+            dragging = true
+        }
+
+        composeRule.waitUntil(5_000) {
+            listState.firstVisibleItemIndex > 1
+        }
+        composeRule.runOnUiThread {
+            assertTrue("The list should have advanced while the pointer stayed at its edge",
+                listState.firstVisibleItemIndex > 1)
+            dragging = false
+        }
+    }
+
 
 }
