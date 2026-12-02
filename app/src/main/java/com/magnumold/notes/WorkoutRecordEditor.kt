@@ -44,7 +44,7 @@ internal fun WorkoutRecordEditor(
     }
     val volume = WorkoutOperations.totalVolumeDecimal(note.workoutSets, note.workoutReps, note.workoutWeightKg)
     AppPageScaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = LocalAppColors.current.background,
         topBar = {
             AppEditorTopBar(
                 title = "Тренировка",

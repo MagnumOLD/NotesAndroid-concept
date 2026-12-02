@@ -54,7 +54,7 @@ internal data class AppColors(
 
 internal fun appColorsForTheme(dark: Boolean, themeColors: CustomThemeColors): AppColors {
     val secondary = Color(0xFF8E8E93)
-    val background = if (dark) Color.Black else Color.White
+    val background = appBackgroundColor(dark)
     return AppColors(
         background = background,
         surface = background,
@@ -89,7 +89,7 @@ internal fun NotesTheme(dark: Boolean, themeColors: CustomThemeColors, content: 
     val appColors = androidx.compose.runtime.remember(dark, themeColors) {
         appColorsForTheme(dark, themeColors)
     }
-    val appBackground = if (dark) Color.Black else Color.White
+    val appBackground = appBackgroundColor(dark)
     val scheme = if (dark) darkColorScheme(
         primary = appColors.accent, onPrimary = noteTextColor(appColors.accent),
         background = appBackground, onBackground = appColors.primaryText,
