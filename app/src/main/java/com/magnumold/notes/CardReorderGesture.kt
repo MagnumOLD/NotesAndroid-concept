@@ -17,6 +17,7 @@ import kotlin.math.abs
  *
  * Callers provide only domain lookup and state transitions. Handle hit testing,
  * touch-slop arbitration, pointer tracking, release and cancellation stay shared.
+ * Attach this modifier to the list viewport and pass that list's LazyListState.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
