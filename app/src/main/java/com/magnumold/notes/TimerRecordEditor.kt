@@ -96,12 +96,12 @@ internal fun TimerRecordEditor(
                 TimerOperations.format(remaining),
                 style = MaterialTheme.typography.displayLarge,
                 fontWeight = FontWeight.Light,
-                color = MaterialTheme.colorScheme.onSurface
+                color = LocalAppColors.current.primaryText
             )
             if (!exactAlarmsAllowed) {
                 Text(
                     "Без доступа к точным будильникам сигнал может прийти с задержкой.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = LocalAppColors.current.secondaryText,
                     style = MaterialTheme.typography.bodySmall
                 )
                 TextButton(
@@ -118,7 +118,7 @@ internal fun TimerRecordEditor(
             if (!notificationsAllowed) {
                 Text(
                     "Уведомления отключены. Включите их, чтобы видеть окончание таймера.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = LocalAppColors.current.secondaryText,
                     style = MaterialTheme.typography.bodySmall
                 )
                 TextButton(
@@ -142,7 +142,7 @@ internal fun TimerRecordEditor(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                 )
             } else {
-                Text("Таймер запущен", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Таймер запущен", color = LocalAppColors.current.secondaryText)
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
