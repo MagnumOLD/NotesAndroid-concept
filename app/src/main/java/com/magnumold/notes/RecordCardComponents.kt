@@ -334,8 +334,8 @@ internal fun purchaseCardPreview(
     val unitPrice = if (price != null && quantity != null && note.purchaseQuantity > 1.0) {
         "${amount(note.purchaseUnitPrice)} ₽/ед."
     } else null
-    val status = if (on(CardPreviewField.PURCHASE_STATUS)) {
-        if (note.status == RecordStatus.COMPLETED) "Куплено" else "Ожидает"
+    val status = if (on(CardPreviewField.PURCHASE_STATUS) && note.status == RecordStatus.COMPLETED) {
+        "Куплено"
     } else null
     return if (price == null && quantity == null && unitPrice == null && status == null) null
     else PurchaseCardPreview(price, quantity, unitPrice, status)
@@ -619,7 +619,10 @@ internal fun NoteRow(
                         preview?.price?.let { price ->
                             Text(
                                 price,
-                                modifier = Modifier.padding(start = AppSpacing.sm).alignByBaseline(),
+                                modifier = Modifier
+                                    .padding(start = AppSpacing.sm)
+                                    .alignByBaseline()
+                                    .then(if (purchasedPurchase) Modifier else Modifier.clickable(onClick = onQuickAction)),
                                 style = AppTypography.cardPreviewStyle().copy(fontWeight = FontWeight.SemiBold),
                                 color = rowTextColor.copy(alpha = if (purchasedPurchase) 0.58f else 1f),
                                 maxLines = 1,
