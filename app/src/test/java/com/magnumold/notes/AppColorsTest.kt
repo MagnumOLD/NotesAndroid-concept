@@ -12,6 +12,8 @@ class AppColorsTest {
 
         assertEquals(Color.Black, light.primaryText)
         assertEquals(Color.White, dark.primaryText)
+        assertEquals(Color(0xFF4CAF50), light.inProgress)
+        assertEquals(Color(0xFF4CAF50), dark.inProgress)
         assertEquals(Color(0xFF26734D), light.success)
         assertEquals(Color(0xFF86C99A), dark.success)
         assertEquals(Color(0xFFD1D1D6), light.divider)
@@ -36,3 +38,16 @@ class AppColorsTest {
         assertEquals(colors.secondaryText.copy(alpha = 0.65f), colors.mutedText)
     }
 }
+
+
+    @Test
+    fun recordStatusesUseTheSameSemanticColorsEverywhere() {
+        val colors = appColorsForTheme(true, ThemeColorSets().dark)
+
+        assertEquals(colors.secondaryText, recordStatusColor(RecordStatus.WAITING, colors))
+        assertEquals(colors.inProgress, recordStatusColor(RecordStatus.IN_PROGRESS, colors))
+        assertEquals(colors.warning, recordStatusColor(RecordStatus.PAUSED, colors))
+        assertEquals(colors.success, recordStatusColor(RecordStatus.COMPLETED, colors))
+        assertEquals(colors.mutedText, recordStatusColor(RecordStatus.CANCELLED, colors))
+        assertEquals(colors.error, recordStatusColor(RecordStatus.MISSED, colors))
+    }
