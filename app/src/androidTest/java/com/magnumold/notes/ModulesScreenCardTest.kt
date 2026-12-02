@@ -2,7 +2,10 @@ package com.magnumold.notes
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -60,4 +63,25 @@ class ModulesScreenCardTest {
             assertEquals(AppModule.NOTES, opened)
         }
     }
+    @Test
+    fun dragHandlesAreHiddenUntilSelectionModeLikeOnHome() {
+        composeRule.setContent {
+            MaterialTheme {
+                ModulesScreen(
+                    configuration = ModuleConfiguration(),
+                    onConfigurationChange = {},
+                    onOpenModule = {},
+                    onOpenManagement = {},
+                    onBack = {},
+                    themeColors = CustomThemeColors(topBar = Color.DarkGray)
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("module-drag-handle-NOTES").assertDoesNotExist()
+        composeRule.onNodeWithText("Заметки").performTouchInput { longClick() }
+        composeRule.onNodeWithTag("module-drag-handle-NOTES").assertIsDisplayed()
+        composeRule.onNodeWithTag("module-drag-handle-TASKS").assertIsDisplayed()
+    }
+
 }
