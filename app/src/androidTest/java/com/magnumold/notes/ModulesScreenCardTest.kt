@@ -169,7 +169,7 @@ class ModulesScreenCardTest {
         }
         composeRule.waitUntil(5_000) {
             composeRule.onNodeWithTag("modules-reorder-viewport")
-                .fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription) == "dragging"
+                .fetchSemanticsNode().config[SemanticsProperties.StateDescription] == "dragging"
         }
         composeRule.onNodeWithTag("modules-reorder-viewport").performTouchInput { up() }
     }
