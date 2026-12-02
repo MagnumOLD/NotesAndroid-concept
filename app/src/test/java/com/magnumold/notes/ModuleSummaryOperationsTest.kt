@@ -228,4 +228,11 @@ class ModuleSummaryOperationsTest {
             ModuleSummaryOperations.summary("Покупки", records, 802L)
         )
     }
+    @Test
+    fun emptyTaskWorkoutAndTimerSummariesAreHidden() {
+        assertEquals(null, ModuleSummaryOperations.summary("Задачи", emptyList(), 500L))
+        assertEquals(null, ModuleSummaryOperations.summary("Тренировки", emptyList(), 500L))
+        assertEquals(null, ModuleSummaryOperations.summary("Таймеры", emptyList(), 500L))
+    }
+
 }
