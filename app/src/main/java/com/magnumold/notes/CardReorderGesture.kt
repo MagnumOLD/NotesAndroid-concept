@@ -1,5 +1,6 @@
 package com.magnumold.notes
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.lazy.LazyListState
@@ -17,6 +18,7 @@ import kotlin.math.abs
  * Callers provide only domain lookup and state transitions. Handle hit testing,
  * touch-slop arbitration, pointer tracking, release and cancellation stay shared.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun Modifier.cardReorderGesture(
     enabled: Boolean,

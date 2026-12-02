@@ -628,7 +628,7 @@ internal fun NotesHome(
                                 // including index 0. Toggling it off at the first position
                                 // breaks continuity when a row crosses the top boundary.
                                 val rowPlacementModifier = Modifier.animateItemPlacement(
-                                    animationSpec = tween(durationMillis = NOTE_REORDER_ANIMATION_DURATION_MILLIS)
+                                    animationSpec = tween(durationMillis = CARD_REORDER_ANIMATION_DURATION_MILLIS)
                                 )
                                 Box(
                                     Modifier.fillMaxWidth().then(rowPlacementModifier)

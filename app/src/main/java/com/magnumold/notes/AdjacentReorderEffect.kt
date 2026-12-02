@@ -10,13 +10,13 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.withTimeoutOrNull
 
-internal const val NOTE_REORDER_ANIMATION_DURATION_MILLIS = 220
+internal const val CARD_REORDER_ANIMATION_DURATION_MILLIS = 220
 private const val REORDER_LAYOUT_TIMEOUT_MILLIS = 2_000L
 private const val REORDER_EDGE_SIZE_DP = 64f
 private const val REORDER_EDGE_SPEED_DP_PER_SECOND = 720f
 
 /**
- * Shared coordinator for note cards and nested tasks.
+ * Shared coordinator for all reorderable card lists.
  *
  * Both lists supply stable keys and measured LazyList geometry. The coordinator
  * owns neighbour detection, one-swap-at-a-time sequencing, layout acknowledgement,
