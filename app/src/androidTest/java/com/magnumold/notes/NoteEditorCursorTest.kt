@@ -19,6 +19,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.unit.dp
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
@@ -117,4 +121,48 @@ class NoteEditorCursorTest {
         )
         editor.assertTextEquals("abcdefX")
     }
+
+    @Test
+    fun leadingInsetMovesWithScrollableNoteContent() {
+        val note = Note(
+            id = 7003L,
+            title = "",
+            blocks = listOf(
+                NoteBlock((1..80).joinToString("\\n") { "Line $it" }, id = "body")
+            ),
+            updated = 1L
+        )
+
+        composeRule.setContent {
+            MaterialTheme {
+                NoteEditor(
+                    note = note,
+                    dark = false,
+                    topBarColor = Color(0xFF202020),
+                    addButtonColor = Color(0xFF607D8B),
+                    selectionColor = Color(0xFF607D8B),
+                    autoFocus = false,
+                    onBack = {},
+                    onChange = {},
+                    onDelete = {},
+                    onShare = {}
+                )
+            }
+        }
+
+        val scrollContainer = composeRule.onNodeWithTag("note-editor-scroll")
+        val editor = composeRule.onNodeWithTag("note-editor-body")
+        val initialScrollTop = scrollContainer.fetchSemanticsNode().boundsInRoot.top
+        val initialEditorTop = editor.fetchSemanticsNode().boundsInRoot.top
+        val expectedInset = with(composeRule.density) { 16.dp.toPx() }
+
+        assertEquals(expectedInset, initialEditorTop - initialScrollTop, 1f)
+
+        scrollContainer.performTouchInput { swipeUp() }
+        composeRule.waitForIdle()
+
+        val scrolledEditorTop = editor.fetchSemanticsNode().boundsInRoot.top
+        assertTrue("The leading inset should scroll away with the note text", scrolledEditorTop < initialEditorTop)
+    }
+
 }
