@@ -59,42 +59,7 @@ internal data class ModuleConfiguration(
     }
 }
 
-internal data class ModuleDragRow(
-    val key: String,
-    val modules: List<AppModule>
-) {
-    val isGroup: Boolean get() = modules.size > 1
-    val anchor: AppModule get() = modules.first()
-}
-
-internal object ModuleReorderModel {
-    fun createRows(
-        order: List<AppModule>,
-        selected: Set<AppModule>,
-        anchor: AppModule
-    ): List<ModuleDragRow>? {
-        if (anchor !in order) return null
-        val movingModules = order.filter { it in selected }
-        if (anchor !in movingModules) return null
-        if (movingModules.size <= 1) return order.map { ModuleDragRow(it.name, listOf(it)) }
-
-        val movingSet = movingModules.toSet()
-        val insertionIndex = order.takeWhile { it != anchor }.count { it !in movingSet }
-        val remaining = order.filterNot { it in movingSet }.toMutableList()
-        remaining.addAll(insertionIndex.coerceIn(0, remaining.size), movingModules)
-
-        val groupKey = "module-group-" + movingModules.joinToString("-") { it.name }
-        return remaining.mapIndexed { index, module ->
-            when {
-                index == insertionIndex -> ModuleDragRow(groupKey, movingModules)
-                module in movingSet -> ModuleDragRow(groupKey, movingModules)
-                else -> ModuleDragRow(module.name, listOf(module))
-            }
-        }.distinctBy { it.key }
-    }
-
-    fun flatten(rows: List<ModuleDragRow>): List<AppModule> = rows.flatMap { it.modules }
-}
+internal typealias ModuleDragRow = GroupedDragRow<AppModule>
 
 internal class ModuleSettingsStore(private val preferences: SharedPreferences) {
     fun load(): ModuleConfiguration {
@@ -158,7 +123,7 @@ internal fun ModulesScreen(
 
     fun finishDrag() {
         if (draggingModules.isNotEmpty()) {
-            onConfigurationChange(configuration.copy(order = ModuleReorderModel.flatten(dragRows)))
+            onConfigurationChange(configuration.copy(order = dragRows.flatMap { it.items }))
         }
         draggingModules = emptySet()
         reorderSession = null
@@ -174,9 +139,16 @@ internal fun ModulesScreen(
         } else {
             setOf(module)
         }
-        val rows = ModuleReorderModel.createRows(ordered, movingSelection, module) ?: return
+        val rows = GroupedReorderModel.createRows(
+            orderedItems = ordered,
+            movingKeys = movingSelection,
+            grabbedKey = module,
+            keyOf = { it },
+            rowKey = { it.name },
+            groupKey = { moving, _ -> "module-group-" + moving.joinToString("-") { it.name } }
+        ) ?: return
         dragBaseRows = rows.associateBy { it.key }
-        reorderSession = AdjacentReorderEngine.begin(rows.map { it.key }, rows.firstOrNull { module in it.modules }?.key ?: return)
+        reorderSession = AdjacentReorderEngine.begin(rows.map { it.key }, rows.firstOrNull { module in it.items }?.key ?: return)
         draggingModules = movingSelection
         dragPointerY = pointerY
         dragGrabOffsetPx = grabOffset
@@ -265,7 +237,7 @@ internal fun ModulesScreen(
                         val key = item.key as? String ?: return@awaitEachGesture
                         val row = latestRowsForPointer.value.firstOrNull { it.key == key }
                             ?: return@awaitEachGesture
-                        val module = row.modules.firstOrNull() ?: return@awaitEachGesture
+                        val module = row.items.firstOrNull() ?: return@awaitEachGesture
 
                         var totalX = 0f
                         var totalY = 0f
@@ -347,7 +319,7 @@ internal fun ModulesScreen(
                     val rowPlacementModifier = Modifier.animateItemPlacement(
                         animationSpec = tween(durationMillis = 220)
                     )
-                    val module = row.anchor
+                    val module = row.items.first()
                     val enabled = module in configuration.enabled
                     val selected = row.isGroup || module in selectedModules
                     val baseBackground = LocalAppColors.current.background
