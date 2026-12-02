@@ -1,6 +1,7 @@
 package com.magnumold.notes
 
 import android.content.SharedPreferences
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -340,6 +341,9 @@ internal fun ModulesScreen(
                     )
                 }
                 items(visibleDragRows, key = { it.key }) { row ->
+                    val rowPlacementModifier = Modifier.animateItemPlacement(
+                        animationSpec = tween(durationMillis = 220)
+                    )
                     val module = row.anchor
                     val enabled = module in configuration.enabled
                     val selected = row.isGroup || module in selectedModules
@@ -355,6 +359,9 @@ internal fun ModulesScreen(
                     val cardTextColor = mainCardTextColor(baseBackground, isBaseColor = true)
 
                     val showDragHandle = selectedModules.isNotEmpty() && !isDragging
+                    Box(
+                        Modifier.fillMaxWidth().then(rowPlacementModifier)
+                    ) {
                     RecordCardSurface(
                         background = cardBackground,
                         modifier = Modifier.testTag("module-card-${row.key}")
@@ -419,6 +426,7 @@ internal fun ModulesScreen(
                                 }
                             }
                         }
+                    }
                     }
                 }
             }
