@@ -25,6 +25,9 @@ internal object GroupedReorderModel {
 
         val movingItems = orderedItems.filter { keyOf(it) in movingKeys }
         if (movingItems.isEmpty() || movingItems.none { keyOf(it) == grabbedKey }) return null
+        if (movingItems.size == 1) {
+            return orderedItems.map { GroupedDragRow(rowKey(it), listOf(it)) }
+        }
 
         return buildList {
             orderedItems.forEachIndexed { index, item ->
