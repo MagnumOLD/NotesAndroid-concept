@@ -1,6 +1,8 @@
 package com.magnumold.notes
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
@@ -107,7 +109,9 @@ class ModulesScreenCardTest {
         composeRule.onNodeWithTag("module-drag-handle-NOTES").assertIsDisplayed()
         val dragDistance = with(composeRule.density) { 130.dp.toPx() }
         composeRule.onNodeWithTag("module-drag-handle-NOTES").performTouchInput {
-            swipeDown(start = center, end = center + Offset(0f, dragDistance), durationMillis = 700)
+            down(center)
+            repeat(20) { moveBy(Offset(0f, dragDistance / 20f), delayMillis = 35) }
+            up()
         }
 
         composeRule.waitUntil(5_000) {
@@ -137,7 +141,9 @@ class ModulesScreenCardTest {
 
         val dragDistance = with(composeRule.density) { 155.dp.toPx() }
         composeRule.onNodeWithTag("module-drag-handle-NOTES").performTouchInput {
-            swipeDown(start = center, end = center + Offset(0f, dragDistance), durationMillis = 800)
+            down(center)
+            repeat(20) { moveBy(Offset(0f, dragDistance / 20f), delayMillis = 40) }
+            up()
         }
 
         composeRule.waitUntil(5_000) {
