@@ -17,7 +17,7 @@ class AppColorsTest {
         assertEquals(Color(0xFF26734D), light.success)
         assertEquals(Color(0xFF86C99A), dark.success)
         assertEquals(Color(0xFFC4C4CA), light.divider)
-        assertEquals(Color(0xFF383838), dark.divider)
+        assertEquals(Color(0xFF282828), dark.divider)
         assertEquals(Color.White, light.background)
         assertEquals(Color.White, light.surface)
         assertEquals(defaultCustomThemeColors.topBar, light.surfaceVariant)
