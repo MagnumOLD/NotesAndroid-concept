@@ -57,7 +57,7 @@ internal fun appColorsForTheme(dark: Boolean, themeColors: CustomThemeColors): A
     val background = appBackgroundColor(dark)
     return AppColors(
         background = background,
-        surface = background,
+        surface = if (dark) Color.Black else Color.White,
         surfaceVariant = themeColors.topBar,
         primaryText = if (dark) Color.White else Color.Black,
         secondaryText = secondary,
