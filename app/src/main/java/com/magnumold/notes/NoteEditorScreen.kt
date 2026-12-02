@@ -30,6 +30,13 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.ParagraphStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.toSp
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -43,6 +50,28 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
+
+internal class LeadingVisualInsetTransformation(
+    private val leadingLineHeight: androidx.compose.ui.unit.TextUnit
+) : VisualTransformation {
+    override fun filter(text: AnnotatedString): TransformedText {
+        val transformed = buildAnnotatedString {
+            pushStyle(ParagraphStyle(lineHeight = leadingLineHeight))
+            append('\n')
+            pop()
+            append(text)
+        }
+        return TransformedText(
+            transformed,
+            object : OffsetMapping {
+                override fun originalToTransformed(offset: Int): Int = offset + 1
+
+                override fun transformedToOriginal(offset: Int): Int =
+                    (offset - 1).coerceIn(0, text.length)
+            }
+        )
+    }
+}
 
 private data class NoteEditorHistoryEntry(
     val blocks: List<NoteBlock>,
@@ -948,6 +977,16 @@ internal fun NoteEditor(
                     color = LocalAppColors.current.primaryText,
                     lineHeight = AppTypography.cardPreviewLineHeight
                 )
+                val leadingInsetSp = with(LocalDensity.current) {
+                    AppLayoutContract.pageVerticalInset.toSp()
+                }
+                val bodyVisualTransformation = remember(note.type, leadingInsetSp) {
+                    if (note.type == RecordType.NOTE) {
+                        LeadingVisualInsetTransformation(leadingInsetSp)
+                    } else {
+                        VisualTransformation.None
+                    }
+                }
                 BasicTextField(
                     value = fieldValue,
                     onValueChange = { value ->
@@ -957,7 +996,6 @@ internal fun NoteEditor(
                     },
                     modifier = Modifier.fillMaxWidth()
                         .appPageHorizontalInsets()
-                        .then(if (note.type == RecordType.NOTE) Modifier.padding(top = AppLayoutContract.pageVerticalInset) else Modifier)
                         .focusRequester(bodyFocusRequester)
                         .testTag("note-editor-body")
                         .then(
@@ -965,6 +1003,7 @@ internal fun NoteEditor(
                             else Modifier.heightIn(min = AppEditorDimensions.bodyMinHeight)
                         ),
                     textStyle = editorTextStyle,
+                    visualTransformation = bodyVisualTransformation,
                     cursorBrush = androidx.compose.ui.graphics.SolidColor(LocalAppColors.current.primaryText),
                     decorationBox = { inner ->
                         Box(
@@ -979,6 +1018,11 @@ internal fun NoteEditor(
                                 if (fieldValue.text.isEmpty()) {
                                     Text(
                                         "Начните писать…",
+                                        modifier = if (note.type == RecordType.NOTE) {
+                                            Modifier.padding(top = AppLayoutContract.pageVerticalInset)
+                                        } else {
+                                            Modifier
+                                        },
                                         style = editorTextStyle.copy(
                                             color = LocalAppColors.current.mutedText
                                         )
