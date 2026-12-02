@@ -14,6 +14,8 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Undo
 import androidx.compose.material.icons.outlined.Redo
@@ -30,12 +32,6 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.ParagraphStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.input.OffsetMapping
-import androidx.compose.ui.text.input.TransformedText
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -49,28 +45,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
-
-internal class LeadingVisualInsetTransformation(
-    private val leadingLineHeight: androidx.compose.ui.unit.TextUnit
-) : VisualTransformation {
-    override fun filter(text: AnnotatedString): TransformedText {
-        val transformed = buildAnnotatedString {
-            pushStyle(ParagraphStyle(lineHeight = leadingLineHeight))
-            append('\n')
-            pop()
-            append(text)
-        }
-        return TransformedText(
-            transformed,
-            object : OffsetMapping {
-                override fun originalToTransformed(offset: Int): Int = offset + 1
-
-                override fun transformedToOriginal(offset: Int): Int =
-                    (offset - 1).coerceIn(0, text.length)
-            }
-        )
-    }
-}
 
 private data class NoteEditorHistoryEntry(
     val blocks: List<NoteBlock>,
@@ -976,52 +950,77 @@ internal fun NoteEditor(
                     color = LocalAppColors.current.primaryText,
                     lineHeight = AppTypography.cardPreviewLineHeight
                 )
-                val leadingInsetSp = with(LocalDensity.current) {
-                    AppLayoutContract.pageVerticalInset.toSp()
-                }
-                val bodyVisualTransformation = remember(note.type, leadingInsetSp) {
-                    if (note.type == RecordType.NOTE) {
-                        LeadingVisualInsetTransformation(leadingInsetSp)
-                    } else {
-                        VisualTransformation.None
-                    }
-                }
-                BasicTextField(
-                    value = fieldValue,
-                    onValueChange = { value ->
-                        val previous = fieldValue
-                        fieldValue = value
-                        updateText(previous, value)
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                        .appPageHorizontalInsets()
-                        .focusRequester(bodyFocusRequester)
-                        .testTag("note-editor-body")
-                        .then(
-                            if (note.type == RecordType.NOTE) Modifier.fillParentMaxHeight()
-                            else Modifier.heightIn(min = AppEditorDimensions.bodyMinHeight)
-                        ),
-                    textStyle = editorTextStyle,
-                    visualTransformation = bodyVisualTransformation,
-                    cursorBrush = androidx.compose.ui.graphics.SolidColor(LocalAppColors.current.primaryText),
-                    decorationBox = { inner ->
-                        Box(
-                            modifier = Modifier.fillMaxWidth()
-                                .heightIn(min = AppEditorDimensions.bodyMinHeight),
-                            contentAlignment = Alignment.TopStart
+                if (note.type == RecordType.NOTE) {
+                    BoxWithConstraints(modifier = Modifier.fillParentMaxHeight()) {
+                        val noteViewportHeight = maxHeight
+                        Column(
+                            modifier = Modifier.fillMaxSize()
+                                .verticalScroll(rememberScrollState())
+                                .testTag("note-editor-scroll")
                         ) {
+                            // This spacer is part of the scrollable document, not the fixed viewport.
+                            Spacer(Modifier.height(AppLayoutContract.pageVerticalInset))
+                            BasicTextField(
+                                value = fieldValue,
+                                onValueChange = { value ->
+                                    val previous = fieldValue
+                                    fieldValue = value
+                                    updateText(previous, value)
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                                    .appPageHorizontalInsets()
+                                    .focusRequester(bodyFocusRequester)
+                                    .testTag("note-editor-body")
+                                    .heightIn(
+                                        min = (noteViewportHeight - AppLayoutContract.pageVerticalInset)
+                                            .coerceAtLeast(AppEditorDimensions.bodyMinHeight)
+                                    ),
+                                textStyle = editorTextStyle,
+                                cursorBrush = androidx.compose.ui.graphics.SolidColor(LocalAppColors.current.primaryText),
+                                decorationBox = { inner ->
+                                    Box(
+                                        modifier = Modifier.fillMaxWidth()
+                                            .heightIn(min = AppEditorDimensions.bodyMinHeight),
+                                        contentAlignment = Alignment.TopStart
+                                    ) {
+                                        if (fieldValue.text.isEmpty()) {
+                                            Text(
+                                                "Начните писать…",
+                                                style = editorTextStyle.copy(
+                                                    color = LocalAppColors.current.mutedText
+                                                )
+                                            )
+                                        }
+                                        inner()
+                                    }
+                                }
+                            )
+                        }
+                    }
+                } else {
+                    BasicTextField(
+                        value = fieldValue,
+                        onValueChange = { value ->
+                            val previous = fieldValue
+                            fieldValue = value
+                            updateText(previous, value)
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                            .appPageHorizontalInsets()
+                            .focusRequester(bodyFocusRequester)
+                            .testTag("note-editor-body")
+                            .heightIn(min = AppEditorDimensions.bodyMinHeight),
+                        textStyle = editorTextStyle,
+                        cursorBrush = androidx.compose.ui.graphics.SolidColor(LocalAppColors.current.primaryText),
+                        decorationBox = { inner ->
                             Box(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth()
+                                    .heightIn(min = AppEditorDimensions.bodyMinHeight),
                                 contentAlignment = Alignment.TopStart
                             ) {
                                 if (fieldValue.text.isEmpty()) {
                                     Text(
                                         "Начните писать…",
-                                        modifier = if (note.type == RecordType.NOTE) {
-                                            Modifier.padding(top = AppLayoutContract.pageVerticalInset)
-                                        } else {
-                                            Modifier
-                                        },
                                         style = editorTextStyle.copy(
                                             color = LocalAppColors.current.mutedText
                                         )
@@ -1030,8 +1029,8 @@ internal fun NoteEditor(
                                 inner()
                             }
                         }
-                    }
-                )
+                    )
+                }
                 }
             }
             if (note.type == RecordType.TASK && !isTaskListItem) {
