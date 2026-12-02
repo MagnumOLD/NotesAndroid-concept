@@ -58,8 +58,8 @@ class ModuleSummaryOperationsTest {
         )
     }
     @Test
-    fun purchaseSummaryKeepsEmptyMessageWhenThereAreNoLists() {
-        assertEquals("На сегодня покупок нет", ModuleSummaryOperations.summary("Покупки", emptyList(), 300L))
+    fun purchaseSummaryIsHiddenWhenThereAreNoLists() {
+        assertEquals(null, ModuleSummaryOperations.summary("Покупки", emptyList(), 300L))
     }
 
     @Test
@@ -92,8 +92,8 @@ class ModuleSummaryOperationsTest {
         )
     }
     @Test
-    fun emptyModuleSummaryIsUseful() {
-        assertEquals("Сегодня пока нет записей о питании", ModuleSummaryOperations.summary("КБЖУ", emptyList(), 1L))
+    fun emptyNutritionSummaryIsHidden() {
+        assertEquals(null, ModuleSummaryOperations.summary("КБЖУ", emptyList(), 1L))
     }
 
     @Test
@@ -228,4 +228,11 @@ class ModuleSummaryOperationsTest {
             ModuleSummaryOperations.summary("Покупки", records, 802L)
         )
     }
+    @Test
+    fun emptyTaskWorkoutAndTimerSummariesAreHidden() {
+        assertEquals(null, ModuleSummaryOperations.summary("Задачи", emptyList(), 500L))
+        assertEquals(null, ModuleSummaryOperations.summary("Тренировки", emptyList(), 500L))
+        assertEquals(null, ModuleSummaryOperations.summary("Таймеры", emptyList(), 500L))
+    }
+
 }
