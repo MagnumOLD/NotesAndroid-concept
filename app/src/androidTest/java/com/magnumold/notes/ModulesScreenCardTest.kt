@@ -2,6 +2,8 @@ package com.magnumold.notes
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.longClick
@@ -82,6 +84,69 @@ class ModulesScreenCardTest {
         composeRule.onNodeWithText("Заметки").performTouchInput { longClick() }
         composeRule.onNodeWithTag("module-drag-handle-NOTES").assertIsDisplayed()
         composeRule.onNodeWithTag("module-drag-handle-TASKS").assertIsDisplayed()
+    }
+
+
+    @Test
+    fun draggingOneModuleHandleChangesItsPersistedOrder() {
+        var configuration by androidx.compose.runtime.mutableStateOf(ModuleConfiguration())
+        composeRule.setContent {
+            MaterialTheme {
+                ModulesScreen(
+                    configuration = configuration,
+                    onConfigurationChange = { configuration = it },
+                    onOpenModule = {},
+                    onOpenManagement = {},
+                    onBack = {},
+                    themeColors = CustomThemeColors(topBar = Color.DarkGray)
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Заметки").performTouchInput { longClick() }
+        composeRule.onNodeWithTag("module-drag-handle-NOTES").assertIsDisplayed()
+        val dragDistance = with(composeRule.density) { 130.dp.toPx() }
+        composeRule.onNodeWithTag("module-drag-handle-NOTES").performTouchInput {
+            swipeDown(start = center, end = center + Offset(0f, dragDistance), durationMillis = 700)
+        }
+
+        composeRule.waitUntil(5_000) {
+            configuration.order.take(2) == listOf(AppModule.TASKS, AppModule.NOTES)
+        }
+    }
+
+    @Test
+    fun draggingSelectedModulesMovesThemTogetherAndPreservesTheirRelativeOrder() {
+        var configuration by androidx.compose.runtime.mutableStateOf(ModuleConfiguration())
+        composeRule.setContent {
+            MaterialTheme {
+                ModulesScreen(
+                    configuration = configuration,
+                    onConfigurationChange = { configuration = it },
+                    onOpenModule = {},
+                    onOpenManagement = {},
+                    onBack = {},
+                    themeColors = CustomThemeColors(topBar = Color.DarkGray)
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Заметки").performTouchInput { longClick() }
+        composeRule.onNodeWithText("Задачи").performClick()
+        composeRule.onNodeWithTag("module-drag-handle-NOTES").assertIsDisplayed()
+
+        val dragDistance = with(composeRule.density) { 155.dp.toPx() }
+        composeRule.onNodeWithTag("module-drag-handle-NOTES").performTouchInput {
+            swipeDown(start = center, end = center + Offset(0f, dragDistance), durationMillis = 800)
+        }
+
+        composeRule.waitUntil(5_000) {
+            configuration.order.take(3) == listOf(
+                AppModule.TIMERS,
+                AppModule.NOTES,
+                AppModule.TASKS
+            )
+        }
     }
 
 }
