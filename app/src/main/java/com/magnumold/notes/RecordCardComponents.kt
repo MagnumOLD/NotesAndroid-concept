@@ -655,7 +655,7 @@ internal fun NoteRow(
                                     modifier = Modifier.clickable(onClick = onQuickAction)
                                         .padding(start = AppSpacing.sm),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = rowTextColor.copy(alpha = 0.76f),
+                                    color = if (dark) Color(0xFF86C99A) else Color(0xFF26734D),
                                     maxLines = 1,
                                     softWrap = false
                                 )
