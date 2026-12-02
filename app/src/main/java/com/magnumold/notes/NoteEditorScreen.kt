@@ -526,7 +526,7 @@ internal fun NoteEditor(
                                 Icon(
                                     Icons.Outlined.Description,
                                     contentDescription = "Описание",
-                                    tint = if (note.descriptionEnabled) MaterialTheme.colorScheme.primary else LocalContentColor.current
+                                    tint = if (note.descriptionEnabled) LocalAppColors.current.accent else LocalContentColor.current
                                 )
                             }
                         }
@@ -838,14 +838,14 @@ internal fun NoteEditor(
                                 modifier = Modifier.fillMaxWidth().heightIn(min = AppEditorDimensions.taskTitleMinHeight),
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                                textStyle = AppTypography.screenTitleStyle().copy(color = MaterialTheme.colorScheme.onSurface),
-                                cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.onSurface),
+                                textStyle = AppTypography.screenTitleStyle().copy(color = LocalAppColors.current.primaryText),
+                                cursorBrush = androidx.compose.ui.graphics.SolidColor(LocalAppColors.current.primaryText),
                                 decorationBox = { inner ->
                                     Box(contentAlignment = Alignment.CenterStart) {
                                         if (note.titleText.isEmpty()) {
                                             Text(
                                                 "Название",
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+                                                color = LocalAppColors.current.secondaryText.copy(alpha = 0.55f),
                                                 style = AppTypography.screenTitleStyle()
                                             )
                                         }
@@ -859,8 +859,8 @@ internal fun NoteEditor(
                                 value = note.descriptionText,
                                 onValueChange = { onChange(note.copy(descriptionText = it)) },
                                 modifier = Modifier.fillMaxWidth().heightIn(min = AppEditorDimensions.descriptionMinHeight),
-                                textStyle = AppTypography.bodyStyle().copy(color = MaterialTheme.colorScheme.onSurface),
-                                cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.onSurface),
+                                textStyle = AppTypography.bodyStyle().copy(color = LocalAppColors.current.primaryText),
+                                cursorBrush = androidx.compose.ui.graphics.SolidColor(LocalAppColors.current.primaryText),
                                 decorationBox = { inner ->
                                     Box(
                                         modifier = Modifier.fillMaxWidth().heightIn(min = AppEditorDimensions.descriptionMinHeight),
@@ -869,7 +869,7 @@ internal fun NoteEditor(
                                         if (note.descriptionText.isEmpty()) {
                                             Text(
                                                 "Описание",
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+                                                color = LocalAppColors.current.secondaryText.copy(alpha = 0.55f),
                                                 style = AppTypography.bodyStyle()
                                             )
                                         }
@@ -880,7 +880,7 @@ internal fun NoteEditor(
                         }
                         if (isTaskListItem && taskDetailsExpanded) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("Дата", color = MaterialTheme.colorScheme.onSurfaceVariant, style = AppTypography.sectionLabelStyle())
+                                Text("Дата", color = LocalAppColors.current.secondaryText, style = AppTypography.sectionLabelStyle())
                                 Spacer(Modifier.weight(1f))
                                 Box {
                                     TextButton(onClick = { dateModeMenuExpanded = true }) {
@@ -925,16 +925,11 @@ internal fun NoteEditor(
                             modifier = Modifier.fillMaxWidth().appPageHorizontalInsets().padding(vertical = AppSpacing.xs),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Статус", color = MaterialTheme.colorScheme.onSurfaceVariant, style = AppTypography.sectionLabelStyle())
+                            Text("Статус", color = LocalAppColors.current.secondaryText, style = AppTypography.sectionLabelStyle())
                             Spacer(Modifier.weight(1f))
                             Text(
                                 recordStatusText(note.recordStatus()),
-                                color = when (note.recordStatus()) {
-                                    RecordStatus.IN_PROGRESS -> Color(0xFF4CAF50)
-                                    RecordStatus.PAUSED -> Color(0xFFFF9800)
-                                    RecordStatus.COMPLETED -> Color(0xFF2196F3)
-                                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                                }
+                                color = recordStatusColor(note.recordStatus(), LocalAppColors.current)
                             )
                         }
                     }
@@ -950,7 +945,7 @@ internal fun NoteEditor(
                     }
                 }
                 val editorTextStyle = AppTypography.bodyStyle().copy(
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = LocalAppColors.current.primaryText,
                     lineHeight = AppTypography.cardPreviewLineHeight
                 )
                 BasicTextField(
@@ -969,7 +964,7 @@ internal fun NoteEditor(
                             else Modifier.heightIn(min = AppEditorDimensions.bodyMinHeight)
                         ),
                     textStyle = editorTextStyle,
-                    cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.onSurface),
+                    cursorBrush = androidx.compose.ui.graphics.SolidColor(LocalAppColors.current.primaryText),
                     decorationBox = { inner ->
                         Box(
                             modifier = Modifier.fillMaxWidth()
@@ -984,7 +979,7 @@ internal fun NoteEditor(
                                     Text(
                                         "Начните писать…",
                                         style = editorTextStyle.copy(
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+                                            color = LocalAppColors.current.secondaryText.copy(alpha = 0.55f)
                                         )
                                     )
                                 }
@@ -1001,7 +996,7 @@ internal fun NoteEditor(
                         Text(
                             "Пока нет задач",
                             modifier = Modifier.fillMaxWidth().appPageHorizontalInsets().padding(vertical = AppSpacing.md),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = LocalAppColors.current.secondaryText,
                             style = AppTypography.sectionLabelStyle()
                         )
                     }
@@ -1024,7 +1019,7 @@ internal fun NoteEditor(
                             ) {
                                 MainCardHeader(
                                     text = "Группа",
-                                    textColor = MaterialTheme.colorScheme.onSurface,
+                                    textColor = LocalAppColors.current.primaryText,
                                     compressed = true
                                 )
                             }
@@ -1033,7 +1028,7 @@ internal fun NoteEditor(
                             val childStatus = child.recordStatus()
                             val childText = child.blocks.toPlainText().ifBlank { "Пустая задача" }
                             val childSelected = child.id in selectedChildIds
-                            val childTextColor = if (childStatus == RecordStatus.COMPLETED) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
+                            val childTextColor = if (childStatus == RecordStatus.COMPLETED) LocalAppColors.current.secondaryText else LocalAppColors.current.primaryText
                             val dragHandleColor = childTextColor
                             NestedRecordRow(
                                 topInset = if (index == 0) AppSpacing.sm else CardDimensions.nestedRowVerticalInset
