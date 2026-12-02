@@ -9,7 +9,6 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
@@ -402,7 +401,7 @@ internal fun ModulesScreen(
                                 Text(
                                     if (row.isGroup) "${row.modules.size} модулей" else module.subtitle,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = LocalAppColors.current.secondaryText,
+                                    color = cardTextColor.copy(alpha = 0.76f),
                                     modifier = Modifier.padding(top = AppSpacing.xs)
                                 )
                             }
