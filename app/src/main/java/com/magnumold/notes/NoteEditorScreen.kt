@@ -775,10 +775,7 @@ internal fun NoteEditor(
                 },
             verticalArrangement = Arrangement.spacedBy(AppPageLayout.editorListItemSpacing),
             contentPadding = when {
-                note.type == RecordType.NOTE -> PaddingValues(
-                    top = AppLayoutContract.pageVerticalInset,
-                    bottom = 0.dp
-                )
+                note.type == RecordType.NOTE -> PaddingValues(0.dp)
                 note.type == RecordType.TASK && !isTaskListItem -> PaddingValues(0.dp)
                 isTaskListItem -> PaddingValues(
                     bottom = AppPageLayout.editorListContentPadding.calculateBottomPadding()
@@ -960,6 +957,7 @@ internal fun NoteEditor(
                     },
                     modifier = Modifier.fillMaxWidth()
                         .appPageHorizontalInsets()
+                        .then(if (note.type == RecordType.NOTE) Modifier.padding(top = AppLayoutContract.pageVerticalInset) else Modifier)
                         .focusRequester(bodyFocusRequester)
                         .testTag("note-editor-body")
                         .then(
