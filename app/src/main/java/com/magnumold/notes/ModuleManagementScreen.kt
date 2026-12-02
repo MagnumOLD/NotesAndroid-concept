@@ -41,7 +41,7 @@ internal fun ModuleManagementScreen(
                 Text(
                     "Выберите, какие модули должны быть доступны. Отключение не удаляет созданные записи.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = LocalAppColors.current.secondaryText,
                     modifier = Modifier.padding(bottom = AppSpacing.md)
                 )
             }
@@ -62,7 +62,7 @@ internal fun ModuleManagementScreen(
                             Text(
                                 module.subtitle,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = LocalAppColors.current.secondaryText
                             )
                         }
                         Switch(
@@ -79,7 +79,7 @@ internal fun ModuleManagementScreen(
                         )
                     }
                     HorizontalDivider(
-                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.42f),
+                        color = LocalAppColors.current.divider.copy(alpha = 0.42f),
                         thickness = 0.7.dp
                     )
                 }
