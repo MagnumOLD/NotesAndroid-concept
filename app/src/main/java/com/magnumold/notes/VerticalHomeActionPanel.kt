@@ -37,7 +37,7 @@ internal fun VerticalHomeActionPanel(
             .width(56.dp)
             .shadow(4.dp, CircleShape)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .background(LocalAppColors.current.surfaceVariant)
             .padding(2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -46,7 +46,7 @@ internal fun VerticalHomeActionPanel(
             modifier = Modifier
                 .size(52.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surface)
+                .background(LocalAppColors.current.surface)
                 .combinedClickable(
                     role = Role.Button,
                     onClick = onOpenModules,

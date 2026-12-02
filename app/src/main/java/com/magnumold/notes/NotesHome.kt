@@ -182,7 +182,7 @@ internal fun NotesHome(
     )
 
     AppPageScaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = LocalAppColors.current.background,
         topBar = {
             Surface(color = homeBarColor, contentColor = homeContentColor) {
                 Row(
@@ -318,7 +318,7 @@ internal fun NotesHome(
                             modifier = Modifier.size(modulesDiameter)
                                 .shadow(3.dp, androidx.compose.foundation.shape.CircleShape)
                                 .clip(androidx.compose.foundation.shape.CircleShape)
-                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                                .background(LocalAppColors.current.surfaceVariant)
                                 .combinedClickable(
                                     role = Role.Button,
                                     onClick = onOpenModules,
@@ -383,13 +383,13 @@ internal fun NotesHome(
                 Row(Modifier.weight(1f).fillMaxHeight().horizontalScroll(rememberScrollState()),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AppSpacing.lg)) {
                     Text("Все",
-                        color = if (activeCollectionId == null) themeColors.collectionText else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (activeCollectionId == null) themeColors.collectionText else LocalAppColors.current.secondaryText,
                         style = AppTypography.collectionLabelStyle(selected = activeCollectionId == null),
                         modifier = Modifier.pointerInput(activeCollectionId) { detectTapGestures(onTap = { onSelectCollection(null); selectedNoteIds = emptySet() }) })
                     collections.forEach { collection ->
                         Box {
                             Text(collection.name,
-                                color = if (activeCollectionId == collection.id) themeColors.collectionText else MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = if (activeCollectionId == collection.id) themeColors.collectionText else LocalAppColors.current.secondaryText,
                                 style = AppTypography.collectionLabelStyle(selected = activeCollectionId == collection.id),
                                 maxLines = 1,
                                 modifier = Modifier.pointerInput(collection.id, activeCollectionId) {
@@ -427,7 +427,7 @@ internal fun NotesHome(
                     }
                 }
                 IconButton(onClick = { newCollectionName = ""; showNewCollectionDialog = true }) {
-                    AppIcon(NoteIcon.Add, contentDescription = "Создать подборку", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    AppIcon(NoteIcon.Add, contentDescription = "Создать подборку", tint = LocalAppColors.current.secondaryText)
                 }
             }
             }
@@ -454,7 +454,7 @@ internal fun NotesHome(
                             color = if (timelineRange == range) {
                                 themeColors.collectionText
                             } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
+                                LocalAppColors.current.secondaryText
                             },
                             style = AppTypography.collectionLabelStyle(selected = timelineRange == range),
                             modifier = Modifier.pointerInput(range, timelineRange) {
@@ -641,7 +641,7 @@ internal fun NotesHome(
                                     Text(
                                         moduleSummary,
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = LocalAppColors.current.secondaryText
                                     )
                                 }
                             }
@@ -705,7 +705,7 @@ internal fun NotesHome(
                                             )
                                         }
                                         HorizontalDivider(
-                                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.65f),
+                                            color = LocalAppColors.current.divider,
                                             thickness = CardDimensions.dividerThickness
                                         )
                                     }

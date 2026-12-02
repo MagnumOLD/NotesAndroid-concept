@@ -41,7 +41,7 @@ internal fun PurchaseRecordEditor(
     val purchased = note.status == RecordStatus.COMPLETED
     val total = PurchaseOperations.formatTotalCost(note.purchaseQuantity, note.purchaseUnitPrice)
     AppPageScaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = LocalAppColors.current.background,
         topBar = {
             AppEditorTopBar(
                 title = "Покупки",

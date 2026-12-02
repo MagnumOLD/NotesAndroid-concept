@@ -207,7 +207,7 @@ internal fun PurchaseEditor(
 
     AppPageScaffold(
         modifier = Modifier.fillMaxSize().imePadding(),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = LocalAppColors.current.background,
         topBar = {
             if (note.type == RecordType.PURCHASE && !isPurchaseListItem) {
                 ParentRecordHeader(
@@ -237,7 +237,7 @@ internal fun PurchaseEditor(
                                 Icon(
                                     Icons.Outlined.Description,
                                     contentDescription = "Описание",
-                                    tint = if (note.descriptionEnabled) MaterialTheme.colorScheme.primary else LocalContentColor.current
+                                    tint = if (note.descriptionEnabled) LocalAppColors.current.accent else LocalAppColors.current.mutedText
                                 )
                             }
                         }
@@ -422,7 +422,7 @@ internal fun PurchaseEditor(
                         }
                         if (isPurchaseListItem && purchaseDetailsExpanded) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("Дата", color = MaterialTheme.colorScheme.onSurfaceVariant, style = AppTypography.sectionLabelStyle())
+                                Text("Дата", color = LocalAppColors.current.secondaryText, style = AppTypography.sectionLabelStyle())
                                 Spacer(Modifier.weight(1f))
                                 Box {
                                     TextButton(onClick = { dateModeMenuExpanded = true }) {
@@ -471,7 +471,7 @@ internal fun PurchaseEditor(
                         keyboardController?.show()
                     }
                 }
-                val editorTextStyle = AppTypography.bodyStyle().copy(color = MaterialTheme.colorScheme.onSurface)
+                val editorTextStyle = AppTypography.bodyStyle().copy(color = LocalAppColors.current.primaryText)
                 BasicTextField(
                     value = fieldValue,
                     onValueChange = {
@@ -486,7 +486,7 @@ internal fun PurchaseEditor(
                             if (!state.isFocused && editingBlockId == editorBlockId) editingBlockId = null
                         },
                     textStyle = editorTextStyle,
-                    cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.onSurface),
+                    cursorBrush = androidx.compose.ui.graphics.SolidColor(LocalAppColors.current.primaryText),
                     decorationBox = { inner ->
                         Box(
                             modifier = Modifier.fillMaxWidth().heightIn(min = AppEditorDimensions.bodyMinHeight),
@@ -496,7 +496,7 @@ internal fun PurchaseEditor(
                                 Text(
                                     "Начните писать…",
                                     style = editorTextStyle.copy(
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+                                        color = LocalAppColors.current.mutedText
                                     )
                                 )
                             }
@@ -512,7 +512,7 @@ internal fun PurchaseEditor(
                         Text(
                             "Пока нет товаров",
                             modifier = Modifier.fillMaxWidth().appPageHorizontalInsets().padding(vertical = AppSpacing.md),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = LocalAppColors.current.secondaryText,
                             style = AppTypography.sectionLabelStyle()
                         )
                     }
@@ -537,7 +537,7 @@ internal fun PurchaseEditor(
                             ) {
                                 MainCardHeader(
                                     text = "Группа",
-                                    textColor = MaterialTheme.colorScheme.onSurface,
+                                    textColor = LocalAppColors.current.primaryText,
                                     compressed = true
                                 )
                             }
@@ -546,7 +546,7 @@ internal fun PurchaseEditor(
                             val childStatus = child.recordStatus()
                             val childText = child.blocks.toPlainText().ifBlank { "Пустой товар" }
                             val childSelected = child.id in selectedChildIds
-                            val childTextColor = if (childStatus == RecordStatus.COMPLETED) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
+                            val childTextColor = if (childStatus == RecordStatus.COMPLETED) LocalAppColors.current.secondaryText else LocalAppColors.current.primaryText
                             val dragHandleColor = childTextColor
                             NestedRecordRow {
                                 Text(

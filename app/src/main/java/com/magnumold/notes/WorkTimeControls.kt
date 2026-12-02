@@ -49,7 +49,7 @@ internal fun WorkTimeControls(
             Text(
                 formatWorkDuration(totalMillis),
                 style = AppTypography.emphasisBodyStyle(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = LocalAppColors.current.secondaryText
             )
         },
     ) {
@@ -82,14 +82,14 @@ internal fun WorkTimeControls(
                     Text(
                         "Отменена",
                         style = AppTypography.compactBodyStyle(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = LocalAppColors.current.secondaryText
                     )
                 }
                 RecordStatus.MISSED -> {
                     Text(
                         "Просрочена",
                         style = AppTypography.compactBodyStyle(),
-                        color = MaterialTheme.colorScheme.error
+                        color = LocalAppColors.current.error
                     )
                     Spacer(Modifier.weight(1f))
                     TimeTrackingActionButton("Начать работу") {
@@ -117,7 +117,7 @@ private fun TimeTrackingActionButton(
         modifier = Modifier.heightIn(min = 40.dp),
         colors = if (subdued) {
             ButtonDefaults.textButtonColors(
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                contentColor = LocalAppColors.current.secondaryText
             )
         } else {
             ButtonDefaults.textButtonColors()
@@ -156,7 +156,7 @@ internal fun ParentWorkTimeSummary(
             Text(
                 formatWorkDuration(totalMillis),
                 style = AppTypography.emphasisBodyStyle(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = LocalAppColors.current.secondaryText
             )
         }
     )

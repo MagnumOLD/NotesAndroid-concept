@@ -74,7 +74,7 @@ internal fun ProtectionTimerControls(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("Осталось", style = AppTypography.compactBodyStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Осталось", style = AppTypography.compactBodyStyle(), color = LocalAppColors.current.secondaryText)
                     Text(formatProtectionDuration(ProtectionTimerEngine.remainingMillis(timer, nowMillis)), style = AppTypography.emphasisBodyStyle())
                     TextButton(onClick = { onStateChange(state.copy(protectionTimer = null)) }) { Text("Остановить") }
                 }
@@ -82,7 +82,7 @@ internal fun ProtectionTimerControls(
                     if (timer.endMode == ProtectionEndMode.SIGNAL_ONLY) "По окончании — только сигнал"
                     else "По окончании — остановить учёт и поставить на паузу",
                     style = AppTypography.smallBodyStyle(),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = LocalAppColors.current.secondaryText
                 )
             }
             else -> {
@@ -94,10 +94,10 @@ internal fun ProtectionTimerControls(
                         modifier = androidx.compose.ui.Modifier.width(72.dp).padding(start = AppSpacing.sm),
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        textStyle = AppTypography.bodyStyle().copy(color = MaterialTheme.colorScheme.onSurface),
+                        textStyle = AppTypography.bodyStyle().copy(color = LocalAppColors.current.primaryText),
                         decorationBox = { innerTextField ->
                             androidx.compose.foundation.layout.Box {
-                                if (minutesText.isEmpty()) Text("25", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                if (minutesText.isEmpty()) Text("25", color = LocalAppColors.current.secondaryText)
                                 innerTextField()
                             }
                         }

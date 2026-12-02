@@ -112,7 +112,7 @@ internal fun NutritionRecordEditor(
     }
 
     AppPageScaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = LocalAppColors.current.background,
         topBar = {
             Surface(color = topBarColor, contentColor = noteTextColor(topBarColor)) {
                 Row(
@@ -180,12 +180,12 @@ internal fun NutritionRecordEditor(
                     if (filtered.isEmpty()) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Text(if (products.isEmpty()) "База пока пуста. Нажми +, чтобы добавить продукт." else "Ничего не найдено",
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                color = LocalAppColors.current.secondaryText)
                         }
                     } else {
                         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
                             itemsIndexed(filtered, key = { _, p -> p.id }) { _, product ->
-                                RecordCardSurface(background = MaterialTheme.colorScheme.background) {
+                                RecordCardSurface(background = LocalAppColors.current.background) {
                                     Row(
                                         Modifier.fillMaxWidth().heightIn(min = CardDimensions.contentHeight)
                                             .padding(horizontal = AppSpacing.screenHorizontal, vertical = AppSpacing.md),
@@ -199,7 +199,7 @@ internal fun NutritionRecordEditor(
                                                     NutritionOperations.formatAmount(product.fatPer100g) + " · У " +
                                                     NutritionOperations.formatAmount(product.carbsPer100g),
                                                 style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                color = LocalAppColors.current.secondaryText
                                             )
                                         }
                                         IconButton(onClick = { editingProduct = product; returnToCatalog = true; productFormVisible = true }) {
@@ -224,7 +224,7 @@ internal fun NutritionRecordEditor(
                     Text(
                         "Добавляй продукты в одну запись. Для каждого укажи количество в граммах.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = LocalAppColors.current.secondaryText
                     )
                     LazyColumn(
                         modifier = Modifier.weight(1f),
@@ -244,7 +244,7 @@ internal fun NutritionRecordEditor(
                             val matches = NutritionCatalogOperations.search(products, line.query)
                                 .filter { line.selectedProductId == null || it.id != line.selectedProductId }
                                 .take(6)
-                            RecordCardSurface(background = MaterialTheme.colorScheme.background) {
+                            RecordCardSurface(background = LocalAppColors.current.background) {
                                 Column(
                                     Modifier.fillMaxWidth().padding(AppSpacing.md),
                                     verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)
@@ -283,7 +283,7 @@ internal fun NutritionRecordEditor(
                                         Text(
                                             "Выбрано: " + selected.name,
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.primary
+                                            color = LocalAppColors.current.accent
                                         )
                                     } else if (line.query.isNotBlank() && matches.isNotEmpty()) {
                                         matches.forEach { product ->
@@ -304,7 +304,7 @@ internal fun NutritionRecordEditor(
                                                             NutritionOperations.formatAmount(product.fatPer100g) + " · У " +
                                                             NutritionOperations.formatAmount(product.carbsPer100g),
                                                         style = MaterialTheme.typography.bodySmall,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                        color = LocalAppColors.current.secondaryText
                                                     )
                                                 }
                                             }
@@ -373,13 +373,13 @@ internal fun NutritionRecordEditor(
                     if (orderedItems.isEmpty()) {
                         item(key = "meal_empty") {
                             Text("Нажми +, выбери продукт и укажи массу. Этой же кнопкой добавляй следующие продукты.",
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = LocalAppColors.current.secondaryText,
                                 modifier = Modifier.padding(bottom = AppSpacing.md))
                         }
                     }
                     itemsIndexed(orderedItems, key = { _, item -> item.id }) { _, item ->
                         val itemIndex = note.nutritionItems.indexOfFirst { it.id == item.id }
-                        RecordCardSurface(background = MaterialTheme.colorScheme.background,
+                        RecordCardSurface(background = LocalAppColors.current.background,
                             modifier = Modifier.animateItemPlacement(tween(NOTE_REORDER_ANIMATION_DURATION_MILLIS))) {
                             Row(
                                 Modifier.fillMaxWidth().heightIn(min = CardDimensions.contentHeight)
@@ -411,7 +411,7 @@ internal fun NutritionRecordEditor(
                                             NutritionOperations.formatAmount(item.fat) + " г · У " +
                                             NutritionOperations.formatAmount(item.carbs) + " г",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = LocalAppColors.current.secondaryText
                                     )
                                 }
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -446,7 +446,7 @@ internal fun NutritionRecordEditor(
                                                 )
                                             },
                                         contentAlignment = Alignment.Center
-                                    ) { DragHandleIcon(color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                                    ) { DragHandleIcon(color = LocalAppColors.current.secondaryText) }
                                 }
                             }
                         }
@@ -461,7 +461,7 @@ internal fun NutritionRecordEditor(
                             Text("Б " + NutritionOperations.formatAmount(note.nutritionProtein) + " г · Ж " +
                                 NutritionOperations.formatAmount(note.nutritionFat) + " г · У " +
                                 NutritionOperations.formatAmount(note.nutritionCarbs) + " г",
-                                style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                style = MaterialTheme.typography.bodyLarge, color = LocalAppColors.current.secondaryText)
                         }
                     }
                 }
@@ -530,7 +530,7 @@ private fun NutritionProductFormDialog(
                     modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Углеводы / 100 г") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
                 Text("Пищевая ценность указывается на 100 граммов.", style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    color = LocalAppColors.current.secondaryText)
             }
         },
         confirmButton = {
@@ -575,7 +575,7 @@ private fun LegacyNutritionRecordEditor(note: Note, padding: PaddingValues, onCh
         verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
     ) {
         Text("Старая запись питания. Её данные сохранены; новые приёмы пищи создаются через базу продуктов.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
+            color = LocalAppColors.current.secondaryText)
         OutlinedTextField(note.titleText, { onChange(note.copy(titleText = it)) },
             modifier = Modifier.fillMaxWidth(), label = { Text("Название") })
         NumericField("Масса, г", note.nutritionGrams) { onChange(note.copy(nutritionGrams = it)) }

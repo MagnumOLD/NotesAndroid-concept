@@ -25,7 +25,7 @@ internal fun VaultScreen(
 ) {
     var confirmEmpty by remember { mutableStateOf(false) }
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = LocalAppColors.current.background,
         topBar = {
             AppPageTopBar(
                 backgroundColor = themeColors.topBar,
@@ -40,13 +40,13 @@ internal fun VaultScreen(
     ) { padding ->
         if (entries.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                Text(if (isTrash) "Корзина пуста" else "Архив пуст", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(if (isTrash) "Корзина пуста" else "Архив пуст", color = LocalAppColors.current.secondaryText)
             }
         } else {
             LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = AppPageLayout.standardListContentPadding) {
                 items(entries, key = { it.note.id }) { entry ->
                     val preview = recordCardPrimaryText(entry.note)
-                    RecordCardSurface(background = MaterialTheme.colorScheme.background) {
+                    RecordCardSurface(background = LocalAppColors.current.background) {
                         Column(
                             Modifier.fillMaxWidth()
                                 .heightIn(min = CardDimensions.contentHeight)
@@ -59,7 +59,7 @@ internal fun VaultScreen(
                             Text(
                                 if (entry.collectionId == null) "Основной блокнот" else "Подборка",
                                 style = AppTypography.metadataStyle(),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = LocalAppColors.current.secondaryText,
                                 modifier = Modifier.padding(top = AppSpacing.xxs)
                             )
                             Row(

@@ -37,25 +37,76 @@ internal val AppMaterialTypography = Typography(
     labelSmall = TextStyle(fontFamily = FontFamily.Default, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium)
 )
 
+internal data class AppColors(
+    val background: Color,
+    val surface: Color,
+    val surfaceVariant: Color,
+    val primaryText: Color,
+    val secondaryText: Color,
+    val mutedText: Color,
+    val accent: Color,
+    val inProgress: Color,
+    val success: Color,
+    val warning: Color,
+    val error: Color,
+    val divider: Color
+)
+
+internal fun appColorsForTheme(dark: Boolean, themeColors: CustomThemeColors): AppColors {
+    val secondary = Color(0xFF8E8E93)
+    val background = appBackgroundColor(dark)
+    return AppColors(
+        background = background,
+        surface = background,
+        surfaceVariant = themeColors.topBar,
+        primaryText = if (dark) Color.White else Color.Black,
+        secondaryText = secondary,
+        mutedText = secondary.copy(alpha = 0.65f),
+        accent = themeColors.addButton,
+        inProgress = Color(0xFF4CAF50),
+        success = if (dark) Color(0xFF86C99A) else Color(0xFF26734D),
+        warning = Color(0xFFFF9800),
+        error = if (dark) Color(0xFFFFB4AB) else Color(0xFFB3261E),
+        divider = if (dark) Color(0xFF38383A) else Color(0xFFD1D1D6)
+    )
+}
+
+internal fun recordStatusColor(status: RecordStatus, colors: AppColors): Color = when (status) {
+    RecordStatus.WAITING -> colors.secondaryText
+    RecordStatus.IN_PROGRESS -> colors.inProgress
+    RecordStatus.PAUSED -> colors.warning
+    RecordStatus.COMPLETED -> colors.success
+    RecordStatus.CANCELLED -> colors.mutedText
+    RecordStatus.MISSED -> colors.error
+}
+
+internal val LocalAppColors = androidx.compose.runtime.staticCompositionLocalOf {
+    appColorsForTheme(dark = false, themeColors = defaultCustomThemeColors)
+}
+
 @Composable
 internal fun NotesTheme(dark: Boolean, themeColors: CustomThemeColors, content: @Composable () -> Unit) {
-    val foreground = if (dark) Color.White else Color.Black
-    val appBackground = if (dark) Color.Black else Color.White
-    val outline = if (dark) Color(0xFF38383A) else Color(0xFFD1D1D6)
+    val appColors = androidx.compose.runtime.remember(dark, themeColors) {
+        appColorsForTheme(dark, themeColors)
+    }
     val scheme = if (dark) darkColorScheme(
-        primary = themeColors.addButton, onPrimary = noteTextColor(themeColors.addButton),
-        background = appBackground, onBackground = foreground,
-        surface = appBackground, onSurface = foreground,
-        surfaceVariant = themeColors.topBar, onSurfaceVariant = Color(0xFF8E8E93), outline = outline
+        primary = appColors.accent, onPrimary = noteTextColor(appColors.accent),
+        background = appColors.background, onBackground = appColors.primaryText,
+        surface = appColors.surface, onSurface = appColors.primaryText,
+        surfaceVariant = appColors.surfaceVariant, onSurfaceVariant = appColors.secondaryText,
+        outline = appColors.divider, error = appColors.error
     ) else lightColorScheme(
-        primary = themeColors.addButton, onPrimary = noteTextColor(themeColors.addButton),
-        background = appBackground, onBackground = foreground,
-        surface = appBackground, onSurface = foreground,
-        surfaceVariant = themeColors.topBar, onSurfaceVariant = Color(0xFF8E8E93), outline = outline
+        primary = appColors.accent, onPrimary = noteTextColor(appColors.accent),
+        background = appColors.background, onBackground = appColors.primaryText,
+        surface = appColors.surface, onSurface = appColors.primaryText,
+        surfaceVariant = appColors.surfaceVariant, onSurfaceVariant = appColors.secondaryText,
+        outline = appColors.divider, error = appColors.error
     )
-    MaterialTheme(
-        colorScheme = scheme,
-        typography = AppMaterialTypography,
-        content = content
-    )
+    androidx.compose.runtime.CompositionLocalProvider(LocalAppColors provides appColors) {
+        MaterialTheme(
+            colorScheme = scheme,
+            typography = AppMaterialTypography,
+            content = content
+        )
+    }
 }

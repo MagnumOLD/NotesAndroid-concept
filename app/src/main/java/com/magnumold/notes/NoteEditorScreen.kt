@@ -14,6 +14,8 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Undo
 import androidx.compose.material.icons.outlined.Redo
@@ -501,7 +503,7 @@ internal fun NoteEditor(
 
     AppPageScaffold(
         modifier = Modifier.fillMaxSize().imePadding(),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = LocalAppColors.current.background,
         topBar = {
             if (note.type == RecordType.TASK && !isTaskListItem) {
                 ParentRecordHeader(
@@ -526,7 +528,7 @@ internal fun NoteEditor(
                                 Icon(
                                     Icons.Outlined.Description,
                                     contentDescription = "Описание",
-                                    tint = if (note.descriptionEnabled) MaterialTheme.colorScheme.primary else LocalContentColor.current
+                                    tint = if (note.descriptionEnabled) LocalAppColors.current.accent else LocalAppColors.current.mutedText
                                 )
                             }
                         }
@@ -775,8 +777,8 @@ internal fun NoteEditor(
                 },
             verticalArrangement = Arrangement.spacedBy(AppPageLayout.editorListItemSpacing),
             contentPadding = when {
-                note.type == RecordType.NOTE ||
-                    (note.type == RecordType.TASK && !isTaskListItem) -> PaddingValues(0.dp)
+                note.type == RecordType.NOTE -> PaddingValues(0.dp)
+                note.type == RecordType.TASK && !isTaskListItem -> PaddingValues(0.dp)
                 isTaskListItem -> PaddingValues(
                     bottom = AppPageLayout.editorListContentPadding.calculateBottomPadding()
                 )
@@ -838,14 +840,14 @@ internal fun NoteEditor(
                                 modifier = Modifier.fillMaxWidth().heightIn(min = AppEditorDimensions.taskTitleMinHeight),
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                                textStyle = AppTypography.screenTitleStyle().copy(color = MaterialTheme.colorScheme.onSurface),
-                                cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.onSurface),
+                                textStyle = AppTypography.screenTitleStyle().copy(color = LocalAppColors.current.primaryText),
+                                cursorBrush = androidx.compose.ui.graphics.SolidColor(LocalAppColors.current.primaryText),
                                 decorationBox = { inner ->
                                     Box(contentAlignment = Alignment.CenterStart) {
                                         if (note.titleText.isEmpty()) {
                                             Text(
                                                 "Название",
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+                                                color = LocalAppColors.current.mutedText,
                                                 style = AppTypography.screenTitleStyle()
                                             )
                                         }
@@ -859,8 +861,8 @@ internal fun NoteEditor(
                                 value = note.descriptionText,
                                 onValueChange = { onChange(note.copy(descriptionText = it)) },
                                 modifier = Modifier.fillMaxWidth().heightIn(min = AppEditorDimensions.descriptionMinHeight),
-                                textStyle = AppTypography.bodyStyle().copy(color = MaterialTheme.colorScheme.onSurface),
-                                cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.onSurface),
+                                textStyle = AppTypography.bodyStyle().copy(color = LocalAppColors.current.primaryText),
+                                cursorBrush = androidx.compose.ui.graphics.SolidColor(LocalAppColors.current.primaryText),
                                 decorationBox = { inner ->
                                     Box(
                                         modifier = Modifier.fillMaxWidth().heightIn(min = AppEditorDimensions.descriptionMinHeight),
@@ -869,7 +871,7 @@ internal fun NoteEditor(
                                         if (note.descriptionText.isEmpty()) {
                                             Text(
                                                 "Описание",
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+                                                color = LocalAppColors.current.mutedText,
                                                 style = AppTypography.bodyStyle()
                                             )
                                         }
@@ -880,7 +882,7 @@ internal fun NoteEditor(
                         }
                         if (isTaskListItem && taskDetailsExpanded) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("Дата", color = MaterialTheme.colorScheme.onSurfaceVariant, style = AppTypography.sectionLabelStyle())
+                                Text("Дата", color = LocalAppColors.current.secondaryText, style = AppTypography.sectionLabelStyle())
                                 Spacer(Modifier.weight(1f))
                                 Box {
                                     TextButton(onClick = { dateModeMenuExpanded = true }) {
@@ -925,16 +927,11 @@ internal fun NoteEditor(
                             modifier = Modifier.fillMaxWidth().appPageHorizontalInsets().padding(vertical = AppSpacing.xs),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Статус", color = MaterialTheme.colorScheme.onSurfaceVariant, style = AppTypography.sectionLabelStyle())
+                            Text("Статус", color = LocalAppColors.current.secondaryText, style = AppTypography.sectionLabelStyle())
                             Spacer(Modifier.weight(1f))
                             Text(
                                 recordStatusText(note.recordStatus()),
-                                color = when (note.recordStatus()) {
-                                    RecordStatus.IN_PROGRESS -> Color(0xFF4CAF50)
-                                    RecordStatus.PAUSED -> Color(0xFFFF9800)
-                                    RecordStatus.COMPLETED -> Color(0xFF2196F3)
-                                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                                }
+                                color = recordStatusColor(note.recordStatus(), LocalAppColors.current)
                             )
                         }
                     }
@@ -950,49 +947,90 @@ internal fun NoteEditor(
                     }
                 }
                 val editorTextStyle = AppTypography.bodyStyle().copy(
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = LocalAppColors.current.primaryText,
                     lineHeight = AppTypography.cardPreviewLineHeight
                 )
-                BasicTextField(
-                    value = fieldValue,
-                    onValueChange = { value ->
-                        val previous = fieldValue
-                        fieldValue = value
-                        updateText(previous, value)
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                        .appPageHorizontalInsets()
-                        .focusRequester(bodyFocusRequester)
-                        .testTag("note-editor-body")
-                        .then(
-                            if (note.type == RecordType.NOTE) Modifier.fillParentMaxHeight()
-                            else Modifier.heightIn(min = AppEditorDimensions.bodyMinHeight)
-                        ),
-                    textStyle = editorTextStyle,
-                    cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.onSurface),
-                    decorationBox = { inner ->
-                        Box(
-                            modifier = Modifier.fillMaxWidth()
-                                .heightIn(min = AppEditorDimensions.bodyMinHeight),
-                            contentAlignment = Alignment.TopStart
+                if (note.type == RecordType.NOTE) {
+                    BoxWithConstraints(modifier = Modifier.fillParentMaxHeight()) {
+                        val noteViewportHeight = maxHeight
+                        Column(
+                            modifier = Modifier.fillMaxSize()
+                                .verticalScroll(rememberScrollState())
+                                .testTag("note-editor-scroll")
                         ) {
+                            // This spacer is part of the scrollable document, not the fixed viewport.
+                            Spacer(Modifier.height(AppLayoutContract.pageVerticalInset))
+                            BasicTextField(
+                                value = fieldValue,
+                                onValueChange = { value ->
+                                    val previous = fieldValue
+                                    fieldValue = value
+                                    updateText(previous, value)
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                                    .appPageHorizontalInsets()
+                                    .focusRequester(bodyFocusRequester)
+                                    .testTag("note-editor-body")
+                                    .heightIn(
+                                        min = (noteViewportHeight - AppLayoutContract.pageVerticalInset)
+                                            .coerceAtLeast(AppEditorDimensions.bodyMinHeight)
+                                    ),
+                                textStyle = editorTextStyle,
+                                cursorBrush = androidx.compose.ui.graphics.SolidColor(LocalAppColors.current.primaryText),
+                                decorationBox = { inner ->
+                                    Box(
+                                        modifier = Modifier.fillMaxWidth()
+                                            .heightIn(min = AppEditorDimensions.bodyMinHeight),
+                                        contentAlignment = Alignment.TopStart
+                                    ) {
+                                        if (fieldValue.text.isEmpty()) {
+                                            Text(
+                                                "Начните писать…",
+                                                style = editorTextStyle.copy(
+                                                    color = LocalAppColors.current.mutedText
+                                                )
+                                            )
+                                        }
+                                        inner()
+                                    }
+                                }
+                            )
+                        }
+                    }
+                } else {
+                    BasicTextField(
+                        value = fieldValue,
+                        onValueChange = { value ->
+                            val previous = fieldValue
+                            fieldValue = value
+                            updateText(previous, value)
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                            .appPageHorizontalInsets()
+                            .focusRequester(bodyFocusRequester)
+                            .testTag("note-editor-body")
+                            .heightIn(min = AppEditorDimensions.bodyMinHeight),
+                        textStyle = editorTextStyle,
+                        cursorBrush = androidx.compose.ui.graphics.SolidColor(LocalAppColors.current.primaryText),
+                        decorationBox = { inner ->
                             Box(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth()
+                                    .heightIn(min = AppEditorDimensions.bodyMinHeight),
                                 contentAlignment = Alignment.TopStart
                             ) {
                                 if (fieldValue.text.isEmpty()) {
                                     Text(
                                         "Начните писать…",
                                         style = editorTextStyle.copy(
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+                                            color = LocalAppColors.current.mutedText
                                         )
                                     )
                                 }
                                 inner()
                             }
                         }
-                    }
-                )
+                    )
+                }
                 }
             }
             if (note.type == RecordType.TASK && !isTaskListItem) {
@@ -1001,7 +1039,7 @@ internal fun NoteEditor(
                         Text(
                             "Пока нет задач",
                             modifier = Modifier.fillMaxWidth().appPageHorizontalInsets().padding(vertical = AppSpacing.md),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = LocalAppColors.current.secondaryText,
                             style = AppTypography.sectionLabelStyle()
                         )
                     }
@@ -1024,7 +1062,7 @@ internal fun NoteEditor(
                             ) {
                                 MainCardHeader(
                                     text = "Группа",
-                                    textColor = MaterialTheme.colorScheme.onSurface,
+                                    textColor = LocalAppColors.current.primaryText,
                                     compressed = true
                                 )
                             }
@@ -1033,7 +1071,7 @@ internal fun NoteEditor(
                             val childStatus = child.recordStatus()
                             val childText = child.blocks.toPlainText().ifBlank { "Пустая задача" }
                             val childSelected = child.id in selectedChildIds
-                            val childTextColor = if (childStatus == RecordStatus.COMPLETED) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
+                            val childTextColor = if (childStatus == RecordStatus.COMPLETED) LocalAppColors.current.secondaryText else LocalAppColors.current.primaryText
                             val dragHandleColor = childTextColor
                             NestedRecordRow(
                                 topInset = if (index == 0) AppSpacing.sm else CardDimensions.nestedRowVerticalInset

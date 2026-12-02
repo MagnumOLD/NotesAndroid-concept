@@ -110,8 +110,12 @@ internal fun MainCardHeader(
 
 @Composable
 internal fun mainCardTextColor(color: Color, isBaseColor: Boolean): Color =
-    if (isBaseColor) MaterialTheme.colorScheme.onSurface
-    else noteTextColor(color, MaterialTheme.colorScheme.background)
+    if (isBaseColor) LocalAppColors.current.primaryText
+    else noteTextColor(color, LocalAppColors.current.background)
+
+@Composable
+private fun cardSecondaryTextColor(textColor: Color, isBaseColor: Boolean): Color =
+    if (isBaseColor) LocalAppColors.current.secondaryText else textColor.copy(alpha = 0.72f)
 
 internal fun mainCardBackground(
     color: Color,
@@ -140,7 +144,7 @@ internal fun RecordCardSurface(
         content()
         if (showDivider) {
             HorizontalDivider(
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.65f),
+                color = LocalAppColors.current.divider,
                 thickness = CardDimensions.dividerThickness
             )
         }
@@ -157,7 +161,7 @@ internal fun NestedRecordCard(
     content: @Composable () -> Unit
 ) {
     val background = mainCardBackground(
-        color = MaterialTheme.colorScheme.background,
+        color = LocalAppColors.current.background,
         selected = selected,
         isBaseColor = true,
         dark = dark,
@@ -204,7 +208,7 @@ internal fun DraggedNotesGroup(
 ) {
     val anchorNote = notes.firstOrNull { it.id == anchorNoteId } ?: notes.first()
     val groupColor = if (anchorNote.colorIndex == 0) {
-        MaterialTheme.colorScheme.background
+        LocalAppColors.current.background
     } else {
         noteColors[anchorNote.colorIndex - 1]
     }
@@ -241,7 +245,7 @@ internal fun DraggedNotesGroup(
 @Composable
 internal fun DragHandleIcon(
     modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+    color: Color = LocalAppColors.current.secondaryText.copy(alpha = 0.65f),
     compressed: Boolean = false
 ) {
     var pressed by remember { mutableStateOf(false) }
@@ -402,14 +406,8 @@ internal fun recordStatusText(status: RecordStatus): String = recordStatusCompac
 
 @Composable
 internal fun TaskStatusMarker(status: RecordStatus) {
-    val tint = when (status) {
-        RecordStatus.WAITING -> MaterialTheme.colorScheme.onSurfaceVariant
-        RecordStatus.IN_PROGRESS -> Color(0xFF4CAF50)
-        RecordStatus.PAUSED -> Color(0xFFFF9800)
-        RecordStatus.COMPLETED -> Color(0xFF2196F3)
-        RecordStatus.CANCELLED -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
-        RecordStatus.MISSED -> MaterialTheme.colorScheme.error
-    }
+    val colors = LocalAppColors.current
+    val tint = recordStatusColor(status, colors)
     val icon = when (status) {
         RecordStatus.WAITING -> Icons.Outlined.Schedule
         RecordStatus.IN_PROGRESS -> Icons.Outlined.PlayCircleOutline
@@ -471,9 +469,9 @@ internal fun NoteRow(
     var swipeProgress by remember(note.id) { mutableFloatStateOf(0f) }
     val fillAnimation = remember(note.id) { Animatable(0f) }
     val scope = rememberCoroutineScope()
-    val rowColor = if (note.colorIndex == 0) MaterialTheme.colorScheme.background else noteColors[note.colorIndex - 1]
+    val rowColor = if (note.colorIndex == 0) LocalAppColors.current.background else noteColors[note.colorIndex - 1]
     val nextColorIndex = (note.colorIndex + 1) % 7
-    val nextColor = if (nextColorIndex == 0) MaterialTheme.colorScheme.background else noteColors[nextColorIndex - 1]
+    val nextColor = if (nextColorIndex == 0) LocalAppColors.current.background else noteColors[nextColorIndex - 1]
     var swipeFromColor by remember(note.id) { mutableStateOf(rowColor) }
     var swipeToColor by remember(note.id) { mutableStateOf(rowColor) }
     var swipeFromIndex by remember(note.id) { mutableIntStateOf(note.colorIndex) }
@@ -611,8 +609,8 @@ internal fun NoteRow(
                             firstLine,
                             modifier = Modifier.weight(1f).alignByBaseline(),
                             style = AppTypography.cardPreviewStyle(),
-                            color = if (purchasedPurchase) rowTextColor.copy(alpha = 0.58f) else rowTextColor,
-                            maxLines = 2,
+                            color = if (purchasedPurchase) cardSecondaryTextColor(rowTextColor, note.colorIndex == 0) else rowTextColor,
+                            maxLines = 3,
                             softWrap = true,
                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                         )
@@ -624,7 +622,7 @@ internal fun NoteRow(
                                     .alignByBaseline()
                                     .clickable(onClick = onQuickAction),
                                 style = AppTypography.cardPreviewStyle().copy(fontWeight = FontWeight.SemiBold),
-                                color = rowTextColor.copy(alpha = if (purchasedPurchase) 0.82f else 1f),
+                                color = rowTextColor,
                                 maxLines = 1,
                                 softWrap = false
                             )
@@ -641,7 +639,7 @@ internal fun NoteRow(
                                     details,
                                     modifier = Modifier.weight(1f),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = rowTextColor.copy(alpha = if (purchasedPurchase) 0.48f else 0.72f),
+                                    color = cardSecondaryTextColor(rowTextColor, note.colorIndex == 0),
                                     maxLines = 1,
                                     softWrap = false,
                                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
@@ -655,7 +653,7 @@ internal fun NoteRow(
                                     modifier = Modifier.clickable(onClick = onQuickAction)
                                         .padding(start = AppSpacing.sm),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = if (dark) Color(0xFF86C99A) else Color(0xFF26734D),
+                                    color = LocalAppColors.current.success,
                                     maxLines = 1,
                                     softWrap = false
                                 )
@@ -716,7 +714,7 @@ internal fun NoteRow(
                             Icon(
                                 imageVector = actionIcon,
                                 contentDescription = actionLabel,
-                                tint = if (note.status == RecordStatus.COMPLETED) Color(0xFF2196F3) else rowTextColor.copy(alpha = 0.82f),
+                                tint = if (note.status == RecordStatus.COMPLETED) LocalAppColors.current.success else rowTextColor.copy(alpha = 0.82f),
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -796,7 +794,7 @@ internal fun TimerRecordCardContent(
             Text(
                 text = statusText,
                 style = AppTypography.helperStyle(),
-                color = if (note.status == RecordStatus.COMPLETED) MaterialTheme.colorScheme.error else textColor.copy(alpha = 0.72f),
+                color = if (note.status == RecordStatus.COMPLETED) LocalAppColors.current.error else textColor.copy(alpha = 0.72f),
                 maxLines = 1,
                 softWrap = false
             )
@@ -804,7 +802,7 @@ internal fun TimerRecordCardContent(
         Text(
             text = TimerOperations.format(remaining),
             style = MaterialTheme.typography.titleMedium,
-            color = if (note.status == RecordStatus.COMPLETED) MaterialTheme.colorScheme.error else textColor,
+            color = if (note.status == RecordStatus.COMPLETED) LocalAppColors.current.error else textColor,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             softWrap = false

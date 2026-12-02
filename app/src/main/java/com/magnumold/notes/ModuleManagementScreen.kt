@@ -20,7 +20,7 @@ internal fun ModuleManagementScreen(
     val orderedModules = configuration.normalized().order
 
     AppPageScaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = LocalAppColors.current.background,
         topBar = {
             AppPageTopBar(
                 backgroundColor = themeColors.topBar,
@@ -41,13 +41,13 @@ internal fun ModuleManagementScreen(
                 Text(
                     "Выберите, какие модули должны быть доступны. Отключение не удаляет созданные записи.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = LocalAppColors.current.secondaryText,
                     modifier = Modifier.padding(bottom = AppSpacing.md)
                 )
             }
             items(orderedModules, key = { it.name }) { module ->
                 val enabled = module in configuration.enabled
-                Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
+                Column(Modifier.fillMaxWidth().background(LocalAppColors.current.background)) {
                     Row(
                         modifier = Modifier.fillMaxWidth().heightIn(min = 76.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -62,7 +62,7 @@ internal fun ModuleManagementScreen(
                             Text(
                                 module.subtitle,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = LocalAppColors.current.secondaryText
                             )
                         }
                         Switch(
@@ -79,7 +79,7 @@ internal fun ModuleManagementScreen(
                         )
                     }
                     HorizontalDivider(
-                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.42f),
+                        color = LocalAppColors.current.divider,
                         thickness = 0.7.dp
                     )
                 }

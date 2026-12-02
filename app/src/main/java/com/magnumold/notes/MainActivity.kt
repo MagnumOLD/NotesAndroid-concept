@@ -158,7 +158,7 @@ class MainActivity : ComponentActivity() {
             else -> false
         }
         window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(
-            if (initialDark) android.graphics.Color.BLACK else android.graphics.Color.WHITE
+            appBackgroundColor(initialDark).toArgbInt()
         ))
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         val recordPreferences = getPreferences(Context.MODE_PRIVATE)
