@@ -2,12 +2,12 @@ package com.magnumold.notes
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import org.junit.Assert.assertEquals
@@ -78,7 +78,7 @@ class ModulesScreenCardTest {
             }
         }
 
-        composeRule.onNodeWithTag("module-drag-handle-NOTES").assertDoesNotExist()
+        assertEquals(0, composeRule.onAllNodesWithTag("module-drag-handle-NOTES").fetchSemanticsNodes().size)
         composeRule.onNodeWithText("Заметки").performTouchInput { longClick() }
         composeRule.onNodeWithTag("module-drag-handle-NOTES").assertIsDisplayed()
         composeRule.onNodeWithTag("module-drag-handle-TASKS").assertIsDisplayed()
