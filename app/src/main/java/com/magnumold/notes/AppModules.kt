@@ -375,7 +375,7 @@ internal fun ModulesScreen(
                                     showDragHandle = false
                                 )
                                 Text(
-                                    if (row.isGroup) "${row.modules.size} модулей" else module.subtitle,
+                                    if (row.isGroup) "${row.items.size} модулей" else module.subtitle,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = cardTextColor.copy(alpha = 0.76f),
                                     modifier = Modifier.padding(top = AppSpacing.xs)
