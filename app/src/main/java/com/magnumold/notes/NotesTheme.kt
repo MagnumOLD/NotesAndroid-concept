@@ -37,25 +37,59 @@ internal val AppMaterialTypography = Typography(
     labelSmall = TextStyle(fontFamily = FontFamily.Default, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium)
 )
 
+internal data class AppColors(
+    val primaryText: Color,
+    val secondaryText: Color,
+    val mutedText: Color,
+    val accent: Color,
+    val success: Color,
+    val warning: Color,
+    val error: Color,
+    val divider: Color
+)
+
+internal fun appColorsForTheme(dark: Boolean, themeColors: CustomThemeColors): AppColors {
+    val secondary = Color(0xFF8E8E93)
+    return AppColors(
+        primaryText = if (dark) Color.White else Color.Black,
+        secondaryText = secondary,
+        mutedText = secondary.copy(alpha = 0.65f),
+        accent = themeColors.addButton,
+        success = if (dark) Color(0xFF86C99A) else Color(0xFF26734D),
+        warning = Color(0xFFFF9800),
+        error = if (dark) Color(0xFFFFB4AB) else Color(0xFFB3261E),
+        divider = if (dark) Color(0xFF38383A) else Color(0xFFD1D1D6)
+    )
+}
+
+internal val LocalAppColors = androidx.compose.runtime.staticCompositionLocalOf {
+    appColorsForTheme(dark = false, themeColors = defaultCustomThemeColors)
+}
+
 @Composable
 internal fun NotesTheme(dark: Boolean, themeColors: CustomThemeColors, content: @Composable () -> Unit) {
-    val foreground = if (dark) Color.White else Color.Black
+    val appColors = androidx.compose.runtime.remember(dark, themeColors) {
+        appColorsForTheme(dark, themeColors)
+    }
     val appBackground = if (dark) Color.Black else Color.White
-    val outline = if (dark) Color(0xFF38383A) else Color(0xFFD1D1D6)
     val scheme = if (dark) darkColorScheme(
-        primary = themeColors.addButton, onPrimary = noteTextColor(themeColors.addButton),
-        background = appBackground, onBackground = foreground,
-        surface = appBackground, onSurface = foreground,
-        surfaceVariant = themeColors.topBar, onSurfaceVariant = Color(0xFF8E8E93), outline = outline
+        primary = appColors.accent, onPrimary = noteTextColor(appColors.accent),
+        background = appBackground, onBackground = appColors.primaryText,
+        surface = appBackground, onSurface = appColors.primaryText,
+        surfaceVariant = themeColors.topBar, onSurfaceVariant = appColors.secondaryText,
+        outline = appColors.divider, error = appColors.error
     ) else lightColorScheme(
-        primary = themeColors.addButton, onPrimary = noteTextColor(themeColors.addButton),
-        background = appBackground, onBackground = foreground,
-        surface = appBackground, onSurface = foreground,
-        surfaceVariant = themeColors.topBar, onSurfaceVariant = Color(0xFF8E8E93), outline = outline
+        primary = appColors.accent, onPrimary = noteTextColor(appColors.accent),
+        background = appBackground, onBackground = appColors.primaryText,
+        surface = appBackground, onSurface = appColors.primaryText,
+        surfaceVariant = themeColors.topBar, onSurfaceVariant = appColors.secondaryText,
+        outline = appColors.divider, error = appColors.error
     )
-    MaterialTheme(
-        colorScheme = scheme,
-        typography = AppMaterialTypography,
-        content = content
-    )
+    androidx.compose.runtime.CompositionLocalProvider(LocalAppColors provides appColors) {
+        MaterialTheme(
+            colorScheme = scheme,
+            typography = AppMaterialTypography,
+            content = content
+        )
+    }
 }
