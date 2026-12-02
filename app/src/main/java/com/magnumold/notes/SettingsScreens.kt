@@ -281,7 +281,7 @@ internal fun SettingsScreen(
                             .padding(horizontal = AppSpacing.settingsListItemOuterInset)
                     )
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.65f))
+                HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.65f))
                 ListItem(
                     headlineContent = { Text("Что создавать кнопкой «+»", style = AppTypography.emphasisBodyStyle()) },
                     supportingContent = { Text("Выберите тип новой записи на главной странице") },
@@ -309,7 +309,7 @@ internal fun SettingsScreen(
                     )
                 }
             } else if (personalizationVisible) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.65f))
+                HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.65f))
                 ListItem(headlineContent = { Text("Внешний вид", style = AppTypography.emphasisBodyStyle()) }, modifier = Modifier.padding(horizontal = AppSpacing.settingsListItemOuterInset))
                 ListItem(
                     headlineContent = { Text("Системная тема") },
@@ -327,7 +327,7 @@ internal fun SettingsScreen(
                     trailingContent = { RadioButton(selected = themeMode == "dark", onClick = { onThemeModeChange("dark") }) },
                     modifier = Modifier.clickable { onThemeModeChange("dark") }.padding(horizontal = AppSpacing.settingsListItemOuterInset)
                 )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.65f))
+                HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.65f))
                 ListItem(headlineContent = { Text("Оформление дат", style = AppTypography.emphasisBodyStyle()) }, modifier = Modifier.padding(horizontal = AppSpacing.settingsListItemOuterInset))
                 ListItem(
                     headlineContent = { Text("Заголовки дат") },
@@ -376,7 +376,7 @@ internal fun SettingsScreen(
                 TextButton(onClick = onResetTimelineDateColors, modifier = Modifier.padding(start = AppSpacing.screenHorizontal)) {
                     Text("Сбросить оформление дат")
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.65f))
+                HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.65f))
                 ListItem(headlineContent = { Text("Настройка цветов темы", style = AppTypography.emphasisBodyStyle()) }, modifier = Modifier.padding(horizontal = AppSpacing.settingsListItemOuterInset))
                 val themeRows = listOf(
                     Triple("topBar", "Панель приложения", themeColors.topBar),
@@ -396,7 +396,7 @@ internal fun SettingsScreen(
                 TextButton(onClick = onResetThemeColors, modifier = Modifier.padding(start = AppSpacing.screenHorizontal)) {
                     Text("Сбросить цвета темы")
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.65f))
+                HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.65f))
                 ListItem(headlineContent = { Text("Цвета заметок", style = AppTypography.emphasisBodyStyle()) }, modifier = Modifier.padding(horizontal = AppSpacing.settingsListItemOuterInset))
                 noteColors.forEachIndexed { index, color ->
                     ListItem(
@@ -418,7 +418,7 @@ internal fun SettingsScreen(
                     trailingContent = { Switch(checked = interactiveCardsEnabled, onCheckedChange = onInteractiveCardsEnabledChange) },
                     modifier = Modifier.padding(horizontal = AppSpacing.settingsListItemOuterInset)
                 )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.65f))
+                HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.65f))
                 ListItem(
                     headlineContent = { Text("Состав данных на карточках", style = AppTypography.emphasisBodyStyle()) },
                     supportingContent = { Text("Включайте и отключайте отдельные поля для каждого модуля") },
@@ -499,7 +499,7 @@ internal fun SettingsScreen(
                     showChevron = true,
                     onClick = { homePageVisible = true }
                 )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.65f))
+                HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.65f))
                 SettingsNavigationItem(
                     title = "Персонализация",
                     description = "Темы и цвета интерфейса и заметок",
@@ -507,7 +507,7 @@ internal fun SettingsScreen(
                     showChevron = true,
                     onClick = { personalizationVisible = true }
                 )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.65f))
+                HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.65f))
                 SettingsNavigationItem(
                     title = "Поведение карточек",
                     description = "Интерактивность и состав данных на карточках",
@@ -515,7 +515,7 @@ internal fun SettingsScreen(
                     showChevron = true,
                     onClick = { cardBehaviorVisible = true }
                 )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.65f))
+                HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.65f))
                 SettingsNavigationItem(
                     title = "Подборки",
                     description = "Доступ между модулями и показ на главной",
@@ -523,7 +523,7 @@ internal fun SettingsScreen(
                     showChevron = true,
                     onClick = { moduleCollectionsVisible = true }
                 )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.65f))
+                HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.65f))
                 SettingsNavigationItem(
                     title = "Хранение",
                     description = "Архив, корзина и срок хранения удалённых записей",
@@ -531,7 +531,7 @@ internal fun SettingsScreen(
                     showChevron = true,
                     onClick = { storageVisible = true }
                 )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.65f))
+                HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.65f))
                 ListItem(headlineContent = { Text("Данные", style = AppTypography.emphasisBodyStyle()) }, modifier = Modifier.padding(horizontal = AppSpacing.settingsListItemOuterInset))
                 SettingsNavigationItem(
                     title = "Экспорт заметок",
@@ -555,12 +555,12 @@ internal fun SettingsScreen(
                     Text(
                         text = "v$buildVersion" + if (isDebugBuild) " · Debug" else "",
                         style = AppTypography.metadataStyle(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = LocalAppColors.current.secondaryText
                     )
                     Text(
                         text = buildCommit,
                         style = AppTypography.metadataStyle(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = LocalAppColors.current.secondaryText
                     )
                 }
             }
@@ -608,7 +608,7 @@ private fun SettingsChevron() {
         Icon(
             imageVector = Icons.Outlined.ChevronRight,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = LocalAppColors.current.secondaryText,
             modifier = Modifier.size(24.dp)
         )
     }
@@ -617,8 +617,8 @@ private fun SettingsChevron() {
 @Composable
 private fun CompactOpacitySlider(value: Float, onValueChange: (Float) -> Unit) {
     val latestOnValueChange by rememberUpdatedState(onValueChange)
-    val activeTrack = MaterialTheme.colorScheme.primary
-    val inactiveTrack = MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)
+    val activeTrack = LocalAppColors.current.accent
+    val inactiveTrack = LocalAppColors.current.divider.copy(alpha = 0.55f)
     val updateAt: (Float, Float) -> Unit = { x, width ->
         if (width > 0f) latestOnValueChange((x / width).coerceIn(0f, 1f))
     }
@@ -627,7 +627,7 @@ private fun CompactOpacitySlider(value: Float, onValueChange: (Float) -> Unit) {
         modifier = Modifier.fillMaxWidth().padding(horizontal = AppSpacing.screenHorizontal, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text("Прозрачность", style = AppTypography.sectionLabelStyle(), color = MaterialTheme.colorScheme.onSurface)
+        Text("Прозрачность", style = AppTypography.sectionLabelStyle(), color = LocalAppColors.current.primaryText)
         Spacer(Modifier.width(AppSpacing.sm))
         Canvas(
             modifier = Modifier.weight(1f).height(28.dp)
@@ -669,7 +669,7 @@ private fun CompactOpacitySlider(value: Float, onValueChange: (Float) -> Unit) {
         Text(
             "${(value.coerceIn(0f, 1f) * 100f).roundToInt()}%",
             style = AppTypography.metadataStyle(),
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = LocalAppColors.current.secondaryText
         )
     }
 }
@@ -699,7 +699,7 @@ private fun ThemeColorEditorScreen(
                 Box(Modifier.size(52.dp).background(parsedColor ?: color, RoundedCornerShape(10.dp)))
                 Column {
                     Text(title, style = AppTypography.sectionHeadingStyle())
-                    Text("Предпросмотр цвета", color = MaterialTheme.colorScheme.onSurfaceVariant, style = AppTypography.helperStyle())
+                    Text("Предпросмотр цвета", color = LocalAppColors.current.secondaryText, style = AppTypography.helperStyle())
                 }
             }
             Text("Палитра", style = AppTypography.emphasisBodyStyle())
@@ -709,7 +709,7 @@ private fun ThemeColorEditorScreen(
                         rowColors.forEach { preset ->
                             val isCurrent = parsedColor == preset
                             Box(Modifier.size(42.dp).background(preset, RoundedCornerShape(9.dp))
-                                .then(if (isCurrent) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(9.dp)) else Modifier)
+                                .then(if (isCurrent) Modifier.border(2.dp, LocalAppColors.current.accent, RoundedCornerShape(9.dp)) else Modifier)
                                 .clickable {
                                     hex = String.format("%02X%02X%02X", (preset.red * 255).toInt(), (preset.green * 255).toInt(), (preset.blue * 255).toInt())
                                     onColorChange(preset)
@@ -764,7 +764,7 @@ private fun NoteColorEditorScreen(
                 Box(Modifier.size(52.dp).background(parsedColor ?: color, RoundedCornerShape(10.dp)))
                 Column {
                     Text(listOf("Бирюзовый", "Оранжевый", "Жёлтый", "Зелёный", "Розовый", "Фиолетовый")[index], style = AppTypography.sectionHeadingStyle())
-                    Text("Предпросмотр цвета", color = MaterialTheme.colorScheme.onSurfaceVariant, style = AppTypography.helperStyle())
+                    Text("Предпросмотр цвета", color = LocalAppColors.current.secondaryText, style = AppTypography.helperStyle())
                 }
             }
             Text("Палитра", style = AppTypography.emphasisBodyStyle())
@@ -774,7 +774,7 @@ private fun NoteColorEditorScreen(
                         rowColors.forEach { preset ->
                             val isCurrent = parsedColor == preset
                             Box(Modifier.size(42.dp).background(preset, RoundedCornerShape(9.dp))
-                                .then(if (isCurrent) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(9.dp)) else Modifier)
+                                .then(if (isCurrent) Modifier.border(2.dp, LocalAppColors.current.accent, RoundedCornerShape(9.dp)) else Modifier)
                                 .clickable {
                                     hex = String.format("%02X%02X%02X", (preset.red * 255).toInt(), (preset.green * 255).toInt(), (preset.blue * 255).toInt())
                                     onColorChange(preset)
