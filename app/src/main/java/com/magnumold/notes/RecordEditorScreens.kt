@@ -75,7 +75,7 @@ internal fun ParentRecordHeader(
     var actionsMenuExpanded by remember(note.id) { mutableStateOf(false) }
     val foreground = noteTextColor(topBarColor)
     val completed = note.recordStatus() == RecordStatus.COMPLETED
-    val statusTint = if (completed) Color(0xFF83A98C) else Color(0xFF8E8E93)
+    val statusTint = if (completed) LocalAppColors.current.success else LocalAppColors.current.secondaryText
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     val focusRequester = remember(note.id) { FocusRequester() }
@@ -218,7 +218,7 @@ internal fun RecordEditor(
 
 @Composable
 internal fun ChecklistMark(checked: Boolean, onClick: () -> Unit) {
-    val markColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val markColor = LocalAppColors.current.secondaryText
     val checkColor = MaterialTheme.colorScheme.background
 
     Box(
