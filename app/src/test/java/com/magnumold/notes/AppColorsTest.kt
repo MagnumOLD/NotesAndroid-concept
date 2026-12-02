@@ -37,8 +37,6 @@ class AppColorsTest {
         assertEquals(Color(0xFF8E8E93), colors.secondaryText)
         assertEquals(colors.secondaryText.copy(alpha = 0.65f), colors.mutedText)
     }
-}
-
 
     @Test
     fun recordStatusesUseTheSameSemanticColorsEverywhere() {
@@ -51,3 +49,4 @@ class AppColorsTest {
         assertEquals(colors.mutedText, recordStatusColor(RecordStatus.CANCELLED, colors))
         assertEquals(colors.error, recordStatusColor(RecordStatus.MISSED, colors))
     }
+}
