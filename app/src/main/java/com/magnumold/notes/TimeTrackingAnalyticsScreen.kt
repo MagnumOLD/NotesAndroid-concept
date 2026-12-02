@@ -69,13 +69,13 @@ internal fun TimeTrackingAnalyticsScreen(
         ) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
             TextButton(onClick = { tab = 0 }) {
-                Text("История", color = if (tab == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("История", color = if (tab == 0) LocalAppColors.current.accent else LocalAppColors.current.secondaryText)
             }
             TextButton(onClick = { tab = 1 }) {
-                Text("Статистика", color = if (tab == 1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Статистика", color = if (tab == 1) LocalAppColors.current.accent else LocalAppColors.current.secondaryText)
             }
         }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f), thickness = CardDimensions.dividerThickness)
+        HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.35f), thickness = CardDimensions.dividerThickness)
         if (tab == 0) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("Рабочие сессии", style = AppTypography.emphasisBodyStyle())
@@ -84,7 +84,7 @@ internal fun TimeTrackingAnalyticsScreen(
                 }
             }
             if (state.sessions.isEmpty()) {
-                Text("История пока пуста", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("История пока пуста", color = LocalAppColors.current.secondaryText)
             } else {
                 LazyColumn(
                     modifier = Modifier.weight(1f),
@@ -104,7 +104,7 @@ internal fun TimeTrackingAnalyticsScreen(
                         ) {
                             Text(first.subtaskTitle ?: first.taskTitle, style = AppTypography.emphasisCompactBodyStyle())
                             if (first.subtaskTitle != null) {
-                                Text(first.taskTitle, color = MaterialTheme.colorScheme.onSurfaceVariant, style = AppTypography.smallBodyStyle())
+                                Text(first.taskTitle, color = LocalAppColors.current.secondaryText, style = AppTypography.smallBodyStyle())
                             }
                             Text(
                                 "${formatSessionDate(first.startedAtMillis)} — ${formatSessionDate(last.endedAtMillis)}",
@@ -123,7 +123,7 @@ internal fun TimeTrackingAnalyticsScreen(
                                             Text(
                                                 "Отрезок ${index + 1}: ${formatSessionDuration(session.durationMillis)}",
                                                 style = AppTypography.smallBodyStyle(),
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                color = LocalAppColors.current.secondaryText
                                             )
                                         } else {
                                             Text("Завершение: ${session.endReason.toRussianLabel()}", style = AppTypography.smallBodyStyle())
@@ -137,7 +137,7 @@ internal fun TimeTrackingAnalyticsScreen(
                                     }
                                 }
                             }
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.65f))
+                            HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.65f))
                         }
                     }
                 }
@@ -214,7 +214,7 @@ private fun EditWorkSessionDialog(
                     label = { Text("Длительность, минут") },
                     singleLine = true
                 )
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                error?.let { Text(it, color = LocalAppColors.current.error) }
             }
         },
         confirmButton = {
@@ -273,7 +273,7 @@ internal fun AddWorkSessionDialog(
                     label = { Text("Длительность, минут") },
                     singleLine = true
                 )
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                error?.let { Text(it, color = LocalAppColors.current.error) }
             }
         },
         confirmButton = {
@@ -327,7 +327,7 @@ private fun ColumnScope.TimeTrackingStatisticsContent(state: TimeTrackingState) 
     )
     val delta = stats.totalMillis - previous.totalMillis
     val dailyTotals = TimeTrackingEngine.dailyTotals(state, now, range.first, range.second)
-    val barColor = MaterialTheme.colorScheme.primary
+    val barColor = LocalAppColors.current.accent
 
     Column(
         modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
@@ -336,7 +336,7 @@ private fun ColumnScope.TimeTrackingStatisticsContent(state: TimeTrackingState) 
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AppSpacing.xxs)) {
             listOf("День", "Неделя", "Месяц", "Диапазон").forEach { value ->
                 TextButton(onClick = { period = value }) {
-                    Text(value, color = if (period == value) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(value, color = if (period == value) LocalAppColors.current.accent else LocalAppColors.current.secondaryText)
                 }
             }
         }
@@ -376,7 +376,7 @@ private fun ColumnScope.TimeTrackingStatisticsContent(state: TimeTrackingState) 
         Text("Рабочих сессий: ${stats.sessionCount}")
         Text(
             "По сравнению с предыдущим периодом: ${if (delta >= 0) "+" else "−"}${formatSessionDuration(kotlin.math.abs(delta))}",
-            color = if (delta >= 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+            color = if (delta >= 0) LocalAppColors.current.accent else LocalAppColors.current.error
         )
         Text("Изменение по задачам", style = AppTypography.emphasisCompactBodyStyle())
         val taskIds = (stats.taskTotalsMillis.keys + previous.taskTotalsMillis.keys).toSet()
@@ -409,7 +409,7 @@ private fun ColumnScope.TimeTrackingStatisticsContent(state: TimeTrackingState) 
                 val difference = current - old
                 Text(
                     "  ${row.title} — ${formatSessionDuration(current)} ( ${if (difference >= 0) "+" else "−"}${formatSessionDuration(kotlin.math.abs(difference))} )",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = LocalAppColors.current.secondaryText
                 )
             }
         }
@@ -419,7 +419,7 @@ private fun ColumnScope.TimeTrackingStatisticsContent(state: TimeTrackingState) 
             dayStart < range.second && dayStart + 86_400_000L > range.first
         }.toList().sortedBy { it.first }
         if (chartData.isEmpty()) {
-            Text("За этот период записей нет", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("За этот период записей нет", color = LocalAppColors.current.secondaryText)
         } else {
             Canvas(modifier = Modifier.fillMaxWidth().height(104.dp)) {
                 val maxValue = (chartData.maxOfOrNull { it.second } ?: 1L).coerceAtLeast(1L).toFloat()
