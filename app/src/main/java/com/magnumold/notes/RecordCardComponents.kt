@@ -110,8 +110,12 @@ internal fun MainCardHeader(
 
 @Composable
 internal fun mainCardTextColor(color: Color, isBaseColor: Boolean): Color =
-    if (isBaseColor) MaterialTheme.colorScheme.onSurface
+    if (isBaseColor) LocalAppColors.current.primaryText
     else noteTextColor(color, MaterialTheme.colorScheme.background)
+
+@Composable
+private fun cardSecondaryTextColor(textColor: Color, isBaseColor: Boolean): Color =
+    if (isBaseColor) LocalAppColors.current.secondaryText else textColor.copy(alpha = 0.72f)
 
 internal fun mainCardBackground(
     color: Color,
@@ -402,13 +406,14 @@ internal fun recordStatusText(status: RecordStatus): String = recordStatusCompac
 
 @Composable
 internal fun TaskStatusMarker(status: RecordStatus) {
+    val colors = LocalAppColors.current
     val tint = when (status) {
-        RecordStatus.WAITING -> MaterialTheme.colorScheme.onSurfaceVariant
-        RecordStatus.IN_PROGRESS -> Color(0xFF4CAF50)
-        RecordStatus.PAUSED -> Color(0xFFFF9800)
-        RecordStatus.COMPLETED -> Color(0xFF2196F3)
-        RecordStatus.CANCELLED -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
-        RecordStatus.MISSED -> MaterialTheme.colorScheme.error
+        RecordStatus.WAITING -> colors.secondaryText
+        RecordStatus.IN_PROGRESS -> colors.success
+        RecordStatus.PAUSED -> colors.warning
+        RecordStatus.COMPLETED -> colors.accent
+        RecordStatus.CANCELLED -> colors.mutedText
+        RecordStatus.MISSED -> colors.error
     }
     val icon = when (status) {
         RecordStatus.WAITING -> Icons.Outlined.Schedule
@@ -611,7 +616,7 @@ internal fun NoteRow(
                             firstLine,
                             modifier = Modifier.weight(1f).alignByBaseline(),
                             style = AppTypography.cardPreviewStyle(),
-                            color = if (purchasedPurchase) rowTextColor.copy(alpha = 0.58f) else rowTextColor,
+                            color = if (purchasedPurchase) cardSecondaryTextColor(rowTextColor, note.colorIndex == 0) else rowTextColor,
                             maxLines = 3,
                             softWrap = true,
                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
@@ -624,7 +629,7 @@ internal fun NoteRow(
                                     .alignByBaseline()
                                     .clickable(onClick = onQuickAction),
                                 style = AppTypography.cardPreviewStyle().copy(fontWeight = FontWeight.SemiBold),
-                                color = rowTextColor.copy(alpha = if (purchasedPurchase) 0.82f else 1f),
+                                color = rowTextColor,
                                 maxLines = 1,
                                 softWrap = false
                             )
@@ -641,7 +646,7 @@ internal fun NoteRow(
                                     details,
                                     modifier = Modifier.weight(1f),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = rowTextColor.copy(alpha = if (purchasedPurchase) 0.48f else 0.72f),
+                                    color = cardSecondaryTextColor(rowTextColor, note.colorIndex == 0),
                                     maxLines = 1,
                                     softWrap = false,
                                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
@@ -655,7 +660,7 @@ internal fun NoteRow(
                                     modifier = Modifier.clickable(onClick = onQuickAction)
                                         .padding(start = AppSpacing.sm),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = if (dark) Color(0xFF86C99A) else Color(0xFF26734D),
+                                    color = LocalAppColors.current.success,
                                     maxLines = 1,
                                     softWrap = false
                                 )
