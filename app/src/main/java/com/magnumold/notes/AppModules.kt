@@ -232,6 +232,7 @@ internal fun ModulesScreen(
         Box(
             Modifier.fillMaxSize()
                 .padding(padding)
+                .testTag("modules-reorder-viewport")
                 .pointerInput(selectedModules.isNotEmpty()) {
                     awaitEachGesture {
                         val down = awaitFirstDown(
