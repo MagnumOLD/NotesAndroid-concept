@@ -58,7 +58,7 @@ class ModuleSummaryOperationsTest {
         )
     }
     @Test
-    fun purchaseSummaryKeepsEmptyMessageWhenThereAreNoLists() {
+    fun purchaseSummaryIsHiddenWhenThereAreNoLists() {
         assertEquals(null, ModuleSummaryOperations.summary("Покупки", emptyList(), 300L))
     }
 
@@ -92,7 +92,7 @@ class ModuleSummaryOperationsTest {
         )
     }
     @Test
-    fun emptyModuleSummaryIsUseful() {
+    fun emptyNutritionSummaryIsHidden() {
         assertEquals(null, ModuleSummaryOperations.summary("КБЖУ", emptyList(), 1L))
     }
 
