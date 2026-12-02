@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - feature/unified-card-reorder-system
   pull_request:
     branches: [main]
   workflow_dispatch:
