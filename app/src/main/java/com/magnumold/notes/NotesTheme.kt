@@ -67,7 +67,7 @@ internal fun appColorsForTheme(dark: Boolean, themeColors: CustomThemeColors): A
         success = if (dark) Color(0xFF86C99A) else Color(0xFF26734D),
         warning = Color(0xFFFF9800),
         error = if (dark) Color(0xFFFFB4AB) else Color(0xFFB3261E),
-        divider = if (dark) Color(0xFF292929) else Color(0xFFC4C4CA)
+        divider = if (dark) Color(0xFF383838) else Color(0xFFC4C4CA)
     )
 }
 
