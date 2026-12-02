@@ -612,7 +612,7 @@ internal fun NoteRow(
                             modifier = Modifier.weight(1f).alignByBaseline(),
                             style = AppTypography.cardPreviewStyle(),
                             color = if (purchasedPurchase) rowTextColor.copy(alpha = 0.58f) else rowTextColor,
-                            maxLines = 2,
+                            maxLines = 3,
                             softWrap = true,
                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                         )
