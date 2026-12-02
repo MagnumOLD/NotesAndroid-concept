@@ -373,7 +373,7 @@ private fun KitchenTimerEditScreen(
                 if (!valid) {
                     Text(
                         "Укажите время от 1 секунды до 24 часов. Минуты и секунды — от 00 до 59.",
-                        color = MaterialTheme.colorScheme.error,
+                        color = LocalAppColors.current.error,
                         style = AppTypography.helperStyle()
                     )
                 }
@@ -436,7 +436,7 @@ private fun TimerTimeField(
             singleLine = true,
             textStyle = MaterialTheme.typography.headlineMedium.copy(
                 textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = LocalAppColors.current.primaryText,
                 fontWeight = FontWeight.Medium
             ),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
@@ -444,7 +444,7 @@ private fun TimerTimeField(
         Text(
             unit,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = LocalAppColors.current.secondaryText
         )
     }
 }
@@ -548,14 +548,14 @@ private fun KitchenTimerSettingsScreen(
                     if (!validCustomDuration) {
                         Text(
                             "Укажите длительность от 1 секунды до 60 минут.",
-                            color = MaterialTheme.colorScheme.error,
+                            color = LocalAppColors.current.error,
                             style = AppTypography.helperStyle()
                         )
                     }
                 }
             }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.65f))
+            HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.65f))
 
             Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
                 Text("Общий звук", style = AppTypography.emphasisBodyStyle())
@@ -592,20 +592,20 @@ private fun KitchenTimerSettingsScreen(
                 }
             }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.65f))
+            HorizontalDivider(color = LocalAppColors.current.divider.copy(alpha = 0.65f))
 
             Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
                 Text("Точность срабатывания", style = AppTypography.emphasisBodyStyle())
                 if (exactAlarmsAllowed) {
                     Text(
                         "Разрешение на точные сигналы включено.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = LocalAppColors.current.secondaryText,
                         style = AppTypography.helperStyle()
                     )
                 } else {
                     Text(
                         "Для более точного срабатывания разрешите приложению точные будильники.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = LocalAppColors.current.secondaryText,
                         style = AppTypography.helperStyle()
                     )
                     OutlinedButton(
