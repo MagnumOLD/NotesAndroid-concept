@@ -89,18 +89,17 @@ internal fun NotesTheme(dark: Boolean, themeColors: CustomThemeColors, content: 
     val appColors = androidx.compose.runtime.remember(dark, themeColors) {
         appColorsForTheme(dark, themeColors)
     }
-    val appBackground = appBackgroundColor(dark)
     val scheme = if (dark) darkColorScheme(
         primary = appColors.accent, onPrimary = noteTextColor(appColors.accent),
-        background = appBackground, onBackground = appColors.primaryText,
-        surface = appBackground, onSurface = appColors.primaryText,
-        surfaceVariant = themeColors.topBar, onSurfaceVariant = appColors.secondaryText,
+        background = appColors.background, onBackground = appColors.primaryText,
+        surface = appColors.surface, onSurface = appColors.primaryText,
+        surfaceVariant = appColors.surfaceVariant, onSurfaceVariant = appColors.secondaryText,
         outline = appColors.divider, error = appColors.error
     ) else lightColorScheme(
         primary = appColors.accent, onPrimary = noteTextColor(appColors.accent),
-        background = appBackground, onBackground = appColors.primaryText,
-        surface = appBackground, onSurface = appColors.primaryText,
-        surfaceVariant = themeColors.topBar, onSurfaceVariant = appColors.secondaryText,
+        background = appColors.background, onBackground = appColors.primaryText,
+        surface = appColors.surface, onSurface = appColors.primaryText,
+        surfaceVariant = appColors.surfaceVariant, onSurfaceVariant = appColors.secondaryText,
         outline = appColors.divider, error = appColors.error
     )
     androidx.compose.runtime.CompositionLocalProvider(LocalAppColors provides appColors) {
