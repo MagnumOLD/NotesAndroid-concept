@@ -8,6 +8,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -107,12 +108,7 @@ class ModulesScreenCardTest {
 
         composeRule.onNodeWithText("Заметки").performTouchInput { longClick() }
         composeRule.onNodeWithTag("module-drag-handle-NOTES").assertIsDisplayed()
-        val dragDistance = with(composeRule.density) { 130.dp.toPx() }
-        composeRule.onNodeWithTag("module-drag-handle-NOTES").performTouchInput {
-            down(center)
-            repeat(20) { moveBy(Offset(0f, dragDistance / 20f), delayMillis = 35) }
-            up()
-        }
+        dragModuleHandle("module-drag-handle-NOTES", 130.dp, 20, 35)
 
         composeRule.waitUntil(5_000) {
             configuration.order.take(2) == listOf(AppModule.TASKS, AppModule.NOTES)
@@ -139,12 +135,7 @@ class ModulesScreenCardTest {
         composeRule.onNodeWithText("Задачи").performClick()
         composeRule.onNodeWithTag("module-drag-handle-NOTES").assertIsDisplayed()
 
-        val dragDistance = with(composeRule.density) { 155.dp.toPx() }
-        composeRule.onNodeWithTag("module-drag-handle-NOTES").performTouchInput {
-            down(center)
-            repeat(20) { moveBy(Offset(0f, dragDistance / 20f), delayMillis = 40) }
-            up()
-        }
+        dragModuleHandle("module-drag-handle-NOTES", 155.dp, 20, 40)
 
         composeRule.waitUntil(5_000) {
             configuration.order.take(3) == listOf(
@@ -152,6 +143,29 @@ class ModulesScreenCardTest {
                 AppModule.NOTES,
                 AppModule.TASKS
             )
+        }
+    }
+
+    private fun dragModuleHandle(
+        handleTag: String,
+        distance: androidx.compose.ui.unit.Dp,
+        steps: Int,
+        delayMillis: Long
+    ) {
+        val handleBounds = composeRule.onNodeWithTag(handleTag).getUnclippedBoundsInRoot()
+        val viewportBounds = composeRule.onNodeWithTag("modules-reorder-viewport").getUnclippedBoundsInRoot()
+        val start = Offset(
+            x = handleBounds.center.x - viewportBounds.left,
+            y = handleBounds.center.y - viewportBounds.top
+        )
+        val dragDistance = with(composeRule.density) { distance.toPx() }
+
+        composeRule.onNodeWithTag("modules-reorder-viewport").performTouchInput {
+            down(start)
+            repeat(steps) {
+                moveBy(Offset(0f, dragDistance / steps), delayMillis = delayMillis)
+            }
+            up()
         }
     }
 
