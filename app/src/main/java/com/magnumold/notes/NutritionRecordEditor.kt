@@ -557,7 +557,7 @@ private fun NutritionProductDetailsRow(
             )
         }
         Column(
-            modifier = Modifier.width(68.dp),
+            modifier = Modifier.width(40.dp),
             verticalArrangement = Arrangement.spacedBy(AppSpacing.xxs)
         ) {
             androidx.compose.foundation.text.BasicTextField(
