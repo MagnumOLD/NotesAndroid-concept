@@ -61,6 +61,23 @@ class NutritionCatalogOperationsTest {
         assertEquals(listOf(item, secondItem), parsed.notes.single().nutritionItems)
     }
 
+    @Test fun legacyMealItemsWithoutGroupingFieldsLoadAsOneDefaultMeal() {
+        val legacy = org.json.JSONArray().put(
+            org.json.JSONObject()
+                .put("id", "old-item")
+                .put("productId", 10L)
+                .put("productName", "Гречка")
+                .put("grams", 100.0)
+                .put("caloriesPer100g", 343.0)
+                .put("proteinPer100g", 13.3)
+                .put("fatPer100g", 3.4)
+                .put("carbsPer100g", 71.5)
+        )
+        val parsed = NutritionCatalogOperations.parseMealItems(legacy).single()
+        assertEquals("legacy-meal", parsed.mealId)
+        assertEquals("Приём пищи 1", parsed.mealName)
+    }
+
     @Test fun productAndMealItemsRoundTripThroughJson() {
         val item = NutritionCatalogOperations.createMealItem(buckwheat, 80.0)
         assertEquals(listOf(buckwheat), NutritionCatalogOperations.parseProducts(NutritionCatalogOperations.productsToJson(listOf(buckwheat))))
