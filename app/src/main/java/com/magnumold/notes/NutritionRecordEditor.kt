@@ -420,6 +420,7 @@ internal fun NutritionRecordEditor(
                                     mutableStateOf(DecimalInputOperations.format(item.grams))
                                 }
                                 NutritionProductDetailsRow(
+                                    modifier = Modifier.weight(1f),
                                     productName = item.productName,
                                     nutritionSummary = NutritionOperations.formatCalories(item.calories) + " ккал · Б " +
                                         NutritionOperations.formatAmount(item.protein) + " г · Ж " +
@@ -533,13 +534,14 @@ internal fun NutritionRecordEditor(
 
 @Composable
 private fun NutritionProductDetailsRow(
+    modifier: Modifier = Modifier,
     productName: String,
     nutritionSummary: String,
     grams: String,
     onGramsChange: (String) -> Unit
 ) {
     Row(
-        modifier = Modifier.weight(1f).height(IntrinsicSize.Min),
+        modifier = modifier.height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
         verticalAlignment = Alignment.Top
     ) {
