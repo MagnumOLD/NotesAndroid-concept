@@ -452,6 +452,34 @@ internal fun TaskStatusButton(status: RecordStatus, onClick: () -> Unit) {
     }
 }
 @Composable
+private fun NutritionMealGroupsContent(
+    note: Note,
+    textColor: Color
+) {
+    val mealGroups = note.nutritionItems.groupBy { it.mealId }
+    Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
+        mealGroups.values.forEach { mealItems ->
+            val mealName = mealItems.firstOrNull()?.mealName
+                ?.takeIf { it.isNotBlank() } ?: "Приём пищи"
+            Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
+                Text(
+                    mealName,
+                    style = AppTypography.cardPreviewStyle().copy(fontWeight = FontWeight.SemiBold),
+                    color = textColor
+                )
+                mealItems.forEach { item ->
+                    Text(
+                        item.productName,
+                        style = AppTypography.cardPreviewStyle(),
+                        color = textColor
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 internal fun NoteRow(
     note: Note, dark: Boolean, noteColors: List<Color>, customSelectionColor: Color? = null, pinned: Boolean, selected: Boolean,
     onClick: () -> Unit, onLongPress: () -> Unit,
@@ -661,12 +689,16 @@ internal fun NoteRow(
                         }
                     }
                 } else {
-                    MainCardHeader(
-                        text = firstLine,
-                        textColor = rowTextColor,
-                        pinned = false,
-                        showDragHandle = false
-                    )
+                    if (note.type == RecordType.NUTRITION && note.nutritionItems.isNotEmpty()) {
+                        NutritionMealGroupsContent(note = note, textColor = rowTextColor)
+                    } else {
+                        MainCardHeader(
+                            text = firstLine,
+                            textColor = rowTextColor,
+                            pinned = false,
+                            showDragHandle = false
+                        )
+                    }
                     if (showSecondaryPreview) {
                         recordCardSecondaryText(note, enabledFields = previewFields)?.let { preview ->
                             Text(
