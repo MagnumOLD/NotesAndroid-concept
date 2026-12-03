@@ -118,30 +118,27 @@ internal fun NutritionRecordEditor(
     AppPageScaffold(
         containerColor = LocalAppColors.current.background,
         topBar = {
-            Surface(color = topBarColor, contentColor = noteTextColor(topBarColor)) {
-                Row(
-                    Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)
-                        .height(AppPageLayout.toolbarHeight)
-                        .padding(start = AppSpacing.screenHorizontal, end = AppSpacing.toolbarControlInset),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        when { catalogVisible -> "База продуктов"; addingProducts -> "Добавить продукты"; else -> "Рацион" },
-                        style = AppTypography.screenTitleStyle(),
-                        color = noteTextColor(topBarColor),
-                        modifier = Modifier.weight(1f)
-                    )
-                    if (!catalogVisible && !addingProducts) {
-                        TextButton(
-                            onClick = { catalogSearch = ""; catalogVisible = true },
-                            modifier = Modifier.padding(end = 4.dp)
-                        ) {
-                            Text(
-                                "База продуктов",
-                                style = AppTypography.compactTitleStyle(),
-                                color = noteTextColor(topBarColor)
-                            )
-                        }
+            AppEditorTopBar(
+                title = when {
+                    catalogVisible -> "База продуктов"
+                    addingProducts -> "Добавить продукты"
+                    else -> "Рацион"
+                },
+                backgroundColor = topBarColor
+            ) {
+                if (!catalogVisible && !addingProducts) {
+                    TextButton(
+                        onClick = { catalogSearch = ""; catalogVisible = true },
+                        contentPadding = PaddingValues(
+                            horizontal = AppSpacing.sm,
+                            vertical = AppSpacing.xs
+                        )
+                    ) {
+                        Text(
+                            "База продуктов",
+                            style = AppTypography.compactTitleStyle(),
+                            color = noteTextColor(topBarColor)
+                        )
                     }
                 }
             }
@@ -292,7 +289,7 @@ internal fun NutritionRecordEditor(
                                                     draftLines = draftLines.map { if (it.id == line.id) it.copy(grams = value) else it }
                                                 }
                                             },
-                                            label = "Граммы",
+                                            label = "г",
                                             placeholder = "100",
                                             modifier = Modifier.width(46.dp),
                                             keyboardType = KeyboardType.Decimal
@@ -462,7 +459,7 @@ internal fun NutritionRecordEditor(
                                                     }))
                                                 }
                                             },
-                                            label = "Граммы",
+                                            label = "г",
                                             placeholder = "0",
                                             modifier = Modifier.width(46.dp),
                                             keyboardType = KeyboardType.Decimal
@@ -537,7 +534,7 @@ internal fun NutritionRecordEditor(
                             verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
                             Text("Итого за день", style = AppTypography.sectionHeadingStyle())
                             Text(NutritionOperations.formatCalories(note.nutritionCalories) + " ккал",
-                                style = MaterialTheme.typography.headlineSmall)
+                                style = AppTypography.editorTitleStyle())
                             Text("Б " + NutritionOperations.formatAmount(note.nutritionProtein) + " г · Ж " +
                                 NutritionOperations.formatAmount(note.nutritionFat) + " г · У " +
                                 NutritionOperations.formatAmount(note.nutritionCarbs) + " г",
