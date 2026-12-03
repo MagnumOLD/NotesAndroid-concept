@@ -412,7 +412,7 @@ internal fun NutritionRecordEditor(
                             modifier = Modifier.animateItemPlacement(tween(CARD_REORDER_ANIMATION_DURATION_MILLIS))) {
                             Row(
                                 Modifier.fillMaxWidth().heightIn(min = CardDimensions.contentHeight)
-                                    .padding(start = AppSpacing.screenHorizontal, end = AppSpacing.xs,
+                                    .padding(start = 0.dp, end = AppSpacing.xs,
                                         top = AppSpacing.sm, bottom = AppSpacing.sm),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -557,16 +557,19 @@ private fun NutritionProductDetailsRow(
             )
         }
         Column(
-            modifier = Modifier.width(58.dp).fillMaxHeight(),
-            verticalArrangement = Arrangement.SpaceBetween
+            modifier = Modifier.width(68.dp),
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.xxs)
         ) {
             androidx.compose.foundation.text.BasicTextField(
                 value = grams,
                 onValueChange = onGramsChange,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 24.dp),
+                modifier = Modifier.fillMaxWidth().height(28.dp),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                textStyle = MaterialTheme.typography.titleMedium.copy(color = LocalAppColors.current.primaryText),
+                textStyle = MaterialTheme.typography.titleMedium.copy(
+                    color = LocalAppColors.current.primaryText,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Start
+                ),
                 cursorBrush = androidx.compose.ui.graphics.SolidColor(LocalAppColors.current.primaryText)
             )
             HorizontalDivider(
