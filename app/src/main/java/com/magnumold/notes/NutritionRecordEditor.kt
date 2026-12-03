@@ -134,7 +134,7 @@ internal fun NutritionRecordEditor(
                     if (!catalogVisible && !addingProducts) {
                         TextButton(
                             onClick = { catalogSearch = ""; catalogVisible = true },
-                            modifier = Modifier.padding(end = AppSpacing.xs)
+                            modifier = Modifier.padding(end = 4.dp)
                         ) {
                             Text(
                                 "База продуктов",
