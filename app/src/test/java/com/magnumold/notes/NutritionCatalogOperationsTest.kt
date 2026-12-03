@@ -76,7 +76,7 @@ class NutritionCatalogOperationsTest {
         )
         val parsed = NutritionCatalogOperations.parseMealItems(legacy).single()
         assertEquals("legacy-meal", parsed.mealId)
-        assertEquals("Приём пищи 1", parsed.mealName)
+        assertEquals("Приём 1", parsed.mealName)
     }
 
     @Test fun productAndMealItemsRoundTripThroughJson() {
