@@ -19,7 +19,7 @@ internal object NutritionCatalogOperations {
         grams: Double,
         id: String = java.util.UUID.randomUUID().toString(),
         mealId: String = "legacy-meal",
-        mealName: String = "Приём пищи 1"
+        mealName: String = "Приём 1"
     ): NutritionMealItem {
         val p = normalizeProduct(product); val amount = safe(grams)
         fun calc(v: Double) = BigDecimal.valueOf(v).multiply(BigDecimal.valueOf(amount))
@@ -76,7 +76,7 @@ internal object NutritionCatalogOperations {
                 safe(o.optDouble("grams")),
                 o.optString("id").ifBlank { java.util.UUID.randomUUID().toString() },
                 o.optString("mealId").ifBlank { "legacy-meal" },
-                o.optString("mealName").ifBlank { "Приём пищи 1" }
+                o.optString("mealName").ifBlank { "Приём 1" }
             )
         }
     }
