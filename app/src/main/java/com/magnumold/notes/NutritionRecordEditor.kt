@@ -461,8 +461,8 @@ internal fun NutritionRecordEditor(
                             modifier = Modifier.animateItemPlacement(tween(CARD_REORDER_ANIMATION_DURATION_MILLIS))) {
                             Row(
                                 Modifier.fillMaxWidth().heightIn(min = 64.dp)
-                                    .padding(start = 0.dp, end = AppSpacing.xs,
-                                        top = AppSpacing.xxs, bottom = AppSpacing.xxs),
+                                    .padding(horizontal = AppSpacing.screenHorizontal,
+                                        vertical = AppSpacing.xxs),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 var grams by remember(item.id, item.grams) {
