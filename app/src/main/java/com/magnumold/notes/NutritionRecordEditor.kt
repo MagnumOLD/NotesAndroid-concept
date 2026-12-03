@@ -462,44 +462,26 @@ internal fun NutritionRecordEditor(
                                         top = AppSpacing.sm, bottom = AppSpacing.sm),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
-                                    var grams by remember(item.id, item.grams) { mutableStateOf(DecimalInputOperations.format(item.grams)) }
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)
-                                    ) {
-                                        Text(
-                                            item.productName,
-                                            modifier = Modifier.weight(1f),
-                                            style = AppTypography.emphasisBodyStyle()
-                                        )
-                                        NutritionInlineInput(
-                                            value = grams,
-                                            onValueChange = { raw ->
-                                                if (DecimalInputOperations.isValid(raw, maxLength = 10)) {
-                                                    grams = raw
-                                                    val amount = DecimalInputOperations.parse(raw).coerceAtLeast(0.0)
-                                                    onChange(NutritionCatalogOperations.withMealItems(note, note.nutritionItems.map {
-                                                        if (it.id == item.id) NutritionCatalogOperations.updateGrams(it, amount) else it
-                                                    }))
-                                                }
-                                            },
-                                            label = "",
-                                            placeholder = "0",
-                                            modifier = Modifier.width(46.dp),
-                                            keyboardType = KeyboardType.Decimal
-                                        )
-                                    }
-                                    Text(
-                                        NutritionOperations.formatCalories(item.calories) + " ккал · Б " +
-                                            NutritionOperations.formatAmount(item.protein) + " г · Ж " +
-                                            NutritionOperations.formatAmount(item.fat) + " г · У " +
-                                            NutritionOperations.formatAmount(item.carbs) + " г",
-                                        style = AppTypography.helperStyle(),
-                                        color = LocalAppColors.current.secondaryText
-                                    )
+                                var grams by remember(item.id, item.grams) {
+                                    mutableStateOf(DecimalInputOperations.format(item.grams))
                                 }
+                                NutritionProductDetailsRow(
+                                    productName = item.productName,
+                                    nutritionSummary = NutritionOperations.formatCalories(item.calories) + " ккал · Б " +
+                                        NutritionOperations.formatAmount(item.protein) + " г · Ж " +
+                                        NutritionOperations.formatAmount(item.fat) + " г · У " +
+                                        NutritionOperations.formatAmount(item.carbs) + " г",
+                                    grams = grams,
+                                    onGramsChange = { raw ->
+                                        if (DecimalInputOperations.isValid(raw, maxLength = 10)) {
+                                            grams = raw
+                                            val amount = DecimalInputOperations.parse(raw).coerceAtLeast(0.0)
+                                            onChange(NutritionCatalogOperations.withMealItems(note, note.nutritionItems.map {
+                                                if (it.id == item.id) NutritionCatalogOperations.updateGrams(it, amount) else it
+                                            }))
+                                        }
+                                    }
+                                )
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     IconButton(onClick = {
                                         onChange(NutritionCatalogOperations.withMealItems(note, note.nutritionItems.filterNot { it.id == item.id }))
@@ -594,6 +576,82 @@ internal fun NutritionRecordEditor(
                 if (returnToCatalog) catalogVisible = true
                 returnToCatalog = false
             }
+        )
+    }
+}
+
+
+/**
+ * Shared product row content: product information defines the row height,
+ * while the quantity field stretches to that height. This keeps its divider
+ * aligned with the bottom of the complete two-line text block.
+ */
+@Composable
+private fun NutritionProductDetailsRow(
+    productName: String,
+    nutritionSummary: String,
+    grams: String,
+    onGramsChange: (String) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
+        verticalAlignment = Alignment.Top
+    ) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.xxs)
+        ) {
+            Text(productName, style = AppTypography.emphasisBodyStyle())
+            Text(
+                nutritionSummary,
+                style = AppTypography.helperStyle(),
+                color = LocalAppColors.current.secondaryText
+            )
+        }
+        NutritionQuantityInput(
+            value = grams,
+            onValueChange = onGramsChange,
+            modifier = Modifier.width(46.dp).fillMaxHeight()
+        )
+    }
+}
+
+/** Quantity input uses the same text role as the product title and shares its row's full height. */
+@Composable
+private fun NutritionQuantityInput(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.SpaceBetween
+    ) {
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier.fillMaxWidth().heightIn(min = AppLayoutContract.bodyLineHeight),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            textStyle = AppTypography.emphasisBodyStyle().copy(color = LocalAppColors.current.primaryText),
+            cursorBrush = androidx.compose.ui.graphics.SolidColor(LocalAppColors.current.primaryText),
+            decorationBox = { inner ->
+                Box(contentAlignment = Alignment.TopStart) {
+                    if (value.isEmpty()) {
+                        Text(
+                            "0",
+                            style = AppTypography.emphasisBodyStyle(),
+                            color = LocalAppColors.current.mutedText
+                        )
+                    }
+                    inner()
+                }
+            }
+        )
+        HorizontalDivider(
+            color = LocalAppColors.current.divider,
+            thickness = CardDimensions.dividerThickness
         )
     }
 }
