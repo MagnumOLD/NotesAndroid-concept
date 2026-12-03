@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -269,7 +270,8 @@ internal fun NutritionRecordEditor(
                                             },
                                             label = "Продукт",
                                             placeholder = "Название продукта",
-                                            modifier = Modifier.weight(1f).focusRequester(focusRequester)
+                                            modifier = Modifier.weight(1f),
+                                            focusRequester = focusRequester
                                         )
                                         NutritionInlineInput(
                                             value = line.grams,
@@ -556,7 +558,8 @@ private fun NutritionInlineInput(
     label: String,
     placeholder: String,
     modifier: Modifier = Modifier,
-    keyboardType: KeyboardType = KeyboardType.Text
+    keyboardType: KeyboardType = KeyboardType.Text,
+    focusRequester: FocusRequester? = null
 ) {
     Column(
         modifier = modifier.heightIn(min = 54.dp),
@@ -570,7 +573,8 @@ private fun NutritionInlineInput(
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth().padding(vertical = AppSpacing.xxs),
+            modifier = Modifier.fillMaxWidth().padding(vertical = AppSpacing.xxs)
+                .then(focusRequester?.let { Modifier.focusRequester(it) } ?: Modifier),
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = LocalAppColors.current.primaryText),
