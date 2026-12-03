@@ -126,7 +126,7 @@ internal fun NutritionRecordEditor(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        when { catalogVisible -> "База продуктов"; addingProducts -> "Добавить продукты"; else -> "КБЖУ" },
+                        when { catalogVisible -> "База продуктов"; addingProducts -> "Добавить продукты"; else -> "Рацион" },
                         style = AppTypography.screenTitleStyle(),
                         color = noteTextColor(topBarColor),
                         modifier = Modifier.weight(1f)
@@ -294,7 +294,7 @@ internal fun NutritionRecordEditor(
                                             },
                                             label = "Граммы",
                                             placeholder = "100",
-                                            modifier = Modifier.width(72.dp),
+                                            modifier = Modifier.width(40.dp),
                                             keyboardType = KeyboardType.Decimal
                                         )
                                     }
@@ -458,7 +458,7 @@ internal fun NutritionRecordEditor(
                                             },
                                             label = "Граммы",
                                             placeholder = "0",
-                                            modifier = Modifier.width(72.dp),
+                                            modifier = Modifier.width(40.dp),
                                             keyboardType = KeyboardType.Decimal
                                         )
                                     }
