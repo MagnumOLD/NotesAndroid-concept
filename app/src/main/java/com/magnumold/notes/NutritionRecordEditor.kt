@@ -377,19 +377,19 @@ internal fun NutritionRecordEditor(
                     item(key = "meal_reorder_anchor") { Spacer(Modifier.height(1.dp)) }
                     item(key = "meal_title") {
                         Text("Продукты в приёме пищи", style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.padding(horizontal = AppSpacing.screenHorizontal, bottom = AppSpacing.sm))
+                            modifier = Modifier.padding(start = AppSpacing.screenHorizontal, end = AppSpacing.screenHorizontal, bottom = AppSpacing.sm))
                     }
                     if (orderedItems.isEmpty()) {
                         item(key = "meal_empty") {
                             Text("Нажми +, выбери продукт и укажи массу. Этой же кнопкой добавляй следующие продукты.",
                                 color = LocalAppColors.current.secondaryText,
-                                modifier = Modifier.padding(horizontal = AppSpacing.screenHorizontal, bottom = AppSpacing.md))
+                                modifier = Modifier.padding(start = AppSpacing.screenHorizontal, end = AppSpacing.screenHorizontal, bottom = AppSpacing.md))
                         }
                     }
                     mealGroups.entries.forEachIndexed { mealIndex, (mealId, mealItems) ->
                         item(key = "meal_header_$mealId") {
                             Row(
-                                Modifier.fillMaxWidth().padding(horizontal = AppSpacing.screenHorizontal,
+                                Modifier.fillMaxWidth().padding(start = AppSpacing.screenHorizontal, end = AppSpacing.screenHorizontal,
                                     top = AppSpacing.sm, bottom = AppSpacing.xs),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
