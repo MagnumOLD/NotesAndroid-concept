@@ -703,7 +703,7 @@ internal fun NoteRow(
                                 preview,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = rowTextColor.copy(alpha = 0.76f),
-                                modifier = Modifier.padding(top = AppSpacing.xxl)
+                                modifier = Modifier.padding(top = if (note.type == RecordType.NUTRITION) AppSpacing.xxl else AppSpacing.xs)
                             )
                         }
                     }
