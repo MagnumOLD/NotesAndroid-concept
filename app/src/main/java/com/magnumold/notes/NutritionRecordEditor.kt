@@ -631,7 +631,7 @@ private fun NutritionQuantityInput(
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth().heightIn(min = AppLayoutContract.bodyLineHeight),
+            modifier = Modifier.fillMaxWidth().heightIn(min = AppSpacing.xl),
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             textStyle = AppTypography.emphasisBodyStyle().copy(color = LocalAppColors.current.primaryText),
