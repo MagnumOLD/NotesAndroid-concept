@@ -203,13 +203,13 @@ internal fun NutritionRecordEditor(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
-                                            Text(product.name, style = MaterialTheme.typography.titleMedium)
+                                            Text(product.name, style = AppTypography.sectionHeadingStyle())
                                             Text(
                                                 NutritionOperations.formatCalories(product.caloriesPer100g) + " ккал / 100 г · Б " +
                                                     NutritionOperations.formatAmount(product.proteinPer100g) + " · Ж " +
                                                     NutritionOperations.formatAmount(product.fatPer100g) + " · У " +
                                                     NutritionOperations.formatAmount(product.carbsPer100g),
-                                                style = MaterialTheme.typography.bodySmall,
+                                                style = AppTypography.helperStyle(),
                                                 color = LocalAppColors.current.secondaryText
                                             )
                                         }
@@ -309,13 +309,13 @@ internal fun NutritionRecordEditor(
                                                 modifier = Modifier.fillMaxWidth()
                                             ) {
                                                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start) {
-                                                    Text(product.name, style = MaterialTheme.typography.titleSmall)
+                                                    Text(product.name, style = AppTypography.compactTitleStyle())
                                                     Text(
                                                         NutritionOperations.formatCalories(product.caloriesPer100g) + " ккал / 100 г · Б " +
                                                             NutritionOperations.formatAmount(product.proteinPer100g) + " · Ж " +
                                                             NutritionOperations.formatAmount(product.fatPer100g) + " · У " +
                                                             NutritionOperations.formatAmount(product.carbsPer100g),
-                                                        style = MaterialTheme.typography.bodySmall,
+                                                        style = AppTypography.helperStyle(),
                                                         color = LocalAppColors.current.secondaryText
                                                     )
                                                 }
@@ -525,7 +525,7 @@ internal fun NutritionRecordEditor(
                             Text("Б " + NutritionOperations.formatAmount(note.nutritionProtein) + " г · Ж " +
                                 NutritionOperations.formatAmount(note.nutritionFat) + " г · У " +
                                 NutritionOperations.formatAmount(note.nutritionCarbs) + " г",
-                                style = MaterialTheme.typography.bodyLarge, color = LocalAppColors.current.secondaryText)
+                                style = AppTypography.helperStyle(), color = LocalAppColors.current.secondaryText)
                         }
                     }
                 }
@@ -576,7 +576,7 @@ private fun NutritionInlineInput(
     ) {
         Text(
             label,
-            style = MaterialTheme.typography.labelSmall,
+            style = AppTypography.smallLabelStyle(),
             color = LocalAppColors.current.secondaryText
         )
         BasicTextField(
@@ -586,7 +586,7 @@ private fun NutritionInlineInput(
                 .then(focusRequester?.let { Modifier.focusRequester(it) } ?: Modifier),
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-            textStyle = MaterialTheme.typography.bodyLarge.copy(color = LocalAppColors.current.primaryText),
+            textStyle = AppTypography.bodyStyle().copy(color = LocalAppColors.current.primaryText),
             cursorBrush = androidx.compose.ui.graphics.SolidColor(LocalAppColors.current.primaryText),
             decorationBox = { inner ->
                 Box(contentAlignment = Alignment.CenterStart) {
