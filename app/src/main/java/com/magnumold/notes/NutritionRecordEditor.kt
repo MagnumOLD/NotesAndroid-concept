@@ -62,7 +62,7 @@ internal fun NutritionRecordEditor(
     var addingProducts by remember(note.id) { mutableStateOf(note.nutritionItems.isEmpty() && !legacyRecord) }
     var draftLines by remember(note.id) { mutableStateOf(listOf(NutritionDraftLine())) }
     var activeMealId by remember(note.id) { mutableStateOf(note.nutritionItems.firstOrNull()?.mealId ?: java.util.UUID.randomUUID().toString()) }
-    var activeMealName by remember(note.id) { mutableStateOf(note.nutritionItems.firstOrNull()?.mealName ?: "Питание 1") }
+    var activeMealName by remember(note.id) { mutableStateOf(note.nutritionItems.firstOrNull()?.mealName ?: "Приём 1") }
     var focusDraftId by remember(note.id) { mutableStateOf(draftLines.firstOrNull()?.id) }
     val keyboardController = LocalSoftwareKeyboardController.current
     var editingProduct by remember(note.id) { mutableStateOf<NutritionProduct?>(null) }
@@ -157,7 +157,7 @@ internal fun NutritionRecordEditor(
                             } else {
                                 val lastMeal = note.nutritionItems.lastOrNull()
                                 activeMealId = lastMeal?.mealId ?: java.util.UUID.randomUUID().toString()
-                                activeMealName = lastMeal?.mealName ?: "Питание 1"
+                                activeMealName = lastMeal?.mealName ?: "Приём 1"
                                 val line = NutritionDraftLine()
                                 draftLines = listOf(line)
                                 addingProducts = true
@@ -392,13 +392,13 @@ internal fun NutritionRecordEditor(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    "Питание ${mealIndex + 1}",
+                                    "Приём ${mealIndex + 1}",
                                     style = MaterialTheme.typography.titleMedium,
                                     modifier = Modifier.weight(1f)
                                 )
                                 TextButton(onClick = {
                                     activeMealId = mealId
-                                    activeMealName = "Питание ${mealIndex + 1}"
+                                    activeMealName = "Приём ${mealIndex + 1}"
                                     val line = NutritionDraftLine()
                                     draftLines = listOf(line)
                                     addingProducts = true
@@ -495,7 +495,7 @@ internal fun NutritionRecordEditor(
                         ) { Text("+ Создать приём пищи") }
                     }
                     item(key = "meal_total") {
-                        Column(Modifier.fillMaxWidth().padding(top = AppSpacing.lg),
+                        Column(Modifier.fillMaxWidth().padding(top = AppSpacing.xxl),
                             verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
                             HorizontalDivider()
                             Text("Итого за день", style = MaterialTheme.typography.titleMedium)
