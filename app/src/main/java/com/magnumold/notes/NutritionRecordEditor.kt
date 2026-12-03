@@ -492,7 +492,7 @@ internal fun NutritionRecordEditor(
                                 focusDraftId = line.id
                             },
                             modifier = Modifier.fillMaxWidth()
-                        ) { Text("+ Добавить питание") }
+                        ) { Text("+ Создать приём пищи") }
                     }
                     item(key = "meal_total") {
                         Column(Modifier.fillMaxWidth().padding(top = AppSpacing.lg),
