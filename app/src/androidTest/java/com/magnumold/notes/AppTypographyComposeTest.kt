@@ -1,7 +1,6 @@
 package com.magnumold.notes
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -18,16 +17,16 @@ class AppTypographyComposeTest {
 
     @Test
     fun secondaryStyleUsesTheSharedSecondaryTextSizeAndLineHeight() {
-        val style = mutableStateOf(TextStyle.Default)
+        var style: TextStyle? = null
         composeRule.setContent {
             MaterialTheme {
-                style.value = AppTypography.secondaryStyle()
+                style = AppTypography.secondaryStyle()
             }
         }
 
         composeRule.runOnIdle {
-            assertEquals(14.sp, style.value.fontSize)
-            assertEquals(20.sp, style.value.lineHeight)
+            assertEquals(14.sp, requireNotNull(style).fontSize)
+            assertEquals(20.sp, requireNotNull(style).lineHeight)
         }
     }
 }
