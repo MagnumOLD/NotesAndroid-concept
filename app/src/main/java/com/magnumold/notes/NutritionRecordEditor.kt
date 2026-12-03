@@ -289,7 +289,7 @@ internal fun NutritionRecordEditor(
                                                     draftLines = draftLines.map { if (it.id == line.id) it.copy(grams = value) else it }
                                                 }
                                             },
-                                            label = "г",
+                                            label = "",
                                             placeholder = "100",
                                             modifier = Modifier.width(46.dp),
                                             keyboardType = KeyboardType.Decimal
@@ -485,7 +485,7 @@ internal fun NutritionRecordEditor(
                                                     }))
                                                 }
                                             },
-                                            label = "г",
+                                            label = "",
                                             placeholder = "0",
                                             modifier = Modifier.width(46.dp),
                                             keyboardType = KeyboardType.Decimal
@@ -613,11 +613,13 @@ private fun NutritionInlineInput(
         modifier = modifier.heightIn(min = 54.dp),
         verticalArrangement = Arrangement.spacedBy(AppSpacing.xxs)
     ) {
-        Text(
-            label,
-            style = AppTypography.smallLabelStyle(),
-            color = LocalAppColors.current.secondaryText
-        )
+        if (label.isNotBlank()) {
+            Text(
+                label,
+                style = AppTypography.smallLabelStyle(),
+                color = LocalAppColors.current.secondaryText
+            )
+        }
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
