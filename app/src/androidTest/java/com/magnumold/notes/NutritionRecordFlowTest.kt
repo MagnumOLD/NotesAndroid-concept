@@ -4,6 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -57,9 +58,9 @@ class NutritionRecordFlowTest {
             }
         }
 
-        composeRule.onNodeWithText("Продукт").performTextInput("Овсянка")
+        composeRule.onNodeWithTag("nutrition-product-query").performTextInput("Овсянка")
         composeRule.onAllNodesWithText("Овсянка").get(1).performClick()
-        composeRule.onNodeWithText("г").performTextReplacement("50")
+        composeRule.onNodeWithTag("nutrition-product-grams").performTextReplacement("50")
         composeRule.onNodeWithText("Добавить в запись").performClick()
 
         composeRule.runOnIdle {
@@ -90,9 +91,9 @@ class NutritionRecordFlowTest {
         }
 
         composeRule.onNodeWithText("+ Создать приём пищи").performClick()
-        composeRule.onNodeWithText("Продукт").performTextInput("Яблоко")
+        composeRule.onNodeWithTag("nutrition-product-query").performTextInput("Яблоко")
         composeRule.onAllNodesWithText("Яблоко").get(1).performClick()
-        composeRule.onNodeWithText("г").performTextReplacement("100")
+        composeRule.onNodeWithTag("nutrition-product-grams").performTextReplacement("100")
         composeRule.onNodeWithText("Добавить в запись").performClick()
 
         composeRule.runOnIdle {
