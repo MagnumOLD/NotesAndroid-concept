@@ -464,14 +464,14 @@ private fun NutritionMealGroupsContent(
             Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
                 Text(
                     mealName,
-                    style = AppTypography.cardPreviewStyle().copy(fontWeight = FontWeight.SemiBold),
+                    style = AppTypography.cardPreviewStyle(),
                     color = textColor
                 )
                 mealItems.forEach { item ->
                     Text(
                         item.productName,
-                        style = AppTypography.cardPreviewStyle(),
-                        color = textColor
+                        style = AppTypography.helperStyle(),
+                        color = LocalAppColors.current.secondaryText
                     )
                 }
             }
