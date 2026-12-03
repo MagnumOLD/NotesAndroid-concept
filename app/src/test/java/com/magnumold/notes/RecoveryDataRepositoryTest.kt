@@ -99,7 +99,7 @@ class RecoveryDataRepositoryTest {
 
         val decoded = parseBackupJson(encoded)
 
-        assertEquals(15, org.json.JSONObject(encoded).getInt("version"))
+        assertEquals(16, org.json.JSONObject(encoded).getInt("version"))
         assertEquals(listOf(entry), decoded.recoveryEntries)
     }
     @Test
