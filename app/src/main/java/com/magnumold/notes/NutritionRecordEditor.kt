@@ -61,6 +61,8 @@ internal fun NutritionRecordEditor(
     var catalogSearch by remember(note.id) { mutableStateOf("") }
     var addingProducts by remember(note.id) { mutableStateOf(note.nutritionItems.isEmpty() && !legacyRecord) }
     var draftLines by remember(note.id) { mutableStateOf(listOf(NutritionDraftLine())) }
+    var activeMealId by remember(note.id) { mutableStateOf(note.nutritionItems.firstOrNull()?.mealId ?: java.util.UUID.randomUUID().toString()) }
+    var activeMealName by remember(note.id) { mutableStateOf(note.nutritionItems.firstOrNull()?.mealName ?: "Приём пищи 1") }
     var focusDraftId by remember(note.id) { mutableStateOf(draftLines.firstOrNull()?.id) }
     val keyboardController = LocalSoftwareKeyboardController.current
     var editingProduct by remember(note.id) { mutableStateOf<NutritionProduct?>(null) }
@@ -78,6 +80,7 @@ internal fun NutritionRecordEditor(
         val byId = note.nutritionItems.associateBy { it.id }
         reorderSession?.keys?.mapNotNull(byId::get) ?: note.nutritionItems
     }
+    val mealGroups = remember(orderedItems) { orderedItems.groupBy { it.mealId } }
     fun finishDrag() {
         val session = reorderSession
         if (session != null) {
@@ -152,6 +155,9 @@ internal fun NutritionRecordEditor(
                                 draftLines = draftLines + line
                                 focusDraftId = line.id
                             } else {
+                                val firstMeal = note.nutritionItems.firstOrNull()
+                                activeMealId = firstMeal?.mealId ?: java.util.UUID.randomUUID().toString()
+                                activeMealName = firstMeal?.mealName ?: "Приём пищи 1"
                                 val line = NutritionDraftLine()
                                 draftLines = listOf(line)
                                 addingProducts = true
@@ -222,7 +228,7 @@ internal fun NutritionRecordEditor(
                     verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
                 ) {
                     Text(
-                        "Добавляй продукты в одну запись. Для каждого укажи количество в граммах.",
+                        "Добавляй продукты в «$activeMealName». Для каждого укажи количество в граммах.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = LocalAppColors.current.secondaryText
                     )
@@ -338,7 +344,9 @@ internal fun NutritionRecordEditor(
                                 val product = products.firstOrNull { it.id == line.selectedProductId } ?: return@mapNotNull null
                                 val grams = DecimalInputOperations.parse(line.grams)
                                 if (grams <= 0.0) return@mapNotNull null
-                                NutritionCatalogOperations.createMealItem(product, grams)
+                                NutritionCatalogOperations.createMealItem(
+                                    product, grams, mealId = activeMealId, mealName = activeMealName
+                                )
                             }
                             if (additions.isNotEmpty()) {
                                 onChange(NutritionCatalogOperations.withMealItems(note, note.nutritionItems + additions))
@@ -377,7 +385,15 @@ internal fun NutritionRecordEditor(
                                 modifier = Modifier.padding(bottom = AppSpacing.md))
                         }
                     }
-                    itemsIndexed(orderedItems, key = { _, item -> item.id }) { _, item ->
+                    mealGroups.forEach { (mealId, mealItems) ->
+                        item(key = "meal_header_$mealId") {
+                            Text(
+                                mealItems.firstOrNull()?.mealName ?: "Приём пищи",
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.padding(top = AppSpacing.sm, bottom = AppSpacing.xs)
+                            )
+                        }
+                        itemsIndexed(mealItems, key = { _, item -> item.id }) { _, item ->
                         val itemIndex = note.nutritionItems.indexOfFirst { it.id == item.id }
                         RecordCardSurface(background = LocalAppColors.current.background,
                             modifier = Modifier.animateItemPlacement(tween(CARD_REORDER_ANIMATION_DURATION_MILLIS))) {
@@ -451,11 +467,25 @@ internal fun NutritionRecordEditor(
                             }
                         }
                     }
+                    }
+                    item(key = "add_meal") {
+                        TextButton(
+                            onClick = {
+                                activeMealId = java.util.UUID.randomUUID().toString()
+                                activeMealName = "Приём пищи ${mealGroups.size + 1}"
+                                val line = NutritionDraftLine()
+                                draftLines = listOf(line)
+                                addingProducts = true
+                                focusDraftId = line.id
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("+ Создать приём пищи") }
+                    }
                     item(key = "meal_total") {
                         Column(Modifier.fillMaxWidth().padding(top = AppSpacing.lg),
                             verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
                             HorizontalDivider()
-                            Text("Итого за приём пищи", style = MaterialTheme.typography.titleMedium)
+                            Text("Итого за день", style = MaterialTheme.typography.titleMedium)
                             Text(NutritionOperations.formatCalories(note.nutritionCalories) + " ккал",
                                 style = MaterialTheme.typography.headlineSmall)
                             Text("Б " + NutritionOperations.formatAmount(note.nutritionProtein) + " г · Ж " +
