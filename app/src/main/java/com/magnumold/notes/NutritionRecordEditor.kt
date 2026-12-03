@@ -354,7 +354,7 @@ internal fun NutritionRecordEditor(
                         },
                         modifier = Modifier.padding(horizontal = AppSpacing.screenHorizontal).fillMaxWidth(),
                         contentPadding = PaddingValues(horizontal = AppSpacing.sm, vertical = AppSpacing.xs),
-                        colors = TextButtonDefaults.textButtonColors(contentColor = LocalAppColors.current.primaryText)
+                        colors = ButtonDefaults.textButtonColors(contentColor = LocalAppColors.current.primaryText)
                     ) {
                         Text("Открыть базу продуктов", style = AppTypography.compactBodyStyle())
                     }
@@ -423,7 +423,7 @@ internal fun NutritionRecordEditor(
                                         focusDraftId = line.id
                                     },
                                     contentPadding = PaddingValues(horizontal = AppSpacing.sm, vertical = AppSpacing.xs),
-                                    colors = TextButtonDefaults.textButtonColors(contentColor = LocalAppColors.current.primaryText)
+                                    colors = ButtonDefaults.textButtonColors(contentColor = LocalAppColors.current.primaryText)
                                 ) {
                                     Text("Добавить", style = AppTypography.compactBodyStyle())
                                 }
@@ -527,7 +527,7 @@ internal fun NutritionRecordEditor(
                             },
                             modifier = Modifier.padding(horizontal = AppSpacing.screenHorizontal).fillMaxWidth(),
                             contentPadding = PaddingValues(horizontal = AppSpacing.sm, vertical = AppSpacing.xs),
-                            colors = TextButtonDefaults.textButtonColors(contentColor = LocalAppColors.current.primaryText)
+                            colors = ButtonDefaults.textButtonColors(contentColor = LocalAppColors.current.primaryText)
                         ) {
                             Text("+ Создать приём пищи", style = AppTypography.compactBodyStyle())
                         }
