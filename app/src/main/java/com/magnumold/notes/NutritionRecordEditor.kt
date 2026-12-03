@@ -622,7 +622,7 @@ private fun NutritionInlineInput(
         }
         if (label.isBlank()) {
             Box(
-                modifier = Modifier.weight(1f).fillMaxWidth(),
+                modifier = Modifier.height(54.dp).fillMaxWidth(),
                 contentAlignment = Alignment.CenterStart
             ) {
                 BasicTextField(
