@@ -225,13 +225,14 @@ internal fun NutritionRecordEditor(
             addingProducts -> {
                 Column(
                     Modifier.fillMaxSize().padding(padding)
-                        .padding(horizontal = AppSpacing.screenHorizontal, vertical = AppSpacing.md),
+                        .padding(vertical = AppSpacing.md),
                     verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
                 ) {
                     Text(
                         "Добавляй продукты в «$activeMealName». Для каждого укажи количество в граммах.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = LocalAppColors.current.secondaryText
+                        color = LocalAppColors.current.secondaryText,
+                        modifier = Modifier.padding(horizontal = AppSpacing.screenHorizontal)
                     )
                     LazyColumn(
                         modifier = Modifier.weight(1f),
@@ -253,7 +254,7 @@ internal fun NutritionRecordEditor(
                                 .take(6)
                             RecordCardSurface(background = LocalAppColors.current.background) {
                                 Column(
-                                    Modifier.fillMaxWidth().padding(AppSpacing.md),
+                                    Modifier.fillMaxWidth().padding(horizontal = AppSpacing.screenHorizontal, vertical = AppSpacing.md),
                                     verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)
                                 ) {
                                     Row(
@@ -280,7 +281,7 @@ internal fun NutritionRecordEditor(
                                                     draftLines = draftLines.map { if (it.id == line.id) it.copy(grams = value) else it }
                                                 }
                                             },
-                                            label = "г",
+                                            label = "Граммы",
                                             placeholder = "100",
                                             modifier = Modifier.width(88.dp),
                                             keyboardType = KeyboardType.Decimal
@@ -370,7 +371,6 @@ internal fun NutritionRecordEditor(
                     state = listState,
                     modifier = Modifier.fillMaxSize().padding(padding),
                     contentPadding = PaddingValues(
-                        start = AppSpacing.screenHorizontal, end = AppSpacing.screenHorizontal,
                         top = AppSpacing.md, bottom = 104.dp
                     )
                 ) {
@@ -440,7 +440,7 @@ internal fun NutritionRecordEditor(
                                                     }))
                                                 }
                                             },
-                                            label = "г",
+                                            label = "Граммы",
                                             placeholder = "0",
                                             modifier = Modifier.width(76.dp),
                                             keyboardType = KeyboardType.Decimal
@@ -618,7 +618,7 @@ private fun NutritionProductFormDialog(
         text = {
             Column(
                 Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)
             ) {
                 OutlinedTextField(name, { name = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Название") })
                 OutlinedTextField(kcal, { if (DecimalInputOperations.isValid(it, maxLength = 12)) kcal = it },
