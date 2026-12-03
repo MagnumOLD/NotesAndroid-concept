@@ -189,6 +189,9 @@ internal object AppTypography {
     )
 
     @Composable
+    fun secondaryStyle(): TextStyle = MaterialTheme.typography.bodyMedium
+
+    @Composable
     fun helperStyle(): TextStyle =
         MaterialTheme.typography.bodySmall.copy(fontSize = helper, lineHeight = helperLineHeight)
 
