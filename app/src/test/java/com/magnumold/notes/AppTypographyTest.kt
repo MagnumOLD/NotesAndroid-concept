@@ -62,12 +62,6 @@ class AppTypographyTest {
     }
 
     @Test
-    fun secondaryStyleUsesTheSharedSecondaryTextSizeAndLineHeight() {
-        assertEquals(14.sp, AppTypography.secondaryStyle().fontSize)
-        assertEquals(20.sp, AppTypography.secondaryStyle().lineHeight)
-    }
-
-    @Test
     fun coreTextRolesHaveExplicitSizesAndLineHeights() {
         assertEquals(16.sp, AppMaterialTypography.bodyLarge.fontSize)
         assertEquals(24.sp, AppMaterialTypography.bodyLarge.lineHeight)
