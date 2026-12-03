@@ -415,7 +415,7 @@ internal fun NutritionRecordEditor(
                     state = listState,
                     modifier = Modifier.fillMaxSize().padding(padding),
                     contentPadding = PaddingValues(
-                        top = AppSpacing.md, bottom = 104.dp
+                        top = AppSpacing.xs, bottom = 104.dp
                     )
                 ) {
                     item(key = "meal_reorder_anchor") { Spacer(Modifier.height(1.dp)) }
@@ -431,7 +431,7 @@ internal fun NutritionRecordEditor(
                         item(key = "meal_header_$mealId") {
                             Row(
                                 Modifier.fillMaxWidth().padding(horizontal = AppSpacing.screenHorizontal)
-                                    .padding(top = AppSpacing.sm, bottom = AppSpacing.xs),
+                                    .padding(top = AppSpacing.xs, bottom = AppSpacing.xxs),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
@@ -462,7 +462,7 @@ internal fun NutritionRecordEditor(
                             Row(
                                 Modifier.fillMaxWidth().heightIn(min = CardDimensions.contentHeight)
                                     .padding(start = 0.dp, end = AppSpacing.xs,
-                                        top = AppSpacing.sm, bottom = AppSpacing.sm),
+                                        top = AppSpacing.xxs, bottom = AppSpacing.xxs),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 var grams by remember(item.id, item.grams) {
@@ -487,9 +487,14 @@ internal fun NutritionRecordEditor(
                                     }
                                 )
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    IconButton(onClick = {
-                                        onChange(NutritionCatalogOperations.withMealItems(note, note.nutritionItems.filterNot { it.id == item.id }))
-                                    }) { Icon(Icons.Outlined.Delete, contentDescription = "Удалить продукт") }
+                                    Box(
+                                        Modifier.size(40.dp).clickable {
+                                            onChange(NutritionCatalogOperations.withMealItems(note, note.nutritionItems.filterNot { it.id == item.id }))
+                                        },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(Icons.Outlined.Delete, contentDescription = "Удалить продукт")
+                                    }
                                     Box(
                                         Modifier.size(CardDimensions.handleTouchTargetSize)
                                             .pointerInput(item.id, itemIndex) {
