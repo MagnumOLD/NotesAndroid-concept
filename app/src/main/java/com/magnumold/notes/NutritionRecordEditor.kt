@@ -485,7 +485,7 @@ internal fun NutritionRecordEditor(
                         TextButton(
                             onClick = {
                                 activeMealId = java.util.UUID.randomUUID().toString()
-                                activeMealName = "Питание ${mealGroups.size + 1}"
+                                activeMealName = "Приём ${mealGroups.size + 1}"
                                 val line = NutritionDraftLine()
                                 draftLines = listOf(line)
                                 addingProducts = true
