@@ -37,19 +37,21 @@ class NutritionRecordFlowTest {
             fatPer100g = 7.0,
             carbsPer100g = 62.0
         )
+        val apple = NutritionProduct(91003L, "Яблоко", 52.0, 0.3, 0.2, 14.0)
+        val currentNote = androidx.compose.runtime.mutableStateOf(initial)
         val changedNote = androidx.compose.runtime.mutableStateOf<Note?>(null)
         val saved = androidx.compose.runtime.mutableStateOf(false)
 
         composeRule.setContent {
             MaterialTheme {
                 NutritionRecordEditor(
-                    note = initial,
-                    products = listOf(product),
+                    note = currentNote.value,
+                    products = listOf(product, apple),
                     topBarColor = Color(0xFF202020),
                     addButtonColor = Color(0xFF4A90E2),
                     onBack = {},
                     onSaved = { saved.value = true },
-                    onChange = { changedNote.value = it },
+                    onChange = { currentNote.value = it; changedNote.value = it },
                     onProductsChange = {}
                 )
             }
@@ -85,6 +87,22 @@ class NutritionRecordFlowTest {
             ).filter { it.type == RecordType.NUTRITION }
 
             assertEquals(listOf(created), visibleNutritionRecords)
+        }
+
+        composeRule.onNodeWithText("+ Создать приём пищи").performClick()
+        composeRule.onNodeWithText("Продукт").performTextInput("Яблоко")
+        composeRule.onAllNodesWithText("Яблоко").get(1).performClick()
+        composeRule.onNodeWithText("Граммы").performTextReplacement("100")
+        composeRule.onNodeWithText("Добавить в запись").performClick()
+
+        composeRule.runOnIdle {
+            val updated = requireNotNull(changedNote.value)
+            assertEquals(2, updated.nutritionItems.size)
+            assertEquals(2, updated.nutritionItems.map { it.mealId }.distinct().size)
+            assertEquals(setOf("Приём пищи 1", "Приём пищи 2"), updated.nutritionItems.map { it.mealName }.toSet())
+            assertEquals(150.0, updated.nutritionGrams, 0.000001)
+            assertEquals(237.0, updated.nutritionCalories, 0.000001)
+            assertEquals("Овсянка\\nЯблоко", recordCardPrimaryText(updated))
         }
     }
     @Test
