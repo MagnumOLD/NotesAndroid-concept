@@ -620,28 +620,58 @@ private fun NutritionInlineInput(
                 color = LocalAppColors.current.secondaryText
             )
         }
-        BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth().padding(vertical = AppSpacing.xxs)
-                .then(focusRequester?.let { Modifier.focusRequester(it) } ?: Modifier),
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-            textStyle = AppTypography.bodyStyle().copy(color = LocalAppColors.current.primaryText),
-            cursorBrush = androidx.compose.ui.graphics.SolidColor(LocalAppColors.current.primaryText),
-            decorationBox = { inner ->
-                Box(contentAlignment = Alignment.CenterStart) {
-                    if (value.isEmpty()) {
-                        Text(
-                            placeholder,
-                            style = AppTypography.bodyStyle(),
-                            color = LocalAppColors.current.mutedText
-                        )
+        if (label.isBlank()) {
+            Box(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                modifier = Modifier.fillMaxWidth().padding(vertical = AppSpacing.xxs)
+                    .then(focusRequester?.let { Modifier.focusRequester(it) } ?: Modifier),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+                textStyle = AppTypography.bodyStyle().copy(color = LocalAppColors.current.primaryText),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(LocalAppColors.current.primaryText),
+                decorationBox = { inner ->
+                    Box(contentAlignment = Alignment.CenterStart) {
+                        if (value.isEmpty()) {
+                            Text(
+                                placeholder,
+                                style = AppTypography.bodyStyle(),
+                                color = LocalAppColors.current.mutedText
+                            )
+                        }
+                        inner()
                     }
-                    inner()
                 }
+            )
             }
-        )
+        } else {
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                modifier = Modifier.fillMaxWidth().padding(vertical = AppSpacing.xxs)
+                    .then(focusRequester?.let { Modifier.focusRequester(it) } ?: Modifier),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+                textStyle = AppTypography.bodyStyle().copy(color = LocalAppColors.current.primaryText),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(LocalAppColors.current.primaryText),
+                decorationBox = { inner ->
+                    Box(contentAlignment = Alignment.CenterStart) {
+                        if (value.isEmpty()) {
+                            Text(
+                                placeholder,
+                                style = AppTypography.bodyStyle(),
+                                color = LocalAppColors.current.mutedText
+                            )
+                        }
+                        inner()
+                    }
+                }
+            )
+        }
         HorizontalDivider(
             color = LocalAppColors.current.divider,
             thickness = CardDimensions.dividerThickness
