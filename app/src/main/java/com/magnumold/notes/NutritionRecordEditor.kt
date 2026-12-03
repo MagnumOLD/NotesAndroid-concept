@@ -186,8 +186,12 @@ internal fun NutritionRecordEditor(
                         .sortedBy { it.name.lowercase() }
                     if (filtered.isEmpty()) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text(if (products.isEmpty()) "База пока пуста. Нажми +, чтобы добавить продукт." else "Ничего не найдено",
-                                color = LocalAppColors.current.secondaryText)
+                            Text(
+                                if (products.isEmpty()) "База пока пуста. Нажми +, чтобы добавить продукт." else "Ничего не найдено",
+                                style = AppTypography.helperStyle(),
+                                color = LocalAppColors.current.secondaryText,
+                                modifier = Modifier.padding(horizontal = AppSpacing.screenHorizontal)
+                            )
                         }
                     } else {
                         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
@@ -230,7 +234,7 @@ internal fun NutritionRecordEditor(
                 ) {
                     Text(
                         "Добавляй продукты в «$activeMealName». Для каждого укажи количество в граммах.",
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = AppTypography.helperStyle(),
                         color = LocalAppColors.current.secondaryText,
                         modifier = Modifier.padding(horizontal = AppSpacing.screenHorizontal)
                     )
@@ -290,8 +294,8 @@ internal fun NutritionRecordEditor(
                                     if (selected != null) {
                                         Text(
                                             "Выбрано: " + selected.name,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = LocalAppColors.current.accent
+                                            style = AppTypography.helperStyle(),
+                                            color = LocalAppColors.current.secondaryText
                                         )
                                     } else if (line.query.isNotBlank() && matches.isNotEmpty()) {
                                         matches.forEach { product ->
@@ -336,10 +340,13 @@ internal fun NutritionRecordEditor(
                             }
                         }
                     }
-                    TextButton(onClick = {
-                        catalogSearch = ""
-                        catalogVisible = true
-                    }) { Text("Открыть базу продуктов") }
+                    TextButton(
+                        onClick = {
+                            catalogSearch = ""
+                            catalogVisible = true
+                        },
+                        modifier = Modifier.padding(horizontal = AppSpacing.screenHorizontal).fillMaxWidth()
+                    ) { Text("Открыть базу продуктов") }
                     Button(
                         onClick = {
                             val additions = draftLines.mapNotNull { line ->
@@ -361,7 +368,7 @@ internal fun NutritionRecordEditor(
                         enabled = draftLines.any { line ->
                             line.selectedProductId != null && DecimalInputOperations.parse(line.grams) > 0.0
                         },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.padding(horizontal = AppSpacing.screenHorizontal).fillMaxWidth()
                     ) { Text("Добавить в запись") }
                 }
             }
@@ -376,12 +383,13 @@ internal fun NutritionRecordEditor(
                 ) {
                     item(key = "meal_reorder_anchor") { Spacer(Modifier.height(1.dp)) }
                     item(key = "meal_title") {
-                        Text("Продукты в приёме пищи", style = MaterialTheme.typography.titleMedium,
+                        Text("Продукты в приёме пищи", style = AppTypography.sectionHeadingStyle(),
                             modifier = Modifier.padding(start = AppSpacing.screenHorizontal, end = AppSpacing.screenHorizontal, bottom = AppSpacing.sm))
                     }
                     if (orderedItems.isEmpty()) {
                         item(key = "meal_empty") {
                             Text("Нажми +, выбери продукт и укажи массу. Этой же кнопкой добавляй следующие продукты.",
+                                style = AppTypography.helperStyle(),
                                 color = LocalAppColors.current.secondaryText,
                                 modifier = Modifier.padding(start = AppSpacing.screenHorizontal, end = AppSpacing.screenHorizontal, bottom = AppSpacing.md))
                         }
@@ -395,7 +403,7 @@ internal fun NutritionRecordEditor(
                             ) {
                                 Text(
                                     "Приём ${mealIndex + 1}",
-                                    style = MaterialTheme.typography.titleMedium,
+                                    style = AppTypography.sectionHeadingStyle(),
                                     modifier = Modifier.weight(1f)
                                 )
                                 TextButton(onClick = {
@@ -428,7 +436,7 @@ internal fun NutritionRecordEditor(
                                         Text(
                                             item.productName,
                                             modifier = Modifier.weight(1f),
-                                            style = MaterialTheme.typography.titleMedium
+                                            style = AppTypography.sectionHeadingStyle()
                                         )
                                         NutritionInlineInput(
                                             value = grams,
@@ -452,7 +460,7 @@ internal fun NutritionRecordEditor(
                                             NutritionOperations.formatAmount(item.protein) + " г · Ж " +
                                             NutritionOperations.formatAmount(item.fat) + " г · У " +
                                             NutritionOperations.formatAmount(item.carbs) + " г",
-                                        style = MaterialTheme.typography.bodySmall,
+                                        style = AppTypography.helperStyle(),
                                         color = LocalAppColors.current.secondaryText
                                     )
                                 }
@@ -504,14 +512,14 @@ internal fun NutritionRecordEditor(
                                 addingProducts = true
                                 focusDraftId = line.id
                             },
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.padding(horizontal = AppSpacing.screenHorizontal).fillMaxWidth()
                         ) { Text("+ Создать приём пищи") }
                     }
                     item(key = "meal_total") {
-                        Column(Modifier.fillMaxWidth().padding(top = AppSpacing.lg),
+                        Column(Modifier.fillMaxWidth().padding(horizontal = AppSpacing.screenHorizontal, vertical = AppSpacing.lg),
                             verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
                             HorizontalDivider()
-                            Text("Итого за день", style = MaterialTheme.typography.titleMedium)
+                            Text("Итого за день", style = AppTypography.sectionHeadingStyle())
                             Text(NutritionOperations.formatCalories(note.nutritionCalories) + " ккал",
                                 style = MaterialTheme.typography.headlineSmall)
                             Text("Б " + NutritionOperations.formatAmount(note.nutritionProtein) + " г · Ж " +
@@ -634,7 +642,7 @@ private fun NutritionProductFormDialog(
                 OutlinedTextField(carbs, { if (DecimalInputOperations.isValid(it, maxLength = 12)) carbs = it },
                     modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Углеводы / 100 г") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-                Text("Пищевая ценность указывается на 100 граммов.", style = MaterialTheme.typography.bodySmall,
+                Text("Пищевая ценность указывается на 100 граммов.", style = AppTypography.helperStyle(),
                     color = LocalAppColors.current.secondaryText)
             }
         },
@@ -680,6 +688,7 @@ private fun LegacyNutritionRecordEditor(note: Note, padding: PaddingValues, onCh
         verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
     ) {
         Text("Старая запись питания. Её данные сохранены; новые приёмы пищи создаются через базу продуктов.",
+            style = AppTypography.helperStyle(),
             color = LocalAppColors.current.secondaryText)
         OutlinedTextField(note.titleText, { onChange(note.copy(titleText = it)) },
             modifier = Modifier.fillMaxWidth(), label = { Text("Название") })
