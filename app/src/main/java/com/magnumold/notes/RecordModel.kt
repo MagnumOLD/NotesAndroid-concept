@@ -88,7 +88,7 @@ internal data class NutritionMealItem(
     val caloriesPer100g: Double, val proteinPer100g: Double,
     val fatPer100g: Double, val carbsPer100g: Double,
     val calories: Double, val protein: Double, val fat: Double, val carbs: Double,
-    val mealId: String = "legacy-meal", val mealName: String = "Приём пищи 1"
+    val mealId: String = "legacy-meal", val mealName: String = "Приём 1"
 )
 internal data class NoteCollection(
     val id: Long,
