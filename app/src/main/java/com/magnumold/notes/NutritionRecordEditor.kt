@@ -34,6 +34,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.testTag
 
 private data class NutritionDraftLine(
     val id: String = java.util.UUID.randomUUID().toString(),
@@ -280,7 +281,8 @@ internal fun NutritionRecordEditor(
                                             label = "Продукт",
                                             placeholder = "Название продукта",
                                             modifier = Modifier.weight(1f),
-                                            focusRequester = focusRequester
+                                            focusRequester = focusRequester,
+                                            semanticsTag = "nutrition-product-query"
                                         )
                                         NutritionInlineInput(
                                             value = line.grams,
@@ -292,7 +294,8 @@ internal fun NutritionRecordEditor(
                                             label = "",
                                             placeholder = "100",
                                             modifier = Modifier.width(46.dp),
-                                            keyboardType = KeyboardType.Decimal
+                                            keyboardType = KeyboardType.Decimal,
+                                            semanticsTag = "nutrition-product-grams"
                                         )
                                     }
                                     if (selected != null) {
@@ -670,7 +673,8 @@ private fun NutritionInlineInput(
     placeholder: String,
     modifier: Modifier = Modifier,
     keyboardType: KeyboardType = KeyboardType.Text,
-    focusRequester: FocusRequester? = null
+    focusRequester: FocusRequester? = null,
+    semanticsTag: String? = null
 ) {
     Column(
         modifier = modifier.heightIn(min = 54.dp),
@@ -692,7 +696,8 @@ private fun NutritionInlineInput(
                 value = value,
                 onValueChange = onValueChange,
                 modifier = Modifier.fillMaxWidth().padding(vertical = AppSpacing.xxs)
-                    .then(focusRequester?.let { Modifier.focusRequester(it) } ?: Modifier),
+                    .then(focusRequester?.let { Modifier.focusRequester(it) } ?: Modifier)
+                    .then(semanticsTag?.let { Modifier.testTag(it) } ?: Modifier),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
                 textStyle = AppTypography.bodyStyle().copy(color = LocalAppColors.current.primaryText),
