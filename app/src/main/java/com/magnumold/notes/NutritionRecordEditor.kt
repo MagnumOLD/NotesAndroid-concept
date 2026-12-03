@@ -310,7 +310,14 @@ internal fun NutritionRecordEditor(
                                                     }
                                                     focusDraftId = null
                                                 },
-                                                modifier = Modifier.fillMaxWidth()
+                                                modifier = Modifier.fillMaxWidth(),
+                                                contentPadding = PaddingValues(
+                                                    horizontal = AppSpacing.sm,
+                                                    vertical = AppSpacing.xs
+                                                ),
+                                                colors = ButtonDefaults.textButtonColors(
+                                                    contentColor = LocalAppColors.current.primaryText
+                                                )
                                             ) {
                                                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start) {
                                                     Text(product.name, style = AppTypography.compactTitleStyle())
@@ -332,13 +339,32 @@ internal fun NutritionRecordEditor(
                                             editingProduct = null
                                             returnToCatalog = false
                                             productFormVisible = true
-                                        }) { Text("Добавить новый продукт в базу") }
+                                        },
+                                            contentPadding = PaddingValues(
+                                                horizontal = AppSpacing.sm,
+                                                vertical = AppSpacing.xs
+                                            ),
+                                            colors = ButtonDefaults.textButtonColors(
+                                                contentColor = LocalAppColors.current.primaryText
+                                            )
+                                        ) {
+                                            Text("Добавить новый продукт в базу", style = AppTypography.compactBodyStyle())
+                                        }
                                     }
                                     if (draftLines.size > 1) {
                                         TextButton(
                                             onClick = { draftLines = draftLines.filterNot { it.id == line.id } },
-                                            modifier = Modifier.align(Alignment.End)
-                                        ) { Text("Убрать строку") }
+                                            modifier = Modifier.align(Alignment.End),
+                                            contentPadding = PaddingValues(
+                                                horizontal = AppSpacing.sm,
+                                                vertical = AppSpacing.xs
+                                            ),
+                                            colors = ButtonDefaults.textButtonColors(
+                                                contentColor = LocalAppColors.current.secondaryText
+                                            )
+                                        ) {
+                                            Text("Убрать строку", style = AppTypography.smallBodyStyle())
+                                        }
                                     }
                                 }
                             }
