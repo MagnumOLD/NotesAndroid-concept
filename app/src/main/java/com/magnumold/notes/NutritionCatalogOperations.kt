@@ -14,16 +14,23 @@ internal object NutritionCatalogOperations {
         proteinPer100g = safe(p.proteinPer100g), fatPer100g = safe(p.fatPer100g),
         carbsPer100g = safe(p.carbsPer100g)
     )
-    fun createMealItem(product: NutritionProduct, grams: Double, id: String = java.util.UUID.randomUUID().toString()): NutritionMealItem {
+    fun createMealItem(
+        product: NutritionProduct,
+        grams: Double,
+        id: String = java.util.UUID.randomUUID().toString(),
+        mealId: String = "legacy-meal",
+        mealName: String = "Приём 1"
+    ): NutritionMealItem {
         val p = normalizeProduct(product); val amount = safe(grams)
         fun calc(v: Double) = BigDecimal.valueOf(v).multiply(BigDecimal.valueOf(amount))
             .divide(BigDecimal.valueOf(100), 8, RoundingMode.HALF_UP).toDouble()
         return NutritionMealItem(id, p.id, p.name, amount, p.caloriesPer100g, p.proteinPer100g,
             p.fatPer100g, p.carbsPer100g, calc(p.caloriesPer100g), calc(p.proteinPer100g),
-            calc(p.fatPer100g), calc(p.carbsPer100g))
+            calc(p.fatPer100g), calc(p.carbsPer100g), mealId, mealName)
     }
     fun updateGrams(i: NutritionMealItem, grams: Double) = createMealItem(
-        NutritionProduct(i.productId, i.productName, i.caloriesPer100g, i.proteinPer100g, i.fatPer100g, i.carbsPer100g), grams, i.id
+        NutritionProduct(i.productId, i.productName, i.caloriesPer100g, i.proteinPer100g, i.fatPer100g, i.carbsPer100g),
+        grams, i.id, i.mealId, i.mealName
     )
     fun withMealItems(note: Note, items: List<NutritionMealItem>): Note {
         fun total(f: (NutritionMealItem) -> Double) = NutritionOperations.sumAmounts(items.map(f)).toDouble()
@@ -54,7 +61,8 @@ internal object NutritionCatalogOperations {
             .put("grams", safe(i.grams)).put("caloriesPer100g", safe(i.caloriesPer100g))
             .put("proteinPer100g", safe(i.proteinPer100g)).put("fatPer100g", safe(i.fatPer100g))
             .put("carbsPer100g", safe(i.carbsPer100g)).put("calories", safe(i.calories))
-            .put("protein", safe(i.protein)).put("fat", safe(i.fat)).put("carbs", safe(i.carbs))) }
+            .put("protein", safe(i.protein)).put("fat", safe(i.fat)).put("carbs", safe(i.carbs))
+            .put("mealId", i.mealId).put("mealName", i.mealName)) }
     }
     fun parseMealItems(a: JSONArray?): List<NutritionMealItem> {
         if (a == null) return emptyList()
@@ -66,7 +74,9 @@ internal object NutritionCatalogOperations {
                 NutritionProduct(o.optLong("productId"), name, safe(o.optDouble("caloriesPer100g")),
                     safe(o.optDouble("proteinPer100g")), safe(o.optDouble("fatPer100g")), safe(o.optDouble("carbsPer100g"))),
                 safe(o.optDouble("grams")),
-                o.optString("id").ifBlank { java.util.UUID.randomUUID().toString() }
+                o.optString("id").ifBlank { java.util.UUID.randomUUID().toString() },
+                o.optString("mealId").ifBlank { "legacy-meal" },
+                o.optString("mealName").ifBlank { "Приём 1" }
             )
         }
     }

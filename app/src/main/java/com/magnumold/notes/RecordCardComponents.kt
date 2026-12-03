@@ -452,6 +452,32 @@ internal fun TaskStatusButton(status: RecordStatus, onClick: () -> Unit) {
     }
 }
 @Composable
+private fun NutritionMealGroupsContent(
+    note: Note,
+    textColor: Color
+) {
+    val mealGroups = note.nutritionItems.groupBy { it.mealId }
+    Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
+        mealGroups.values.forEachIndexed { index, mealItems ->
+            Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
+                Text(
+                    "Приём ${index + 1}",
+                    style = AppTypography.cardPreviewStyle(),
+                    color = textColor
+                )
+                mealItems.forEach { item ->
+                    Text(
+                        item.productName,
+                        style = AppTypography.secondaryStyle(),
+                        color = LocalAppColors.current.secondaryText
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 internal fun NoteRow(
     note: Note, dark: Boolean, noteColors: List<Color>, customSelectionColor: Color? = null, pinned: Boolean, selected: Boolean,
     onClick: () -> Unit, onLongPress: () -> Unit,
@@ -661,19 +687,23 @@ internal fun NoteRow(
                         }
                     }
                 } else {
-                    MainCardHeader(
-                        text = firstLine,
-                        textColor = rowTextColor,
-                        pinned = false,
-                        showDragHandle = false
-                    )
+                    if (note.type == RecordType.NUTRITION && note.nutritionItems.isNotEmpty()) {
+                        NutritionMealGroupsContent(note = note, textColor = rowTextColor)
+                    } else {
+                        MainCardHeader(
+                            text = firstLine,
+                            textColor = rowTextColor,
+                            pinned = false,
+                            showDragHandle = false
+                        )
+                    }
                     if (showSecondaryPreview) {
                         recordCardSecondaryText(note, enabledFields = previewFields)?.let { preview ->
                             Text(
                                 preview,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = rowTextColor.copy(alpha = 0.76f),
-                                modifier = Modifier.padding(top = AppSpacing.xs)
+                                modifier = Modifier.padding(top = if (note.type == RecordType.NUTRITION) AppSpacing.lg else AppSpacing.xs)
                             )
                         }
                     }

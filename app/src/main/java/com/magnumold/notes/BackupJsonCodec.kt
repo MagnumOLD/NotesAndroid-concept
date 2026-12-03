@@ -219,7 +219,7 @@ internal fun createBackupJson(
         .put("alertDurationMode", timerSettings.alertDurationMode.name)
         .put("customAlertDurationSeconds", timerSettings.customAlertDurationSeconds)
         .put("defaultSoundUri", timerSettings.defaultSoundUri ?: JSONObject.NULL)
-    return JSONObject().put("format", "notes_backup").put("version", 15).put("exportedAt", System.currentTimeMillis())
+    return JSONObject().put("format", "notes_backup").put("version", 16).put("exportedAt", System.currentTimeMillis())
         .put("notes", notesToJson(items)).put("collections", collectionArray)
         .put("archive", vaultToJson(archived)).put("trash", vaultToJson(trash))
         .put("timeTracking", timeTrackingToJson(timeTracking))
@@ -231,7 +231,7 @@ internal fun createBackupJson(
 internal fun parseBackupJson(raw: String): BackupData {
     val root = JSONObject(raw)
     require(root.optString("format") == "notes_backup") { "Это не резервная копия блокнота" }
-    require(root.optInt("version") in 1..15) { "Неподдерживаемая версия файла" }
+    require(root.optInt("version") in 1..16) { "Неподдерживаемая версия файла" }
     val notes = parseNotesArray(root.getJSONArray("notes"))
     val collections = if (!root.has("collections") || root.isNull("collections")) emptyList()
         else parseCollectionsArray(root.getJSONArray("collections"))

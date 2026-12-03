@@ -18,6 +18,22 @@ class NutritionCatalogOperationsTest {
         val a = NutritionCatalogOperations.createMealItem(buckwheat, 100.0)
         val b = NutritionCatalogOperations.updateGrams(a, 250.0)
         assertEquals(857.5, b.calories, 0.000001); assertEquals(a.productName, b.productName); assertEquals(a.id, b.id)
+        assertEquals(a.mealId, b.mealId); assertEquals(a.mealName, b.mealName)
+    }
+    @Test fun separateMealsKeepTheirProductsAndShareDailyTotals() {
+        val breakfastId = "breakfast"
+        val lunchId = "lunch"
+        val breakfast = NutritionCatalogOperations.createMealItem(buckwheat, 100.0, mealId = breakfastId, mealName = "Завтрак")
+        val lunch = NutritionCatalogOperations.createMealItem(buckwheat, 200.0, mealId = lunchId, mealName = "Обед")
+        val note = NutritionCatalogOperations.withMealItems(
+            Note(2L, "", emptyList(), 1L, type = RecordType.NUTRITION), listOf(breakfast, lunch)
+        )
+        val groups = note.nutritionItems.groupBy { it.mealId }
+        assertEquals(setOf(breakfastId, lunchId), groups.keys)
+        assertEquals("Завтрак", groups.getValue(breakfastId).single().mealName)
+        assertEquals("Обед", groups.getValue(lunchId).single().mealName)
+        assertEquals(300.0, note.nutritionGrams, 0.000001)
+        assertEquals(1029.0, note.nutritionCalories, 0.000001)
     }
     @Test fun mealTotalsAndNoteFieldsStayInSync() {
         val items = listOf(NutritionCatalogOperations.createMealItem(buckwheat, 150.0), NutritionCatalogOperations.createMealItem(buckwheat, 50.0))
@@ -31,17 +47,36 @@ class NutritionCatalogOperationsTest {
         assertEquals(2, merged.size); assertEquals(350.0, merged.last().caloriesPer100g, 0.0); assertEquals(2, merged.map { it.id }.toSet().size)
     }
     @Test fun backupRoundTripsMealContentsAndTheReusableProductCatalog() {
-        val item = NutritionCatalogOperations.createMealItem(buckwheat, 175.0)
+        val item = NutritionCatalogOperations.createMealItem(buckwheat, 175.0, mealId = "breakfast", mealName = "Завтрак")
+        val secondItem = NutritionCatalogOperations.createMealItem(buckwheat, 80.0, mealId = "lunch", mealName = "Обед")
         val meal = NutritionCatalogOperations.withMealItems(
-            Note(50L, "", emptyList(), 1L, type = RecordType.NUTRITION), listOf(item)
+            Note(50L, "", emptyList(), 1L, type = RecordType.NUTRITION), listOf(item, secondItem)
         )
         val raw = createBackupJson(
             items = listOf(meal), collections = emptyList(), archived = emptyList(), trash = emptyList(),
             nutritionProducts = listOf(buckwheat)
         )
+        assertEquals(16, org.json.JSONObject(raw).optInt("version"))
         val parsed = parseBackupJson(raw)
         assertEquals(listOf(buckwheat), parsed.nutritionProducts)
-        assertEquals(listOf(item), parsed.notes.single().nutritionItems)
+        assertEquals(listOf(item, secondItem), parsed.notes.single().nutritionItems)
+    }
+
+    @Test fun legacyMealItemsWithoutGroupingFieldsLoadAsOneDefaultMeal() {
+        val legacy = org.json.JSONArray().put(
+            org.json.JSONObject()
+                .put("id", "old-item")
+                .put("productId", 10L)
+                .put("productName", "Гречка")
+                .put("grams", 100.0)
+                .put("caloriesPer100g", 343.0)
+                .put("proteinPer100g", 13.3)
+                .put("fatPer100g", 3.4)
+                .put("carbsPer100g", 71.5)
+        )
+        val parsed = NutritionCatalogOperations.parseMealItems(legacy).single()
+        assertEquals("legacy-meal", parsed.mealId)
+        assertEquals("Приём 1", parsed.mealName)
     }
 
     @Test fun productAndMealItemsRoundTripThroughJson() {
