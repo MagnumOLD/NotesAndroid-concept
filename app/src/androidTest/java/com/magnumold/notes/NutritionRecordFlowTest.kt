@@ -99,7 +99,7 @@ class NutritionRecordFlowTest {
             val updated = requireNotNull(changedNote.value)
             assertEquals(2, updated.nutritionItems.size)
             assertEquals(2, updated.nutritionItems.map { it.mealId }.distinct().size)
-            assertEquals(setOf("Приём пищи 1", "Приём пищи 2"), updated.nutritionItems.map { it.mealName }.toSet())
+            assertEquals(setOf("Приём 1", "Приём 2"), updated.nutritionItems.map { it.mealName }.toSet())
             assertEquals(150.0, updated.nutritionGrams, 0.000001)
             assertEquals(237.0, updated.nutritionCalories, 0.000001)
             assertEquals("Овсянка\\nЯблоко", recordCardPrimaryText(updated))
