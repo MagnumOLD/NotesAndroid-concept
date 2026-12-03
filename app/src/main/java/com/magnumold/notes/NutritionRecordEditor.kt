@@ -260,29 +260,28 @@ internal fun NutritionRecordEditor(
                                         horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        OutlinedTextField(
+                                        NutritionInlineInput(
                                             value = line.query,
                                             onValueChange = { value ->
                                                 draftLines = draftLines.map {
                                                     if (it.id == line.id) it.copy(query = value, selectedProductId = null) else it
                                                 }
                                             },
-                                            modifier = Modifier.weight(1f).focusRequester(focusRequester),
-                                            singleLine = true,
-                                            label = { Text("Продукт") },
-                                            placeholder = { Text("Название продукта") }
+                                            label = "Продукт",
+                                            placeholder = "Название продукта",
+                                            modifier = Modifier.weight(1f).focusRequester(focusRequester)
                                         )
-                                        OutlinedTextField(
+                                        NutritionInlineInput(
                                             value = line.grams,
                                             onValueChange = { value ->
                                                 if (DecimalInputOperations.isValid(value, maxLength = 10)) {
                                                     draftLines = draftLines.map { if (it.id == line.id) it.copy(grams = value) else it }
                                                 }
                                             },
-                                            modifier = Modifier.width(104.dp),
-                                            singleLine = true,
-                                            label = { Text("Граммы") },
-                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                                            label = "г",
+                                            placeholder = "100",
+                                            modifier = Modifier.width(88.dp),
+                                            keyboardType = KeyboardType.Decimal
                                         )
                                     }
                                     if (selected != null) {
@@ -417,23 +416,34 @@ internal fun NutritionRecordEditor(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
-                                    Text(item.productName, style = MaterialTheme.typography.titleMedium)
                                     var grams by remember(item.id, item.grams) { mutableStateOf(DecimalInputOperations.format(item.grams)) }
-                                    OutlinedTextField(
-                                        value = grams,
-                                        onValueChange = { raw ->
-                                            if (DecimalInputOperations.isValid(raw, maxLength = 10)) {
-                                                grams = raw
-                                                val amount = DecimalInputOperations.parse(raw).coerceAtLeast(0.0)
-                                                onChange(NutritionCatalogOperations.withMealItems(note, note.nutritionItems.map {
-                                                    if (it.id == item.id) NutritionCatalogOperations.updateGrams(it, amount) else it
-                                                }))
-                                            }
-                                        },
-                                        modifier = Modifier.widthIn(min = 100.dp, max = 130.dp),
-                                        singleLine = true, label = { Text("Граммы") },
-                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
-                                    )
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)
+                                    ) {
+                                        Text(
+                                            item.productName,
+                                            modifier = Modifier.weight(1f),
+                                            style = MaterialTheme.typography.titleMedium
+                                        )
+                                        NutritionInlineInput(
+                                            value = grams,
+                                            onValueChange = { raw ->
+                                                if (DecimalInputOperations.isValid(raw, maxLength = 10)) {
+                                                    grams = raw
+                                                    val amount = DecimalInputOperations.parse(raw).coerceAtLeast(0.0)
+                                                    onChange(NutritionCatalogOperations.withMealItems(note, note.nutritionItems.map {
+                                                        if (it.id == item.id) NutritionCatalogOperations.updateGrams(it, amount) else it
+                                                    }))
+                                                }
+                                            },
+                                            label = "г",
+                                            placeholder = "0",
+                                            modifier = Modifier.width(76.dp),
+                                            keyboardType = KeyboardType.Decimal
+                                        )
+                                    }
                                     Text(
                                         NutritionOperations.formatCalories(item.calories) + " ккал · Б " +
                                             NutritionOperations.formatAmount(item.protein) + " г · Ж " +
@@ -534,6 +544,53 @@ internal fun NutritionRecordEditor(
                 if (returnToCatalog) catalogVisible = true
                 returnToCatalog = false
             }
+        )
+    }
+}
+
+
+@Composable
+private fun NutritionInlineInput(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    placeholder: String,
+    modifier: Modifier = Modifier,
+    keyboardType: KeyboardType = KeyboardType.Text
+) {
+    Column(
+        modifier = modifier.heightIn(min = 54.dp),
+        verticalArrangement = Arrangement.spacedBy(AppSpacing.xxs)
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            color = LocalAppColors.current.secondaryText
+        )
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier.fillMaxWidth().padding(vertical = AppSpacing.xxs),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+            textStyle = MaterialTheme.typography.bodyLarge.copy(color = LocalAppColors.current.primaryText),
+            cursorBrush = androidx.compose.ui.graphics.SolidColor(LocalAppColors.current.primaryText),
+            decorationBox = { inner ->
+                Box(contentAlignment = Alignment.CenterStart) {
+                    if (value.isEmpty()) {
+                        Text(
+                            placeholder,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = LocalAppColors.current.mutedText
+                        )
+                    }
+                    inner()
+                }
+            }
+        )
+        HorizontalDivider(
+            color = LocalAppColors.current.divider,
+            thickness = CardDimensions.dividerThickness
         )
     }
 }
