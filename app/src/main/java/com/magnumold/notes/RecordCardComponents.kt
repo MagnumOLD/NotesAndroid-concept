@@ -461,7 +461,7 @@ private fun NutritionMealGroupsContent(
         mealGroups.values.forEachIndexed { index, mealItems ->
             Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
                 Text(
-                    "Питание ${index + 1}",
+                    "Приём ${index + 1}",
                     style = AppTypography.cardPreviewStyle(),
                     color = textColor
                 )
