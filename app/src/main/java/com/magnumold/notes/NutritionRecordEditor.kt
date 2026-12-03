@@ -204,10 +204,10 @@ internal fun NutritionRecordEditor(
                                 RecordCardSurface(background = LocalAppColors.current.background) {
                                     Row(
                                         Modifier.fillMaxWidth().heightIn(min = CardDimensions.contentHeight)
-                                            .padding(horizontal = AppSpacing.screenHorizontal, vertical = AppSpacing.md),
+                                            .padding(horizontal = AppSpacing.screenHorizontal, vertical = AppSpacing.sm),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
+                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppSpacing.xxs)) {
                                             Text(product.name, style = AppTypography.emphasisBodyStyle())
                                             Text(
                                                 NutritionOperations.formatCalories(product.caloriesPer100g) + " ккал / 100 г · Б " +
@@ -245,7 +245,7 @@ internal fun NutritionRecordEditor(
                     )
                     LazyColumn(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
+                        verticalArrangement = Arrangement.spacedBy(AppSpacing.xs),
                         contentPadding = PaddingValues(bottom = AppSpacing.md)
                     ) {
                         itemsIndexed(draftLines, key = { _, line -> line.id }) { _, line ->
@@ -263,8 +263,8 @@ internal fun NutritionRecordEditor(
                                 .take(6)
                             RecordCardSurface(background = LocalAppColors.current.background) {
                                 Column(
-                                    Modifier.fillMaxWidth().padding(horizontal = AppSpacing.screenHorizontal, vertical = AppSpacing.md),
-                                    verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)
+                                    Modifier.fillMaxWidth().padding(horizontal = AppSpacing.screenHorizontal, vertical = AppSpacing.xs),
+                                    verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)
                                 ) {
                                     Row(
                                         Modifier.fillMaxWidth(),
@@ -460,7 +460,7 @@ internal fun NutritionRecordEditor(
                         RecordCardSurface(background = LocalAppColors.current.background,
                             modifier = Modifier.animateItemPlacement(tween(CARD_REORDER_ANIMATION_DURATION_MILLIS))) {
                             Row(
-                                Modifier.fillMaxWidth().heightIn(min = CardDimensions.contentHeight)
+                                Modifier.fillMaxWidth().heightIn(min = 64.dp)
                                     .padding(start = 0.dp, end = AppSpacing.xs,
                                         top = AppSpacing.xxs, bottom = AppSpacing.xxs),
                                 verticalAlignment = Alignment.CenterVertically
