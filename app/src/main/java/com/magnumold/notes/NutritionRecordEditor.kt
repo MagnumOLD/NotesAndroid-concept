@@ -593,7 +593,7 @@ private fun NutritionInlineInput(
                     if (value.isEmpty()) {
                         Text(
                             placeholder,
-                            style = MaterialTheme.typography.bodyLarge,
+                            style = AppTypography.bodyStyle(),
                             color = LocalAppColors.current.mutedText
                         )
                     }
