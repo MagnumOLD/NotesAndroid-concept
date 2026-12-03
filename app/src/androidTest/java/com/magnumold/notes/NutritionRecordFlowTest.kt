@@ -102,7 +102,7 @@ class NutritionRecordFlowTest {
             assertEquals(setOf("Приём 1", "Приём 2"), updated.nutritionItems.map { it.mealName }.toSet())
             assertEquals(150.0, updated.nutritionGrams, 0.000001)
             assertEquals(237.0, updated.nutritionCalories, 0.000001)
-            assertEquals("Овсянка\\nЯблоко", recordCardPrimaryText(updated))
+            assertEquals("Овсянка\nЯблоко", recordCardPrimaryText(updated))
         }
     }
     @Test
