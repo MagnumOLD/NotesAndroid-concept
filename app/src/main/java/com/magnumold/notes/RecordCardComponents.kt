@@ -458,19 +458,17 @@ private fun NutritionMealGroupsContent(
 ) {
     val mealGroups = note.nutritionItems.groupBy { it.mealId }
     Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
-        mealGroups.values.forEach { mealItems ->
-            val mealName = mealItems.firstOrNull()?.mealName
-                ?.takeIf { it.isNotBlank() } ?: "Приём пищи"
+        mealGroups.values.forEachIndexed { index, mealItems ->
             Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
                 Text(
-                    mealName,
+                    "Питание ${index + 1}",
                     style = AppTypography.cardPreviewStyle(),
                     color = textColor
                 )
                 mealItems.forEach { item ->
                     Text(
                         item.productName,
-                        style = AppTypography.helperStyle(),
+                        style = AppTypography.secondaryStyle(),
                         color = LocalAppColors.current.secondaryText
                     )
                 }
