@@ -107,6 +107,14 @@ internal class NotesViewModel(
         updateSnapshot { CollectionOperations.transfer(it, sourceId, targetId, ids) }
     }
 
+    fun transferModuleRecords(module: AppModule, targetId: Long?, ids: Set<Long>) {
+        updateSnapshot { ModuleRecordListOperations.transfer(it, module, targetId, ids) }
+    }
+
+    fun reorderModuleRecords(module: AppModule, ids: Set<Long>, afterId: Long?) {
+        updateSnapshot { ModuleRecordListOperations.reorder(it, module, ids, afterId) }
+    }
+
     fun updateNutritionProducts(products: List<NutritionProduct>) {
         updateSnapshot { it.copy(nutritionProducts = products.distinctBy { product -> product.id }) }
     }
