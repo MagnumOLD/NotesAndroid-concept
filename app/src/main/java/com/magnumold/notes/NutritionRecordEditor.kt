@@ -294,7 +294,7 @@ internal fun NutritionRecordEditor(
                                             },
                                             label = "Граммы",
                                             placeholder = "100",
-                                            modifier = Modifier.width(40.dp),
+                                            modifier = Modifier.width(46.dp),
                                             keyboardType = KeyboardType.Decimal
                                         )
                                     }
@@ -458,7 +458,7 @@ internal fun NutritionRecordEditor(
                                             },
                                             label = "Граммы",
                                             placeholder = "0",
-                                            modifier = Modifier.width(40.dp),
+                                            modifier = Modifier.width(46.dp),
                                             keyboardType = KeyboardType.Decimal
                                         )
                                     }
