@@ -703,7 +703,7 @@ internal fun NoteRow(
                                 preview,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = rowTextColor.copy(alpha = 0.76f),
-                                modifier = Modifier.padding(top = AppSpacing.xs)
+                                modifier = Modifier.padding(top = AppSpacing.xxl)
                             )
                         }
                     }
