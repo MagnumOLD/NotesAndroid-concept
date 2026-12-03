@@ -495,7 +495,7 @@ internal fun NutritionRecordEditor(
                         ) { Text("+ Создать приём пищи") }
                     }
                     item(key = "meal_total") {
-                        Column(Modifier.fillMaxWidth().padding(top = AppSpacing.xxl),
+                        Column(Modifier.fillMaxWidth().padding(top = AppSpacing.lg),
                             verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
                             HorizontalDivider()
                             Text("Итого за день", style = MaterialTheme.typography.titleMedium)
