@@ -352,8 +352,12 @@ internal fun NutritionRecordEditor(
                             catalogSearch = ""
                             catalogVisible = true
                         },
-                        modifier = Modifier.padding(horizontal = AppSpacing.screenHorizontal).fillMaxWidth()
-                    ) { Text("Открыть базу продуктов") }
+                        modifier = Modifier.padding(horizontal = AppSpacing.screenHorizontal).fillMaxWidth(),
+                        contentPadding = PaddingValues(horizontal = AppSpacing.sm, vertical = AppSpacing.xs),
+                        colors = TextButtonDefaults.textButtonColors(contentColor = LocalAppColors.current.primaryText)
+                    ) {
+                        Text("Открыть базу продуктов", style = AppTypography.compactBodyStyle())
+                    }
                     Button(
                         onClick = {
                             val additions = draftLines.mapNotNull { line ->
@@ -389,10 +393,6 @@ internal fun NutritionRecordEditor(
                     )
                 ) {
                     item(key = "meal_reorder_anchor") { Spacer(Modifier.height(1.dp)) }
-                    item(key = "meal_title") {
-                        Text("Продукты в приёме пищи", style = AppTypography.sectionHeadingStyle(),
-                            modifier = Modifier.padding(horizontal = AppSpacing.screenHorizontal).padding(bottom = AppSpacing.sm))
-                    }
                     if (orderedItems.isEmpty()) {
                         item(key = "meal_empty") {
                             Text("Нажми +, выбери продукт и укажи массу. Этой же кнопкой добавляй следующие продукты.",
@@ -413,14 +413,20 @@ internal fun NutritionRecordEditor(
                                     style = AppTypography.sectionHeadingStyle(),
                                     modifier = Modifier.weight(1f)
                                 )
-                                TextButton(onClick = {
-                                    activeMealId = mealId
-                                    activeMealName = "Приём ${mealIndex + 1}"
-                                    val line = NutritionDraftLine()
-                                    draftLines = listOf(line)
-                                    addingProducts = true
-                                    focusDraftId = line.id
-                                }) { Text("Добавить") }
+                                TextButton(
+                                    onClick = {
+                                        activeMealId = mealId
+                                        activeMealName = "Приём ${mealIndex + 1}"
+                                        val line = NutritionDraftLine()
+                                        draftLines = listOf(line)
+                                        addingProducts = true
+                                        focusDraftId = line.id
+                                    },
+                                    contentPadding = PaddingValues(horizontal = AppSpacing.sm, vertical = AppSpacing.xs),
+                                    colors = TextButtonDefaults.textButtonColors(contentColor = LocalAppColors.current.primaryText)
+                                ) {
+                                    Text("Добавить", style = AppTypography.compactBodyStyle())
+                                }
                             }
                         }
                         itemsIndexed(mealItems, key = { _, item -> item.id }) { _, item ->
@@ -519,8 +525,12 @@ internal fun NutritionRecordEditor(
                                 addingProducts = true
                                 focusDraftId = line.id
                             },
-                            modifier = Modifier.padding(horizontal = AppSpacing.screenHorizontal).fillMaxWidth()
-                        ) { Text("+ Создать приём пищи") }
+                            modifier = Modifier.padding(horizontal = AppSpacing.screenHorizontal).fillMaxWidth(),
+                            contentPadding = PaddingValues(horizontal = AppSpacing.sm, vertical = AppSpacing.xs),
+                            colors = TextButtonDefaults.textButtonColors(contentColor = LocalAppColors.current.primaryText)
+                        ) {
+                            Text("+ Создать приём пищи", style = AppTypography.compactBodyStyle())
+                        }
                     }
                     item(key = "meal_total") {
                         Column(Modifier.fillMaxWidth().padding(horizontal = AppSpacing.screenHorizontal, vertical = AppSpacing.lg),
