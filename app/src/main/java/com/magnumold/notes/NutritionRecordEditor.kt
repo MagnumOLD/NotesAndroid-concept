@@ -207,7 +207,7 @@ internal fun NutritionRecordEditor(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
-                                            Text(product.name, style = AppTypography.sectionHeadingStyle())
+                                            Text(product.name, style = AppTypography.emphasisBodyStyle())
                                             Text(
                                                 NutritionOperations.formatCalories(product.caloriesPer100g) + " ккал / 100 г · Б " +
                                                     NutritionOperations.formatAmount(product.proteinPer100g) + " · Ж " +
@@ -472,7 +472,7 @@ internal fun NutritionRecordEditor(
                                         Text(
                                             item.productName,
                                             modifier = Modifier.weight(1f),
-                                            style = AppTypography.sectionHeadingStyle()
+                                            style = AppTypography.emphasisBodyStyle()
                                         )
                                         NutritionInlineInput(
                                             value = grams,
