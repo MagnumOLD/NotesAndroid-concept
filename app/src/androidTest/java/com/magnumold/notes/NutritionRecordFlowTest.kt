@@ -59,7 +59,7 @@ class NutritionRecordFlowTest {
 
         composeRule.onNodeWithText("Продукт").performTextInput("Овсянка")
         composeRule.onAllNodesWithText("Овсянка").get(1).performClick()
-        composeRule.onNodeWithText("г").performTextReplacement("50")
+        composeRule.onNodeWithText("Граммы").performTextReplacement("50")
         composeRule.onNodeWithText("Добавить в запись").performClick()
 
         composeRule.runOnIdle {
@@ -92,7 +92,7 @@ class NutritionRecordFlowTest {
         composeRule.onNodeWithText("+ Создать приём пищи").performClick()
         composeRule.onNodeWithText("Продукт").performTextInput("Яблоко")
         composeRule.onAllNodesWithText("Яблоко").get(1).performClick()
-        composeRule.onNodeWithText("г").performTextReplacement("100")
+        composeRule.onNodeWithText("Граммы").performTextReplacement("100")
         composeRule.onNodeWithText("Добавить в запись").performClick()
 
         composeRule.runOnIdle {
@@ -148,7 +148,7 @@ class NutritionRecordFlowTest {
 
         composeRule.onNodeWithText("Добавить продукты").assertExists()
         composeRule.runOnIdle { current.value = second }
-        composeRule.onNodeWithText("Приём 1").assertExists()
+        composeRule.onNodeWithText("Продукты в приёме пищи").assertExists()
         composeRule.onNodeWithText("Гречка").assertExists()
     }
 
