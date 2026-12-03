@@ -155,9 +155,9 @@ internal fun NutritionRecordEditor(
                                 draftLines = draftLines + line
                                 focusDraftId = line.id
                             } else {
-                                val firstMeal = note.nutritionItems.firstOrNull()
-                                activeMealId = firstMeal?.mealId ?: java.util.UUID.randomUUID().toString()
-                                activeMealName = firstMeal?.mealName ?: "Приём пищи 1"
+                                val lastMeal = note.nutritionItems.lastOrNull()
+                                activeMealId = lastMeal?.mealId ?: java.util.UUID.randomUUID().toString()
+                                activeMealName = lastMeal?.mealName ?: "Приём пищи 1"
                                 val line = NutritionDraftLine()
                                 draftLines = listOf(line)
                                 addingProducts = true
@@ -387,11 +387,24 @@ internal fun NutritionRecordEditor(
                     }
                     mealGroups.forEach { (mealId, mealItems) ->
                         item(key = "meal_header_$mealId") {
-                            Text(
-                                mealItems.firstOrNull()?.mealName ?: "Приём пищи",
-                                style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier.padding(top = AppSpacing.sm, bottom = AppSpacing.xs)
-                            )
+                            Row(
+                                Modifier.fillMaxWidth().padding(top = AppSpacing.sm, bottom = AppSpacing.xs),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    mealItems.firstOrNull()?.mealName ?: "Приём пищи",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                TextButton(onClick = {
+                                    activeMealId = mealId
+                                    activeMealName = mealItems.firstOrNull()?.mealName ?: "Приём пищи"
+                                    val line = NutritionDraftLine()
+                                    draftLines = listOf(line)
+                                    addingProducts = true
+                                    focusDraftId = line.id
+                                }) { Text("Добавить") }
+                            }
                         }
                         itemsIndexed(mealItems, key = { _, item -> item.id }) { _, item ->
                         val itemIndex = note.nutritionItems.indexOfFirst { it.id == item.id }
