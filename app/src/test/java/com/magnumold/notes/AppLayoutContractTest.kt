@@ -51,7 +51,7 @@ class AppLayoutContractTest {
         assertEquals(40f, CardDimensions.nestedRowContentMinHeight.value, 0f)
         assertEquals(72f, CardDimensions.nestedRowMinHeight.value, 0f)
         assertEquals(
-            AppLayoutContract.mainCardMinHeight,
+            AppLayoutContract.nestedRowMinHeight,
             CardDimensions.nestedRowMinHeight
         )
     }
