@@ -1,12 +1,10 @@
 name: Build NotesAndroid Concept APK
 # Rebuild trigger after completing the time-tracking prototype changes.
-# CI refresh: validate the latest typography unification commits.
 
 on:
   push:
     branches:
       - main
-      - fix/local-calendar-deadlines
   pull_request:
     branches: [main]
   workflow_dispatch:

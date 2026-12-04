@@ -577,7 +577,7 @@ internal fun NoteRow(
                 if (showSecondaryPreview) recordCardSecondaryText(note, enabledFields = previewFields)?.let { preview ->
                     Text(
                         preview,
-                        style = AppTypography.cardSecondaryStyle(),
+                        style = MaterialTheme.typography.bodySmall,
                         color = rowTextColor.copy(alpha = 0.76f),
                         modifier = Modifier.padding(top = AppSpacing.xs)
                     )
@@ -684,7 +684,8 @@ internal fun TimerRecordCardContent(
         ) {
             Text(
                 text = recordCardPrimaryText(note),
-                style = AppTypography.cardTitleStyle(),
+                style = AppTypography.sectionHeadingStyle(),
+                fontWeight = FontWeight.Medium,
                 color = textColor,
                 maxLines = 1,
                 softWrap = false,
@@ -700,8 +701,9 @@ internal fun TimerRecordCardContent(
         }
         Text(
             text = TimerOperations.format(remaining),
-            style = AppTypography.timerRemainingStyle(),
+            style = MaterialTheme.typography.titleMedium,
             color = if (note.status == RecordStatus.COMPLETED) MaterialTheme.colorScheme.error else textColor,
+            fontWeight = FontWeight.Medium,
             maxLines = 1,
             softWrap = false
         )

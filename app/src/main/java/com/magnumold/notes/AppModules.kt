@@ -237,7 +237,7 @@ internal fun ModulesScreen(
                 item(key = "modules_description") {
                     Text(
                         "Меняйте порядок модулей перетаскиванием. Доступность настраивается отдельно.",
-                        style = AppTypography.compactBodyStyle(),
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(
                             start = AppSpacing.screenHorizontal,
@@ -299,7 +299,7 @@ internal fun ModulesScreen(
                                 )
                                 Text(
                                     if (row.isGroup) "${row.modules.size} модулей" else module.subtitle,
-                                    style = AppTypography.smallBodyStyle(),
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = cardTextColor.copy(alpha = 0.76f),
                                     modifier = Modifier.padding(top = AppSpacing.xs)
                                 )

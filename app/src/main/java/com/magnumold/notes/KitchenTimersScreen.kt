@@ -434,9 +434,10 @@ private fun TimerTimeField(
             },
             modifier = Modifier.weight(1f),
             singleLine = true,
-            textStyle = AppTypography.timerInputStyle().copy(
+            textStyle = MaterialTheme.typography.headlineMedium.copy(
                 textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.Medium
             ),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
         )

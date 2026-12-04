@@ -353,7 +353,8 @@ internal fun NotesHome(
                             ) {
                                 Text(
                                     "+",
-                                    style = AppTypography.addButtonTextStyle(),
+                                    fontSize = 34.sp,
+                                    fontWeight = FontWeight.Light,
                                     color = noteTextColor(themeColors.addButton)
                                 )
                             }
@@ -918,7 +919,8 @@ internal fun PrimaryAddButton(
     ) {
         Text(
             "+",
-            style = AppTypography.addButtonTextStyle(),
+            fontSize = 34.sp,
+            fontWeight = FontWeight.Light,
             color = noteTextColor(color)
         )
     }

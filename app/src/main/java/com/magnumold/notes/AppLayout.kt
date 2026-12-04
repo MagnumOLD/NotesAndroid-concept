@@ -217,38 +217,6 @@ internal object AppTypography {
     @Composable
     fun cardMetadataStyle(): TextStyle =
         MaterialTheme.typography.bodySmall.copy(fontSize = cardMetadata, lineHeight = cardMetadataLineHeight)
-
-    // Semantic roles for recurring content; preserve the existing Material scale.
-    @Composable
-    fun cardTitleStyle(): TextStyle = sectionHeadingStyle()
-
-    @Composable
-    fun cardSecondaryStyle(): TextStyle = MaterialTheme.typography.bodySmall
-
-    @Composable
-    fun inputTextStyle(): TextStyle = MaterialTheme.typography.bodyLarge
-
-    @Composable
-    fun metricLabelStyle(): TextStyle = MaterialTheme.typography.titleMedium
-
-    @Composable
-    fun itemTitleStyle(): TextStyle = MaterialTheme.typography.titleMedium
-
-    @Composable
-    fun metricValueStyle(): TextStyle = MaterialTheme.typography.headlineSmall
-
-    @Composable
-    fun timerRemainingStyle(): TextStyle = MaterialTheme.typography.titleMedium
-
-    @Composable
-    fun timerInputStyle(): TextStyle = MaterialTheme.typography.headlineMedium
-
-    @Composable
-    fun timerCountdownStyle(): TextStyle = MaterialTheme.typography.displayLarge
-
-    @Composable
-    fun addButtonTextStyle(): TextStyle =
-        TextStyle(fontSize = 34.sp, fontWeight = FontWeight.Light)
 }
 
 /** Semantic dimensions for the common page and list structures. */

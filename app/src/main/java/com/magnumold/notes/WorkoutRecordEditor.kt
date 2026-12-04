@@ -94,8 +94,8 @@ internal fun WorkoutRecordEditor(
                 label = { Text("Заметка к упражнению") }
             )
             HorizontalDivider()
-            Text("Общий объём", style = AppTypography.metricLabelStyle())
-            Text("${WorkoutOperations.formatVolume(volume)} кг", style = AppTypography.metricValueStyle())
+            Text("Общий объём", style = MaterialTheme.typography.titleMedium)
+            Text("${WorkoutOperations.formatVolume(volume)} кг", style = MaterialTheme.typography.headlineSmall)
             Text(
                 "${note.workoutSets} подхода × ${note.workoutReps} повторений",
                 color = MaterialTheme.colorScheme.onSurfaceVariant

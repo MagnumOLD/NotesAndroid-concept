@@ -27,9 +27,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 private data class NutritionDraftLine(
     val id: String = java.util.UUID.randomUUID().toString(),
@@ -157,7 +159,7 @@ internal fun NutritionRecordEditor(
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("+", style = AppTypography.addButtonTextStyle(), color = noteTextColor(addButtonColor))
+                    Text("+", fontSize = 34.sp, fontWeight = FontWeight.Light, color = noteTextColor(addButtonColor))
                 }
             }
         }
@@ -189,13 +191,13 @@ internal fun NutritionRecordEditor(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
-                                            Text(product.name, style = AppTypography.itemTitleStyle())
+                                            Text(product.name, style = MaterialTheme.typography.titleMedium)
                                             Text(
                                                 NutritionOperations.formatCalories(product.caloriesPer100g) + " ккал / 100 г · Б " +
                                                     NutritionOperations.formatAmount(product.proteinPer100g) + " · Ж " +
                                                     NutritionOperations.formatAmount(product.fatPer100g) + " · У " +
                                                     NutritionOperations.formatAmount(product.carbsPer100g),
-                                                style = AppTypography.smallBodyStyle(),
+                                                style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
@@ -220,7 +222,7 @@ internal fun NutritionRecordEditor(
                 ) {
                     Text(
                         "Добавляй продукты в одну запись. Для каждого укажи количество в граммах.",
-                        style = AppTypography.compactBodyStyle(),
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     LazyColumn(
@@ -272,7 +274,6 @@ internal fun NutritionRecordEditor(
                                             },
                                             modifier = Modifier.width(104.dp),
                                             singleLine = true,
-                                            textStyle = AppTypography.inputTextStyle(),
                                             label = { Text("Граммы") },
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                                         )
@@ -295,7 +296,7 @@ internal fun NutritionRecordEditor(
                                                 modifier = Modifier.fillMaxWidth()
                                             ) {
                                                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start) {
-                                                    Text(product.name, style = AppTypography.compactTitleStyle())
+                                                    Text(product.name, style = MaterialTheme.typography.titleSmall)
                                                     Text(
                                                         NutritionOperations.formatCalories(product.caloriesPer100g) + " ккал / 100 г · Б " +
                                                             NutritionOperations.formatAmount(product.proteinPer100g) + " · Ж " +
@@ -400,9 +401,7 @@ internal fun NutritionRecordEditor(
                                             }
                                         },
                                         modifier = Modifier.widthIn(min = 100.dp, max = 130.dp),
-                                        singleLine = true,
-                                        textStyle = AppTypography.inputTextStyle(),
-                                        label = { Text("Граммы") },
+                                        singleLine = true, label = { Text("Граммы") },
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                                     )
                                     Text(
@@ -455,13 +454,13 @@ internal fun NutritionRecordEditor(
                         Column(Modifier.fillMaxWidth().padding(top = AppSpacing.lg),
                             verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
                             HorizontalDivider()
-                            Text("Итого за приём пищи", style = AppTypography.metricLabelStyle())
+                            Text("Итого за приём пищи", style = MaterialTheme.typography.titleMedium)
                             Text(NutritionOperations.formatCalories(note.nutritionCalories) + " ккал",
-                                style = AppTypography.metricValueStyle())
+                                style = MaterialTheme.typography.headlineSmall)
                             Text("Б " + NutritionOperations.formatAmount(note.nutritionProtein) + " г · Ж " +
                                 NutritionOperations.formatAmount(note.nutritionFat) + " г · У " +
                                 NutritionOperations.formatAmount(note.nutritionCarbs) + " г",
-                                style = AppTypography.bodyStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
