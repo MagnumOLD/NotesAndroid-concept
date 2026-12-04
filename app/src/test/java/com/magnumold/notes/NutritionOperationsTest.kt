@@ -7,6 +7,28 @@ import java.util.Locale
 
 class NutritionOperationsTest {
     @Test
+    fun nutritionDailyCardTitleOmitsCurrentYearAndIncludesDifferentYear() {
+        val previousZone = java.util.TimeZone.getDefault()
+        val previousLocale = java.util.Locale.getDefault()
+        try {
+            java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("UTC"))
+            java.util.Locale.setDefault(java.util.Locale("ru", "RU"))
+            val current = java.util.GregorianCalendar(2026, java.util.Calendar.DECEMBER, 4)
+                .timeInMillis
+            val sameYear = java.util.GregorianCalendar(2026, java.util.Calendar.JANUARY, 2)
+                .timeInMillis
+            val otherYear = java.util.GregorianCalendar(2025, java.util.Calendar.DECEMBER, 4)
+                .timeInMillis
+
+            assertEquals("Рацион 2 января", nutritionDailyCardTitle(sameYear, current))
+            assertEquals("Рацион 4 декабря 2025", nutritionDailyCardTitle(otherYear, current))
+        } finally {
+            java.util.TimeZone.setDefault(previousZone)
+            java.util.Locale.setDefault(previousLocale)
+        }
+    }
+
+    @Test
     fun calorieSummaryDoesNotOverflowAtLargeValidValues() {
         assertEquals("9999999999", NutritionOperations.formatCalories(9_999_999_999.0))
         assertEquals("2147483648", NutritionOperations.formatCalories(Int.MAX_VALUE.toDouble() + 1.0))
