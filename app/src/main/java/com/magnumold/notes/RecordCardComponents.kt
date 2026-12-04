@@ -655,7 +655,8 @@ internal fun NoteRow(
                         top = AppSpacing.md,
                         end = if (hasSideRail) 0.dp else AppSpacing.screenHorizontal,
                         bottom = AppSpacing.md
-                    )
+                    ),
+                verticalArrangement = Arrangement.Center
             ) {
                 val purchasedPurchase = note.type == RecordType.PURCHASE && note.status == RecordStatus.COMPLETED
                 if (note.type == RecordType.PURCHASE && showSecondaryPreview) {
