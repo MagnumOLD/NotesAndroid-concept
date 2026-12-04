@@ -82,7 +82,7 @@ class ModuleEditorSmokeTest {
         composeRule.onNodeWithText("Добавить продукты").assertExists()
         composeRule.onNodeWithTag("nutrition-product-query").assertExists()
         composeRule.onNodeWithTag("nutrition-product-grams").assertExists()
-        composeRule.onNodeWithText("Открыть базу продуктов").assertExists()
+        composeRule.onNodeWithContentDescription("Открыть базу продуктов").assertExists()
         composeRule.onNodeWithText("Добавить в запись").assertExists()
 
         composeRule.onNodeWithText("+").performClick()
