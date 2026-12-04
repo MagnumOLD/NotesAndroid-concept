@@ -94,7 +94,7 @@ class AppBackHandlerTest {
             }
         }
 
-        composeRule.onNodeWithText("База продуктов").performClick()
+        composeRule.onNodeWithContentDescription("Открыть базу продуктов").performClick()
         pressBack()
 
         assertEquals(0, backCount.get())
@@ -119,7 +119,7 @@ class AppBackHandlerTest {
             }
         }
 
-        composeRule.onNodeWithText("База продуктов").performClick()
+        composeRule.onNodeWithContentDescription("Открыть базу продуктов").performClick()
         composeRule.onNodeWithText("+").performClick()
         composeRule.onNodeWithText("Новый продукт").assertExists()
 
