@@ -17,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -707,7 +708,7 @@ private fun NutritionInlineInput(
                 if (onLabelAction != null) {
                     IconButton(onClick = onLabelAction) {
                         Icon(
-                            Icons.Outlined.ListAlt,
+                            Icons.Outlined.Storage,
                             contentDescription = "Открыть базу продуктов",
                             tint = LocalAppColors.current.secondaryText
                         )
