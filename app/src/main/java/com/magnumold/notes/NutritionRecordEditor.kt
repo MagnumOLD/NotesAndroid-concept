@@ -301,7 +301,7 @@ internal fun NutritionRecordEditor(
                                                     draftLines = draftLines.map { if (it.id == line.id) it.copy(grams = value) else it }
                                                 }
                                             },
-                                            label = "",
+                                            label = "Граммы",
                                             placeholder = "100",
                                             modifier = Modifier.width(46.dp),
                                             keyboardType = KeyboardType.Decimal,
