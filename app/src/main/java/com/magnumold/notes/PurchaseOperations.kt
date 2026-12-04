@@ -22,6 +22,38 @@ internal object PurchaseOperations {
                 .flatMap { it.notes }
         }
         return source.filter { it.type == RecordType.PURCHASE }
+            .let { records ->
+                if (collectionId == null) records.sortedByDescending { it.homeOrder } else records
+            }
+    }
+
+    /**
+     * Reorders the unified Purchases view without moving records out of their
+     * original notebook or collection. The shared homeOrder field persists the
+     * cross-source order while preserving each record's ownership.
+     */
+    fun reorder(snapshot: PersistenceSnapshot, ids: Set<Long>, afterId: Long?): PersistenceSnapshot {
+        if (ids.isEmpty()) return snapshot
+        val current = recordsForList(snapshot, collectionId = null)
+            .sortedByDescending { it.pinned }
+        val reordered = NoteReorderModel.moveSelected(current, ids, afterId)
+        if (reordered == current) return snapshot
+
+        val orderBase = System.currentTimeMillis()
+        val orderById = reordered.mapIndexed { index, note ->
+            note.id to (orderBase + reordered.size - index)
+        }.toMap()
+
+        val updatedNotes = snapshot.notes.map { note ->
+            orderById[note.id]?.let { note.copy(homeOrder = it) } ?: note
+        }
+        val updatedCollections = snapshot.collections.map { collection ->
+            if (!collection.isVisibleIn(AppModule.PURCHASES)) collection
+            else collection.copy(notes = collection.notes.map { note ->
+                orderById[note.id]?.let { note.copy(homeOrder = it) } ?: note
+            })
+        }
+        return snapshot.copy(notes = updatedNotes, collections = updatedCollections)
     }
 
     /**

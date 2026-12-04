@@ -169,6 +169,10 @@ internal class NotesViewModel(
         updateSnapshot { RecordListOperations.reorder(it, collectionId, ids, afterId) }
     }
 
+    fun reorderPurchases(ids: Set<Long>, afterId: Long?) {
+        updateSnapshot { PurchaseOperations.reorder(it, ids, afterId) }
+    }
+
     fun toggleActiveRecordsPinned(collectionId: Long?, ids: Set<Long>) {
         updateSnapshot { RecordListOperations.togglePinned(it, collectionId, ids) }
     }
