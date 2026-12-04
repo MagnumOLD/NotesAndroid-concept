@@ -290,9 +290,9 @@ internal fun ModulesScreen(
                                     )
                                     .padding(
                                         start = AppSpacing.screenHorizontal,
-                                        top = AppSpacing.md,
+                                        top = AppLayoutContract.mainCardVerticalInset,
                                         end = if (showDragHandle) 0.dp else AppSpacing.screenHorizontal,
-                                        bottom = AppSpacing.md
+                                        bottom = AppLayoutContract.mainCardVerticalInset
                                     )
                             ) {
                                 MainCardHeader(
