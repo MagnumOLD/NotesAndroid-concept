@@ -129,6 +129,20 @@ internal fun NutritionRecordEditor(
                 },
                 backgroundColor = topBarColor
             ) {
+                if (addingProducts && !catalogVisible) {
+                    IconButton(
+                        onClick = {
+                            catalogSearch = ""
+                            catalogVisible = true
+                        }
+                    ) {
+                        Icon(
+                            Icons.Outlined.Storage,
+                            contentDescription = "Открыть базу продуктов",
+                            tint = noteTextColor(topBarColor)
+                        )
+                    }
+                }
                 if (!catalogVisible && !addingProducts) {
                     TextButton(
                         onClick = { catalogSearch = ""; catalogVisible = true },
@@ -293,11 +307,7 @@ internal fun NutritionRecordEditor(
                                             placeholder = "Название продукта",
                                             modifier = Modifier.weight(1f),
                                             focusRequester = focusRequester,
-                                            semanticsTag = "nutrition-product-query",
-                                            onLabelAction = {
-                                                catalogSearch = ""
-                                                catalogVisible = true
-                                            }
+                                            semanticsTag = "nutrition-product-query"
                                         )
                                         NutritionInlineInput(
                                             value = line.grams,
@@ -687,34 +697,18 @@ private fun NutritionInlineInput(
     modifier: Modifier = Modifier,
     keyboardType: KeyboardType = KeyboardType.Text,
     focusRequester: FocusRequester? = null,
-    semanticsTag: String? = null,
-    onLabelAction: (() -> Unit)? = null
+    semanticsTag: String? = null
 ) {
     Column(
         modifier = modifier.heightIn(min = 54.dp),
         verticalArrangement = Arrangement.spacedBy(AppSpacing.xxs)
     ) {
         if (label.isNotBlank()) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    label,
-                    style = AppTypography.smallLabelStyle(),
-                    color = LocalAppColors.current.secondaryText,
-                    modifier = Modifier.weight(1f)
-                )
-                if (onLabelAction != null) {
-                    IconButton(onClick = onLabelAction) {
-                        Icon(
-                            Icons.Outlined.Storage,
-                            contentDescription = "Открыть базу продуктов",
-                            tint = LocalAppColors.current.secondaryText
-                        )
-                    }
-                }
-            }
+            Text(
+                label,
+                style = AppTypography.smallLabelStyle(),
+                color = LocalAppColors.current.secondaryText
+            )
         }
         if (label.isBlank()) {
             Box(
