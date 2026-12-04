@@ -25,6 +25,8 @@ import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Folder
@@ -451,6 +453,26 @@ internal fun TaskStatusButton(status: RecordStatus, onClick: () -> Unit) {
         }
     }
 }
+internal fun nutritionDailyCardTitle(createdAtMillis: Long, nowMillis: Long = System.currentTimeMillis()): String {
+    val createdCalendar = java.util.Calendar.getInstance().apply { timeInMillis = createdAtMillis }
+    val currentCalendar = java.util.Calendar.getInstance().apply { timeInMillis = nowMillis }
+    val pattern = if (createdCalendar.get(java.util.Calendar.YEAR) == currentCalendar.get(java.util.Calendar.YEAR)) {
+        "d MMMM"
+    } else {
+        "d MMMM yyyy"
+    }
+    val date = java.text.SimpleDateFormat(pattern, java.util.Locale.getDefault()).format(java.util.Date(createdAtMillis))
+    return "Рацион $date"
+}
+
+private fun isSameNutritionCalendarDay(firstMillis: Long, secondMillis: Long): Boolean {
+    val first = java.util.Calendar.getInstance().apply { timeInMillis = firstMillis }
+    val second = java.util.Calendar.getInstance().apply { timeInMillis = secondMillis }
+    return first.get(java.util.Calendar.ERA) == second.get(java.util.Calendar.ERA) &&
+        first.get(java.util.Calendar.YEAR) == second.get(java.util.Calendar.YEAR) &&
+        first.get(java.util.Calendar.DAY_OF_YEAR) == second.get(java.util.Calendar.DAY_OF_YEAR)
+}
+
 @Composable
 private fun NutritionMealGroupsContent(
     note: Note,
@@ -611,12 +633,15 @@ internal fun NoteRow(
         ) {
             Column(
                 modifier = Modifier.weight(1f).fillMaxHeight()
-                    .pointerInput(note.id, selected) {
-                        detectTapGestures(
-                            onTap = { onClick() },
-                            onLongPress = { onLongPress() }
-                        )
-                    }
+                    .then(
+                        if (note.type == RecordType.NUTRITION) Modifier
+                        else Modifier.pointerInput(note.id, selected) {
+                            detectTapGestures(
+                                onTap = { onClick() },
+                                onLongPress = { onLongPress() }
+                            )
+                        }
+                    )
                     .padding(
                         start = AppSpacing.screenHorizontal,
                         top = AppSpacing.md,
@@ -687,8 +712,61 @@ internal fun NoteRow(
                         }
                     }
                 } else {
-                    if (note.type == RecordType.NUTRITION && note.nutritionItems.isNotEmpty()) {
-                        NutritionMealGroupsContent(note = note, textColor = rowTextColor)
+                    if (note.type == RecordType.NUTRITION) {
+                        var nutritionExpanded by remember(note.id, note.created) {
+                            mutableStateOf(isSameNutritionCalendarDay(note.created, System.currentTimeMillis()))
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                nutritionDailyCardTitle(note.created),
+                                modifier = Modifier.weight(1f).pointerInput(note.id, selected) {
+                                    detectTapGestures(
+                                        onTap = { onClick() },
+                                        onLongPress = { onLongPress() }
+                                    )
+                                },
+                                style = AppTypography.cardPreviewStyle(),
+                                color = rowTextColor,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                            )
+                            IconButton(
+                                onClick = { nutritionExpanded = !nutritionExpanded },
+                                modifier = Modifier.size(40.dp)
+                            ) {
+                                Icon(
+                                    imageVector = if (nutritionExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                                    contentDescription = if (nutritionExpanded) "Свернуть рацион" else "Развернуть рацион",
+                                    tint = rowTextColor
+                                )
+                            }
+                        }
+                        if (nutritionExpanded) {
+                            if (note.nutritionItems.isNotEmpty()) {
+                                NutritionMealGroupsContent(note = note, textColor = rowTextColor)
+                            } else {
+                                MainCardHeader(
+                                    text = firstLine,
+                                    textColor = rowTextColor,
+                                    pinned = false,
+                                    showDragHandle = false
+                                )
+                            }
+                            if (showSecondaryPreview) {
+                                recordCardSecondaryText(note, enabledFields = previewFields)?.let { preview ->
+                                    Text(
+                                        preview,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = rowTextColor.copy(alpha = 0.76f),
+                                        modifier = Modifier.padding(top = AppSpacing.lg)
+                                    )
+                                }
+                            }
+                        }
                     } else {
                         MainCardHeader(
                             text = firstLine,
@@ -696,15 +774,15 @@ internal fun NoteRow(
                             pinned = false,
                             showDragHandle = false
                         )
-                    }
-                    if (showSecondaryPreview) {
-                        recordCardSecondaryText(note, enabledFields = previewFields)?.let { preview ->
-                            Text(
-                                preview,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = rowTextColor.copy(alpha = 0.76f),
-                                modifier = Modifier.padding(top = if (note.type == RecordType.NUTRITION) AppSpacing.lg else AppSpacing.xs)
-                            )
+                        if (showSecondaryPreview) {
+                            recordCardSecondaryText(note, enabledFields = previewFields)?.let { preview ->
+                                Text(
+                                    preview,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = rowTextColor.copy(alpha = 0.76f),
+                                    modifier = Modifier.padding(top = AppSpacing.xs)
+                                )
+                            }
                         }
                     }
                 }
