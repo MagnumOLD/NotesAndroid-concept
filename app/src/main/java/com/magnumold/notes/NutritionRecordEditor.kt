@@ -274,6 +274,7 @@ internal fun NutritionRecordEditor(
                                             },
                                             modifier = Modifier.width(104.dp),
                                             singleLine = true,
+                                            textStyle = AppTypography.inputTextStyle(),
                                             label = { Text("Граммы") },
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                                         )
@@ -401,7 +402,9 @@ internal fun NutritionRecordEditor(
                                             }
                                         },
                                         modifier = Modifier.widthIn(min = 100.dp, max = 130.dp),
-                                        singleLine = true, label = { Text("Граммы") },
+                                        singleLine = true,
+                                        textStyle = AppTypography.inputTextStyle(),
+                                        label = { Text("Граммы") },
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                                     )
                                     Text(
@@ -454,9 +457,9 @@ internal fun NutritionRecordEditor(
                         Column(Modifier.fillMaxWidth().padding(top = AppSpacing.lg),
                             verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
                             HorizontalDivider()
-                            Text("Итого за приём пищи", style = MaterialTheme.typography.titleMedium)
+                            Text("Итого за приём пищи", style = AppTypography.metricLabelStyle())
                             Text(NutritionOperations.formatCalories(note.nutritionCalories) + " ккал",
-                                style = MaterialTheme.typography.headlineSmall)
+                                style = AppTypography.metricValueStyle())
                             Text("Б " + NutritionOperations.formatAmount(note.nutritionProtein) + " г · Ж " +
                                 NutritionOperations.formatAmount(note.nutritionFat) + " г · У " +
                                 NutritionOperations.formatAmount(note.nutritionCarbs) + " г",

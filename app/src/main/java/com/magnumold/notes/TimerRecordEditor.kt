@@ -94,8 +94,7 @@ internal fun TimerRecordEditor(
             Spacer(Modifier.weight(1f))
             Text(
                 TimerOperations.format(remaining),
-                style = MaterialTheme.typography.displayLarge,
-                fontWeight = FontWeight.Light,
+                style = AppTypography.timerCountdownStyle(),
                 color = MaterialTheme.colorScheme.onSurface
             )
             if (!exactAlarmsAllowed) {

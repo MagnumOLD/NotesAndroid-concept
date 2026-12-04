@@ -71,10 +71,10 @@ internal fun PurchaseRecordEditor(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Итого", style = MaterialTheme.typography.titleMedium)
-                    Text(total, style = MaterialTheme.typography.headlineSmall)
+                    Text("Итого", style = AppTypography.metricLabelStyle())
+                    Text(total, style = AppTypography.metricValueStyle())
                 }
-                Text("Куплено", style = MaterialTheme.typography.bodyMedium)
+                Text("Куплено", style = AppTypography.compactBodyStyle())
                 Switch(
                     checked = purchased,
                     onCheckedChange = { checked ->
