@@ -66,6 +66,7 @@ internal fun NutritionRecordEditor(
     var activeMealId by remember(note.id) { mutableStateOf(note.nutritionItems.firstOrNull()?.mealId ?: java.util.UUID.randomUUID().toString()) }
     var activeMealName by remember(note.id) { mutableStateOf(note.nutritionItems.firstOrNull()?.mealName ?: "Приём 1") }
     var focusDraftId by remember(note.id) { mutableStateOf(draftLines.firstOrNull()?.id) }
+    var focusGramsDraftId by remember(note.id) { mutableStateOf<String?>(null) }
     val keyboardController = LocalSoftwareKeyboardController.current
     var editingProduct by remember(note.id) { mutableStateOf<NutritionProduct?>(null) }
     var productFormVisible by remember(note.id) { mutableStateOf(false) }
@@ -250,11 +251,20 @@ internal fun NutritionRecordEditor(
                     ) {
                         itemsIndexed(draftLines, key = { _, line -> line.id }) { _, line ->
                             val focusRequester = remember(line.id) { FocusRequester() }
+                            val gramsFocusRequester = remember(line.id) { FocusRequester() }
                             LaunchedEffect(focusDraftId) {
                                 if (focusDraftId == line.id) {
                                     kotlinx.coroutines.delay(100)
                                     focusRequester.requestFocus()
                                     keyboardController?.show()
+                                }
+                            }
+                            LaunchedEffect(focusGramsDraftId) {
+                                if (focusGramsDraftId == line.id) {
+                                    kotlinx.coroutines.delay(100)
+                                    gramsFocusRequester.requestFocus()
+                                    keyboardController?.show()
+                                    focusGramsDraftId = null
                                 }
                             }
                             val selected = products.firstOrNull { it.id == line.selectedProductId }
@@ -295,6 +305,7 @@ internal fun NutritionRecordEditor(
                                             placeholder = "100",
                                             modifier = Modifier.width(46.dp),
                                             keyboardType = KeyboardType.Decimal,
+                                            focusRequester = gramsFocusRequester,
                                             semanticsTag = "nutrition-product-grams"
                                         )
                                     }
@@ -312,6 +323,7 @@ internal fun NutritionRecordEditor(
                                                         if (it.id == line.id) it.copy(query = product.name, selectedProductId = product.id) else it
                                                     }
                                                     focusDraftId = null
+                                                    focusGramsDraftId = line.id
                                                 },
                                                 modifier = Modifier.fillMaxWidth(),
                                                 contentPadding = PaddingValues(
@@ -580,6 +592,8 @@ internal fun NutritionRecordEditor(
                     draftLines = draftLines.map {
                         if (it.id == draftId) it.copy(query = saved.name, selectedProductId = saved.id) else it
                     }
+                    focusDraftId = null
+                    focusGramsDraftId = draftId
                 }
                 pendingDraftId = null; productFormVisible = false; editingProduct = null
                 if (returnToCatalog) catalogVisible = true
