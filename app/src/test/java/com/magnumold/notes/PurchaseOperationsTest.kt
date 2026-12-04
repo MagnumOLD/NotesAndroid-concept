@@ -35,6 +35,75 @@ class PurchaseOperationsTest {
     }
 
     @Test
+    fun unifiedPurchaseListUsesPersistedOrderAcrossRootAndCollections() {
+        fun purchase(id: Long, order: Long) = Note(
+            id, "", emptyList(), 1L, type = RecordType.PURCHASE, homeOrder = order
+        )
+        val snapshot = PersistenceSnapshot(
+            notes = listOf(purchase(1L, 30L)),
+            collections = listOf(
+                NoteCollection(10L, "Продукты", listOf(purchase(2L, 20L)), ownerModule = AppModule.PURCHASES),
+                NoteCollection(20L, "Техника", listOf(purchase(3L, 10L)), ownerModule = AppModule.PURCHASES)
+            ),
+            archived = emptyList(),
+            trash = emptyList()
+        )
+
+        assertEquals(
+            listOf(1L, 2L, 3L),
+            PurchaseOperations.recordsForList(snapshot, null).map { it.id }
+        )
+    }
+
+    @Test
+    fun unifiedPurchaseReorderPersistsAnItemMovedAcrossSources() {
+        fun purchase(id: Long, order: Long) = Note(
+            id, "", emptyList(), 1L, type = RecordType.PURCHASE, homeOrder = order
+        )
+        val snapshot = PersistenceSnapshot(
+            notes = listOf(purchase(1L, 30L)),
+            collections = listOf(
+                NoteCollection(10L, "Продукты", listOf(purchase(2L, 20L)), ownerModule = AppModule.PURCHASES),
+                NoteCollection(20L, "Техника", listOf(purchase(3L, 10L)), ownerModule = AppModule.PURCHASES)
+            ),
+            archived = emptyList(),
+            trash = emptyList()
+        )
+
+        val reordered = PurchaseOperations.reorder(snapshot, ids = setOf(3L), afterId = 1L)
+
+        assertEquals(
+            listOf(1L, 3L, 2L),
+            PurchaseOperations.recordsForList(reordered, null).map { it.id }
+        )
+        assertEquals(listOf(1L), reordered.notes.map { it.id })
+        assertEquals(listOf(3L), reordered.collections[1].notes.map { it.id })
+    }
+
+    @Test
+    fun unifiedPurchaseReorderKeepsSelectedGroupTogetherAndInItsOriginalRelativeOrder() {
+        fun purchase(id: Long, order: Long) = Note(
+            id, "", emptyList(), 1L, type = RecordType.PURCHASE, homeOrder = order
+        )
+        val snapshot = PersistenceSnapshot(
+            notes = listOf(purchase(1L, 30L)),
+            collections = listOf(
+                NoteCollection(10L, "Продукты", listOf(purchase(2L, 20L)), ownerModule = AppModule.PURCHASES),
+                NoteCollection(20L, "Техника", listOf(purchase(3L, 10L)), ownerModule = AppModule.PURCHASES)
+            ),
+            archived = emptyList(),
+            trash = emptyList()
+        )
+
+        val reordered = PurchaseOperations.reorder(snapshot, ids = setOf(2L, 3L), afterId = null)
+
+        assertEquals(
+            listOf(2L, 3L, 1L),
+            PurchaseOperations.recordsForList(reordered, null).map { it.id }
+        )
+    }
+
+    @Test
     fun selectedPurchaseCollectionShowsOnlyItsOwnPurchases() {
         fun purchase(id: Long) = Note(id, "", emptyList(), 1L, type = RecordType.PURCHASE)
         val snapshot = PersistenceSnapshot(
