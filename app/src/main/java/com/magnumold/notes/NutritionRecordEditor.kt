@@ -17,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -128,18 +129,17 @@ internal fun NutritionRecordEditor(
                 },
                 backgroundColor = topBarColor
             ) {
-                if (!catalogVisible && !addingProducts) {
-                    TextButton(
-                        onClick = { catalogSearch = ""; catalogVisible = true },
-                        contentPadding = PaddingValues(
-                            horizontal = AppSpacing.sm,
-                            vertical = AppSpacing.xs
-                        )
+                if (!catalogVisible) {
+                    IconButton(
+                        onClick = {
+                            catalogSearch = ""
+                            catalogVisible = true
+                        }
                     ) {
-                        Text(
-                            "База продуктов",
-                            style = AppTypography.compactTitleStyle(),
-                            color = noteTextColor(topBarColor)
+                        Icon(
+                            Icons.Outlined.Storage,
+                            contentDescription = "Открыть базу продуктов",
+                            tint = noteTextColor(topBarColor)
                         )
                     }
                 }
@@ -385,17 +385,6 @@ internal fun NutritionRecordEditor(
                             }
                         }
                     }
-                    TextButton(
-                        onClick = {
-                            catalogSearch = ""
-                            catalogVisible = true
-                        },
-                        modifier = Modifier.padding(horizontal = AppSpacing.screenHorizontal).fillMaxWidth(),
-                        contentPadding = PaddingValues(horizontal = AppSpacing.sm, vertical = AppSpacing.xs),
-                        colors = ButtonDefaults.textButtonColors(contentColor = LocalAppColors.current.primaryText)
-                    ) {
-                        Text("Открыть базу продуктов", style = AppTypography.compactBodyStyle())
-                    }
                     Button(
                         onClick = {
                             val additions = draftLines.mapNotNull { line ->
@@ -636,7 +625,7 @@ private fun NutritionProductDetailsRow(
         NutritionQuantityInput(
             value = grams,
             onValueChange = onGramsChange,
-            modifier = Modifier.width(40.dp)
+            modifier = Modifier.width(46.dp)
         )
     }
 }
@@ -658,7 +647,7 @@ private fun NutritionQuantityInput(
             modifier = Modifier.fillMaxWidth().height(28.dp),
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            textStyle = AppTypography.emphasisBodyStyle().copy(
+            textStyle = AppTypography.bodyStyle().copy(
                 color = LocalAppColors.current.primaryText,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Start
             ),

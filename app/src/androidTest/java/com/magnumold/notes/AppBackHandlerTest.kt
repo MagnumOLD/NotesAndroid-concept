@@ -6,6 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -94,7 +95,7 @@ class AppBackHandlerTest {
             }
         }
 
-        composeRule.onNodeWithText("База продуктов").performClick()
+        composeRule.onNodeWithContentDescription("Открыть базу продуктов").performClick()
         pressBack()
 
         assertEquals(0, backCount.get())
@@ -119,7 +120,7 @@ class AppBackHandlerTest {
             }
         }
 
-        composeRule.onNodeWithText("База продуктов").performClick()
+        composeRule.onNodeWithContentDescription("Открыть базу продуктов").performClick()
         composeRule.onNodeWithText("+").performClick()
         composeRule.onNodeWithText("Новый продукт").assertExists()
 
