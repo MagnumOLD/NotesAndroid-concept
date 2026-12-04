@@ -58,7 +58,7 @@ internal object AppLayoutContract {
     val compactSectionRowHeight = 48.dp
     val collectionRowHeight = compactSectionRowHeight
     val timeTrackingHeaderRowHeight = compactSectionRowHeight
-    val mainCardMinHeight = 88.dp
+    val mainCardMinHeight = 72.dp
     val mainCardVerticalInset = spaceMd
     val mainCardTextSize = 16.sp
     val pageTitleSize = 18.sp
@@ -93,8 +93,8 @@ internal object AppLayoutContract {
     val purchaseTextToCheckboxGap = 12.dp
     val purchaseCheckboxToHandleGap = 14.dp
     val nestedRowVerticalInset = spaceMd
-    // Padding is outside the height constraint, so 56.dp content + 16.dp
-    // top/bottom insets gives the same 88.dp outer minimum as the home note card.
+    // Padding is outside the height constraint, so 40.dp content + 16.dp
+    // top/bottom insets gives the same 72.dp outer minimum as the home note card.
     val nestedRowContentMinHeight = mainCardMinHeight - nestedRowVerticalInset * 2f
     val nestedRowMinHeight = nestedRowContentMinHeight + nestedRowVerticalInset * 2f
 
