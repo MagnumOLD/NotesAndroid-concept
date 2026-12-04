@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.assertCountEquals
@@ -88,6 +89,29 @@ class ModuleEditorSmokeTest {
         composeRule.onNodeWithText("+").performClick()
         composeRule.onAllNodesWithTag("nutrition-product-query").assertCountEquals(2)
         composeRule.onAllNodesWithTag("nutrition-product-grams").assertCountEquals(2)
+    }
+
+    @Test
+    fun nutritionCatalogButtonInTopBarOpensCatalog() {
+        composeRule.setContent {
+            MaterialTheme {
+                NutritionRecordEditor(
+                    note = record(RecordType.NUTRITION),
+                    products = emptyList(),
+                    topBarColor = Color(0xFF202020),
+                    addButtonColor = Color(0xFF4A90E2),
+                    onBack = {},
+                    onSaved = {},
+                    onChange = {},
+                    onProductsChange = {}
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("Открыть базу продуктов").assertExists()
+        composeRule.onNodeWithContentDescription("Открыть базу продуктов").performClick()
+        composeRule.onNodeWithText("База продуктов").assertExists()
+        composeRule.onNodeWithText("Поиск продуктов").assertExists()
     }
 
     @Test
