@@ -65,11 +65,10 @@ class ModulesScreenCardTest {
         composeRule.onNodeWithText("Заметки").performTouchInput { longClick() }
         val titleBounds = composeRule.onNodeWithText("Заметки").getUnclippedBoundsInRoot()
         val handleBounds = composeRule.onNodeWithTag("module-drag-handle-NOTES").getUnclippedBoundsInRoot()
-        val titleCenter = (titleBounds.top + titleBounds.bottom) / 2f
-        val handleCenter = (handleBounds.top + handleBounds.bottom) / 2f
-        val oneDp = with(composeRule.density) { 1.dp.toPx() }
+        val titleCenter = (titleBounds.top.value + titleBounds.bottom.value) / 2f
+        val handleCenter = (handleBounds.top.value + handleBounds.bottom.value) / 2f
 
-        assertEquals(titleCenter, handleCenter, oneDp)
+        assertEquals(titleCenter, handleCenter, 1f)
     }
 
     @Test
