@@ -652,11 +652,10 @@ internal fun NoteRow(
                     )
                     .padding(
                         start = AppSpacing.screenHorizontal,
-                        top = AppSpacing.md,
+                        top = AppLayoutContract.mainCardVerticalInset,
                         end = if (hasSideRail) 0.dp else AppSpacing.screenHorizontal,
-                        bottom = AppSpacing.md
-                    ),
-                verticalArrangement = Arrangement.Center
+                        bottom = AppLayoutContract.mainCardVerticalInset
+                    )
             ) {
                 val purchasedPurchase = note.type == RecordType.PURCHASE && note.status == RecordStatus.COMPLETED
                 if (note.type == RecordType.PURCHASE && showSecondaryPreview) {
@@ -898,7 +897,7 @@ internal fun TimerRecordCardContent(
     Row(
         modifier = Modifier.fillMaxWidth()
             .heightIn(min = CardDimensions.contentHeight)
-            .padding(horizontal = AppSpacing.screenHorizontal, vertical = AppSpacing.md),
+            .padding(horizontal = AppSpacing.screenHorizontal, vertical = AppLayoutContract.mainCardVerticalInset),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(2.dp)
     ) {
