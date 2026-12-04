@@ -39,7 +39,7 @@ import androidx.compose.ui.platform.testTag
 private data class NutritionDraftLine(
     val id: String = java.util.UUID.randomUUID().toString(),
     val query: String = "",
-    val grams: String = "100",
+    val grams: String = "",
     val selectedProductId: Long? = null
 )
 
