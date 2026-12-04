@@ -511,6 +511,8 @@ internal fun NotesApp(
                                     val recordAfterId = afterId
                                     if (homeTimelineMode) {
                                         recordsViewModel.reorderHomeRecords(recordIds, recordAfterId)
+                                    } else if (navigation.activeModule == AppModule.PURCHASES && activeCollectionId == null) {
+                                        recordsViewModel.reorderPurchases(recordIds, recordAfterId)
                                     } else {
                                         recordsViewModel.reorderActiveRecords(activeCollectionId, recordIds, recordAfterId)
                                     }
