@@ -518,7 +518,8 @@ internal fun NoteRow(
     showDragHandle: Boolean = false,
     showSecondaryPreview: Boolean = true,
     previewFields: Set<String> = CardPreviewField.defaults,
-    onMeasuredHeight: (Int) -> Unit = {}
+    onMeasuredHeight: (Int) -> Unit = {},
+    onNutritionExpansionChanged: () -> Unit = {}
 ) {
     val firstLine = recordCardPrimaryText(note)
     var swipeProgress by remember(note.id) { mutableFloatStateOf(0f) }
@@ -742,7 +743,10 @@ internal fun NoteRow(
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
                             IconButton(
-                                onClick = { nutritionExpanded = !nutritionExpanded },
+                                onClick = {
+                                    onNutritionExpansionChanged()
+                                    nutritionExpanded = !nutritionExpanded
+                                },
                                 modifier = Modifier.size(40.dp)
                             ) {
                                 Icon(
