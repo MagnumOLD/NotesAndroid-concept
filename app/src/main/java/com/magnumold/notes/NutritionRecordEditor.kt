@@ -292,7 +292,11 @@ internal fun NutritionRecordEditor(
                                             placeholder = "Название продукта",
                                             modifier = Modifier.weight(1f),
                                             focusRequester = focusRequester,
-                                            semanticsTag = "nutrition-product-query"
+                                            semanticsTag = "nutrition-product-query",
+                                            onLabelAction = {
+                                                catalogSearch = ""
+                                                catalogVisible = true
+                                            }
                                         )
                                         NutritionInlineInput(
                                             value = line.grams,
@@ -384,17 +388,6 @@ internal fun NutritionRecordEditor(
                                 }
                             }
                         }
-                    }
-                    TextButton(
-                        onClick = {
-                            catalogSearch = ""
-                            catalogVisible = true
-                        },
-                        modifier = Modifier.padding(horizontal = AppSpacing.screenHorizontal).fillMaxWidth(),
-                        contentPadding = PaddingValues(horizontal = AppSpacing.sm, vertical = AppSpacing.xs),
-                        colors = ButtonDefaults.textButtonColors(contentColor = LocalAppColors.current.primaryText)
-                    ) {
-                        Text("Открыть базу продуктов", style = AppTypography.compactBodyStyle())
                     }
                     Button(
                         onClick = {
@@ -693,18 +686,34 @@ private fun NutritionInlineInput(
     modifier: Modifier = Modifier,
     keyboardType: KeyboardType = KeyboardType.Text,
     focusRequester: FocusRequester? = null,
-    semanticsTag: String? = null
+    semanticsTag: String? = null,
+    onLabelAction: (() -> Unit)? = null
 ) {
     Column(
         modifier = modifier.heightIn(min = 54.dp),
         verticalArrangement = Arrangement.spacedBy(AppSpacing.xxs)
     ) {
         if (label.isNotBlank()) {
-            Text(
-                label,
-                style = AppTypography.smallLabelStyle(),
-                color = LocalAppColors.current.secondaryText
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    label,
+                    style = AppTypography.smallLabelStyle(),
+                    color = LocalAppColors.current.secondaryText,
+                    modifier = Modifier.weight(1f)
+                )
+                if (onLabelAction != null) {
+                    IconButton(onClick = onLabelAction) {
+                        Icon(
+                            Icons.Outlined.ListAlt,
+                            contentDescription = "Открыть базу продуктов",
+                            tint = LocalAppColors.current.secondaryText
+                        )
+                    }
+                }
+            }
         }
         if (label.isBlank()) {
             Box(
