@@ -40,7 +40,7 @@ internal fun ModuleManagementScreen(
             item(key = "module_management_description") {
                 Text(
                     "Выберите, какие модули должны быть доступны. Отключение не удаляет созданные записи.",
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = AppTypography.compactBodyStyle(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = AppSpacing.md)
                 )
@@ -57,11 +57,11 @@ internal fun ModuleManagementScreen(
                         ) {
                             Text(
                                 module.title,
-                                style = MaterialTheme.typography.titleMedium
+                                style = AppTypography.itemTitleStyle()
                             )
                             Text(
                                 module.subtitle,
-                                style = MaterialTheme.typography.bodySmall,
+                                style = AppTypography.smallBodyStyle(),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }

@@ -232,6 +232,9 @@ internal object AppTypography {
     fun metricLabelStyle(): TextStyle = MaterialTheme.typography.titleMedium
 
     @Composable
+    fun itemTitleStyle(): TextStyle = MaterialTheme.typography.titleMedium
+
+    @Composable
     fun metricValueStyle(): TextStyle = MaterialTheme.typography.headlineSmall
 
     @Composable
