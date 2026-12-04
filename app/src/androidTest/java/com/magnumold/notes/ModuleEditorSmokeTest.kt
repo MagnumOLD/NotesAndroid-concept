@@ -5,6 +5,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.performTextReplacement
@@ -78,14 +80,14 @@ class ModuleEditorSmokeTest {
         }
 
         composeRule.onNodeWithText("Добавить продукты").assertExists()
-        composeRule.onNodeWithText("Продукт").assertExists()
-        composeRule.onNodeWithText("Граммы").assertExists()
+        composeRule.onNodeWithTag("nutrition-product-query").assertExists()
+        composeRule.onNodeWithTag("nutrition-product-grams").assertExists()
         composeRule.onNodeWithText("Открыть базу продуктов").assertExists()
         composeRule.onNodeWithText("Добавить в запись").assertExists()
 
         composeRule.onNodeWithText("+").performClick()
-        composeRule.onAllNodesWithText("Продукт").assertCountEquals(2)
-        composeRule.onAllNodesWithText("Граммы").assertCountEquals(2)
+        composeRule.onAllNodesWithTag("nutrition-product-query").assertCountEquals(2)
+        composeRule.onAllNodesWithTag("nutrition-product-grams").assertCountEquals(2)
     }
 
     @Test

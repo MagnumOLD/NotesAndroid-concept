@@ -98,7 +98,7 @@ class AppBackHandlerTest {
         pressBack()
 
         assertEquals(0, backCount.get())
-        composeRule.onNodeWithText("Продукты в приёме пищи").assertExists()
+        composeRule.onNodeWithText("Рацион").assertExists()
     }
 
     @Test
