@@ -700,7 +700,7 @@ internal fun TimerRecordCardContent(
         }
         Text(
             text = TimerOperations.format(remaining),
-            style = AppTypography.metricLabelStyle(),
+            style = AppTypography.timerRemainingStyle(),
             color = if (note.status == RecordStatus.COMPLETED) MaterialTheme.colorScheme.error else textColor,
             maxLines = 1,
             softWrap = false

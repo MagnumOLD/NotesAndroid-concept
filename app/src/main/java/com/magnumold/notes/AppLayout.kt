@@ -238,6 +238,9 @@ internal object AppTypography {
     fun metricValueStyle(): TextStyle = MaterialTheme.typography.headlineSmall
 
     @Composable
+    fun timerRemainingStyle(): TextStyle = MaterialTheme.typography.titleMedium
+
+    @Composable
     fun timerInputStyle(): TextStyle = MaterialTheme.typography.headlineMedium
 
     @Composable
