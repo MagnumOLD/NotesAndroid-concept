@@ -12,7 +12,7 @@ class AppLayoutContractTest {
         assertEquals(20f, AppLayoutContract.toolbarLeadingInset.value, 0f)
         assertEquals(4f, AppLayoutContract.toolbarActionInset.value, 0f)
         assertEquals(48f, AppLayoutContract.collectionRowHeight.value, 0f)
-        assertEquals(88f, AppLayoutContract.mainCardMinHeight.value, 0f)
+        assertEquals(72f, AppLayoutContract.mainCardMinHeight.value, 0f)
         assertEquals(16f, AppLayoutContract.mainCardVerticalInset.value, 0f)
         assertEquals(16f, AppLayoutContract.mainCardTextSize.value, 0f)
         assertEquals(18f, AppLayoutContract.pageTitleSize.value, 0f)
@@ -48,8 +48,8 @@ class AppLayoutContractTest {
             0f
         )
         assertEquals(16f, CardDimensions.nestedRowVerticalInset.value, 0f)
-        assertEquals(56f, CardDimensions.nestedRowContentMinHeight.value, 0f)
-        assertEquals(88f, CardDimensions.nestedRowMinHeight.value, 0f)
+        assertEquals(40f, CardDimensions.nestedRowContentMinHeight.value, 0f)
+        assertEquals(72f, CardDimensions.nestedRowMinHeight.value, 0f)
         assertEquals(
             AppLayoutContract.mainCardMinHeight,
             CardDimensions.nestedRowMinHeight
