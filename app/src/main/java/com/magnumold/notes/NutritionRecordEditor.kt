@@ -625,7 +625,7 @@ private fun NutritionProductDetailsRow(
         NutritionQuantityInput(
             value = grams,
             onValueChange = onGramsChange,
-            modifier = Modifier.width(40.dp)
+            modifier = Modifier.width(46.dp)
         )
     }
 }
@@ -647,7 +647,7 @@ private fun NutritionQuantityInput(
             modifier = Modifier.fillMaxWidth().height(28.dp),
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            textStyle = AppTypography.emphasisBodyStyle().copy(
+            textStyle = AppTypography.bodyStyle().copy(
                 color = LocalAppColors.current.primaryText,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Start
             ),
