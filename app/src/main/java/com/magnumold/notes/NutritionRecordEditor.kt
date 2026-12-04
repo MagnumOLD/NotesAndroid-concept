@@ -726,7 +726,8 @@ private fun NutritionInlineInput(
                 value = value,
                 onValueChange = onValueChange,
                 modifier = Modifier.fillMaxWidth().padding(vertical = AppSpacing.xxs)
-                    .then(focusRequester?.let { Modifier.focusRequester(it) } ?: Modifier),
+                    .then(focusRequester?.let { Modifier.focusRequester(it) } ?: Modifier)
+                    .then(semanticsTag?.let { Modifier.testTag(it) } ?: Modifier),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
                 textStyle = AppTypography.bodyStyle().copy(color = LocalAppColors.current.primaryText),
