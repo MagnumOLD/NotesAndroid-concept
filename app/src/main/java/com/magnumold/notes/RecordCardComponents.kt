@@ -476,10 +476,17 @@ private fun isSameNutritionCalendarDay(firstMillis: Long, secondMillis: Long): B
 @Composable
 private fun NutritionMealGroupsContent(
     note: Note,
-    textColor: Color
+    textColor: Color,
+    onClick: () -> Unit,
+    onLongPress: () -> Unit
 ) {
     val mealGroups = note.nutritionItems.groupBy { it.mealId }
-    Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
+    Column(
+        modifier = Modifier.fillMaxWidth().pointerInput(note.id) {
+            detectTapGestures(onTap = { onClick() }, onLongPress = { onLongPress() })
+        },
+        verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)
+    ) {
         mealGroups.values.forEachIndexed { index, mealItems ->
             Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
                 Text(
@@ -747,12 +754,19 @@ internal fun NoteRow(
                         }
                         if (nutritionExpanded) {
                             if (note.nutritionItems.isNotEmpty()) {
-                                NutritionMealGroupsContent(note = note, textColor = rowTextColor)
+                                NutritionMealGroupsContent(
+                                    note = note,
+                                    textColor = rowTextColor,
+                                    onClick = onClick,
+                                    onLongPress = onLongPress
+                                )
                             } else {
                                 MainCardHeader(
                                     text = firstLine,
                                     textColor = rowTextColor,
                                     pinned = false,
+                                    onClick = onClick,
+                                    onLongPress = onLongPress,
                                     showDragHandle = false
                                 )
                             }
