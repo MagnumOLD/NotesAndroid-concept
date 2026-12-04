@@ -129,7 +129,7 @@ internal fun NutritionRecordEditor(
                 },
                 backgroundColor = topBarColor
             ) {
-                if (addingProducts && !catalogVisible) {
+                if (!catalogVisible) {
                     IconButton(
                         onClick = {
                             catalogSearch = ""
@@ -140,21 +140,6 @@ internal fun NutritionRecordEditor(
                             Icons.Outlined.Storage,
                             contentDescription = "Открыть базу продуктов",
                             tint = noteTextColor(topBarColor)
-                        )
-                    }
-                }
-                if (!catalogVisible && !addingProducts) {
-                    TextButton(
-                        onClick = { catalogSearch = ""; catalogVisible = true },
-                        contentPadding = PaddingValues(
-                            horizontal = AppSpacing.sm,
-                            vertical = AppSpacing.xs
-                        )
-                    ) {
-                        Text(
-                            "База продуктов",
-                            style = AppTypography.compactTitleStyle(),
-                            color = noteTextColor(topBarColor)
                         )
                     }
                 }
