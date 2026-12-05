@@ -68,9 +68,10 @@ class ReorderableCardRailTest {
         assertEquals(cardBounds.center.y, handleBounds.center.y, 1f)
     }
     @Test
-    fun railCollapsesBackToZeroWidthAfterSelectionEnds() {
+    fun railCollapsesImmediatelyWhenSelectionEnds() {
         val showRail = mutableStateOf(true)
 
+        composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
             MaterialTheme {
                 Row(
@@ -95,15 +96,19 @@ class ReorderableCardRailTest {
             }
         }
 
-        composeRule.waitForIdle()
+        composeRule.mainClock.advanceTimeByFrame()
         composeRule.onNodeWithTag("card-content").assertWidthIsEqualTo(272.dp)
         composeRule.onNodeWithTag("reorder-rail").assertWidthIsEqualTo(48.dp)
 
         composeRule.runOnIdle { showRail.value = false }
-        composeRule.waitForIdle()
-
+        composeRule.mainClock.advanceTimeByFrame()
         composeRule.onNodeWithTag("card-content").assertWidthIsEqualTo(320.dp)
         composeRule.onNodeWithTag("reorder-rail").assertWidthIsEqualTo(0.dp)
+
+        composeRule.mainClock.advanceTimeBy(250)
+        composeRule.onNodeWithTag("card-content").assertWidthIsEqualTo(320.dp)
+        composeRule.onNodeWithTag("reorder-rail").assertWidthIsEqualTo(0.dp)
+        composeRule.mainClock.autoAdvance = true
     }
 
 }
