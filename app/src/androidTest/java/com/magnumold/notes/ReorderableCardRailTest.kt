@@ -111,6 +111,51 @@ class ReorderableCardRailTest {
         composeRule.mainClock.autoAdvance = true
     }
     @Test
+    fun pinSlotIsSeparateFromTheRightmostReorderRail() {
+        composeRule.setContent {
+            MaterialTheme {
+                Row(
+                    modifier = Modifier
+                        .width(320.dp)
+                        .height(120.dp)
+                        .testTag("card")
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .testTag("card-content")
+                    )
+                    RecordCardPinSlot(
+                        visible = true,
+                        textColor = Color.Black,
+                        testTag = "pin-slot"
+                    )
+                    ReorderableCardRail(
+                        visible = true,
+                        showHandle = true,
+                        handleColor = Color.Black,
+                        handleTestTag = "reorder-handle",
+                        railTestTag = "reorder-rail"
+                    )
+                }
+            }
+        }
+
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("card-content").assertWidthIsEqualTo(224.dp)
+        composeRule.onNodeWithTag("pin-slot").assertWidthIsEqualTo(48.dp)
+        composeRule.onNodeWithTag("reorder-rail").assertWidthIsEqualTo(48.dp)
+
+        val pinBounds = composeRule.onNodeWithTag("pin-slot").fetchSemanticsNode().boundsInRoot
+        val railBounds = composeRule.onNodeWithTag("reorder-rail").fetchSemanticsNode().boundsInRoot
+        val handleBounds = composeRule.onNodeWithTag("reorder-handle").fetchSemanticsNode().boundsInRoot
+        assertEquals(true, pinBounds.right <= railBounds.left)
+        assertEquals(railBounds.center.x, handleBounds.center.x, 1f)
+        assertEquals(railBounds.center.y, handleBounds.center.y, 1f)
+    }
+
+    @Test
     fun cardDoesNotOpenDuringSelectionOrDragging() {
         var openCount = 0
         var selectionToggleCount = 0
