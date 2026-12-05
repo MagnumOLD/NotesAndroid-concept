@@ -486,7 +486,7 @@ internal fun NutritionRecordEditor(
                         val itemIndex = note.nutritionItems.indexOfFirst { it.id == item.id }
                         val isSelected = item.id in selectedNutritionItemIds
                         RecordCardSurface(
-                            background = if (isSelected) LocalAppColors.current.selection else LocalAppColors.current.background,
+                            background = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else LocalAppColors.current.background,
                             modifier = Modifier.animateItemPlacement(tween(CARD_REORDER_ANIMATION_DURATION_MILLIS))
                         ) {
                             Row(
