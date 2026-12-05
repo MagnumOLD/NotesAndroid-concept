@@ -189,11 +189,12 @@ internal fun NestedRecordCard(
 internal fun NestedRecordRow(
     modifier: Modifier = Modifier,
     topInset: androidx.compose.ui.unit.Dp = CardDimensions.nestedRowVerticalInset,
+    bottomInset: androidx.compose.ui.unit.Dp = CardDimensions.nestedRowVerticalInset,
     content: @Composable RowScope.() -> Unit
 ) {
     Row(
         modifier = modifier.fillMaxWidth()
-            .padding(top = topInset, bottom = CardDimensions.nestedRowVerticalInset)
+            .padding(top = topInset, bottom = bottomInset)
             .heightIn(min = CardDimensions.nestedRowContentMinHeight),
         verticalAlignment = Alignment.CenterVertically,
         content = content
