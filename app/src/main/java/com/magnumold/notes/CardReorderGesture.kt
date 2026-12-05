@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.composed
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -28,7 +29,8 @@ internal fun Modifier.cardReorderGesture(
     onDragStart: (key: String, pointerY: Float, grabOffsetPx: Float) -> Boolean,
     onDragMove: (pointerY: Float) -> Unit,
     onDragRelease: () -> Unit,
-    onDragCancel: () -> Unit
+    onDragCancel: () -> Unit,
+    handleTopOffset: Dp = CardDimensions.handleHitTargetTopOffset
 ): Modifier = composed {
     val latestIsDragging = rememberUpdatedState(isDragging)
     val latestOnDragStart = rememberUpdatedState(onDragStart)
@@ -51,7 +53,7 @@ internal fun Modifier.cardReorderGesture(
             val item = listState.layoutInfo.visibleItemsInfo.firstOrNull {
                 down.position.y >= it.offset && down.position.y < it.offset + it.size
             } ?: return@awaitEachGesture
-            val handleTop = item.offset + CardDimensions.handleHitTargetTopOffset.toPx()
+            val handleTop = item.offset + handleTopOffset.toPx()
             val handleBottom = handleTop + CardDimensions.handleTouchTargetSize.toPx()
             if (down.position.y < handleTop || down.position.y > handleBottom) return@awaitEachGesture
             val key = item.key as? String ?: return@awaitEachGesture
