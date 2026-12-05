@@ -385,6 +385,8 @@ internal object CardDimensions {
     val sideRailEndInset =
         handleHitTargetRightInset + (handleTouchTargetSize - sideRailWidth) / 2f
     val sideRailReservedWidth = sideRailWidth + sideRailEndInset
+    // The animated rail contains the 40dp drag target plus its 8dp right inset.
+    val reorderableRailWidth = handleTouchTargetSize + handleHitTargetRightInset
     // The nested hit target is centered on the same visible glyph at the row's right edge.
     val nestedHandleHitTargetRightOverhang =
         (handleTouchTargetSize - handleVisualWidth) / 2f

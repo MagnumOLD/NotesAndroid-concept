@@ -1,0 +1,71 @@
+package com.magnumold.notes
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.weight
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertWidthIsEqualTo
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.unit.dp
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import androidx.test.ext.junit.runners.AndroidJUnit4
+
+@RunWith(AndroidJUnit4::class)
+class ReorderableCardRailTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    @Test
+    fun railAppearsOnTheRightAndCentersHandleAcrossFullCardHeight() {
+        val showRail = mutableStateOf(false)
+
+        composeRule.setContent {
+            MaterialTheme {
+                Row(
+                    modifier = Modifier
+                        .width(320.dp)
+                        .height(120.dp)
+                        .testTag("card")
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .testTag("card-content")
+                    )
+                    ReorderableCardRail(
+                        visible = showRail.value,
+                        showHandle = showRail.value,
+                        handleColor = Color.Black,
+                        handleTestTag = "reorder-handle",
+                        railTestTag = "reorder-rail"
+                    )
+                }
+            }
+        }
+
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("card-content").assertWidthIsEqualTo(320.dp)
+
+        composeRule.runOnIdle { showRail.value = true }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("card-content").assertWidthIsEqualTo(272.dp)
+        composeRule.onNodeWithTag("reorder-rail").assertWidthIsEqualTo(48.dp)
+
+        val cardBounds = composeRule.onNodeWithTag("card").fetchSemanticsNode().boundsInRoot
+        val handleBounds = composeRule.onNodeWithTag("reorder-handle").fetchSemanticsNode().boundsInRoot
+        assertEquals(cardBounds.center.y, handleBounds.center.y, 1f)
+    }
+}

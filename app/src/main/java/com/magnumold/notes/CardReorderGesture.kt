@@ -30,7 +30,7 @@ internal fun Modifier.cardReorderGesture(
     onDragMove: (pointerY: Float) -> Unit,
     onDragRelease: () -> Unit,
     onDragCancel: () -> Unit,
-    handleTopOffset: Dp = CardDimensions.handleHitTargetTopOffset
+    handleTopOffset: Dp? = null
 ): Modifier = composed {
     val latestIsDragging = rememberUpdatedState(isDragging)
     val latestOnDragStart = rememberUpdatedState(onDragStart)
@@ -53,7 +53,8 @@ internal fun Modifier.cardReorderGesture(
             val item = listState.layoutInfo.visibleItemsInfo.firstOrNull {
                 down.position.y >= it.offset && down.position.y < it.offset + it.size
             } ?: return@awaitEachGesture
-            val handleTop = item.offset + handleTopOffset.toPx()
+            val handleTop = item.offset + (handleTopOffset?.toPx()
+                ?: ((item.size - CardDimensions.handleTouchTargetSize.toPx()) / 2f).coerceAtLeast(0f))
             val handleBottom = handleTop + CardDimensions.handleTouchTargetSize.toPx()
             if (down.position.y < handleTop || down.position.y > handleBottom) return@awaitEachGesture
             val key = item.key as? String ?: return@awaitEachGesture

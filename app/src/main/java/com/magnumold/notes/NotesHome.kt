@@ -693,8 +693,8 @@ internal fun NotesHome(
                                     // replacement that happens as soon as dragging starts.
                                     if (selectionMode && search.isBlank()) {
                                         Box(
-                                            Modifier.align(Alignment.TopEnd)
-                                                .padding(top = CardDimensions.handleHitTargetTopOffset, end = CardDimensions.handleHitTargetRightInset)
+                                            Modifier.align(Alignment.CenterEnd)
+                                                .padding(end = CardDimensions.handleHitTargetRightInset)
                                                 .size(CardDimensions.handleTouchTargetSize)
                                                 .zIndex(2f)
                                         )
