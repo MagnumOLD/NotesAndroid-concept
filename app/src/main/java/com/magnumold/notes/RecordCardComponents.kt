@@ -2,7 +2,6 @@ package com.magnumold.notes
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -265,11 +264,7 @@ internal fun ReorderableCardRail(
     railTestTag: String? = null,
     content: @Composable BoxScope.() -> Unit = {}
 ) {
-    val railWidth by animateDpAsState(
-        targetValue = if (visible) CardDimensions.reorderableRailWidth else 0.dp,
-        animationSpec = tween(durationMillis = 200),
-        label = "reorderableCardRailWidth"
-    )
+    val railWidth = if (visible) CardDimensions.reorderableRailWidth else 0.dp
 
     Box(
         modifier = modifier
