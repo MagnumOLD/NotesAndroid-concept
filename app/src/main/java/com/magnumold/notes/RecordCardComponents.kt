@@ -949,7 +949,12 @@ internal fun NoteRow(
             }
             RecordCardPinSlot(
                 visible = pinned,
-                textColor = rowTextColor
+                textColor = rowTextColor,
+                modifier = if (pinned && !showDragHandle) {
+                    Modifier.padding(end = AppSpacing.screenHorizontal)
+                } else {
+                    Modifier
+                }
             )
             ReorderableCardRail(
                 visible = showDragHandle,
@@ -1073,7 +1078,12 @@ internal fun TimerRecordCardContent(
         }
         RecordCardPinSlot(
             visible = pinned,
-            textColor = textColor
+            textColor = textColor,
+            modifier = if (pinned && !showDragHandle) {
+                Modifier.padding(end = AppSpacing.screenHorizontal)
+            } else {
+                Modifier
+            }
         )
         ReorderableCardRail(
             visible = showDragHandle,
