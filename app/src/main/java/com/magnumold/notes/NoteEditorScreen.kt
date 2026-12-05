@@ -7,7 +7,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -36,15 +35,10 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import kotlin.math.abs
 
 private data class NoteEditorHistoryEntry(
     val blocks: List<NoteBlock>,
@@ -679,102 +673,49 @@ internal fun NoteEditor(
             LazyColumn(
             state = listState,
             modifier = Modifier.weight(1f).fillMaxWidth()
-                .pointerInput(note.id) {
-                    awaitEachGesture {
-                        val down = awaitFirstDown(
-                            requireUnconsumed = false,
-                            pass = PointerEventPass.Initial
-                        )
-                        val handleWidth = AppRowDimensions.controlTouchTarget.toPx()
-                        if (down.position.x < size.width - (handleWidth - CardDimensions.nestedHandleHitTargetRightOverhang.toPx() + AppSpacing.screenHorizontal.toPx()) ||
-                            childReorderSession != null
-                        ) return@awaitEachGesture
-
-                        val item = listState.layoutInfo.visibleItemsInfo.firstOrNull {
-                            down.position.y >= it.offset &&
-                                down.position.y < it.offset + it.size
-                        } ?: return@awaitEachGesture
-                        val handleHeight = AppRowDimensions.controlTouchTarget.toPx()
-                        val handleTop = item.offset + (item.size - handleHeight) / 2f
-                        if (down.position.y < handleTop || down.position.y > handleTop + handleHeight) {
-                            return@awaitEachGesture
-                        }
-                        val key = item.key as? String ?: return@awaitEachGesture
-                        if (!key.startsWith("nested_")) return@awaitEachGesture
+                .cardReorderGesture(
+                    enabled = note.type == RecordType.TASK &&
+                        !isTaskListItem && selectedChildIds.isNotEmpty(),
+                    isDragging = childReorderSession != null,
+                    listState = listState,
+                    onDragStart = { key, pointerY, grabOffsetPx ->
                         val grabbedRow = displayedChildRows.firstOrNull { it.key == key }
-                            ?: return@awaitEachGesture
+                            ?: return@cardReorderGesture false
                         val grabbedChild = grabbedRow.notes.firstOrNull()
-                            ?: return@awaitEachGesture
-
-                        var totalX = 0f
-                        var totalY = 0f
-                        var dragStartY = Float.NaN
-                        while (dragStartY.isNaN()) {
-                            val event = awaitPointerEvent(PointerEventPass.Initial)
-                            val change = event.changes.firstOrNull { it.id == down.id }
-                                ?: break
-                            if (!change.pressed) break
-
-                            val delta = change.position - change.previousPosition
-                            totalX += delta.x
-                            totalY += delta.y
-                            val absX = kotlin.math.abs(totalX)
-                            val absY = kotlin.math.abs(totalY)
-                            val touchSlop = viewConfiguration.touchSlop
-                            if (absY > touchSlop && absY > absX) {
-                                change.consume()
-                                dragStartY = change.position.y
-                            } else if (absX > touchSlop && absX >= absY) {
-                                return@awaitEachGesture
-                            }
-                        }
-                        if (dragStartY.isNaN() || childReorderSession != null) {
-                            return@awaitEachGesture
-                        }
-
+                            ?: return@cardReorderGesture false
                         val currentChildren = latestTaskChildren.value
-                        val movingIds = if (grabbedChild.id in selectedChildIds && selectedChildIds.size > 1) {
+                        val movingIds = if (
+                            grabbedChild.id in selectedChildIds && selectedChildIds.size > 1
+                        ) {
                             selectedChildIds
                         } else {
                             setOf(grabbedChild.id)
                         }
-                        if (currentChildren.size < 2 || currentChildren.none { it.id == grabbedChild.id }) {
-                            return@awaitEachGesture
+                        if (currentChildren.size < 2 ||
+                            currentChildren.none { it.id == grabbedChild.id }
+                        ) {
+                            return@cardReorderGesture false
                         }
-                        val rows = createChildDragRows(currentChildren, movingIds, grabbedChild.id)
-                        val keys = rows.map { it.key }
-                        childDragBaseRows = rows.associateBy { it.key }
-                        val movingKey = rows.firstOrNull { row -> row.notes.any { it.id == grabbedChild.id } }?.key
-                            ?: return@awaitEachGesture
-                        childReorderSession = AdjacentReorderEngine.begin(keys, movingKey)
-                        childDragPointerY = dragStartY
-                        childDragGrabOffsetPx = dragStartY - item.offset
-                        childDragReleaseRequested = false
 
-                        var released = false
-                        try {
-                            var tracking = true
-                            while (tracking) {
-                                val event = awaitPointerEvent(PointerEventPass.Initial)
-                                val change = event.changes.firstOrNull { it.id == down.id }
-                                    ?: break
-                                if (!change.pressed) {
-                                    released = true
-                                    childDragReleaseRequested = true
-                                    tracking = false
-                                } else {
-                                    childDragPointerY = change.position.y
-                                    change.consume()
-                                }
-                            }
-                        } finally {
-                            // A cancelled gesture discards the transient order.
-                            if (!released && childReorderSession != null) {
-                                resetChildDrag()
-                            }
-                        }
-                    }
-                },
+                        val rows = createChildDragRows(currentChildren, movingIds, grabbedChild.id)
+                        val movingKey = rows.firstOrNull { row ->
+                            row.notes.any { it.id == grabbedChild.id }
+                        }?.key ?: return@cardReorderGesture false
+                        childDragBaseRows = rows.associateBy { it.key }
+                        childReorderSession = AdjacentReorderEngine.begin(
+                            rows.map { it.key },
+                            movingKey
+                        )
+                        childDragPointerY = pointerY
+                        childDragGrabOffsetPx = grabOffsetPx
+                        childDragReleaseRequested = false
+                        true
+                    },
+                    onDragMove = { childDragPointerY = it },
+                    onDragRelease = { childDragReleaseRequested = true },
+                    onDragCancel = { resetChildDrag() }
+                ),
+
             verticalArrangement = if (note.type == RecordType.TASK && !isTaskListItem) {
                 Arrangement.spacedBy(0.dp)
             } else {
@@ -1082,8 +1023,8 @@ internal fun NoteEditor(
                             val childTextColor = if (childStatus == RecordStatus.COMPLETED) LocalAppColors.current.secondaryText else LocalAppColors.current.primaryText
                             val dragHandleColor = childTextColor
                             NestedRecordRow(
-                                topInset = AppLayoutContract.nestedTaskRowVerticalInset,
-                                bottomInset = AppLayoutContract.nestedTaskRowVerticalInset,
+                                topInset = CardDimensions.nestedTaskRowVerticalInset,
+                                bottomInset = CardDimensions.nestedTaskRowVerticalInset,
                                 minHeight = CardDimensions.nestedTaskRowMinHeight
                             ) {
                                 Row(
@@ -1094,19 +1035,18 @@ internal fun NoteEditor(
                                     Spacer(Modifier.width(AppRowDimensions.taskStatusToTextGap))
                                     Text(
                                         childText,
-                                        modifier = Modifier.weight(1f).pointerInput(child.id, selectedChildIds) {
-                                            detectTapGestures(
-                                                onTap = {
-                                                    if (selectedChildIds.isNotEmpty()) {
-                                                        selectedChildIds = if (childSelected) selectedChildIds - child.id else selectedChildIds + child.id
-                                                    } else {
-                                                        autoFocusChildId = null
-                                                        selectedChildId = child.id
-                                                    }
-                                                },
-                                                onLongPress = { selectedChildIds = selectedChildIds + child.id }
-                                            )
-                                        },
+                                        modifier = Modifier.weight(1f).recordCardTapInteraction(
+                                            key = child.id,
+                                            onClick = {
+                                                if (selectedChildIds.isNotEmpty()) {
+                                                    selectedChildIds = if (childSelected) selectedChildIds - child.id else selectedChildIds + child.id
+                                                } else {
+                                                    autoFocusChildId = null
+                                                    selectedChildId = child.id
+                                                }
+                                            },
+                                            onLongPress = { selectedChildIds = selectedChildIds + child.id }
+                                        ),
                                         color = childTextColor,
                                         style = AppTypography.cardPreviewStyle(),
                                         textDecoration = if (childStatus == RecordStatus.COMPLETED)
@@ -1117,7 +1057,7 @@ internal fun NoteEditor(
                                     visible = selectedChildIds.isNotEmpty(),
                                     showHandle = selectedChildIds.isNotEmpty(),
                                     handleColor = dragHandleColor,
-                                    minimumHeight = 22.dp,
+                                    minimumHeight = CardDimensions.nestedTaskRailMinHeight,
                                     clipRail = false,
                                     modifier = Modifier.offset(x = AppSpacing.screenHorizontal)
                                 )

@@ -97,7 +97,7 @@ internal object AppLayoutContract {
     val nestedRowMinHeight = mainCardMinHeight
     val nestedRowVerticalInset = (nestedRowMinHeight - controlTouchTarget) / 2f
     val nestedRowContentMinHeight = controlTouchTarget
-    val nestedTaskRowVerticalInset = spaceLg
+    val nestedTaskRowVerticalInset = mainCardVerticalInset
     val nestedTaskRowMinHeight = mainCardMinHeight
 
     // Main-card geometry.
@@ -397,6 +397,10 @@ internal object CardDimensions {
     val nestedRowContentMinHeight = AppLayoutContract.nestedRowContentMinHeight
     val nestedRowMinHeight = AppLayoutContract.nestedRowMinHeight
     val nestedTaskRowMinHeight = AppLayoutContract.nestedTaskRowMinHeight
+    val nestedTaskRowVerticalInset = AppLayoutContract.nestedTaskRowVerticalInset
+    // Remaining content slot after the shared 20dp top and bottom insets.
+    // The 40dp handle is intentionally allowed to overflow this compact slot.
+    val nestedTaskRailMinHeight = nestedTaskRowMinHeight - nestedTaskRowVerticalInset - nestedTaskRowVerticalInset
     val nestedGroupMinHeight = AppLayoutContract.nestedGroupMinHeight
 }
 
