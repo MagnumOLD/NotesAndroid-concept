@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - feature/unified-card-reorder-system
+      - feature/unified-reorder-card-rail
   pull_request:
     branches: [main]
   workflow_dispatch:
