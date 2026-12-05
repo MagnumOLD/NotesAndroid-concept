@@ -666,7 +666,6 @@ internal fun NotesHome(
                                                 handleRecordCardClick(
                                                     selectionMode = selectionMode,
                                                     isDragging = isDragging,
-                                                    isSelected = isSelected,
                                                     onToggleSelection = {
                                                         selectedNoteIds = if (isSelected) selectedNoteIds - note.id else selectedNoteIds + note.id
                                                     },
@@ -788,7 +787,6 @@ internal fun NotesHome(
 internal fun handleRecordCardClick(
     selectionMode: Boolean,
     isDragging: Boolean,
-    isSelected: Boolean,
     onToggleSelection: () -> Unit,
     onOpen: () -> Unit
 ) {
