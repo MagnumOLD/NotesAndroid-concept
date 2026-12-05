@@ -663,13 +663,15 @@ internal fun NotesHome(
                                             note = note, dark = dark, noteColors = noteColors,
                                             customSelectionColor = selectedNoteBackground, pinned = note.pinned, selected = isSelected,
                                             onClick = {
-                                                if (selectionMode || isDragging) {
-                                                    if (!isDragging) {
+                                                handleRecordCardClick(
+                                                    selectionMode = selectionMode,
+                                                    isDragging = isDragging,
+                                                    isSelected = isSelected,
+                                                    onToggleSelection = {
                                                         selectedNoteIds = if (isSelected) selectedNoteIds - note.id else selectedNoteIds + note.id
-                                                    }
-                                                } else {
-                                                    onOpen(note.id)
-                                                }
+                                                    },
+                                                    onOpen = { onOpen(note.id) }
+                                                )
                                             },
                                             onLongPress = { selectedNoteIds = selectedNoteIds + note.id },
                                             colorSwipeEnabled = !selectionMode && !isDragging,
@@ -781,6 +783,21 @@ internal fun NotesHome(
     }
 }
 
+
+
+internal fun handleRecordCardClick(
+    selectionMode: Boolean,
+    isDragging: Boolean,
+    isSelected: Boolean,
+    onToggleSelection: () -> Unit,
+    onOpen: () -> Unit
+) {
+    when {
+        isDragging -> Unit
+        selectionMode -> onToggleSelection()
+        else -> onOpen()
+    }
+}
 
 
 private fun homeTimelineDayLabel(day: Long, todayDay: Long): String {
