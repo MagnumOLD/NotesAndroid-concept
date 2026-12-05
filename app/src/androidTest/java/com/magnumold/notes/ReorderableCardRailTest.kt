@@ -110,5 +110,41 @@ class ReorderableCardRailTest {
         composeRule.onNodeWithTag("reorder-rail").assertWidthIsEqualTo(0.dp)
         composeRule.mainClock.autoAdvance = true
     }
+    @Test
+    fun cardDoesNotOpenDuringSelectionOrDragging() {
+        var openCount = 0
+        var selectionToggleCount = 0
+
+        handleRecordCardClick(
+            selectionMode = true,
+            isDragging = false,
+            isSelected = false,
+            onToggleSelection = { selectionToggleCount++ },
+            onOpen = { openCount++ }
+        )
+        assertEquals(0, openCount)
+        assertEquals(1, selectionToggleCount)
+
+        handleRecordCardClick(
+            selectionMode = true,
+            isDragging = true,
+            isSelected = true,
+            onToggleSelection = { selectionToggleCount++ },
+            onOpen = { openCount++ }
+        )
+        assertEquals(0, openCount)
+        assertEquals(1, selectionToggleCount)
+
+        handleRecordCardClick(
+            selectionMode = false,
+            isDragging = false,
+            isSelected = false,
+            onToggleSelection = { selectionToggleCount++ },
+            onOpen = { openCount++ }
+        )
+        assertEquals(1, openCount)
+        assertEquals(1, selectionToggleCount)
+    }
+
 
 }
