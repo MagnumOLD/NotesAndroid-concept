@@ -309,7 +309,7 @@ internal fun RecordCardPinSlot(
     if (!visible) return
     Box(
         modifier = modifier
-            .width(CardDimensions.reorderableRailWidth)
+            .width(24.dp)
             .fillMaxHeight()
             .then(if (testTag == null) Modifier else Modifier.testTag(testTag)),
         contentAlignment = Alignment.Center
@@ -326,7 +326,6 @@ internal fun RecordCardPinSlot(
 @Composable
 private fun RecordCardSideControls(
     note: Note,
-    pinned: Boolean,
     showQuickAction: Boolean,
     textColor: Color,
     minimumHeight: androidx.compose.ui.unit.Dp,
@@ -366,19 +365,6 @@ private fun RecordCardSideControls(
                     contentDescription = actionLabel,
                     tint = actionTint,
                     modifier = Modifier.size(18.dp)
-                )
-            }
-        }
-        if (pinned) {
-            Box(
-                modifier = Modifier.size(CardDimensions.sideRailControlSize),
-                contentAlignment = Alignment.Center
-            ) {
-                AppIcon(
-                    NoteIcon.Pin,
-                    contentDescription = "Закреплено",
-                    tint = textColor.copy(alpha = 0.8f),
-                    modifier = Modifier.size(16.dp)
                 )
             }
         }
@@ -775,12 +761,10 @@ internal fun NoteRow(
         val hasQuickAction = interactiveCards &&
             note.type in setOf(RecordType.TASK, RecordType.TIMER, RecordType.WORKOUT)
         val hasSideRail = showDragHandle || pinned || hasQuickAction
-        val railMinimumHeight = when {
-            pinned && hasQuickAction ->
-                CardDimensions.sideRailTopInset + CardDimensions.sideRailControlSize * 2f + 6.dp
-            pinned || hasQuickAction ->
-                CardDimensions.sideRailTopInset + CardDimensions.sideRailControlSize
-            else -> CardDimensions.handleTouchTargetSize
+        val railMinimumHeight = if (hasQuickAction) {
+            CardDimensions.sideRailTopInset + CardDimensions.sideRailControlSize
+        } else {
+            CardDimensions.handleTouchTargetSize
         }
         Row(
             Modifier.fillMaxWidth()
@@ -954,16 +938,19 @@ internal fun NoteRow(
                 }
             }
 
-            if (pinned || hasQuickAction) {
+            if (hasQuickAction) {
                 RecordCardSideControls(
                     note = note,
-                    pinned = pinned,
-                    showQuickAction = hasQuickAction,
+                    showQuickAction = true,
                     textColor = rowTextColor,
                     minimumHeight = railMinimumHeight,
                     onQuickAction = onQuickAction
                 )
             }
+            RecordCardPinSlot(
+                visible = pinned,
+                textColor = rowTextColor
+            )
             ReorderableCardRail(
                 visible = showDragHandle,
                 showHandle = showDragHandle,
