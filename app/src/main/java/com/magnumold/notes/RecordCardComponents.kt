@@ -328,7 +328,6 @@ private fun RecordCardSideControls(
     note: Note,
     pinned: Boolean,
     showQuickAction: Boolean,
-    showDragHandle: Boolean,
     textColor: Color,
     minimumHeight: androidx.compose.ui.unit.Dp,
     onQuickAction: () -> Unit
@@ -347,66 +346,40 @@ private fun RecordCardSideControls(
         textColor.copy(alpha = 0.82f)
     }
 
-    Box(
+    Column(
         modifier = Modifier
             .width(CardDimensions.reorderableRailWidth)
             .heightIn(min = minimumHeight)
             .fillMaxHeight()
+            .padding(top = CardDimensions.sideRailTopInset),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        if (showDragHandle) {
-            if (pinned) {
-                Box(
-                    modifier = Modifier.align(Alignment.TopCenter)
-                        .size(CardDimensions.sideRailControlSize),
-                    contentAlignment = Alignment.Center
-                ) {
-                    AppIcon(
-                        NoteIcon.Pin,
-                        contentDescription = "Закреплено",
-                        tint = textColor.copy(alpha = 0.8f),
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
-            }
-            if (showQuickAction) {
-                Box(
-                    modifier = Modifier.align(Alignment.BottomCenter)
-                        .size(CardDimensions.sideRailControlSize)
-                        .clickable(onClick = onQuickAction),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(actionIcon, contentDescription = actionLabel, tint = actionTint, modifier = Modifier.size(18.dp))
-                }
-            }
-        } else {
-            Column(
-                modifier = Modifier.fillMaxHeight()
-                    .padding(top = CardDimensions.sideRailTopInset),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+        if (showQuickAction) {
+            Box(
+                modifier = Modifier.size(CardDimensions.sideRailControlSize)
+                    .clickable(onClick = onQuickAction),
+                contentAlignment = Alignment.Center
             ) {
-                if (showQuickAction) {
-                    Box(
-                        modifier = Modifier.size(CardDimensions.sideRailControlSize)
-                            .clickable(onClick = onQuickAction),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(actionIcon, contentDescription = actionLabel, tint = actionTint, modifier = Modifier.size(18.dp))
-                    }
-                }
-                if (pinned) {
-                    Box(
-                        modifier = Modifier.size(CardDimensions.sideRailControlSize),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        AppIcon(
-                            NoteIcon.Pin,
-                            contentDescription = "Закреплено",
-                            tint = textColor.copy(alpha = 0.8f),
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-                }
+                Icon(
+                    imageVector = actionIcon,
+                    contentDescription = actionLabel,
+                    tint = actionTint,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+        if (pinned) {
+            Box(
+                modifier = Modifier.size(CardDimensions.sideRailControlSize),
+                contentAlignment = Alignment.Center
+            ) {
+                AppIcon(
+                    NoteIcon.Pin,
+                    contentDescription = "Закреплено",
+                    tint = textColor.copy(alpha = 0.8f),
+                    modifier = Modifier.size(16.dp)
+                )
             }
         }
     }
@@ -803,11 +776,6 @@ internal fun NoteRow(
             note.type in setOf(RecordType.TASK, RecordType.TIMER, RecordType.WORKOUT)
         val hasSideRail = showDragHandle || pinned || hasQuickAction
         val railMinimumHeight = when {
-            showDragHandle && pinned && hasQuickAction ->
-                CardDimensions.sideRailTopInset + CardDimensions.sideRailControlSize * 3f + 12.dp
-            showDragHandle && (pinned || hasQuickAction) ->
-                CardDimensions.sideRailTopInset + CardDimensions.sideRailControlSize * 2f + 6.dp
-            showDragHandle -> CardDimensions.handleTouchTargetSize
             pinned && hasQuickAction ->
                 CardDimensions.sideRailTopInset + CardDimensions.sideRailControlSize * 2f + 6.dp
             pinned || hasQuickAction ->
@@ -991,7 +959,6 @@ internal fun NoteRow(
                     note = note,
                     pinned = pinned,
                     showQuickAction = hasQuickAction,
-                    showDragHandle = showDragHandle,
                     textColor = rowTextColor,
                     minimumHeight = railMinimumHeight,
                     onQuickAction = onQuickAction
