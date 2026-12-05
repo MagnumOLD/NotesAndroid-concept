@@ -775,7 +775,11 @@ internal fun NoteEditor(
                         }
                     }
                 },
-            verticalArrangement = Arrangement.spacedBy(AppPageLayout.editorListItemSpacing),
+            verticalArrangement = if (note.type == RecordType.TASK && !isTaskListItem) {
+                Arrangement.spacedBy(0.dp)
+            } else {
+                Arrangement.spacedBy(AppPageLayout.editorListItemSpacing)
+            },
             contentPadding = when {
                 note.type == RecordType.NOTE -> PaddingValues(0.dp)
                 note.type == RecordType.TASK && !isTaskListItem -> PaddingValues(0.dp)
@@ -830,7 +834,11 @@ internal fun NoteEditor(
                     Column(
                         modifier = Modifier.fillMaxWidth()
                             .appPageHorizontalInsets()
-                            .padding(top = AppSpacing.xxs),
+                            .padding(
+                                top = AppSpacing.xxs,
+                                bottom = if (note.type == RecordType.TASK && !isTaskListItem)
+                                    AppPageLayout.editorListItemSpacing else 0.dp
+                            ),
                         verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)
                     ) {
                         if (note.titleEnabled && isTaskListItem) {
@@ -1057,7 +1065,7 @@ internal fun NoteEditor(
                         if (group) {
                             Box(
                                 modifier = Modifier.fillMaxWidth()
-                                    .heightIn(min = CardDimensions.nestedRowMinHeight),
+                                    .heightIn(min = CardDimensions.nestedTaskRowMinHeight),
                                 contentAlignment = Alignment.CenterStart
                             ) {
                                 MainCardHeader(
@@ -1074,32 +1082,45 @@ internal fun NoteEditor(
                             val childTextColor = if (childStatus == RecordStatus.COMPLETED) LocalAppColors.current.secondaryText else LocalAppColors.current.primaryText
                             val dragHandleColor = childTextColor
                             NestedRecordRow(
-                                topInset = if (index == 0) AppSpacing.sm else CardDimensions.nestedRowVerticalInset
+                                topInset = AppLayoutContract.nestedTaskRowVerticalInset,
+                                bottomInset = AppLayoutContract.nestedTaskRowVerticalInset,
+                                minHeight = CardDimensions.nestedTaskRowMinHeight
                             ) {
-                                TaskStatusMarker(status = childStatus)
-                                Spacer(Modifier.width(AppRowDimensions.taskStatusToTextGap))
-                                Text(
-                                    childText,
-                                    modifier = Modifier.weight(1f).pointerInput(child.id, selectedChildIds) {
-                                        detectTapGestures(
-                                            onTap = {
-                                                if (selectedChildIds.isNotEmpty()) {
-                                                    selectedChildIds = if (childSelected) selectedChildIds - child.id else selectedChildIds + child.id
-                                                } else {
-                                                    autoFocusChildId = null
-                                                    selectedChildId = child.id
-                                                }
-                                            },
-                                            onLongPress = { selectedChildIds = selectedChildIds + child.id }
-                                        )
-                                    },
-                                    color = childTextColor,
-                                    style = AppTypography.cardPreviewStyle(),
-                                    textDecoration = if (childStatus == RecordStatus.COMPLETED)
-                                        TextDecoration.LineThrough else TextDecoration.None
+                                Row(
+                                    modifier = Modifier.weight(1f),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    TaskStatusMarker(status = childStatus)
+                                    Spacer(Modifier.width(AppRowDimensions.taskStatusToTextGap))
+                                    Text(
+                                        childText,
+                                        modifier = Modifier.weight(1f).pointerInput(child.id, selectedChildIds) {
+                                            detectTapGestures(
+                                                onTap = {
+                                                    if (selectedChildIds.isNotEmpty()) {
+                                                        selectedChildIds = if (childSelected) selectedChildIds - child.id else selectedChildIds + child.id
+                                                    } else {
+                                                        autoFocusChildId = null
+                                                        selectedChildId = child.id
+                                                    }
+                                                },
+                                                onLongPress = { selectedChildIds = selectedChildIds + child.id }
+                                            )
+                                        },
+                                        color = childTextColor,
+                                        style = AppTypography.cardPreviewStyle(),
+                                        textDecoration = if (childStatus == RecordStatus.COMPLETED)
+                                            TextDecoration.LineThrough else TextDecoration.None
+                                    )
+                                }
+                                ReorderableCardRail(
+                                    visible = selectedChildIds.isNotEmpty(),
+                                    showHandle = selectedChildIds.isNotEmpty(),
+                                    handleColor = dragHandleColor,
+                                    minimumHeight = 22.dp,
+                                    clipRail = false,
+                                    modifier = Modifier.offset(x = AppSpacing.screenHorizontal)
                                 )
-                                Spacer(Modifier.width(AppRowDimensions.taskTextToHandleGap))
-                                DragHandleIcon(color = dragHandleColor)
                             }
                         }
                     }
