@@ -67,4 +67,81 @@ class ReorderableCardRailTest {
         val handleBounds = composeRule.onNodeWithTag("reorder-handle").fetchSemanticsNode().boundsInRoot
         assertEquals(cardBounds.center.y, handleBounds.center.y, 1f)
     }
+    @Test
+    fun railCollapsesImmediatelyWhenSelectionEnds() {
+        val showRail = mutableStateOf(true)
+
+        composeRule.mainClock.autoAdvance = false
+        composeRule.setContent {
+            MaterialTheme {
+                Row(
+                    modifier = Modifier
+                        .width(320.dp)
+                        .height(120.dp)
+                        .testTag("card")
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .testTag("card-content")
+                    )
+                    ReorderableCardRail(
+                        visible = showRail.value,
+                        showHandle = showRail.value,
+                        handleColor = Color.Black,
+                        railTestTag = "reorder-rail"
+                    )
+                }
+            }
+        }
+
+        composeRule.mainClock.advanceTimeByFrame()
+        composeRule.onNodeWithTag("card-content").assertWidthIsEqualTo(272.dp)
+        composeRule.onNodeWithTag("reorder-rail").assertWidthIsEqualTo(48.dp)
+
+        composeRule.runOnUiThread { showRail.value = false }
+        composeRule.mainClock.advanceTimeByFrame()
+        composeRule.onNodeWithTag("card-content").assertWidthIsEqualTo(320.dp)
+        composeRule.onNodeWithTag("reorder-rail").assertWidthIsEqualTo(0.dp)
+
+        composeRule.mainClock.advanceTimeBy(250)
+        composeRule.onNodeWithTag("card-content").assertWidthIsEqualTo(320.dp)
+        composeRule.onNodeWithTag("reorder-rail").assertWidthIsEqualTo(0.dp)
+        composeRule.mainClock.autoAdvance = true
+    }
+    @Test
+    fun cardDoesNotOpenDuringSelectionOrDragging() {
+        var openCount = 0
+        var selectionToggleCount = 0
+
+        handleRecordCardClick(
+            selectionMode = true,
+            isDragging = false,
+            onToggleSelection = { selectionToggleCount++ },
+            onOpen = { openCount++ }
+        )
+        assertEquals(0, openCount)
+        assertEquals(1, selectionToggleCount)
+
+        handleRecordCardClick(
+            selectionMode = true,
+            isDragging = true,
+            onToggleSelection = { selectionToggleCount++ },
+            onOpen = { openCount++ }
+        )
+        assertEquals(0, openCount)
+        assertEquals(1, selectionToggleCount)
+
+        handleRecordCardClick(
+            selectionMode = false,
+            isDragging = false,
+            onToggleSelection = { selectionToggleCount++ },
+            onOpen = { openCount++ }
+        )
+        assertEquals(1, openCount)
+        assertEquals(1, selectionToggleCount)
+    }
+
+
 }
