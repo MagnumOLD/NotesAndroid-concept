@@ -45,6 +45,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -59,6 +60,29 @@ import androidx.compose.ui.platform.testTag
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 
+/**
+ * Shared tap and long-press interaction for the text area of a record card.
+ * Callbacks stay current without rebuilding the pointer-input detector.
+ */
+internal fun Modifier.recordCardTapInteraction(
+    key: Any?,
+    onClick: (() -> Unit)?,
+    onLongPress: (() -> Unit)?
+): Modifier = composed {
+    val latestOnClick = rememberUpdatedState(onClick)
+    val latestOnLongPress = rememberUpdatedState(onLongPress)
+    if (onClick == null && onLongPress == null) {
+        this
+    } else {
+        pointerInput(key) {
+            detectTapGestures(
+                onTap = { latestOnClick.value?.invoke() },
+                onLongPress = { latestOnLongPress.value?.invoke() }
+            )
+        }
+    }
+}
+
 @Composable
 internal fun MainCardHeader(
     text: String,
@@ -69,18 +93,11 @@ internal fun MainCardHeader(
     compressed: Boolean = false,
     showDragHandle: Boolean = true
 ) {
-    val latestOnClick by rememberUpdatedState(onClick)
-    val latestOnLongPress by rememberUpdatedState(onLongPress)
-    val textInteractionModifier = if (onClick != null || onLongPress != null) {
-        Modifier.pointerInput(Unit) {
-            detectTapGestures(
-                onTap = { latestOnClick?.invoke() },
-                onLongPress = { latestOnLongPress?.invoke() }
-            )
-        }
-    } else {
-        Modifier
-    }
+    val textInteractionModifier = Modifier.recordCardTapInteraction(
+        key = text,
+        onClick = onClick,
+        onLongPress = onLongPress
+    )
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -614,9 +631,8 @@ private fun NutritionMealGroupsContent(
 ) {
     val mealGroups = note.nutritionItems.groupBy { it.mealId }
     Column(
-        modifier = Modifier.fillMaxWidth().pointerInput(note.id) {
-            detectTapGestures(onTap = { onClick() }, onLongPress = { onLongPress() })
-        },
+        modifier = Modifier.fillMaxWidth()
+            .recordCardTapInteraction(note.id, onClick, onLongPress),
         verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)
     ) {
         mealGroups.values.forEachIndexed { index, mealItems ->
@@ -779,12 +795,7 @@ internal fun NoteRow(
                 modifier = Modifier.weight(1f).fillMaxHeight()
                     .then(
                         if (note.type == RecordType.NUTRITION) Modifier
-                        else Modifier.pointerInput(note.id, selected) {
-                            detectTapGestures(
-                                onTap = { onClick() },
-                                onLongPress = { onLongPress() }
-                            )
-                        }
+                        else Modifier.recordCardTapInteraction(note.id, onClick, onLongPress)
                     )
                     .padding(
                         start = AppSpacing.screenHorizontal,
@@ -866,12 +877,8 @@ internal fun NoteRow(
                         ) {
                             Text(
                                 nutritionDailyCardTitle(note.created),
-                                modifier = Modifier.weight(1f).pointerInput(note.id, selected) {
-                                    detectTapGestures(
-                                        onTap = { onClick() },
-                                        onLongPress = { onLongPress() }
-                                    )
-                                },
+                                modifier = Modifier.weight(1f)
+                                    .recordCardTapInteraction(note.id, onClick, onLongPress),
                                 style = AppTypography.cardPreviewStyle(),
                                 color = rowTextColor,
                                 maxLines = 1,
@@ -1013,9 +1020,7 @@ internal fun TimerRecordCardContent(
     ) {
         Column(
             modifier = Modifier.weight(1f)
-                .pointerInput(note.id) {
-                    detectTapGestures(onTap = { onClick() }, onLongPress = { onLongPress() })
-                },
+                .recordCardTapInteraction(note.id, onClick, onLongPress),
             verticalArrangement = Arrangement.spacedBy(1.dp)
         ) {
             Text(
