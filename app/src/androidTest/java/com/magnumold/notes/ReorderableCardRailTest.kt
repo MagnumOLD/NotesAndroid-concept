@@ -143,8 +143,8 @@ class ReorderableCardRailTest {
         }
 
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("card-content").assertWidthIsEqualTo(224.dp)
-        composeRule.onNodeWithTag("pin-slot").assertWidthIsEqualTo(48.dp)
+        composeRule.onNodeWithTag("card-content").assertWidthIsEqualTo(248.dp)
+        composeRule.onNodeWithTag("pin-slot").assertWidthIsEqualTo(24.dp)
         composeRule.onNodeWithTag("reorder-rail").assertWidthIsEqualTo(48.dp)
 
         val cardBounds = composeRule.onNodeWithTag("card").fetchSemanticsNode().boundsInRoot
@@ -152,10 +152,11 @@ class ReorderableCardRailTest {
         val railBounds = composeRule.onNodeWithTag("reorder-rail").fetchSemanticsNode().boundsInRoot
         val handleBounds = composeRule.onNodeWithTag("reorder-handle").fetchSemanticsNode().boundsInRoot
         composeRule.onNodeWithTag("reorder-handle").assertWidthIsEqualTo(40.dp)
-        assertEquals(true, pinBounds.right <= railBounds.left)
+        assertEquals(railBounds.left, pinBounds.right, 1f)
         assertEquals(cardBounds.right, railBounds.right, 1f)
         assertEquals(true, handleBounds.left >= railBounds.left && handleBounds.right <= railBounds.right)
         assertEquals(railBounds.center.y, handleBounds.center.y, 1f)
+        assertEquals(cardBounds.center.y, pinBounds.center.y, 1f)
     }
 
     @Test
