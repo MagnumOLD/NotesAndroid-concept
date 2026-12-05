@@ -98,7 +98,7 @@ internal object AppLayoutContract {
     val nestedRowVerticalInset = (nestedRowMinHeight - controlTouchTarget) / 2f
     val nestedRowContentMinHeight = controlTouchTarget
     val nestedTaskRowVerticalInset = spaceLg
-    val nestedTaskRowMinHeight = controlTouchTarget + nestedTaskRowVerticalInset * 2
+    val nestedTaskRowMinHeight = mainCardMinHeight
 
     // Main-card geometry.
     val mainCardDividerThickness = 1.dp
