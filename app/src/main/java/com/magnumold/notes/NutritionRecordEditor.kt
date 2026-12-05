@@ -662,18 +662,14 @@ private fun NutritionProductDetailsRow(
         verticalAlignment = Alignment.Top
     ) {
         Column(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).recordCardTapInteraction(
+                key = productName,
+                onClick = onClick,
+                onLongPress = onLongPress
+            ),
             verticalArrangement = Arrangement.spacedBy(AppSpacing.xxs)
         ) {
-            Text(
-                productName,
-                style = AppTypography.emphasisBodyStyle(),
-                modifier = Modifier.recordCardTapInteraction(
-                    key = productName,
-                    onClick = onClick,
-                    onLongPress = onLongPress
-                )
-            )
+            Text(productName, style = AppTypography.emphasisBodyStyle())
             Text(
                 nutritionSummary,
                 style = AppTypography.helperStyle(),
