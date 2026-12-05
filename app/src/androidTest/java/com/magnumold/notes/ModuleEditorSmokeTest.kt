@@ -83,12 +83,62 @@ class ModuleEditorSmokeTest {
         composeRule.onNodeWithText("Добавить продукты").assertExists()
         composeRule.onNodeWithTag("nutrition-product-query").assertExists()
         composeRule.onNodeWithTag("nutrition-product-grams").assertExists()
-        composeRule.onNodeWithContentDescription("База продуктов").assertExists()
+        composeRule.onNodeWithContentDescription("Открыть базу продуктов").assertExists()
         composeRule.onNodeWithText("Добавить в запись").assertExists()
 
         composeRule.onNodeWithText("+").performClick()
         composeRule.onAllNodesWithTag("nutrition-product-query").assertCountEquals(2)
         composeRule.onAllNodesWithTag("nutrition-product-grams").assertCountEquals(2)
+    }
+
+    @Test
+    fun nutritionCatalogToolbarIconOpensCatalogFromAddProducts() {
+        composeRule.setContent {
+            MaterialTheme {
+                NutritionRecordEditor(
+                    note = record(RecordType.NUTRITION),
+                    products = emptyList(),
+                    topBarColor = Color(0xFF202020),
+                    addButtonColor = Color(0xFF4A90E2),
+                    onBack = {},
+                    onSaved = {},
+                    onChange = {},
+                    onProductsChange = {}
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("Открыть базу продуктов").performClick()
+        composeRule.onNodeWithText("База продуктов").assertExists()
+        composeRule.onNodeWithText("Поиск продуктов").assertExists()
+    }
+
+    @Test
+    fun nutritionCatalogToolbarIconOpensCatalogFromRation() {
+        val product = NutritionProduct(1L, "Гречка", 343.0, 13.3, 3.4, 71.5)
+        val note = NutritionCatalogOperations.withMealItems(
+            record(RecordType.NUTRITION),
+            listOf(NutritionCatalogOperations.createMealItem(product, 100.0))
+        )
+        composeRule.setContent {
+            MaterialTheme {
+                NutritionRecordEditor(
+                    note = note,
+                    products = listOf(product),
+                    topBarColor = Color(0xFF202020),
+                    addButtonColor = Color(0xFF4A90E2),
+                    onBack = {},
+                    onSaved = {},
+                    onChange = {},
+                    onProductsChange = {}
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Рацион").assertExists()
+        composeRule.onNodeWithContentDescription("Открыть базу продуктов").performClick()
+        composeRule.onNodeWithText("База продуктов").assertExists()
+        composeRule.onNodeWithText("Поиск продуктов").assertExists()
     }
 
     @Test
