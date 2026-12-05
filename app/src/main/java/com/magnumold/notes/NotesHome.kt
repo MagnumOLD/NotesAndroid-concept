@@ -92,6 +92,7 @@ internal fun NotesHome(
     val measuredNoteCardHeights = remember { mutableStateMapOf<Long, Int>() }
     var timelineRange by rememberSaveable { mutableStateOf(HomeTimelineRange.ALL) }
     var suppressRowPlacementAnimation by remember { mutableStateOf(false) }
+    var selectionModeInitialized by remember { mutableStateOf(false) }
     LaunchedEffect(suppressRowPlacementAnimation) {
         if (suppressRowPlacementAnimation) {
             withFrameNanos { }
@@ -118,6 +119,12 @@ internal fun NotesHome(
     } else rangeNotes
     val filtered = displayNotes.filter { it.matchesSearch(search) }
     val selectionMode = selectedNoteIds.isNotEmpty()
+    LaunchedEffect(selectionMode) {
+        if (selectionModeInitialized) {
+            suppressRowPlacementAnimation = true
+        }
+        selectionModeInitialized = true
+    }
     val activeButtonLayout = if (isMainHome) homeButtonLayout else HomeButtonLayout.VERTICAL_PANEL
     val homeBarColor = themeColors.topBar
     val homeContentColor = noteTextColor(homeBarColor)
@@ -663,8 +670,14 @@ internal fun NotesHome(
                                             note = note, dark = dark, noteColors = noteColors,
                                             customSelectionColor = selectedNoteBackground, pinned = note.pinned, selected = isSelected,
                                             onClick = {
-                                                if (selectionMode) selectedNoteIds = if (isSelected) selectedNoteIds - note.id else selectedNoteIds + note.id
-                                                else onOpen(note.id)
+                                                handleRecordCardClick(
+                                                    selectionMode = selectionMode,
+                                                    isDragging = isDragging,
+                                                    onToggleSelection = {
+                                                        selectedNoteIds = if (isSelected) selectedNoteIds - note.id else selectedNoteIds + note.id
+                                                    },
+                                                    onOpen = { onOpen(note.id) }
+                                                )
                                             },
                                             onLongPress = { selectedNoteIds = selectedNoteIds + note.id },
                                             colorSwipeEnabled = !selectionMode && !isDragging,
@@ -776,6 +789,20 @@ internal fun NotesHome(
     }
 }
 
+
+
+internal fun handleRecordCardClick(
+    selectionMode: Boolean,
+    isDragging: Boolean,
+    onToggleSelection: () -> Unit,
+    onOpen: () -> Unit
+) {
+    when {
+        isDragging -> Unit
+        selectionMode -> onToggleSelection()
+        else -> onOpen()
+    }
+}
 
 
 private fun homeTimelineDayLabel(day: Long, todayDay: Long): String {
