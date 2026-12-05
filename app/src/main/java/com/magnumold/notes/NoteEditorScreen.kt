@@ -1102,8 +1102,8 @@ internal fun NoteEditor(
                                     )
                                 }
                                 ReorderableCardRail(
-                                    visible = childSelected,
-                                    showHandle = childSelected,
+                                    visible = selectedChildIds.isNotEmpty(),
+                                    showHandle = selectedChildIds.isNotEmpty(),
                                     handleColor = dragHandleColor,
                                     minimumHeight = CardDimensions.handleTouchTargetSize,
                                     modifier = Modifier.offset(x = AppSpacing.screenHorizontal)
