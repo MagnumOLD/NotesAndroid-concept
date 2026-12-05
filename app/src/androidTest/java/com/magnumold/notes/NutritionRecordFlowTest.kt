@@ -179,7 +179,16 @@ class NutritionRecordFlowTest {
                 NoteRow(
                     note = note,
                     dark = false,
-                    noteColors = emptyList(),
+                    // NoteRow supports six selectable card colors (indices 1..6).
+                    // Keep the fixture complete even though this test uses the base color.
+                    noteColors = listOf(
+                        Color(0xFFE57373),
+                        Color(0xFFFFB74D),
+                        Color(0xFFFFF176),
+                        Color(0xFF81C784),
+                        Color(0xFF64B5F6),
+                        Color(0xFFBA68C8)
+                    ),
                     pinned = false,
                     selected = false,
                     onClick = { cardClicks++ },

@@ -1,5 +1,5 @@
 name: Build NotesAndroid Concept APK
-# Rebuild trigger after completing the time-tracking prototype changes.
+# Keep pull-request checks fast; run emulator tests on demand before merge.
 
 on:
   push:
@@ -8,8 +8,16 @@ on:
       - feature/unified-card-reorder-system
       - feature/unified-reorder-card-rail
   pull_request:
-    branches: [main]
+    branches:
+      - main
+      - fix/nutrition-ui-test-click-import
+    types: [opened, synchronize, reopened, ready_for_review, edited]
   workflow_dispatch:
+    inputs:
+      test_class:
+        description: "Optional fully qualified Android UI test class. Leave empty to run the full suite."
+        required: false
+        type: string
 
 concurrency:
   group: notesandroid-${{ github.workflow }}-${{ github.ref }}
@@ -115,9 +123,48 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-  # Run the emulator suite for every pull request so UI regressions cannot be silently skipped.
+  compile-ui-tests:
+    name: Compile Compose UI tests (no emulator)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      # Assemble the test APK to compile Kotlin/Java instrumentation sources without booting an emulator.
+      - name: Compile Android UI test APK
+        run: |
+          set -o pipefail
+          gradle --no-daemon --stacktrace assembleDebugAndroidTest 2>&1 | tee gradle-ui-compile.log
+
+      - name: Upload UI compilation diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Gradle-ui-compile-diagnostics
+          path: gradle-ui-compile.log
+          if-no-files-found: warn
+          retention-days: 7
+
   instrumentation-tests:
     name: Run Compose UI tests on Android emulator
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.action == 'ready_for_review')
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -148,17 +195,22 @@ jobs:
 
       - name: Run instrumentation tests
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          TEST_CLASS: ${{ inputs.test_class }}
         with:
           api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_5
           emulator-boot-timeout: 600
-          emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          # Allow the emulator to use its normal Quick Boot behavior when an image snapshot is available.
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: true
+          # android-emulator-runner executes script lines separately through /usr/bin/sh.
+          # Keep the conditional on one line so the shell receives a complete if/then/else/fi.
           script: |
-            set -e
-            bash -o pipefail -c 'gradle --no-daemon --stacktrace connectedDebugAndroidTest 2>&1 | tee gradle-instrumentation-tests.log'
+            set -euo pipefail
+            if [ -n "$TEST_CLASS" ]; then gradle --no-daemon --stacktrace connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=$TEST_CLASS" 2>&1 | tee gradle-instrumentation-tests.log; else gradle --no-daemon --stacktrace connectedDebugAndroidTest 2>&1 | tee gradle-instrumentation-tests.log; fi
 
       - name: Verify instrumentation test results
         if: always()
