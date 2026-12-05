@@ -118,7 +118,6 @@ class ReorderableCardRailTest {
         handleRecordCardClick(
             selectionMode = true,
             isDragging = false,
-            isSelected = false,
             onToggleSelection = { selectionToggleCount++ },
             onOpen = { openCount++ }
         )
@@ -128,7 +127,6 @@ class ReorderableCardRailTest {
         handleRecordCardClick(
             selectionMode = true,
             isDragging = true,
-            isSelected = true,
             onToggleSelection = { selectionToggleCount++ },
             onOpen = { openCount++ }
         )
