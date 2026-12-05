@@ -1073,9 +1073,7 @@ internal fun NoteEditor(
                             val childSelected = child.id in selectedChildIds
                             val childTextColor = if (childStatus == RecordStatus.COMPLETED) LocalAppColors.current.secondaryText else LocalAppColors.current.primaryText
                             val dragHandleColor = childTextColor
-                            NestedRecordRow(
-                                topInset = if (index == 0) AppSpacing.sm else CardDimensions.nestedRowVerticalInset
-                            ) {
+                            NestedRecordRow {
                                 TaskStatusMarker(status = childStatus)
                                 Spacer(Modifier.width(AppRowDimensions.taskStatusToTextGap))
                                 Text(
