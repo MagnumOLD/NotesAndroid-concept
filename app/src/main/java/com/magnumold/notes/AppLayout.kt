@@ -377,6 +377,11 @@ internal object CardDimensions {
     val sideRailControlSize = 28.dp
     val sideRailTopInset =
         handleHitTargetTopOffset + (handleTouchTargetSize - sideRailControlSize) / 2f
+    // Modules use a taller measured title line box than the 22dp main-card header contract.
+    // Keep both the visible handle and its 40dp hit target centered on that line.
+    val moduleHandleVerticalAdjustment = 8.dp
+    val moduleHandleHitTargetTopOffset = handleHitTargetTopOffset + moduleHandleVerticalAdjustment
+    val moduleSideRailTopInset = sideRailTopInset + moduleHandleVerticalAdjustment
     val sideRailEndInset =
         handleHitTargetRightInset + (handleTouchTargetSize - sideRailWidth) / 2f
     val sideRailReservedWidth = sideRailWidth + sideRailEndInset
