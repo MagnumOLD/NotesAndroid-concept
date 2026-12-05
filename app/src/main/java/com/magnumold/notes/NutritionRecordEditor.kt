@@ -135,7 +135,7 @@ internal fun NutritionRecordEditor(
                     ) {
                         Icon(
                             Icons.Outlined.Storage,
-                            contentDescription = "База продуктов",
+                            contentDescription = "Открыть базу продуктов",
                             tint = noteTextColor(topBarColor)
                         )
                     }
