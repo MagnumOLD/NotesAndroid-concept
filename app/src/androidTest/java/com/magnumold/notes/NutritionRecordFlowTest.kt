@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import org.junit.Assert.assertEquals
@@ -211,7 +212,7 @@ class NutritionRecordFlowTest {
             assertEquals(expectedCollapsedHeight, measuredHeight)
         }
 
-        composeRule.onNodeWithText(nutritionDailyCardTitle(note.created)).performClick()
+        composeRule.onNodeWithText(nutritionDailyCardTitle(note.created)).performTouchInput { click() }
         composeRule.runOnIdle {
             assertEquals(1, cardClicks)
         }
