@@ -92,11 +92,13 @@ internal object AppLayoutContract {
     val taskTextToHandleGap = 22.dp
     val purchaseTextToCheckboxGap = 12.dp
     val purchaseCheckboxToHandleGap = 14.dp
-    // Nested task and purchase rows share the 62.dp primary-card minimum.
-    // Keep the 40.dp control slot intact and distribute the remaining height evenly.
+    // Purchase rows retain the compact 62.dp geometry. Task subtasks use the
+    // same 20.dp vertical text inset as primary cards.
     val nestedRowMinHeight = mainCardMinHeight
     val nestedRowVerticalInset = (nestedRowMinHeight - controlTouchTarget) / 2f
     val nestedRowContentMinHeight = controlTouchTarget
+    val nestedTaskRowVerticalInset = spaceLg
+    val nestedTaskRowMinHeight = controlTouchTarget + nestedTaskRowVerticalInset * 2
 
     // Main-card geometry.
     val mainCardDividerThickness = 1.dp
@@ -394,6 +396,7 @@ internal object CardDimensions {
     val nestedRowVerticalInset = AppLayoutContract.nestedRowVerticalInset
     val nestedRowContentMinHeight = AppLayoutContract.nestedRowContentMinHeight
     val nestedRowMinHeight = AppLayoutContract.nestedRowMinHeight
+    val nestedTaskRowMinHeight = AppLayoutContract.nestedTaskRowMinHeight
     val nestedGroupMinHeight = AppLayoutContract.nestedGroupMinHeight
 }
 
