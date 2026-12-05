@@ -215,7 +215,8 @@ internal fun ModulesScreen(
                             dragGrabOffsetPx = 0f
                             dragReleaseRequested = false
                         }
-                    }
+                    },
+                    handleTopOffset = CardDimensions.moduleHandleHitTargetTopOffset
                 )
         ) {
             LazyColumn(
@@ -312,7 +313,7 @@ internal fun ModulesScreen(
                                 Column(
                                     modifier = Modifier.fillMaxHeight()
                                         .padding(
-                                            top = CardDimensions.sideRailTopInset,
+                                            top = CardDimensions.moduleSideRailTopInset,
                                             end = CardDimensions.sideRailEndInset
                                         ),
                                     horizontalAlignment = Alignment.CenterHorizontally
