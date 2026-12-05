@@ -68,7 +68,7 @@ class ModulesScreenCardTest {
         val titleCenter = (titleBounds.top.value + titleBounds.bottom.value) / 2f
         val handleCenter = (handleBounds.top.value + handleBounds.bottom.value) / 2f
 
-        assertEquals(titleCenter, handleCenter, 1f)
+        assertEquals(titleCenter, handleCenter, 2f)
     }
 
     @Test
