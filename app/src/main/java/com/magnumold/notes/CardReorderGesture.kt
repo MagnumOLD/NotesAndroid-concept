@@ -53,6 +53,7 @@ internal fun Modifier.cardReorderGesture(
             val item = listState.layoutInfo.visibleItemsInfo.firstOrNull {
                 down.position.y >= it.offset && down.position.y < it.offset + it.size
             } ?: return@awaitEachGesture
+            // Main cards center the target on their full height; Modules can pass an explicit title-aligned offset.
             val handleTop = item.offset + (handleTopOffset?.toPx()
                 ?: ((item.size - CardDimensions.handleTouchTargetSize.toPx()) / 2f).coerceAtLeast(0f))
             val handleBottom = handleTop + CardDimensions.handleTouchTargetSize.toPx()
