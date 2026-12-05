@@ -91,6 +91,13 @@ internal fun NotesHome(
     var dragReleaseRequested by remember { mutableStateOf(false) }
     val measuredNoteCardHeights = remember { mutableStateMapOf<Long, Int>() }
     var timelineRange by rememberSaveable { mutableStateOf(HomeTimelineRange.ALL) }
+    var suppressRowPlacementAnimation by remember { mutableStateOf(false) }
+    LaunchedEffect(suppressRowPlacementAnimation) {
+        if (suppressRowPlacementAnimation) {
+            withFrameNanos { }
+            suppressRowPlacementAnimation = false
+        }
+    }
 
     val listState = rememberLazyListState()
     val density = LocalDensity.current
@@ -627,9 +634,13 @@ internal fun NotesHome(
                                 // Keep placement animation attached to every keyed row,
                                 // including index 0. Toggling it off at the first position
                                 // breaks continuity when a row crosses the top boundary.
-                                val rowPlacementModifier = Modifier.animateItemPlacement(
-                                    animationSpec = tween(durationMillis = CARD_REORDER_ANIMATION_DURATION_MILLIS)
-                                )
+                                val rowPlacementModifier = if (suppressRowPlacementAnimation) {
+                                    Modifier
+                                } else {
+                                    Modifier.animateItemPlacement(
+                                        animationSpec = tween(durationMillis = CARD_REORDER_ANIMATION_DURATION_MILLIS)
+                                    )
+                                }
                                 Box(
                                     Modifier.fillMaxWidth().then(rowPlacementModifier)
                                 ) {
@@ -666,6 +677,7 @@ internal fun NotesHome(
                                                 showDeleteConfirmation = true
                                             },
                                             showDragHandle = selectionMode,
+                                            onNutritionExpansionChanged = { suppressRowPlacementAnimation = true },
                                             showSecondaryPreview = CardPreviewField.forModule(AppModule.entries.firstOrNull { it.recordType == note.type } ?: AppModule.ALL).any { it.key in cardPreviewFields },
                                             previewFields = cardPreviewFields,
                                             onMeasuredHeight = { heightPx ->
@@ -681,8 +693,8 @@ internal fun NotesHome(
                                     // replacement that happens as soon as dragging starts.
                                     if (selectionMode && search.isBlank()) {
                                         Box(
-                                            Modifier.align(Alignment.TopEnd)
-                                                .padding(top = CardDimensions.handleHitTargetTopOffset, end = CardDimensions.handleHitTargetRightInset)
+                                            Modifier.align(Alignment.CenterEnd)
+                                                .padding(end = CardDimensions.handleHitTargetRightInset)
                                                 .size(CardDimensions.handleTouchTargetSize)
                                                 .zIndex(2f)
                                         )

@@ -58,8 +58,8 @@ internal object AppLayoutContract {
     val compactSectionRowHeight = 48.dp
     val collectionRowHeight = compactSectionRowHeight
     val timeTrackingHeaderRowHeight = compactSectionRowHeight
-    val mainCardMinHeight = 88.dp
-    val mainCardVerticalInset = spaceMd
+    val mainCardMinHeight = 62.dp
+    val mainCardVerticalInset = spaceLg
     val mainCardTextSize = 16.sp
     val pageTitleSize = 18.sp
     val collectionLabelSize = 14.sp
@@ -93,10 +93,9 @@ internal object AppLayoutContract {
     val purchaseTextToCheckboxGap = 12.dp
     val purchaseCheckboxToHandleGap = 14.dp
     val nestedRowVerticalInset = spaceMd
-    // Padding is outside the height constraint, so 56.dp content + 16.dp
-    // top/bottom insets gives the same 88.dp outer minimum as the home note card.
-    val nestedRowContentMinHeight = mainCardMinHeight - nestedRowVerticalInset * 2f
-    val nestedRowMinHeight = nestedRowContentMinHeight + nestedRowVerticalInset * 2f
+    // Nested rows retain their existing 72.dp minimum independently of primary cards.
+    val nestedRowMinHeight = 72.dp
+    val nestedRowContentMinHeight = nestedRowMinHeight - nestedRowVerticalInset * 2f
 
     // Main-card geometry.
     val mainCardDividerThickness = 1.dp
@@ -366,7 +365,7 @@ internal object CardDimensions {
     val headerFirstLineHeight = AppLayoutContract.mainCardHeaderFirstLineHeight
     val handleTouchTargetSize = AppLayoutContract.controlTouchTarget
     val handleHitTargetTopOffset =
-        AppSpacing.md + (headerFirstLineHeight - handleTouchTargetSize) / 2f
+        AppLayoutContract.mainCardVerticalInset + (headerFirstLineHeight - handleTouchTargetSize) / 2f
     // Keep the 40dp hit target centered on the handle, whose right edge now
     // aligns directly with the card metadata/date guide.
     val handleVisualWidth = AppLayoutContract.dragHandleVisualWidth
@@ -378,9 +377,16 @@ internal object CardDimensions {
     val sideRailControlSize = 28.dp
     val sideRailTopInset =
         handleHitTargetTopOffset + (handleTouchTargetSize - sideRailControlSize) / 2f
+    // Modules use a taller measured title line box than the 22dp main-card header contract.
+    // Keep both the visible handle and its 40dp hit target centered on that line.
+    val moduleHandleVerticalAdjustment = 10.5.dp
+    val moduleHandleHitTargetTopOffset = handleHitTargetTopOffset + moduleHandleVerticalAdjustment
+    val moduleSideRailTopInset = sideRailTopInset + moduleHandleVerticalAdjustment
     val sideRailEndInset =
         handleHitTargetRightInset + (handleTouchTargetSize - sideRailWidth) / 2f
     val sideRailReservedWidth = sideRailWidth + sideRailEndInset
+    // The animated rail contains the 40dp drag target plus its 8dp right inset.
+    val reorderableRailWidth = handleTouchTargetSize + handleHitTargetRightInset
     // The nested hit target is centered on the same visible glyph at the row's right edge.
     val nestedHandleHitTargetRightOverhang =
         (handleTouchTargetSize - handleVisualWidth) / 2f
