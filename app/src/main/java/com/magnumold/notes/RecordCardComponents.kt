@@ -190,12 +190,14 @@ internal fun NestedRecordRow(
     modifier: Modifier = Modifier,
     topInset: androidx.compose.ui.unit.Dp = CardDimensions.nestedRowVerticalInset,
     bottomInset: androidx.compose.ui.unit.Dp = CardDimensions.nestedRowVerticalInset,
+    minHeight: androidx.compose.ui.unit.Dp? = null,
     content: @Composable RowScope.() -> Unit
 ) {
     Row(
         modifier = modifier.fillMaxWidth()
+            .then(minHeight?.let { Modifier.heightIn(min = it) } ?: Modifier)
             .padding(top = topInset, bottom = bottomInset)
-            .heightIn(min = CardDimensions.nestedRowContentMinHeight),
+            .then(if (minHeight == null) Modifier.heightIn(min = CardDimensions.nestedRowContentMinHeight) else Modifier),
         verticalAlignment = Alignment.CenterVertically,
         content = content
     )
@@ -261,6 +263,7 @@ internal fun ReorderableCardRail(
     handleColor: Color,
     modifier: Modifier = Modifier,
     minimumHeight: androidx.compose.ui.unit.Dp = CardDimensions.handleTouchTargetSize,
+    clipRail: Boolean = true,
     handleTestTag: String? = null,
     railTestTag: String? = null,
     content: @Composable BoxScope.() -> Unit = {}
@@ -271,7 +274,7 @@ internal fun ReorderableCardRail(
         modifier = modifier
             .width(railWidth)
             .fillMaxHeight()
-            .clipToBounds()
+            .then(if (clipRail) Modifier.clipToBounds() else Modifier)
             .then(if (railTestTag == null) Modifier else Modifier.testTag(railTestTag))
     ) {
         Box(
