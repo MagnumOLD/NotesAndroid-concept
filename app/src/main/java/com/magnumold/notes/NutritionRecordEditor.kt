@@ -161,7 +161,7 @@ internal fun NutritionRecordEditor(
             }
         },
         floatingActionButton = {
-            if ((!legacyRecord || catalogVisible || addingProducts) && !legacyRecord) {
+            if ((!legacyRecord || catalogVisible || addingProducts) && !legacyRecord && selectedNutritionItemIds.isEmpty()) {
                 Box(
                     Modifier.offset(y = PrimaryAddButtonDimensions.verticalOffset)
                         .size(PrimaryAddButtonDimensions.diameter)
