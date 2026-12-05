@@ -896,7 +896,7 @@ internal fun NoteRow(
                                         onNutritionExpansionChanged()
                                         nutritionExpanded = !nutritionExpanded
                                     },
-                                    modifier = Modifier.size(40.dp)
+                                    modifier = Modifier.requiredSize(40.dp)
                                         .testTag("nutrition-expand-button")
                                 ) {
                                     Icon(
