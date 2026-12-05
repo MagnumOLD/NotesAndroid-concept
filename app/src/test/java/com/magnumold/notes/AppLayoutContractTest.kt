@@ -47,9 +47,9 @@ class AppLayoutContractTest {
             CardDimensions.nestedHandleHitTargetRightOverhang.value,
             0f
         )
-        assertEquals(16f, CardDimensions.nestedRowVerticalInset.value, 0f)
+        assertEquals(11f, CardDimensions.nestedRowVerticalInset.value, 0f)
         assertEquals(40f, CardDimensions.nestedRowContentMinHeight.value, 0f)
-        assertEquals(72f, CardDimensions.nestedRowMinHeight.value, 0f)
+        assertEquals(62f, CardDimensions.nestedRowMinHeight.value, 0f)
         assertEquals(
             AppLayoutContract.nestedRowMinHeight,
             CardDimensions.nestedRowMinHeight
