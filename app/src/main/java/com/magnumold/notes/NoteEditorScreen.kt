@@ -1105,7 +1105,8 @@ internal fun NoteEditor(
                                     visible = childSelected,
                                     showHandle = childSelected,
                                     handleColor = dragHandleColor,
-                                    minimumHeight = CardDimensions.handleTouchTargetSize
+                                    minimumHeight = CardDimensions.handleTouchTargetSize,
+                                    modifier = Modifier.offset(x = AppSpacing.screenHorizontal)
                                 )
                             }
                         }
