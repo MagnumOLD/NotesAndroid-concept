@@ -34,6 +34,7 @@ import androidx.compose.ui.zIndex
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import kotlin.math.abs
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -92,6 +93,16 @@ internal fun NotesHome(
     val measuredNoteCardHeights = remember { mutableStateMapOf<Long, Int>() }
     var timelineRange by rememberSaveable { mutableStateOf(HomeTimelineRange.ALL) }
     var suppressRowPlacementAnimation by remember { mutableStateOf(false) }
+    var suppressSelectionPlacementAnimation by remember { mutableStateOf(false) }
+    var selectionModeInitialized by remember { mutableStateOf(false) }
+    LaunchedEffect(selectionMode) {
+        if (selectionModeInitialized) {
+            suppressSelectionPlacementAnimation = true
+            delay(220)
+            suppressSelectionPlacementAnimation = false
+        }
+        selectionModeInitialized = true
+    }
     LaunchedEffect(suppressRowPlacementAnimation) {
         if (suppressRowPlacementAnimation) {
             withFrameNanos { }
@@ -634,7 +645,7 @@ internal fun NotesHome(
                                 // Keep placement animation attached to every keyed row,
                                 // including index 0. Toggling it off at the first position
                                 // breaks continuity when a row crosses the top boundary.
-                                val rowPlacementModifier = if (suppressRowPlacementAnimation) {
+                                val rowPlacementModifier = if (suppressRowPlacementAnimation || suppressSelectionPlacementAnimation) {
                                     Modifier
                                 } else {
                                     Modifier.animateItemPlacement(
