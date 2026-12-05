@@ -48,6 +48,30 @@ class ModulesScreenCardTest {
     }
 
     @Test
+    fun dragHandleIsVerticallyCenteredOnFirstTitleLine() {
+        composeRule.setContent {
+            MaterialTheme {
+                ModulesScreen(
+                    configuration = ModuleConfiguration(),
+                    onConfigurationChange = {},
+                    onOpenModule = {},
+                    onOpenManagement = {},
+                    onBack = {},
+                    themeColors = CustomThemeColors(topBar = Color.DarkGray)
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Заметки").performTouchInput { longClick() }
+        val titleBounds = composeRule.onNodeWithText("Заметки").getUnclippedBoundsInRoot()
+        val handleBounds = composeRule.onNodeWithTag("module-drag-handle-NOTES").getUnclippedBoundsInRoot()
+        val titleCenter = (titleBounds.top.value + titleBounds.bottom.value) / 2f
+        val handleCenter = (handleBounds.top.value + handleBounds.bottom.value) / 2f
+
+        assertEquals(titleCenter, handleCenter, 1f)
+    }
+
+    @Test
     fun tappingAnUnselectedEnabledModuleOpensThatModule() {
         var opened: AppModule? = null
         composeRule.setContent {
