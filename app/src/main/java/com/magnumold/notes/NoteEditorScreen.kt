@@ -1083,7 +1083,8 @@ internal fun NoteEditor(
                             val dragHandleColor = childTextColor
                             NestedRecordRow(
                                 topInset = AppLayoutContract.nestedTaskRowVerticalInset,
-                                bottomInset = AppLayoutContract.nestedTaskRowVerticalInset
+                                bottomInset = AppLayoutContract.nestedTaskRowVerticalInset,
+                                minHeight = CardDimensions.nestedTaskRowMinHeight
                             ) {
                                 Row(
                                     modifier = Modifier.weight(1f),
@@ -1116,7 +1117,8 @@ internal fun NoteEditor(
                                     visible = selectedChildIds.isNotEmpty(),
                                     showHandle = selectedChildIds.isNotEmpty(),
                                     handleColor = dragHandleColor,
-                                    minimumHeight = CardDimensions.handleTouchTargetSize,
+                                    minimumHeight = 22.dp,
+                                    clipRail = false,
                                     modifier = Modifier.offset(x = AppSpacing.screenHorizontal)
                                 )
                             }
