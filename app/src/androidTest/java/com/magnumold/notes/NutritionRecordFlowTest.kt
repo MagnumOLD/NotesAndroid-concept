@@ -4,9 +4,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import org.junit.Assert.assertEquals
@@ -151,6 +154,68 @@ class NutritionRecordFlowTest {
         composeRule.runOnIdle { current.value = second }
         composeRule.onNodeWithText("Приём 1").assertExists()
         composeRule.onNodeWithText("Гречка").assertExists()
+    }
+
+
+
+    @Test
+    fun collapsedNutritionCardKeepsStandardHeightAndFortyDpExpandTarget() {
+        val note = Note(
+            id = 93001L,
+            title = "",
+            blocks = listOf(NoteBlock()),
+            updated = 1L,
+            created = 1L,
+            type = RecordType.NUTRITION
+        )
+        var measuredHeight = 0
+        var expansionChanges = 0
+        var cardClicks = 0
+
+        composeRule.setContent {
+            MaterialTheme {
+                NoteRow(
+                    note = note,
+                    dark = false,
+                    noteColors = emptyList(),
+                    pinned = false,
+                    selected = false,
+                    onClick = { cardClicks++ },
+                    onLongPress = {},
+                    colorSwipeEnabled = false,
+                    onChangeColor = {},
+                    showDragHandle = false,
+                    showSecondaryPreview = false,
+                    onMeasuredHeight = { measuredHeight = it },
+                    onNutritionExpansionChanged = { expansionChanges++ }
+                )
+            }
+        }
+
+        val expectedCollapsedHeight = with(composeRule.density) { 63.dp.roundToPx() }
+        composeRule.runOnIdle {
+            assertEquals(expectedCollapsedHeight, measuredHeight)
+        }
+        composeRule.onNodeWithTag("nutrition-expand-button")
+            .assertHeightIsEqualTo(40.dp)
+            .assertWidthIsEqualTo(40.dp)
+
+        composeRule.onNodeWithTag("nutrition-expand-button").performClick()
+        composeRule.runOnIdle {
+            assertEquals(1, expansionChanges)
+            assertTrue(measuredHeight > expectedCollapsedHeight)
+        }
+
+        composeRule.onNodeWithTag("nutrition-expand-button").performClick()
+        composeRule.runOnIdle {
+            assertEquals(2, expansionChanges)
+            assertEquals(expectedCollapsedHeight, measuredHeight)
+        }
+
+        composeRule.onNodeWithText(nutritionDailyCardTitle(note.created)).performTouchInput { click() }
+        composeRule.runOnIdle {
+            assertEquals(1, cardClicks)
+        }
     }
 
 }
