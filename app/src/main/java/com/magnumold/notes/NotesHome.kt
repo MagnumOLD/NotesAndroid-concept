@@ -95,14 +95,6 @@ internal fun NotesHome(
     var suppressRowPlacementAnimation by remember { mutableStateOf(false) }
     var suppressSelectionPlacementAnimation by remember { mutableStateOf(false) }
     var selectionModeInitialized by remember { mutableStateOf(false) }
-    LaunchedEffect(selectionMode) {
-        if (selectionModeInitialized) {
-            suppressSelectionPlacementAnimation = true
-            delay(220)
-            suppressSelectionPlacementAnimation = false
-        }
-        selectionModeInitialized = true
-    }
     LaunchedEffect(suppressRowPlacementAnimation) {
         if (suppressRowPlacementAnimation) {
             withFrameNanos { }
@@ -129,6 +121,14 @@ internal fun NotesHome(
     } else rangeNotes
     val filtered = displayNotes.filter { it.matchesSearch(search) }
     val selectionMode = selectedNoteIds.isNotEmpty()
+    LaunchedEffect(selectionMode) {
+        if (selectionModeInitialized) {
+            suppressSelectionPlacementAnimation = true
+            delay(220)
+            suppressSelectionPlacementAnimation = false
+        }
+        selectionModeInitialized = true
+    }
     val activeButtonLayout = if (isMainHome) homeButtonLayout else HomeButtonLayout.VERTICAL_PANEL
     val homeBarColor = themeColors.topBar
     val homeContentColor = noteTextColor(homeBarColor)
