@@ -8,7 +8,10 @@ on:
       - feature/unified-card-reorder-system
       - feature/unified-reorder-card-rail
   pull_request:
-    branches: [main]
+    branches:
+      - main
+      - fix/nutrition-ui-test-click-import
+    types: [opened, synchronize, reopened, ready_for_review, edited]
   workflow_dispatch:
     inputs:
       test_class:
@@ -161,7 +164,7 @@ jobs:
 
   instrumentation-tests:
     name: Run Compose UI tests on Android emulator
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.action == 'ready_for_review')
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
