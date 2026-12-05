@@ -93,8 +93,6 @@ internal fun NotesHome(
     val measuredNoteCardHeights = remember { mutableStateMapOf<Long, Int>() }
     var timelineRange by rememberSaveable { mutableStateOf(HomeTimelineRange.ALL) }
     var suppressRowPlacementAnimation by remember { mutableStateOf(false) }
-    var suppressSelectionPlacementAnimation by remember { mutableStateOf(false) }
-    var selectionModeInitialized by remember { mutableStateOf(false) }
     LaunchedEffect(suppressRowPlacementAnimation) {
         if (suppressRowPlacementAnimation) {
             withFrameNanos { }
@@ -121,14 +119,6 @@ internal fun NotesHome(
     } else rangeNotes
     val filtered = displayNotes.filter { it.matchesSearch(search) }
     val selectionMode = selectedNoteIds.isNotEmpty()
-    LaunchedEffect(selectionMode) {
-        if (selectionModeInitialized) {
-            suppressSelectionPlacementAnimation = true
-            delay(220)
-            suppressSelectionPlacementAnimation = false
-        }
-        selectionModeInitialized = true
-    }
     val activeButtonLayout = if (isMainHome) homeButtonLayout else HomeButtonLayout.VERTICAL_PANEL
     val homeBarColor = themeColors.topBar
     val homeContentColor = noteTextColor(homeBarColor)
@@ -645,7 +635,7 @@ internal fun NotesHome(
                                 // Keep placement animation attached to every keyed row,
                                 // including index 0. Toggling it off at the first position
                                 // breaks continuity when a row crosses the top boundary.
-                                val rowPlacementModifier = if (suppressRowPlacementAnimation || suppressSelectionPlacementAnimation) {
+                                val rowPlacementModifier = if (suppressRowPlacementAnimation) {
                                     Modifier
                                 } else {
                                     Modifier.animateItemPlacement(
@@ -674,8 +664,13 @@ internal fun NotesHome(
                                             note = note, dark = dark, noteColors = noteColors,
                                             customSelectionColor = selectedNoteBackground, pinned = note.pinned, selected = isSelected,
                                             onClick = {
-                                                if (selectionMode) selectedNoteIds = if (isSelected) selectedNoteIds - note.id else selectedNoteIds + note.id
-                                                else onOpen(note.id)
+                                                if (selectionMode || isDragging) {
+                                                    if (!isDragging) {
+                                                        selectedNoteIds = if (isSelected) selectedNoteIds - note.id else selectedNoteIds + note.id
+                                                    }
+                                                } else {
+                                                    onOpen(note.id)
+                                                }
                                             },
                                             onLongPress = { selectedNoteIds = selectedNoteIds + note.id },
                                             colorSwipeEnabled = !selectionMode && !isDragging,
