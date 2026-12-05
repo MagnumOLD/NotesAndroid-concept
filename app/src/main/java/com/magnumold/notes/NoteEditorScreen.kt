@@ -1065,7 +1065,7 @@ internal fun NoteEditor(
                         if (group) {
                             Box(
                                 modifier = Modifier.fillMaxWidth()
-                                    .heightIn(min = CardDimensions.nestedRowMinHeight),
+                                    .heightIn(min = CardDimensions.nestedTaskRowMinHeight),
                                 contentAlignment = Alignment.CenterStart
                             ) {
                                 MainCardHeader(
@@ -1081,7 +1081,10 @@ internal fun NoteEditor(
                             val childSelected = child.id in selectedChildIds
                             val childTextColor = if (childStatus == RecordStatus.COMPLETED) LocalAppColors.current.secondaryText else LocalAppColors.current.primaryText
                             val dragHandleColor = childTextColor
-                            NestedRecordRow {
+                            NestedRecordRow(
+                                topInset = AppLayoutContract.nestedTaskRowVerticalInset,
+                                bottomInset = AppLayoutContract.nestedTaskRowVerticalInset
+                            ) {
                                 Row(
                                     modifier = Modifier.weight(1f),
                                     verticalAlignment = Alignment.CenterVertically
