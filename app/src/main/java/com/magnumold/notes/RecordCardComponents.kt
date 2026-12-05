@@ -885,18 +885,26 @@ internal fun NoteRow(
                                 softWrap = false,
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
-                            IconButton(
-                                onClick = {
-                                    onNutritionExpansionChanged()
-                                    nutritionExpanded = !nutritionExpanded
-                                },
-                                modifier = Modifier.size(40.dp)
+                            // Keep the 40dp control target, but let the header row retain
+                            // the same 22dp intrinsic height as an ordinary one-line card.
+                            Box(
+                                modifier = Modifier.size(width = 40.dp, height = 22.dp),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Icon(
-                                    imageVector = if (nutritionExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                                    contentDescription = if (nutritionExpanded) "Свернуть рацион" else "Развернуть рацион",
-                                    tint = rowTextColor
-                                )
+                                IconButton(
+                                    onClick = {
+                                        onNutritionExpansionChanged()
+                                        nutritionExpanded = !nutritionExpanded
+                                    },
+                                    modifier = Modifier.size(40.dp)
+                                        .testTag("nutrition-expand-button")
+                                ) {
+                                    Icon(
+                                        imageVector = if (nutritionExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                                        contentDescription = if (nutritionExpanded) "Свернуть рацион" else "Развернуть рацион",
+                                        tint = rowTextColor
+                                    )
+                                }
                             }
                         }
                         if (nutritionExpanded) {
