@@ -775,7 +775,11 @@ internal fun NoteEditor(
                         }
                     }
                 },
-            verticalArrangement = Arrangement.spacedBy(AppPageLayout.editorListItemSpacing),
+            verticalArrangement = if (note.type == RecordType.TASK && !isTaskListItem) {
+                Arrangement.spacedBy(0.dp)
+            } else {
+                Arrangement.spacedBy(AppPageLayout.editorListItemSpacing)
+            },
             contentPadding = when {
                 note.type == RecordType.NOTE -> PaddingValues(0.dp)
                 note.type == RecordType.TASK && !isTaskListItem -> PaddingValues(0.dp)
@@ -830,7 +834,11 @@ internal fun NoteEditor(
                     Column(
                         modifier = Modifier.fillMaxWidth()
                             .appPageHorizontalInsets()
-                            .padding(top = AppSpacing.xxs),
+                            .padding(
+                                top = AppSpacing.xxs,
+                                bottom = if (note.type == RecordType.TASK && !isTaskListItem)
+                                    AppPageLayout.editorListItemSpacing else 0.dp
+                            ),
                         verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)
                     ) {
                         if (note.titleEnabled && isTaskListItem) {
