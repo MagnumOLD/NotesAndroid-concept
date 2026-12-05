@@ -299,6 +299,119 @@ internal fun ReorderableCardRail(
         }
     }
 }
+@Composable
+internal fun RecordCardPinSlot(
+    visible: Boolean,
+    textColor: Color,
+    modifier: Modifier = Modifier,
+    testTag: String? = null
+) {
+    if (!visible) return
+    Box(
+        modifier = modifier
+            .width(CardDimensions.reorderableRailWidth)
+            .fillMaxHeight()
+            .then(if (testTag == null) Modifier else Modifier.testTag(testTag)),
+        contentAlignment = Alignment.Center
+    ) {
+        AppIcon(
+            NoteIcon.Pin,
+            contentDescription = "Закреплено",
+            tint = textColor.copy(alpha = 0.8f),
+            modifier = Modifier.size(16.dp)
+        )
+    }
+}
+
+@Composable
+private fun RecordCardSideControls(
+    note: Note,
+    pinned: Boolean,
+    showQuickAction: Boolean,
+    showDragHandle: Boolean,
+    textColor: Color,
+    minimumHeight: androidx.compose.ui.unit.Dp,
+    onQuickAction: () -> Unit
+) {
+    val actionIcon = when (note.type) {
+        RecordType.TIMER -> if (note.timerEndsAtMillis != null) Icons.Outlined.PauseCircleOutline else Icons.Outlined.PlayCircleOutline
+        else -> if (note.status == RecordStatus.COMPLETED) Icons.Outlined.CheckCircle else Icons.Outlined.RadioButtonUnchecked
+    }
+    val actionLabel = when (note.type) {
+        RecordType.TIMER -> if (note.timerEndsAtMillis != null) "Пауза таймера" else "Запустить таймер"
+        else -> if (note.status == RecordStatus.COMPLETED) "Вернуть в список" else "Отметить выполненным"
+    }
+    val actionTint = if (note.status == RecordStatus.COMPLETED) {
+        LocalAppColors.current.success
+    } else {
+        textColor.copy(alpha = 0.82f)
+    }
+
+    Box(
+        modifier = Modifier
+            .width(CardDimensions.reorderableRailWidth)
+            .heightIn(min = minimumHeight)
+            .fillMaxHeight()
+    ) {
+        if (showDragHandle) {
+            if (pinned) {
+                Box(
+                    modifier = Modifier.align(Alignment.TopCenter)
+                        .size(CardDimensions.sideRailControlSize),
+                    contentAlignment = Alignment.Center
+                ) {
+                    AppIcon(
+                        NoteIcon.Pin,
+                        contentDescription = "Закреплено",
+                        tint = textColor.copy(alpha = 0.8f),
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
+            if (showQuickAction) {
+                Box(
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                        .size(CardDimensions.sideRailControlSize)
+                        .clickable(onClick = onQuickAction),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(actionIcon, contentDescription = actionLabel, tint = actionTint, modifier = Modifier.size(18.dp))
+                }
+            }
+        } else {
+            Column(
+                modifier = Modifier.fillMaxHeight()
+                    .padding(top = CardDimensions.sideRailTopInset),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                if (showQuickAction) {
+                    Box(
+                        modifier = Modifier.size(CardDimensions.sideRailControlSize)
+                            .clickable(onClick = onQuickAction),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(actionIcon, contentDescription = actionLabel, tint = actionTint, modifier = Modifier.size(18.dp))
+                    }
+                }
+                if (pinned) {
+                    Box(
+                        modifier = Modifier.size(CardDimensions.sideRailControlSize),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        AppIcon(
+                            NoteIcon.Pin,
+                            contentDescription = "Закреплено",
+                            tint = textColor.copy(alpha = 0.8f),
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 
 @Composable
 internal fun DragHandleIcon(
@@ -873,97 +986,22 @@ internal fun NoteRow(
                 }
             }
 
-            ReorderableCardRail(
-                visible = hasSideRail,
-                showHandle = showDragHandle,
-                handleColor = rowTextColor,
-                minimumHeight = railMinimumHeight
-            ) {
-                if (showDragHandle) {
-                    if (pinned) {
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.TopCenter)
-                                .size(CardDimensions.sideRailControlSize),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            AppIcon(
-                                NoteIcon.Pin,
-                                contentDescription = "Закреплено",
-                                tint = rowTextColor.copy(alpha = 0.8f),
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-                    }
-                    if (hasQuickAction) {
-                        val actionIcon = when (note.type) {
-                            RecordType.TIMER -> if (note.timerEndsAtMillis != null) Icons.Outlined.PauseCircleOutline else Icons.Outlined.PlayCircleOutline
-                            else -> if (note.status == RecordStatus.COMPLETED) Icons.Outlined.CheckCircle else Icons.Outlined.RadioButtonUnchecked
-                        }
-                        val actionLabel = when (note.type) {
-                            RecordType.TIMER -> if (note.timerEndsAtMillis != null) "Пауза таймера" else "Запустить таймер"
-                            else -> if (note.status == RecordStatus.COMPLETED) "Вернуть в список" else "Отметить выполненным"
-                        }
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .size(CardDimensions.sideRailControlSize)
-                                .clickable(onClick = onQuickAction),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = actionIcon,
-                                contentDescription = actionLabel,
-                                tint = if (note.status == RecordStatus.COMPLETED) LocalAppColors.current.success else rowTextColor.copy(alpha = 0.82f),
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    }
-                } else {
-                    Column(
-                        modifier = Modifier.fillMaxHeight()
-                            .padding(top = CardDimensions.sideRailTopInset),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        if (hasQuickAction) {
-                            val actionIcon = when (note.type) {
-                                RecordType.TIMER -> if (note.timerEndsAtMillis != null) Icons.Outlined.PauseCircleOutline else Icons.Outlined.PlayCircleOutline
-                                else -> if (note.status == RecordStatus.COMPLETED) Icons.Outlined.CheckCircle else Icons.Outlined.RadioButtonUnchecked
-                            }
-                            val actionLabel = when (note.type) {
-                                RecordType.TIMER -> if (note.timerEndsAtMillis != null) "Пауза таймера" else "Запустить таймер"
-                                else -> if (note.status == RecordStatus.COMPLETED) "Вернуть в список" else "Отметить выполненным"
-                            }
-                            Box(
-                                modifier = Modifier.size(CardDimensions.sideRailControlSize)
-                                    .clickable(onClick = onQuickAction),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = actionIcon,
-                                    contentDescription = actionLabel,
-                                    tint = if (note.status == RecordStatus.COMPLETED) LocalAppColors.current.success else rowTextColor.copy(alpha = 0.82f),
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                        }
-                        if (pinned) {
-                            Box(
-                                modifier = Modifier.size(CardDimensions.sideRailControlSize),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                AppIcon(
-                                    NoteIcon.Pin,
-                                    contentDescription = "Закреплено",
-                                    tint = rowTextColor.copy(alpha = 0.8f),
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        }
-                    }
-                }
+            if (pinned || hasQuickAction) {
+                RecordCardSideControls(
+                    note = note,
+                    pinned = pinned,
+                    showQuickAction = hasQuickAction,
+                    showDragHandle = showDragHandle,
+                    textColor = rowTextColor,
+                    minimumHeight = railMinimumHeight,
+                    onQuickAction = onQuickAction
+                )
             }
+            ReorderableCardRail(
+                visible = showDragHandle,
+                showHandle = showDragHandle,
+                handleColor = rowTextColor
+            )
         }
         }
     }
@@ -1079,27 +1117,15 @@ internal fun TimerRecordCardContent(
                 )
             }
         }
+        RecordCardPinSlot(
+            visible = pinned,
+            textColor = textColor
+        )
         ReorderableCardRail(
-            visible = showDragHandle || pinned,
+            visible = showDragHandle,
             showHandle = showDragHandle,
             handleColor = textColor
-        ) {
-            if (pinned) {
-                Box(
-                    modifier = Modifier
-                        .align(if (showDragHandle) Alignment.TopCenter else Alignment.Center)
-                        .size(CardDimensions.sideRailControlSize),
-                    contentAlignment = Alignment.Center
-                ) {
-                    AppIcon(
-                        NoteIcon.Pin,
-                        contentDescription = "Закреплено",
-                        tint = textColor.copy(alpha = 0.8f),
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
-            }
-        }
+        )
     }
 }
 
