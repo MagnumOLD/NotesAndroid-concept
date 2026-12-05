@@ -100,7 +100,7 @@ class ReorderableCardRailTest {
         composeRule.onNodeWithTag("card-content").assertWidthIsEqualTo(272.dp)
         composeRule.onNodeWithTag("reorder-rail").assertWidthIsEqualTo(48.dp)
 
-        composeRule.runOnIdle { showRail.value = false }
+        composeRule.runOnUiThread { showRail.value = false }
         composeRule.mainClock.advanceTimeByFrame()
         composeRule.onNodeWithTag("card-content").assertWidthIsEqualTo(320.dp)
         composeRule.onNodeWithTag("reorder-rail").assertWidthIsEqualTo(0.dp)
