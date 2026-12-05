@@ -206,13 +206,11 @@ jobs:
           # Allow the emulator to use its normal Quick Boot behavior when an image snapshot is available.
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: true
+          # android-emulator-runner executes script lines separately through /usr/bin/sh.
+          # Keep the conditional on one line so the shell receives a complete if/then/else/fi.
           script: |
             set -euo pipefail
-            if [ -n "$TEST_CLASS" ]; then
-              gradle --no-daemon --stacktrace connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=$TEST_CLASS" 2>&1 | tee gradle-instrumentation-tests.log
-            else
-              gradle --no-daemon --stacktrace connectedDebugAndroidTest 2>&1 | tee gradle-instrumentation-tests.log
-            fi
+            if [ -n "$TEST_CLASS" ]; then gradle --no-daemon --stacktrace connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=$TEST_CLASS" 2>&1 | tee gradle-instrumentation-tests.log; else gradle --no-daemon --stacktrace connectedDebugAndroidTest 2>&1 | tee gradle-instrumentation-tests.log; fi
 
       - name: Verify instrumentation test results
         if: always()
