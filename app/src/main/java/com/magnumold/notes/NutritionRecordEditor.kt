@@ -533,9 +533,9 @@ internal fun NutritionRecordEditor(
                             ) {
                                 NestedRecordRow(
                                     modifier = Modifier.weight(1f).padding(start = AppSpacing.screenHorizontal),
-                                    topInset = AppSpacing.xxs,
-                                    bottomInset = AppSpacing.xxs,
-                                    minHeight = 64.dp
+                                    topInset = AppLayoutContract.mainCardVerticalInset,
+                                    bottomInset = AppLayoutContract.mainCardVerticalInset,
+                                    minHeight = CardDimensions.contentHeight
                                 ) {
                                 var grams by remember(item.id, item.grams) {
                                     mutableStateOf(DecimalInputOperations.format(item.grams))
