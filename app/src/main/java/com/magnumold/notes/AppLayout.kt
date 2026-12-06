@@ -34,8 +34,8 @@ import androidx.compose.ui.unit.sp
  * Screen-specific components may expose semantic aliases, but must not
  * redefine the underlying measurements independently.
  *
- * NotesHome intentionally remains unchanged while this contract is introduced:
- * its current literal dimensions match these values exactly.
+ * All page-level top bars use this contract for their shared geometry.
+ * Keep toolbar measurements here; do not redefine them in individual screens.
  */
 internal object AppLayoutContract {
     // Base spacing scale.
