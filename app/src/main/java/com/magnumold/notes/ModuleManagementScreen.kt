@@ -40,7 +40,8 @@ internal fun ModuleManagementScreen(
                     style = AppTypography.helperStyle(),
                     color = LocalAppColors.current.secondaryText,
                     modifier = Modifier.padding(
-                        horizontal = AppSpacing.screenHorizontal,
+                        start = AppSpacing.screenHorizontal,
+                        end = AppSpacing.screenHorizontal,
                         bottom = AppSpacing.md
                     )
                 )
