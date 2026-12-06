@@ -32,6 +32,21 @@ internal object NutritionCatalogOperations {
         NutritionProduct(i.productId, i.productName, i.caloriesPer100g, i.proteinPer100g, i.fatPer100g, i.carbsPer100g),
         grams, i.id, i.mealId, i.mealName
     )
+    /**
+     * Products may be reordered only against neighbours from the same meal.
+     * The editor renders meals as separate groups, so crossing a group boundary
+     * would make the dragged row jump back when the groups are rebuilt.
+     */
+    fun canReorderWithinMeal(
+        items: List<NutritionMealItem>,
+        movingId: String,
+        neighbourId: String
+    ): Boolean {
+        val movingMealId = items.firstOrNull { it.id == movingId }?.mealId ?: return false
+        val neighbourMealId = items.firstOrNull { it.id == neighbourId }?.mealId ?: return false
+        return movingMealId == neighbourMealId
+    }
+
     fun withMealItems(note: Note, items: List<NutritionMealItem>): Note {
         fun total(f: (NutritionMealItem) -> Double) = NutritionOperations.sumAmounts(items.map(f)).toDouble()
         return note.copy(
