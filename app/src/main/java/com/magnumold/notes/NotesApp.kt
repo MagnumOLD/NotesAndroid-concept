@@ -235,6 +235,7 @@ internal fun NotesApp(
             val search = navigation.search
             val searchVisible = navigation.searchVisible
             val settingsVisible = navigation.settingsVisible
+            val nutritionCatalogVisible = navigation.nutritionCatalogVisible
             val vaultScreen = navigation.vaultScreen
             val archived = snapshot.archived
             val trash = snapshot.trash
@@ -386,6 +387,14 @@ internal fun NotesApp(
                         isDebugBuild = BuildConfig.DEBUG,
                         onBack = { navigation.closeSettings() }
                     )
+                } else if (nutritionCatalogVisible && selected == null) {
+                    NutritionProductCatalogScreen(
+                        products = snapshot.nutritionProducts,
+                        topBarColor = activeThemeColors.topBar,
+                        addButtonColor = activeThemeColors.addButton,
+                        onBack = { navigation.closeNutritionCatalog() },
+                        onProductsChange = recordsViewModel::updateNutritionProducts
+                    )
                 } else if (
                     navigation.activeModule == AppModule.TIMERS &&
                     activeCollectionId == null &&
@@ -460,6 +469,7 @@ internal fun NotesApp(
                         onToggleSearch = { navigation.toggleSearch() },
                         dark = dark,
                         onOpenSettings = { navigation.openSettings() },
+                        onOpenNutritionCatalog = { navigation.openNutritionCatalog() },
                         onOpen = { id ->
                             val record = homeDisplayNotes.firstOrNull { it.id == id }
                             if (record?.type == RecordType.TIMER) {
