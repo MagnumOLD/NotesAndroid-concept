@@ -74,6 +74,7 @@ internal fun NutritionRecordEditor(
     var pendingDraftId by remember(note.id) { mutableStateOf<String?>(null) }
     var returnToCatalog by remember(note.id) { mutableStateOf(false) }
     var activeDragId by remember(note.id) { mutableStateOf<String?>(null) }
+    var visibleDragHandleId by remember(note.id) { mutableStateOf<String?>(null) }
     var selectedNutritionItemIds by remember(note.id) { mutableStateOf<Set<String>>(emptySet()) }
     var showDeleteConfirmation by remember(note.id) { mutableStateOf(false) }
     var dragPointerY by remember(note.id) { mutableFloatStateOf(0f) }
@@ -97,6 +98,7 @@ internal fun NutritionRecordEditor(
             }
         }
         activeDragId = null
+        visibleDragHandleId = null
         reorderSession = null
         dragPointerY = 0f
         dragGrabOffsetPx = 0f
@@ -493,9 +495,14 @@ internal fun NutritionRecordEditor(
                                     onClick = {
                                         if (selectedNutritionItemIds.isNotEmpty()) {
                                             selectedNutritionItemIds = if (isSelected) selectedNutritionItemIds - item.id else selectedNutritionItemIds + item.id
+                                        } else {
+                                            visibleDragHandleId = null
                                         }
                                     },
-                                    onLongPress = { selectedNutritionItemIds = selectedNutritionItemIds + item.id },
+                                    onLongPress = {
+                                        visibleDragHandleId = item.id
+                                        selectedNutritionItemIds = selectedNutritionItemIds + item.id
+                                    },
                                     nutritionSummary = NutritionOperations.formatCalories(item.calories) + " ккал · Б " +
                                         NutritionOperations.formatAmount(item.protein) + " г · Ж " +
                                         NutritionOperations.formatAmount(item.fat) + " г · У " +
@@ -512,8 +519,8 @@ internal fun NutritionRecordEditor(
                                     }
                                 )
                                 ReorderableCardRail(
-                                    visible = true,
-                                    showHandle = true,
+                                    visible = visibleDragHandleId == item.id,
+                                    showHandle = visibleDragHandleId == item.id,
                                     handleColor = LocalAppColors.current.secondaryText,
                                     modifier = Modifier.pointerInput(item.id, itemIndex) {
                                         detectDragGestures(
@@ -533,7 +540,7 @@ internal fun NutritionRecordEditor(
                                             onDragEnd = { if (activeDragId == item.id) dragReleaseRequested = true },
                                             onDragCancel = {
                                                 if (activeDragId == item.id) {
-                                                    activeDragId = null; reorderSession = null
+                                                    activeDragId = null; visibleDragHandleId = null; reorderSession = null
                                                     dragPointerY = 0f; dragGrabOffsetPx = 0f; dragReleaseRequested = false
                                                 }
                                             }
