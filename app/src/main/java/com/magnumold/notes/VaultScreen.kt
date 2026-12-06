@@ -30,6 +30,7 @@ internal fun VaultScreen(
             AppPageTopBar(
                 backgroundColor = themeColors.topBar,
                 title = { Text(title, style = AppTypography.screenTitleStyle()) },
+                endInset = AppLayoutContract.toolbarIconEndInset,
                 actions = {
                     if (isTrash && entries.isNotEmpty()) {
                         TextButton(
