@@ -662,7 +662,7 @@ internal fun NutritionRecordEditor(
                                 )
                                 }
                                 ReorderableCardRail(
-                                    visible = isSelected,
+                                    visible = true,
                                     showHandle = isSelected,
                                     handleColor = LocalAppColors.current.secondaryText,
                                     handleTestTag = "nutrition-reorder-handle-${item.id}"
