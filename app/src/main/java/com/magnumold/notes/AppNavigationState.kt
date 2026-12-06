@@ -35,10 +35,12 @@ internal class AppNavigationState {
         private set
     var settingsVisible by mutableStateOf(false)
         private set
+    var nutritionCatalogVisible by mutableStateOf(false)
+        private set
     var vaultScreen by mutableStateOf<String?>(null)
         private set
     val hasTopLevelBackAction: Boolean
-        get() = settingsVisible || modulesVisible || (canReturnToModules && selectedId == null)
+        get() = settingsVisible || nutritionCatalogVisible || modulesVisible || (canReturnToModules && selectedId == null)
 
     /**
      * Resolves app-level Back in one explicit priority order.
@@ -46,6 +48,7 @@ internal class AppNavigationState {
      */
     fun handleTopLevelBack() {
         when {
+            nutritionCatalogVisible -> closeNutritionCatalog()
             settingsVisible && vaultScreen != null -> closeVault()
             settingsVisible -> closeSettings()
             modulesVisible && moduleManagementVisible -> closeModuleManagement()
@@ -66,6 +69,7 @@ internal class AppNavigationState {
     fun closeModuleManagement() { moduleManagementVisible = false }
 
     fun returnToHomeKeepingModuleScreens() {
+        nutritionCatalogVisible = false
         returnHomeAfterTimerEditor = false
         returnToModulesOnBack = false
         activeModule = AppModule.ALL
@@ -77,6 +81,7 @@ internal class AppNavigationState {
     }
 
     fun selectModule(module: AppModule) {
+        nutritionCatalogVisible = false
         returnHomeAfterTimerEditor = false
         returnToModulesOnBack = module != AppModule.ALL && modulesVisible
         activeModule = module
@@ -143,6 +148,10 @@ internal class AppNavigationState {
         searchVisible = !searchVisible
         if (!searchVisible) search = ""
     }
+
+    fun openNutritionCatalog() { nutritionCatalogVisible = true }
+
+    fun closeNutritionCatalog() { nutritionCatalogVisible = false }
 
     fun openSettings() {
         settingsVisible = true
