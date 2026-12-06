@@ -301,12 +301,15 @@ internal fun parseBackupJson(raw: String): BackupData {
     val moduleConfiguration = root.optJSONObject("moduleConfiguration")?.let { settings ->
         val enabledArray = settings.optJSONArray("enabled")
         val orderArray = settings.optJSONArray("order")
-        val enabled = if (enabledArray == null) {
-            ModuleConfiguration().enabled
-        } else {
-            (0 until enabledArray.length()).mapNotNull { index ->
-                runCatching { AppModule.valueOf(enabledArray.optString(index)) }.getOrNull()
+        val parsedEnabled = enabledArray?.let { array ->
+            (0 until array.length()).mapNotNull { index ->
+                runCatching { AppModule.valueOf(array.optString(index)) }.getOrNull()
             }.filter { it != AppModule.ALL }.toSet()
+        }
+        val enabled = when {
+            enabledArray == null -> ModuleConfiguration().enabled
+            enabledArray.length() > 0 && parsedEnabled.isNullOrEmpty() -> ModuleConfiguration().enabled
+            else -> parsedEnabled.orEmpty()
         }
         val order = if (orderArray == null) {
             ModuleConfiguration().order
