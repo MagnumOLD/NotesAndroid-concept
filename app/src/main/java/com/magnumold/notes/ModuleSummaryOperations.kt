@@ -6,7 +6,7 @@ internal object ModuleSummaryOperations {
         return when (title) {
             "Задачи" -> {
                 val entries = today.filter { it.type == RecordType.TASK }
-                if (entries.isEmpty()) "На сегодня задач нет"
+                if (entries.isEmpty()) null
                 else {
                     val completed = entries.count { it.recordStatus(nowMillis) == RecordStatus.COMPLETED }
                     val missed = entries.count { it.recordStatus(nowMillis) == RecordStatus.MISSED }
@@ -15,7 +15,7 @@ internal object ModuleSummaryOperations {
             }
             "КБЖУ" -> {
                 val entries = today.filter { it.type == RecordType.NUTRITION }
-                if (entries.isEmpty()) "Сегодня пока нет записей о питании"
+                if (entries.isEmpty()) null
                 else {
                     val calories = NutritionOperations.sumAmounts(entries.map { it.nutritionCalories })
                     val protein = NutritionOperations.sumAmounts(entries.map { it.nutritionProtein })
@@ -26,7 +26,7 @@ internal object ModuleSummaryOperations {
             }
             "Покупки" -> {
                 val purchases = records.filter { it.type == RecordType.PURCHASE }
-                if (purchases.isEmpty()) "На сегодня покупок нет"
+                if (purchases.isEmpty()) null
                 else {
                     val bought = purchases.count { it.status == RecordStatus.COMPLETED }
                     val remaining = PurchaseOperations.sumTotalCost(
@@ -37,7 +37,7 @@ internal object ModuleSummaryOperations {
             }
             "Тренировки" -> {
                 val entries = today.filter { it.type == RecordType.WORKOUT }
-                if (entries.isEmpty()) "На сегодня тренировок нет"
+                if (entries.isEmpty()) null
                 else {
                     val volume = WorkoutOperations.sumVolume(entries)
                     "Упражнений: ${entries.size} · Общий объём: ${WorkoutOperations.formatVolume(volume)} кг"
@@ -45,7 +45,7 @@ internal object ModuleSummaryOperations {
             }
             "Таймеры" -> {
                 val entries = today.filter { it.type == RecordType.TIMER }
-                if (entries.isEmpty()) "Таймеров на сегодня нет"
+                if (entries.isEmpty()) null
                 else {
                     val running = entries.count { it.status == RecordStatus.IN_PROGRESS && (it.timerEndsAtMillis ?: 0L) > nowMillis }
                     "Таймеров: ${entries.size} · Активно: $running"
