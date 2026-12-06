@@ -588,7 +588,8 @@ internal fun NutritionRecordEditor(
                                     ReorderableCardRail(
                                         visible = true,
                                         showHandle = true,
-                                        handleColor = LocalAppColors.current.secondaryText
+                                        handleColor = LocalAppColors.current.secondaryText,
+                                        handleTestTag = "nutrition-reorder-handle-${dragRow.key}"
                                     )
                                 }
                             }
