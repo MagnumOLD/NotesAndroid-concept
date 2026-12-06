@@ -24,8 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -81,7 +79,6 @@ internal fun NutritionRecordEditor(
     var dragReleaseRequested by remember(note.id) { mutableStateOf(false) }
     var reorderSession by remember(note.id) { mutableStateOf<ReorderSession?>(null) }
     val listState = remember(note.id) { LazyListState() }
-    val density = LocalDensity.current
     val orderedItems = remember(note.nutritionItems, reorderSession?.keys) {
         val byId = note.nutritionItems.associateBy { it.id }
         reorderSession?.keys?.mapNotNull(byId::get) ?: note.nutritionItems
@@ -522,7 +519,6 @@ internal fun NutritionRecordEditor(
                             }
                         }
                         itemsIndexed(mealItems, key = { _, item -> item.id }) { _, item ->
-                        val itemIndex = displayedItems.indexOfFirst { it.id == item.id }
                         val isSelected = item.id in selectedNutritionItemIds
                         RecordCardSurface(
                             background = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else LocalAppColors.current.background,
