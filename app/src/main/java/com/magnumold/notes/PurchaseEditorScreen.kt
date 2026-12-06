@@ -479,11 +479,7 @@ internal fun PurchaseEditor(
                                     .heightIn(min = CardDimensions.nestedRowMinHeight),
                                 contentAlignment = Alignment.CenterStart
                             ) {
-                                MainCardHeader(
-                                    text = "Группа",
-                                    textColor = LocalAppColors.current.primaryText,
-                                    compressed = true
-                                )
+                                GroupedReorderHeader(LocalAppColors.current.primaryText)
                             }
                         } else {
                             val child = row.notes.first()

@@ -1009,11 +1009,7 @@ internal fun NoteEditor(
                                     .heightIn(min = CardDimensions.nestedTaskRowMinHeight),
                                 contentAlignment = Alignment.CenterStart
                             ) {
-                                MainCardHeader(
-                                    text = "Группа",
-                                    textColor = LocalAppColors.current.primaryText,
-                                    compressed = true
-                                )
+                                GroupedReorderHeader(LocalAppColors.current.primaryText)
                             }
                         } else {
                             val child = row.notes.first()

@@ -130,6 +130,15 @@ internal fun MainCardHeader(
 }
 
 @Composable
+internal fun GroupedReorderHeader(textColor: Color) {
+    MainCardHeader(
+        text = "Группа",
+        textColor = textColor,
+        compressed = true
+    )
+}
+
+@Composable
 internal fun mainCardTextColor(color: Color, isBaseColor: Boolean): Color =
     if (isBaseColor) LocalAppColors.current.primaryText
     else noteTextColor(color, LocalAppColors.current.background)
@@ -260,7 +269,7 @@ internal fun DraggedNotesGroup(
                     top = AppSpacing.md
                 )
             ) {
-                MainCardHeader("Группа", groupTextColor, compressed = true)
+                GroupedReorderHeader(groupTextColor)
             }
         }
     }
