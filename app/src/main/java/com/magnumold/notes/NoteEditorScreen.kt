@@ -539,7 +539,7 @@ internal fun NoteEditor(
                             enabled = historyIndex < history.lastIndex
                         ) { AppIcon(NoteIcon.Redo, "Повторить") }
                         if (!isTaskListItem) AppTopBarIconButton(onClick = onShare) { AppIcon(NoteIcon.Share, "Поделиться") }
-                        AppTopBarIconButton(onClick = { onDelete(false) }) { AppIcon(NoteIcon.Trash, "Удалить") }
+                        if (!isTaskListItem) AppTopBarIconButton(onClick = { onDelete(false) }) { AppIcon(NoteIcon.Trash, "Удалить") }
                         if (!isTaskListItem) {
                             Box {
                                 AppTopBarIconButton(onClick = { homeDateMenuExpanded = true }) {
