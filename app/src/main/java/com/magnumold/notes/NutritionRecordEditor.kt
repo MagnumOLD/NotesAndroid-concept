@@ -400,17 +400,6 @@ internal fun NutritionRecordEditor(
                             }
                         }
                     }
-                    TextButton(
-                        onClick = {
-                            catalogSearch = ""
-                            catalogVisible = true
-                        },
-                        modifier = Modifier.padding(horizontal = AppSpacing.screenHorizontal).fillMaxWidth(),
-                        contentPadding = PaddingValues(horizontal = AppSpacing.sm, vertical = AppSpacing.xs),
-                        colors = ButtonDefaults.textButtonColors(contentColor = LocalAppColors.current.primaryText)
-                    ) {
-                        Text("Открыть базу продуктов", style = AppTypography.compactBodyStyle())
-                    }
                     Button(
                         onClick = {
                             val additions = draftLines.mapNotNull { line ->
