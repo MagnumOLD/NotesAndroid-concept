@@ -199,37 +199,6 @@ internal fun NotesHome(
                         val allSelectedPinned = selectedRecords.isNotEmpty() && selectedRecords.all { it.pinned }
                         val allSelectedFavorite = selectedRecords.isNotEmpty() && selectedRecords.all { it.favorite }
                         val allSelectedShownOnHome = selectedRecords.isNotEmpty() && selectedRecords.all { it.showOnHome }
-                        Box {
-DropdownMenu(
-                                expanded = showSelectionActionsMenu,
-                                onDismissRequest = { showSelectionActionsMenu = false }
-                            ) {
-                                DropdownMenuItem(
-                                    text = { Text(if (allSelectedPinned) "Открепить" else "Закрепить") },
-                                    onClick = {
-                                        onTogglePinned(selectedNoteIds)
-                                        showSelectionActionsMenu = false
-                                    }
-                                )
-                                DropdownMenuItem(
-                                    text = { Text(if (allSelectedFavorite) "Убрать из избранного" else "В избранное") },
-                                    onClick = {
-                                        onToggleFavorite(selectedNoteIds)
-                                        if (allSelectedFavorite) selectedNoteIds = emptySet()
-                                        showSelectionActionsMenu = false
-                                    }
-                                )
-                                DropdownMenuItem(
-                                    text = { Text(if (allSelectedShownOnHome) "Скрыть с главной" else "Показывать на главной") },
-                                    onClick = {
-                                        val show = !allSelectedShownOnHome
-                                        onSetShowOnHome(selectedNoteIds, show)
-                                        if (!show) selectedNoteIds = emptySet()
-                                        showSelectionActionsMenu = false
-                                    }
-                                )
-                            }
-                        }
                         AppTopBarIconButton(
                             onClick = { onArchiveSelected(selectedNoteIds); selectedNoteIds = emptySet() }
                         ) {
@@ -275,6 +244,40 @@ DropdownMenu(
                         }
                         AppTopBarIconButton(onClick = { showDeleteConfirmation = true }) {
                             AppIcon(NoteIcon.Trash, contentDescription = "Удалить выбранные заметки")
+                        }
+                        Box {
+                            AppTopBarIconButton(onClick = { showSelectionActionsMenu = true }) {
+                                AppIcon(NoteIcon.More, contentDescription = "Дополнительные действия")
+                            }
+DropdownMenu(
+                                expanded = showSelectionActionsMenu,
+                                onDismissRequest = { showSelectionActionsMenu = false }
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text(if (allSelectedPinned) "Открепить" else "Закрепить") },
+                                    onClick = {
+                                        onTogglePinned(selectedNoteIds)
+                                        showSelectionActionsMenu = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(if (allSelectedFavorite) "Убрать из избранного" else "В избранное") },
+                                    onClick = {
+                                        onToggleFavorite(selectedNoteIds)
+                                        if (allSelectedFavorite) selectedNoteIds = emptySet()
+                                        showSelectionActionsMenu = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(if (allSelectedShownOnHome) "Скрыть с главной" else "Показывать на главной") },
+                                    onClick = {
+                                        val show = !allSelectedShownOnHome
+                                        onSetShowOnHome(selectedNoteIds, show)
+                                        if (!show) selectedNoteIds = emptySet()
+                                        showSelectionActionsMenu = false
+                                    }
+                                )
+                            }
                         }
                         AppTopBarIconButton(onClick = { showSelectionActionsMenu = true }) {
                             AppIcon(NoteIcon.More, contentDescription = "Дополнительные действия")
