@@ -37,7 +37,7 @@ internal fun ModuleManagementScreen(
             item(key = "module_management_description") {
                 Text(
                     "Выберите, какие модули должны быть доступны. Отключение не удаляет созданные записи.",
-                    style = AppTypography.helperStyle(),
+                    style = AppTypography.screenDescriptionStyle(),
                     color = LocalAppColors.current.secondaryText,
                     modifier = Modifier.padding(
                         start = AppSpacing.screenHorizontal,
@@ -90,7 +90,7 @@ internal fun ModuleManagementScreen(
                 }
                 HorizontalDivider(
                     color = LocalAppColors.current.divider,
-                    thickness = 0.7.dp
+                    thickness = CardDimensions.dividerThickness
                 )
             }
         }
