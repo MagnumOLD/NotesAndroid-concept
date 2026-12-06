@@ -547,7 +547,6 @@ internal fun NoteEditor(
                             },
                             enabled = historyIndex < history.lastIndex
                         ) { AppIcon(NoteIcon.Redo, "Повторить") }
-                        AppTopBarIconButton(onClick = { onDelete(false) }) { AppIcon(NoteIcon.Trash, "Удалить") }
                         if (!isTaskListItem) AppTopBarIconButton(onClick = onShare) { AppIcon(NoteIcon.Share, "Поделиться") }
                         if (!isTaskListItem) {
                             Box {
@@ -626,6 +625,7 @@ internal fun NoteEditor(
                                 }
                             }
                         }
+                        AppTopBarIconButton(onClick = { onDelete(false) }) { AppIcon(NoteIcon.Trash, "Удалить") }
                     },
                     backgroundColor = topBarColor
                 )
