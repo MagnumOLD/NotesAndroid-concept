@@ -201,11 +201,22 @@ class NutritionRecordFlowTest {
         // Long-pressing the grams field must not trigger product selection.
         composeRule.onNodeWithText("50").performTouchInput { longClick() }
         composeRule.onNodeWithTag(handleTag).assertDoesNotExist()
+        val contentWidthWithoutHandle = composeRule.onNodeWithTag("nutrition-card-content-${item.id}")
+            .fetchSemanticsNode().boundsInRoot.width
 
         composeRule.onNodeWithText("Овсянка").performTouchInput { longClick() }
         composeRule.onNodeWithTag(handleTag)
             .assertHeightIsEqualTo(40.dp)
             .assertWidthIsEqualTo(40.dp)
+        val rowBounds = composeRule.onNodeWithTag("nutrition-card-row-${item.id}")
+            .fetchSemanticsNode().boundsInRoot
+        val handleBounds = composeRule.onNodeWithTag(handleTag).fetchSemanticsNode().boundsInRoot
+        val contentWidthWithHandle = composeRule.onNodeWithTag("nutrition-card-content-${item.id}")
+            .fetchSemanticsNode().boundsInRoot.width
+        composeRule.runOnIdle {
+            assertEquals(4.dp.toPx(), rowBounds.right - handleBounds.right, 1f)
+            assertEquals(48.dp.toPx(), contentWidthWithoutHandle - contentWidthWithHandle, 1f)
+        }
 
         // Deselecting the last selected product must also hide its handle.
         composeRule.onNodeWithText("Овсянка").performClick()
