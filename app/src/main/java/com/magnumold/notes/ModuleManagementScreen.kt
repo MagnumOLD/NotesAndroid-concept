@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun ModuleManagementScreen(
@@ -29,8 +30,6 @@ internal fun ModuleManagementScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(
-                start = AppSpacing.screenHorizontal,
-                end = AppSpacing.screenHorizontal,
                 top = AppSpacing.md,
                 bottom = AppSpacing.lg
             )
@@ -40,7 +39,10 @@ internal fun ModuleManagementScreen(
                     "Выберите, какие модули должны быть доступны. Отключение не удаляет созданные записи.",
                     style = AppTypography.helperStyle(),
                     color = LocalAppColors.current.secondaryText,
-                    modifier = Modifier.padding(bottom = AppSpacing.md)
+                    modifier = Modifier.padding(
+                        horizontal = AppSpacing.screenHorizontal,
+                        bottom = AppSpacing.md
+                    )
                 )
             }
             items(orderedModules, key = { it.name }) { module ->
@@ -67,7 +69,8 @@ internal fun ModuleManagementScreen(
                             Text(
                                 module.subtitle,
                                 style = AppTypography.helperStyle(),
-                                color = LocalAppColors.current.secondaryText
+                                color = LocalAppColors.current.secondaryText,
+                                modifier = Modifier.padding(top = AppSpacing.xs)
                             )
                         }
                         Switch(
@@ -84,6 +87,10 @@ internal fun ModuleManagementScreen(
                         )
                     }
                 }
+                HorizontalDivider(
+                    color = LocalAppColors.current.divider,
+                    thickness = 0.7.dp
+                )
             }
         }
     }
