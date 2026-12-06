@@ -69,7 +69,7 @@ internal fun ModuleManagementScreen(
                             )
                             Text(
                                 module.subtitle,
-                                style = AppTypography.helperStyle(),
+                                style = AppTypography.cardDescriptionStyle(),
                                 color = LocalAppColors.current.secondaryText,
                                 modifier = Modifier.padding(top = AppSpacing.xs)
                             )
