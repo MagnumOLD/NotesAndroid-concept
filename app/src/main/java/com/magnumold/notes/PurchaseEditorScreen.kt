@@ -257,8 +257,8 @@ internal fun PurchaseEditor(
                             },
                             enabled = historyIndex < history.lastIndex
                         ) { AppIcon(NoteIcon.Redo, "Повторить") }
-                        AppTopBarIconButton(onClick = { onDelete(false) }) { AppIcon(NoteIcon.Trash, "Удалить") }
                         if (!isPurchaseListItem) AppTopBarIconButton(onClick = onShare) { AppIcon(NoteIcon.Share, "Поделиться") }
+                        AppTopBarIconButton(onClick = { onDelete(false) }) { AppIcon(NoteIcon.Trash, "Удалить") }
                     },
                     backgroundColor = topBarColor
                 )
