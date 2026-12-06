@@ -243,6 +243,59 @@ class NutritionRecordFlowTest {
     }
 
     @Test
+    fun selectingOneNutritionItemShowsReorderHandlesForEveryItem() {
+        val first = NutritionCatalogOperations.createMealItem(
+            NutritionProduct(94502L, "Овсянка", 370.0, 13.0, 7.0, 62.0),
+            50.0,
+            id = "nutrition-item-94503",
+            mealId = "breakfast",
+            mealName = "Завтрак"
+        )
+        val second = NutritionCatalogOperations.createMealItem(
+            NutritionProduct(94504L, "Банан", 89.0, 1.1, 0.3, 22.8),
+            100.0,
+            id = "nutrition-item-94505",
+            mealId = "breakfast",
+            mealName = "Завтрак"
+        )
+        val initial = NutritionCatalogOperations.withMealItems(
+            Note(
+                id = 94501L,
+                title = "",
+                blocks = listOf(NoteBlock()),
+                updated = 1L,
+                type = RecordType.NUTRITION
+            ),
+            listOf(first, second)
+        )
+        val current = androidx.compose.runtime.mutableStateOf(initial)
+
+        composeRule.setContent {
+            MaterialTheme {
+                NutritionRecordEditor(
+                    note = current.value,
+                    products = emptyList(),
+                    topBarColor = Color(0xFF202020),
+                    addButtonColor = Color(0xFF4A90E2),
+                    onBack = {},
+                    onSaved = {},
+                    onChange = { current.value = it },
+                    onProductsChange = {}
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Овсянка").performTouchInput { longClick() }
+
+        composeRule.onNodeWithTag("nutrition-reorder-handle-${first.id}")
+            .assertHeightIsEqualTo(40.dp)
+            .assertWidthIsEqualTo(40.dp)
+        composeRule.onNodeWithTag("nutrition-reorder-handle-${second.id}")
+            .assertHeightIsEqualTo(40.dp)
+            .assertWidthIsEqualTo(40.dp)
+    }
+
+    @Test
     fun collapsedNutritionCardKeepsStandardHeightAndFortyDpExpandTarget() {
         val note = Note(
             id = 93001L,
