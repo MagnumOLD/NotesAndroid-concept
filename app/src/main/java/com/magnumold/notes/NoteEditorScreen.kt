@@ -518,7 +518,7 @@ internal fun NoteEditor(
                     title = if (isTaskListItem) "Подзадача" else "Заметка",
                     actions = {
                         if (!isTaskListItem && note.type != RecordType.NOTE) {
-                            IconButton(onClick = { onChange(note.copy(descriptionEnabled = !note.descriptionEnabled)) }) {
+                            AppTopBarIconButton(onClick = { onChange(note.copy(descriptionEnabled = !note.descriptionEnabled)) }) {
                                 Icon(
                                     Icons.Outlined.Description,
                                     contentDescription = "Описание",
@@ -526,7 +526,7 @@ internal fun NoteEditor(
                                 )
                             }
                         }
-                        IconButton(
+                        AppTopBarIconButton(
                             onClick = {
                                 if (historyIndex > 0) {
                                     undoGroupingState = UndoGroupingState()
@@ -536,7 +536,7 @@ internal fun NoteEditor(
                             },
                             enabled = historyIndex > 0
                         ) { AppIcon(NoteIcon.Undo, "Отменить") }
-                        IconButton(
+                        AppTopBarIconButton(
                             onClick = {
                                 if (historyIndex < history.lastIndex) {
                                     undoGroupingState = UndoGroupingState()
@@ -546,11 +546,11 @@ internal fun NoteEditor(
                             },
                             enabled = historyIndex < history.lastIndex
                         ) { AppIcon(NoteIcon.Redo, "Повторить") }
-                        IconButton(onClick = { onDelete(false) }) { AppIcon(NoteIcon.Trash, "Удалить") }
-                        if (!isTaskListItem) IconButton(onClick = onShare) { AppIcon(NoteIcon.Share, "Поделиться") }
+                        AppTopBarIconButton(onClick = { onDelete(false) }) { AppIcon(NoteIcon.Trash, "Удалить") }
+                        if (!isTaskListItem) AppTopBarIconButton(onClick = onShare) { AppIcon(NoteIcon.Share, "Поделиться") }
                         if (!isTaskListItem) {
                             Box {
-                                IconButton(onClick = { homeDateMenuExpanded = true }) {
+                                AppTopBarIconButton(onClick = { homeDateMenuExpanded = true }) {
                                     Icon(Icons.Outlined.MoreVert, contentDescription = "Параметры карточки")
                                 }
                                 DropdownMenu(
@@ -594,7 +594,7 @@ internal fun NoteEditor(
                         }
                         if (isTaskListItem) {
                             Box {
-                                IconButton(onClick = { subtaskMenuExpanded = true }) {
+                                AppTopBarIconButton(onClick = { subtaskMenuExpanded = true }) {
                                     Icon(Icons.Outlined.MoreVert, contentDescription = "Действия")
                                 }
                                 DropdownMenu(
