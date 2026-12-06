@@ -475,7 +475,8 @@ internal fun NutritionRecordEditor(
                             dragPointerY = 0f
                             dragGrabOffsetPx = 0f
                             dragReleaseRequested = false
-                        }
+                        },
+                        handleRightInset = (CardDimensions.reorderableRailWidth - CardDimensions.handleTouchTargetSize) / 2f
                     ),
                     contentPadding = PaddingValues(
                         top = AppSpacing.xs, bottom = 104.dp
@@ -525,7 +526,7 @@ internal fun NutritionRecordEditor(
                             modifier = Modifier.animateItemPlacement(tween(CARD_REORDER_ANIMATION_DURATION_MILLIS))
                         ) {
                             Row(
-                                Modifier.fillMaxWidth(),
+                                Modifier.fillMaxWidth().testTag("nutrition-card-row-${item.id}"),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 NestedRecordRow(
@@ -538,7 +539,7 @@ internal fun NutritionRecordEditor(
                                     mutableStateOf(DecimalInputOperations.format(item.grams))
                                 }
                                 NutritionProductDetailsRow(
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier.weight(1f).testTag("nutrition-card-content-${item.id}"),
                                     productName = item.productName,
                                     onClick = {
                                         if (selectedNutritionItemIds.isNotEmpty()) {
