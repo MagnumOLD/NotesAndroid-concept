@@ -539,6 +539,7 @@ internal fun NoteEditor(
                             enabled = historyIndex < history.lastIndex
                         ) { AppIcon(NoteIcon.Redo, "Повторить") }
                         if (!isTaskListItem) AppTopBarIconButton(onClick = onShare) { AppIcon(NoteIcon.Share, "Поделиться") }
+                        AppTopBarIconButton(onClick = { onDelete(false) }) { AppIcon(NoteIcon.Trash, "Удалить") }
                         if (!isTaskListItem) {
                             Box {
                                 AppTopBarIconButton(onClick = { homeDateMenuExpanded = true }) {
@@ -595,6 +596,7 @@ internal fun NoteEditor(
                             }
                         }
                         if (isTaskListItem) {
+                            AppTopBarIconButton(onClick = { onDelete(false) }) { AppIcon(NoteIcon.Trash, "Удалить") }
                             Box {
                                 AppTopBarIconButton(onClick = { subtaskMenuExpanded = true }) {
                                     Icon(Icons.Outlined.MoreVert, contentDescription = "Действия")
@@ -627,7 +629,6 @@ internal fun NoteEditor(
                                 }
                             }
                         }
-                        AppTopBarIconButton(onClick = { onDelete(false) }) { AppIcon(NoteIcon.Trash, "Удалить") }
                     },
                     backgroundColor = topBarColor
                 )
