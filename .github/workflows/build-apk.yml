@@ -7,7 +7,6 @@ on:
       - main
       - feature/unified-card-reorder-system
       - feature/unified-reorder-card-rail
-      - feature/unified-top-bars-db8de70
       - fix/nutrition-collapsed-card-height
       - fix/nutrition-card-reorder-state
   pull_request:
