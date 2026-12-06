@@ -538,15 +538,6 @@ internal fun NoteEditor(
                             },
                             enabled = historyIndex < history.lastIndex
                         ) { AppIcon(NoteIcon.Redo, "Повторить") }
-                        if (!isTaskListItem && note.type != RecordType.NOTE) {
-                            AppTopBarIconButton(onClick = { onChange(note.copy(descriptionEnabled = !note.descriptionEnabled)) }) {
-                                Icon(
-                                    Icons.Outlined.Description,
-                                    contentDescription = "Описание",
-                                    tint = if (note.descriptionEnabled) LocalAppColors.current.accent else LocalAppColors.current.mutedText
-                                )
-                            }
-                        }
                         if (!isTaskListItem) AppTopBarIconButton(onClick = onShare) { AppIcon(NoteIcon.Share, "Поделиться") }
                         if (!isTaskListItem) {
                             Box {
@@ -557,6 +548,17 @@ internal fun NoteEditor(
                                     expanded = homeDateMenuExpanded,
                                     onDismissRequest = { homeDateMenuExpanded = false }
                                 ) {
+                                    if (!isTaskListItem && note.type != RecordType.NOTE) {
+                                        DropdownMenuItem(
+                                            text = {
+                                                Text(if (note.descriptionEnabled) "Скрыть описание" else "Показать описание")
+                                            },
+                                            onClick = {
+                                                homeDateMenuExpanded = false
+                                                onChange(note.copy(descriptionEnabled = !note.descriptionEnabled))
+                                            }
+                                        )
+                                    }
                                     DropdownMenuItem(
                                         text = {
                                             Text(note.scheduledAt?.let { "Дата в ленте: ${formatRecordDate(it)}" } ?: "Назначить дату в ленте")
