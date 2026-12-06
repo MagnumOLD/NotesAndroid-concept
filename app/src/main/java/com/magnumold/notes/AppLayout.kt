@@ -51,7 +51,11 @@ internal object AppLayoutContract {
     val pageHorizontalInset = spaceLg
     val pageVerticalInset = spaceMd
     val toolbarLeadingInset = pageHorizontalInset
-    // Keep the 48dp trailing hit target 8dp from the edge so its 24dp icon\n    // ends exactly 20dp from the edge. Text actions use toolbarIconEndInset.\n    val toolbarActionInset = 8.dp\n    val toolbarIconEndInset = spaceLg\n    val toolbarHeight = 64.dp
+    // Keep the 48dp trailing hit target 8dp from the edge so its 24dp icon
+    // ends exactly 20dp from the edge. Text actions use toolbarIconEndInset.
+    val toolbarActionInset = 8.dp
+    val toolbarIconEndInset = spaceLg
+    val toolbarHeight = 64.dp
     val toolbarIconSize = 24.dp
     val toolbarTouchTarget = 48.dp
 
