@@ -602,7 +602,7 @@ internal fun NutritionRecordEditor(
                         ) {
                             Row(
                                 Modifier.fillMaxWidth()
-                                    .padding(start = AppSpacing.screenHorizontal, end = if (isSelected) 0.dp else AppSpacing.screenHorizontal)
+                                    .padding(start = AppSpacing.screenHorizontal, end = if (selectedNutritionItemIds.isNotEmpty()) 0.dp else AppSpacing.screenHorizontal)
                                     .testTag("nutrition-card-row-${item.id}"),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -664,8 +664,8 @@ internal fun NutritionRecordEditor(
                                 )
                                 }
                                 ReorderableCardRail(
-                                    visible = isSelected,
-                                    showHandle = isSelected,
+                                    visible = selectedNutritionItemIds.isNotEmpty(),
+                                    showHandle = selectedNutritionItemIds.isNotEmpty(),
                                     handleColor = LocalAppColors.current.secondaryText,
                                     handleTestTag = "nutrition-reorder-handle-${item.id}",
                                     clipRail = false,
