@@ -77,6 +77,8 @@ internal object AppLayoutContract {
     val cardPreviewLineHeight = 22.sp
     val helperTextSize = 13.sp
     val helperLineHeight = 18.sp
+    val cardDescriptionTextSize = 14.sp
+    val cardDescriptionLineHeight = 20.sp
     val bodyLineHeight = 24.sp
     val sectionLabelSize = collectionLabelSize
     val sectionLabelLineHeight = 24.sp
@@ -200,6 +202,13 @@ internal object AppTypography {
     @Composable
     fun helperStyle(): TextStyle =
         MaterialTheme.typography.bodySmall.copy(fontSize = helper, lineHeight = helperLineHeight)
+
+    @Composable
+    fun cardDescriptionStyle(): TextStyle =
+        MaterialTheme.typography.bodyMedium.copy(
+            fontSize = AppLayoutContract.cardDescriptionTextSize,
+            lineHeight = AppLayoutContract.cardDescriptionLineHeight
+        )
 
     @Composable
     fun emphasisBodyStyle(): TextStyle = bodyStyle().copy(fontWeight = FontWeight.Medium)
