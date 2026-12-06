@@ -167,14 +167,14 @@ internal fun NutritionRecordEditor(
                 backgroundColor = topBarColor
             ) {
                 if (selectedNutritionItemIds.isNotEmpty()) {
-                    IconButton(onClick = { clearSelection() }) {
+                    AppTopBarIconButton(onClick = { clearSelection() }) {
                         AppIcon(NoteIcon.Close, contentDescription = "Отменить выделение")
                     }
-                    IconButton(onClick = { showDeleteConfirmation = true }) {
+                    AppTopBarIconButton(onClick = { showDeleteConfirmation = true }) {
                         AppIcon(NoteIcon.Trash, contentDescription = "Удалить выбранные продукты")
                     }
                 } else if (!catalogVisible) {
-                    IconButton(
+                    AppTopBarIconButton(
                         onClick = {
                             catalogSearch = ""
                             catalogVisible = true
