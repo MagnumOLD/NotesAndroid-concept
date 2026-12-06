@@ -249,7 +249,7 @@ internal fun NotesHome(
                             AppTopBarIconButton(onClick = { showSelectionActionsMenu = true }) {
                                 AppIcon(NoteIcon.More, contentDescription = "Дополнительные действия")
                             }
-DropdownMenu(
+                            DropdownMenu(
                                 expanded = showSelectionActionsMenu,
                                 onDismissRequest = { showSelectionActionsMenu = false }
                             ) {
@@ -278,9 +278,6 @@ DropdownMenu(
                                     }
                                 )
                             }
-                        }
-                        AppTopBarIconButton(onClick = { showSelectionActionsMenu = true }) {
-                            AppIcon(NoteIcon.More, contentDescription = "Дополнительные действия")
                         }
                     } else {
                         if (activeButtonLayout == HomeButtonLayout.SEPARATE) {
