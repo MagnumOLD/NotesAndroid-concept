@@ -110,7 +110,7 @@ class ReorderableCardRailTest {
         composeRule.waitForIdle()
         val cardBounds = composeRule.onNodeWithTag("card").fetchSemanticsNode().boundsInRoot
         val idleContentBounds = composeRule.onNodeWithTag("card-content").fetchSemanticsNode().boundsInRoot
-        assertEquals(20.dp.toPx(), cardBounds.right - idleContentBounds.right, 1f)
+        assertEquals(with(composeRule.density) { 20.dp.toPx() }, cardBounds.right - idleContentBounds.right, 1f)
         composeRule.onNodeWithTag("card-content").assertWidthIsEqualTo(280.dp)
 
         composeRule.runOnIdle { showRail.value = true }
