@@ -138,11 +138,11 @@ internal fun ParentRecordHeader(
         },
         actions = {
             if (selectedCount > 0) {
-                IconButton(onClick = onClearSelection) {
+                AppTopBarIconButton(onClick = onClearSelection) {
                     AppIcon(NoteIcon.Close, "Отменить выделение", tint = foreground)
                 }
             } else {
-                IconButton(
+                AppTopBarIconButton(
                     onClick = {
                         val nextStatus = if (completed) RecordStatus.WAITING else RecordStatus.COMPLETED
                         val resumingMissed = note.recordStatus() == RecordStatus.MISSED &&
@@ -158,11 +158,11 @@ internal fun ParentRecordHeader(
                         imageVector = Icons.Outlined.CheckCircle,
                         contentDescription = if (completed) "Выполнено" else "Не выполнено",
                         tint = statusTint,
-                        modifier = Modifier.size(22.dp)
+                        modifier = Modifier.size(AppLayoutContract.toolbarIconSize)
                     )
                 }
                 Box {
-                    IconButton(onClick = { actionsMenuExpanded = true }) {
+                    AppTopBarIconButton(onClick = { actionsMenuExpanded = true }) {
                         AppIcon(NoteIcon.More, "Действия", tint = foreground)
                     }
                     DropdownMenu(
