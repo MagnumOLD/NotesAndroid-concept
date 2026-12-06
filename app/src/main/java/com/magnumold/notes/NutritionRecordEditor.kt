@@ -5,7 +5,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -454,7 +453,33 @@ internal fun NutritionRecordEditor(
             else -> {
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxSize().padding(padding),
+                    modifier = Modifier.fillMaxSize().padding(padding).cardReorderGesture(
+                        enabled = visibleDragHandleId != null,
+                        isDragging = activeDragId != null,
+                        listState = listState,
+                        onDragStart = { key, pointerY, grabOffsetPx ->
+                            if (key != visibleDragHandleId || displayedItems.none { it.id == key }) {
+                                false
+                            } else {
+                                activeDragId = key
+                                reorderSession = AdjacentReorderEngine.begin(displayedItems.map { it.id }, key)
+                                dragPointerY = pointerY
+                                dragGrabOffsetPx = grabOffsetPx
+                                dragReleaseRequested = false
+                                true
+                            }
+                        },
+                        onDragMove = { pointerY -> dragPointerY = pointerY },
+                        onDragRelease = { dragReleaseRequested = true },
+                        onDragCancel = {
+                            activeDragId = null
+                            visibleDragHandleId = null
+                            reorderSession = null
+                            dragPointerY = 0f
+                            dragGrabOffsetPx = 0f
+                            dragReleaseRequested = false
+                        }
+                    ),
                     contentPadding = PaddingValues(
                         top = AppSpacing.xs, bottom = 104.dp
                     )
@@ -504,11 +529,15 @@ internal fun NutritionRecordEditor(
                             modifier = Modifier.animateItemPlacement(tween(CARD_REORDER_ANIMATION_DURATION_MILLIS))
                         ) {
                             Row(
-                                Modifier.fillMaxWidth().heightIn(min = 64.dp)
-                                    .padding(horizontal = AppSpacing.screenHorizontal,
-                                        vertical = AppSpacing.xxs),
+                                Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
+                                NestedRecordRow(
+                                    modifier = Modifier.weight(1f).padding(start = AppSpacing.screenHorizontal),
+                                    topInset = AppSpacing.xxs,
+                                    bottomInset = AppSpacing.xxs,
+                                    minHeight = 64.dp
+                                ) {
                                 var grams by remember(item.id, item.grams) {
                                     mutableStateOf(DecimalInputOperations.format(item.grams))
                                 }
@@ -549,39 +578,12 @@ internal fun NutritionRecordEditor(
                                         }
                                     }
                                 )
+                                }
                                 ReorderableCardRail(
                                     visible = visibleDragHandleId == item.id,
                                     showHandle = visibleDragHandleId == item.id,
                                     handleColor = LocalAppColors.current.secondaryText,
-                                    handleTestTag = "nutrition-reorder-handle-${item.id}",
-                                    handleModifier = Modifier.pointerInput(item.id, itemIndex) {
-                                        detectDragGestures(
-                                            onDragStart = { start ->
-                                                val info = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == item.id }
-                                                    ?: return@detectDragGestures
-                                                val handleSize = with(density) { CardDimensions.handleTouchTargetSize.toPx() }
-                                                val handleTop = ((info.size - handleSize) / 2f).coerceAtLeast(0f)
-                                                // The pointer is local to the centered 40dp handle;
-                                                // convert it back to the row's coordinate space.
-                                                val pointer = info.offset + handleTop + start.y
-                                                activeDragId = item.id
-                                                reorderSession = AdjacentReorderEngine.begin(displayedItems.map { it.id }, item.id)
-                                                dragPointerY = pointer
-                                                dragGrabOffsetPx = pointer - info.offset
-                                                dragReleaseRequested = false
-                                            },
-                                            onDrag = { change, amount ->
-                                                if (activeDragId == item.id) { dragPointerY += amount.y; change.consume() }
-                                            },
-                                            onDragEnd = { if (activeDragId == item.id) dragReleaseRequested = true },
-                                            onDragCancel = {
-                                                if (activeDragId == item.id) {
-                                                    activeDragId = null; visibleDragHandleId = null; reorderSession = null
-                                                    dragPointerY = 0f; dragGrabOffsetPx = 0f; dragReleaseRequested = false
-                                                }
-                                            }
-                                        )
-                                    }
+                                    handleTestTag = "nutrition-reorder-handle-${item.id}"
                                 )
                             }
                         }
@@ -933,4 +935,3 @@ private fun LegacyNutritionRecordEditor(note: Note, padding: PaddingValues, onCh
         NumericField("Углеводы, г", note.nutritionCarbs) { onChange(note.copy(nutritionCarbs = it)) }
     }
 }
-
