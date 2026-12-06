@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Undo
 import androidx.compose.material.icons.outlined.Redo
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material3.*
@@ -51,6 +52,7 @@ internal fun PurchaseEditor(
     }
     var historyIndex by remember(note.id) { mutableIntStateOf(0) }
     var purchaseDetailsExpanded by remember(note.id) { mutableStateOf(false) }
+    var purchaseActionsMenuExpanded by remember(note.id) { mutableStateOf(false) }
     var dateModeMenuExpanded by remember(note.id) { mutableStateOf(false) }
     var datePickerVisible by remember(note.id) { mutableStateOf(false) }
     var pendingDateMode by remember(note.id) { mutableStateOf(note.dateMode ?: RecordDateMode.DATE) }
@@ -245,7 +247,7 @@ internal fun PurchaseEditor(
                         ) { AppIcon(NoteIcon.Redo, "Повторить") }
                         if (isPurchaseListItem) {
                             AppTopBarIconButton(onClick = { purchaseDetailsExpanded = !purchaseDetailsExpanded }) {
-                                Icon(Icons.Outlined.MoreVert, contentDescription = if (purchaseDetailsExpanded) "Скрыть дату" else "Показать дату")
+                                Icon(Icons.Outlined.CalendarToday, contentDescription = if (purchaseDetailsExpanded) "Скрыть дату" else "Показать дату")
                             }
                         }
                         if (!isPurchaseListItem && note.type != RecordType.NOTE) {
@@ -259,6 +261,32 @@ internal fun PurchaseEditor(
                         }
                         if (!isPurchaseListItem) AppTopBarIconButton(onClick = onShare) { AppIcon(NoteIcon.Share, "Поделиться") }
                         AppTopBarIconButton(onClick = { onDelete(false) }) { AppIcon(NoteIcon.Trash, "Удалить") }
+                        if (isPurchaseListItem) {
+                            Box {
+                                AppTopBarIconButton(onClick = { purchaseActionsMenuExpanded = true }) {
+                                    AppIcon(NoteIcon.More, "Дополнительные действия")
+                                }
+                                DropdownMenu(
+                                    expanded = purchaseActionsMenuExpanded,
+                                    onDismissRequest = { purchaseActionsMenuExpanded = false }
+                                ) {
+                                    DropdownMenuItem(
+                                        text = { Text(if (note.favorite) "Убрать из избранного" else "В избранное") },
+                                        onClick = {
+                                            purchaseActionsMenuExpanded = false
+                                            onChange(note.copy(favorite = !note.favorite))
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(if (note.showOnHome) "Скрыть с главной" else "Показывать на главной") },
+                                        onClick = {
+                                            purchaseActionsMenuExpanded = false
+                                            onChange(note.copy(showOnHome = !note.showOnHome))
+                                        }
+                                    )
+                                }
+                            }
+                        }
                     },
                     backgroundColor = topBarColor
                 )
