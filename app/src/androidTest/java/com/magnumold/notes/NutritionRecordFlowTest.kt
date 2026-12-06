@@ -8,9 +8,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertWidthIsEqualTo
-import androidx.compose.ui.test.assertDoesNotExist
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performTextInput
@@ -200,7 +203,7 @@ class NutritionRecordFlowTest {
 
         // Long-pressing the grams field must not trigger product selection.
         composeRule.onNodeWithText("50").performTouchInput { longClick() }
-        composeRule.onNodeWithTag(handleTag).assertDoesNotExist()
+        composeRule.onAllNodesWithTag(handleTag).assertCountEquals(0)
         val contentWidthWithoutHandle = composeRule.onNodeWithTag("nutrition-card-content-${item.id}")
             .fetchSemanticsNode().boundsInRoot.width
 
@@ -222,18 +225,18 @@ class NutritionRecordFlowTest {
 
         // Deselecting the last selected product must also hide its handle.
         composeRule.onNodeWithText("Овсянка").performClick()
-        composeRule.onNodeWithTag(handleTag).assertDoesNotExist()
+        composeRule.onAllNodesWithTag(handleTag).assertCountEquals(0)
 
         // The toolbar close action must clear both selection and handle state.
         composeRule.onNodeWithText("Овсянка").performTouchInput { longClick() }
         composeRule.onNodeWithContentDescription("Отменить выделение").performClick()
-        composeRule.onNodeWithTag(handleTag).assertDoesNotExist()
+        composeRule.onAllNodesWithTag(handleTag).assertCountEquals(0)
 
         // Removing the selected product must not leave a stale handle behind.
         composeRule.onNodeWithText("Овсянка").performTouchInput { longClick() }
         composeRule.onNodeWithContentDescription("Удалить выбранные продукты").performClick()
         composeRule.onNodeWithText("Удалить").performClick()
-        composeRule.onNodeWithTag(handleTag).assertDoesNotExist()
+        composeRule.onAllNodesWithTag(handleTag).assertCountEquals(0)
         composeRule.runOnIdle {
             assertTrue(current.value.nutritionItems.isEmpty())
         }
