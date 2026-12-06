@@ -88,6 +88,13 @@ internal fun NutritionRecordEditor(
         reorderSession?.keys?.mapNotNull(byId::get) ?: note.nutritionItems
     }
     val mealGroups = remember(orderedItems) { orderedItems.groupBy { it.mealId } }
+    // LazyColumn renders products grouped by meal, so reorder indices must use
+    // that exact visible order rather than the possibly interleaved stored list.
+    val displayedItems = remember(mealGroups) { mealGroups.values.flatten() }
+    fun clearSelection() {
+        selectedNutritionItemIds = emptySet()
+        visibleDragHandleId = null
+    }
     fun finishDrag() {
         val session = reorderSession
         if (session != null) {
@@ -106,21 +113,36 @@ internal fun NutritionRecordEditor(
     }
     AdjacentReorderEffect(
         isDragging = activeDragId != null,
-        orderedKeys = orderedItems.map { it.id },
+        orderedKeys = displayedItems.map { it.id },
         reorderSession = reorderSession,
         pointerY = dragPointerY,
         grabOffsetPx = dragGrabOffsetPx,
         releaseRequested = dragReleaseRequested,
         listState = listState,
         density = density,
+        canSwap = { movingKey, neighbourKey ->
+            NutritionCatalogOperations.canReorderWithinMeal(
+                note.nutritionItems, movingKey, neighbourKey
+            )
+        },
         onSessionChange = { reorderSession = it },
         onFinishDrag = { finishDrag() }
     )
+    // Drop stale selection/handle state if an item is removed by any update path.
+    LaunchedEffect(note.nutritionItems.map { it.id }) {
+        val existingIds = note.nutritionItems.mapTo(mutableSetOf()) { it.id }
+        selectedNutritionItemIds = selectedNutritionItemIds intersect existingIds
+        if (visibleDragHandleId !in existingIds ||
+            visibleDragHandleId !in selectedNutritionItemIds
+        ) {
+            visibleDragHandleId = null
+        }
+    }
     // The product form is a platform dialog and handles its own Back event.
     // Otherwise dismiss the catalog first; on the record itself, leave the editor.
     AppBackHandler {
         when {
-            selectedNutritionItemIds.isNotEmpty() -> selectedNutritionItemIds = emptySet()
+            selectedNutritionItemIds.isNotEmpty() -> clearSelection()
             catalogVisible -> catalogVisible = false
             else -> onBack()
         }
@@ -140,7 +162,7 @@ internal fun NutritionRecordEditor(
                 backgroundColor = topBarColor
             ) {
                 if (selectedNutritionItemIds.isNotEmpty()) {
-                    IconButton(onClick = { selectedNutritionItemIds = emptySet() }) {
+                    IconButton(onClick = { clearSelection() }) {
                         AppIcon(NoteIcon.Close, contentDescription = "Отменить выделение")
                     }
                     IconButton(onClick = { showDeleteConfirmation = true }) {
@@ -474,7 +496,7 @@ internal fun NutritionRecordEditor(
                             }
                         }
                         itemsIndexed(mealItems, key = { _, item -> item.id }) { _, item ->
-                        val itemIndex = note.nutritionItems.indexOfFirst { it.id == item.id }
+                        val itemIndex = displayedItems.indexOfFirst { it.id == item.id }
                         val isSelected = item.id in selectedNutritionItemIds
                         RecordCardSurface(
                             background = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else LocalAppColors.current.background,
@@ -494,7 +516,15 @@ internal fun NutritionRecordEditor(
                                     productName = item.productName,
                                     onClick = {
                                         if (selectedNutritionItemIds.isNotEmpty()) {
-                                            selectedNutritionItemIds = if (isSelected) selectedNutritionItemIds - item.id else selectedNutritionItemIds + item.id
+                                            val updatedSelection = if (isSelected) {
+                                                selectedNutritionItemIds - item.id
+                                            } else {
+                                                selectedNutritionItemIds + item.id
+                                            }
+                                            selectedNutritionItemIds = updatedSelection
+                                            if (visibleDragHandleId !in updatedSelection) {
+                                                visibleDragHandleId = updatedSelection.lastOrNull()
+                                            }
                                         } else {
                                             visibleDragHandleId = null
                                         }
@@ -522,14 +552,15 @@ internal fun NutritionRecordEditor(
                                     visible = visibleDragHandleId == item.id,
                                     showHandle = visibleDragHandleId == item.id,
                                     handleColor = LocalAppColors.current.secondaryText,
-                                    modifier = Modifier.pointerInput(item.id, itemIndex) {
+                                    handleTestTag = "nutrition-reorder-handle-${item.id}",
+                                    handleModifier = Modifier.pointerInput(item.id, itemIndex) {
                                         detectDragGestures(
                                             onDragStart = { start ->
                                                 val info = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == item.id }
                                                     ?: return@detectDragGestures
                                                 val pointer = info.offset + start.y
                                                 activeDragId = item.id
-                                                reorderSession = AdjacentReorderEngine.begin(orderedItems.map { it.id }, item.id)
+                                                reorderSession = AdjacentReorderEngine.begin(displayedItems.map { it.id }, item.id)
                                                 dragPointerY = pointer
                                                 dragGrabOffsetPx = pointer - info.offset
                                                 dragReleaseRequested = false
@@ -598,7 +629,7 @@ internal fun NutritionRecordEditor(
                             note.nutritionItems.filterNot { it.id in selectedNutritionItemIds }
                         )
                     )
-                    selectedNutritionItemIds = emptySet()
+                    clearSelection()
                     showDeleteConfirmation = false
                 }) { Text("Удалить") }
             },
