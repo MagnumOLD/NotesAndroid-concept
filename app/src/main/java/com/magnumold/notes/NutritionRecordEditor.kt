@@ -601,7 +601,9 @@ internal fun NutritionRecordEditor(
                             modifier = Modifier.animateItemPlacement(tween(CARD_REORDER_ANIMATION_DURATION_MILLIS))
                         ) {
                             Row(
-                                Modifier.fillMaxWidth().padding(horizontal = AppSpacing.screenHorizontal).testTag("nutrition-card-row-${item.id}"),
+                                Modifier.fillMaxWidth()
+                                    .padding(start = AppSpacing.screenHorizontal, end = if (isSelected) 0.dp else AppSpacing.screenHorizontal)
+                                    .testTag("nutrition-card-row-${item.id}"),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 NestedRecordRow(
@@ -667,7 +669,7 @@ internal fun NutritionRecordEditor(
                                     handleColor = LocalAppColors.current.secondaryText,
                                     handleTestTag = "nutrition-reorder-handle-${item.id}",
                                     clipRail = false,
-                                    modifier = Modifier.offset(x = AppSpacing.screenHorizontal)
+                                    modifier = Modifier
                                 )
                             }
                         }
