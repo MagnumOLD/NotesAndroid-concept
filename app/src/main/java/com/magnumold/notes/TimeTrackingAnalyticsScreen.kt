@@ -44,6 +44,7 @@ import java.util.UUID
 internal fun TimeTrackingAnalyticsScreen(
     state: TimeTrackingState,
     onStateChange: (TimeTrackingState) -> Unit,
+    topBarColor: Color,
     onBack: () -> Unit,
     manualTaskId: Long?,
     manualParentTaskId: Long?,
@@ -58,7 +59,7 @@ internal fun TimeTrackingAnalyticsScreen(
         containerColor = LocalAppColors.current.background,
         topBar = {
             AppPageTopBar(
-                backgroundColor = LocalAppColors.current.surface,
+                backgroundColor = topBarColor,
                 title = { Text("Учёт времени", style = AppTypography.screenTitleStyle()) }
             )
         }
