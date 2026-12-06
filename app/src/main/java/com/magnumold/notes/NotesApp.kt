@@ -647,6 +647,7 @@ internal fun NotesApp(
                         onProductsChange = recordsViewModel::updateNutritionProducts,
                         topBarColor = activeThemeColors.topBar,
                         addButtonColor = activeThemeColors.addButton,
+                        selectionColor = activeThemeColors.selection,
                         onBack = {
                             if (!selected.hasContent()) {
                                 if (homeTimelineMode) recordsViewModel.removeHomeRecord(selected.id)

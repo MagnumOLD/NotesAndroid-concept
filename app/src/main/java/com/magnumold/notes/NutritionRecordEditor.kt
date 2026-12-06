@@ -34,6 +34,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.layout.onSizeChanged
 
 private data class NutritionDraftLine(
     val id: String = java.util.UUID.randomUUID().toString(),
@@ -54,6 +55,7 @@ internal fun NutritionRecordEditor(
     products: List<NutritionProduct>,
     topBarColor: Color,
     addButtonColor: Color,
+    selectionColor: Color = Color(0xFFDCEBFF),
     onBack: () -> Unit,
     onSaved: () -> Unit,
     onChange: (Note) -> Unit,
@@ -86,6 +88,7 @@ internal fun NutritionRecordEditor(
     var reorderSession by remember(note.id) { mutableStateOf<ReorderSession?>(null) }
     var dragBaseRows by remember(note.id) { mutableStateOf<Map<String, NutritionDragRow>>(emptyMap()) }
     val listState = remember(note.id) { LazyListState() }
+    val measuredNutritionCardHeights = remember(note.id) { mutableStateMapOf<String, Int>() }
     // Keep the exact same meal-grouped sequence that the list displays.
     val groupedItems = remember(note.nutritionItems) {
         note.nutritionItems.groupBy { it.mealId }.values.flatten()
@@ -545,64 +548,60 @@ internal fun NutritionRecordEditor(
                         }
                         itemsIndexed(mealRows, key = { _, row -> row.key }) { _, dragRow ->
                         if (dragRow.items.size > 1) {
+                            val groupHeight = with(density) {
+                                (measuredNutritionCardHeights[dragRow.key]
+                                    ?: (CardDimensions.contentHeight + AppLayoutContract.mainCardVerticalInset * 2).roundToPx()
+                                ).toDp()
+                            }
+                            val groupBackground = mainCardBackground(
+                                color = LocalAppColors.current.background,
+                                selected = true,
+                                isBaseColor = true,
+                                dark = LocalAppColors.current.primaryText == Color.White,
+                                selectionColor = selectionColor
+                            )
                             RecordCardSurface(
-                                background = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
-                                modifier = Modifier.animateItemPlacement(tween(CARD_REORDER_ANIMATION_DURATION_MILLIS))
+                                background = groupBackground,
+                                modifier = Modifier.height(groupHeight)
+                                    .animateItemPlacement(tween(CARD_REORDER_ANIMATION_DURATION_MILLIS))
+                                    .testTag("nutrition-card-row-${dragRow.key}")
                             ) {
-                                Row(
-                                    Modifier.fillMaxWidth().testTag("nutrition-card-row-${dragRow.key}"),
-                                    verticalAlignment = Alignment.CenterVertically
+                                Box(
+                                    Modifier.fillMaxWidth().weight(1f),
+                                    contentAlignment = Alignment.TopStart
                                 ) {
-                                    Column(Modifier.weight(1f).padding(start = AppSpacing.screenHorizontal)) {
-                                        dragRow.items.forEachIndexed { groupIndex, groupedItem ->
-                                            NestedRecordRow(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                topInset = AppLayoutContract.mainCardVerticalInset,
-                                                bottomInset = AppLayoutContract.mainCardVerticalInset,
-                                                minHeight = CardDimensions.contentHeight
-                                            ) {
-                                                Column(
-                                                    Modifier.weight(1f),
-                                                    verticalArrangement = Arrangement.spacedBy(AppSpacing.xxs)
-                                                ) {
-                                                    Text(groupedItem.productName, style = AppTypography.emphasisBodyStyle())
-                                                    Text(
-                                                        NutritionOperations.formatCalories(groupedItem.calories) + " ккал · Б " +
-                                                            NutritionOperations.formatAmount(groupedItem.protein) + " г · Ж " +
-                                                            NutritionOperations.formatAmount(groupedItem.fat) + " г · У " +
-                                                            NutritionOperations.formatAmount(groupedItem.carbs) + " г",
-                                                        style = AppTypography.helperStyle(),
-                                                        color = LocalAppColors.current.secondaryText
-                                                    )
-                                                }
-                                                Text(
-                                                    NutritionOperations.formatAmount(groupedItem.grams) + " г",
-                                                    style = AppTypography.emphasisBodyStyle()
-                                                )
-                                            }
-                                            if (groupIndex < dragRow.items.lastIndex) {
-                                                HorizontalDivider(color = LocalAppColors.current.divider)
-                                            }
-                                        }
+                                    Column(
+                                        Modifier.fillMaxWidth().padding(
+                                            start = AppSpacing.screenHorizontal,
+                                            end = AppSpacing.screenHorizontal,
+                                            top = AppSpacing.md
+                                        )
+                                    ) {
+                                        GroupedReorderHeader(LocalAppColors.current.primaryText)
                                     }
-                                    ReorderableCardRail(
-                                        visible = true,
-                                        showHandle = true,
-                                        handleColor = LocalAppColors.current.secondaryText,
-                                        handleTestTag = "nutrition-reorder-handle-${dragRow.key}"
-                                    )
                                 }
                             }
                         } else {
                         val item = dragRow.items.single()
                         val isSelected = item.id in selectedNutritionItemIds
                         RecordCardSurface(
-                            background = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else LocalAppColors.current.background,
+                            background = mainCardBackground(
+                                color = LocalAppColors.current.background,
+                                selected = isSelected,
+                                isBaseColor = true,
+                                dark = LocalAppColors.current.primaryText == Color.White,
+                                selectionColor = selectionColor
+                            ),
                             modifier = Modifier.animateItemPlacement(tween(CARD_REORDER_ANIMATION_DURATION_MILLIS))
+                                .onSizeChanged { size ->
+                                    if (size.height > 0 && measuredNutritionCardHeights[item.id] != size.height) {
+                                        measuredNutritionCardHeights[item.id] = size.height
+                                    }
+                                }
                         ) {
                             Row(
                                 Modifier.fillMaxWidth()
-                                    .padding(start = AppSpacing.screenHorizontal, end = if (isSelected) 0.dp else AppSpacing.screenHorizontal)
+                                    .padding(start = AppSpacing.screenHorizontal, end = if (selectedNutritionItemIds.isNotEmpty()) 0.dp else AppSpacing.screenHorizontal)
                                     .testTag("nutrition-card-row-${item.id}"),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -664,8 +663,8 @@ internal fun NutritionRecordEditor(
                                 )
                                 }
                                 ReorderableCardRail(
-                                    visible = isSelected,
-                                    showHandle = isSelected,
+                                    visible = selectedNutritionItemIds.isNotEmpty(),
+                                    showHandle = selectedNutritionItemIds.isNotEmpty(),
                                     handleColor = LocalAppColors.current.secondaryText,
                                     handleTestTag = "nutrition-reorder-handle-${item.id}",
                                     clipRail = false,
