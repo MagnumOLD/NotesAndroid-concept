@@ -51,8 +51,7 @@ internal object AppLayoutContract {
     val pageHorizontalInset = spaceLg
     val pageVerticalInset = spaceMd
     val toolbarLeadingInset = pageHorizontalInset
-    val toolbarActionInset = spaceLg
-    val toolbarHeight = 64.dp
+    // Keep the 48dp trailing hit target 8dp from the edge so its 24dp icon\n    // ends exactly 20dp from the edge. Text actions use toolbarIconEndInset.\n    val toolbarActionInset = 8.dp\n    val toolbarIconEndInset = spaceLg\n    val toolbarHeight = 64.dp
     val toolbarIconSize = 24.dp
     val toolbarTouchTarget = 48.dp
 
@@ -326,9 +325,10 @@ internal fun AppPageTopBar(
     backgroundColor: Color,
     title: @Composable () -> Unit,
     actions: @Composable RowScope.() -> Unit = {},
-    navigationIcon: @Composable () -> Unit = {}
+    navigationIcon: @Composable () -> Unit = {},
+    endInset: Dp = AppLayoutContract.toolbarActionInset
 ) {
-    AppToolbarSurface(backgroundColor = backgroundColor) {
+    AppToolbarSurface(backgroundColor = backgroundColor, endInset = endInset) {
         navigationIcon()
         androidx.compose.foundation.layout.Box(
             modifier = Modifier.weight(1f),
