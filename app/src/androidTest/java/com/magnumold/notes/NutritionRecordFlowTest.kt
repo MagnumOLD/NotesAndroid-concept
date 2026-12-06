@@ -4,8 +4,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertWidthIsEqualTo
+import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
@@ -157,6 +159,67 @@ class NutritionRecordFlowTest {
     }
 
 
+
+    @Test
+    fun nutritionReorderHandleFollowsSelectionAndUsesFortyDpTouchTarget() {
+        val item = NutritionCatalogOperations.createMealItem(
+            NutritionProduct(94002L, "Овсянка", 370.0, 13.0, 7.0, 62.0),
+            50.0,
+            id = "nutrition-item-94003",
+            mealId = "breakfast",
+            mealName = "Завтрак"
+        )
+        val initial = NutritionCatalogOperations.withMealItems(
+            Note(
+                id = 94001L,
+                title = "",
+                blocks = listOf(NoteBlock()),
+                updated = 1L,
+                type = RecordType.NUTRITION
+            ),
+            listOf(item)
+        )
+        val current = androidx.compose.runtime.mutableStateOf(initial)
+        val handleTag = "nutrition-reorder-handle-${item.id}"
+
+        composeRule.setContent {
+            MaterialTheme {
+                NutritionRecordEditor(
+                    note = current.value,
+                    products = emptyList(),
+                    topBarColor = Color(0xFF202020),
+                    addButtonColor = Color(0xFF4A90E2),
+                    onBack = {},
+                    onSaved = {},
+                    onChange = { current.value = it },
+                    onProductsChange = {}
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Овсянка").performTouchInput { longClick() }
+        composeRule.onNodeWithTag(handleTag)
+            .assertHeightIsEqualTo(40.dp)
+            .assertWidthIsEqualTo(40.dp)
+
+        // Deselecting the last selected product must also hide its handle.
+        composeRule.onNodeWithText("Овсянка").performClick()
+        composeRule.onNodeWithTag(handleTag).assertDoesNotExist()
+
+        // The toolbar close action must clear both selection and handle state.
+        composeRule.onNodeWithText("Овсянка").performTouchInput { longClick() }
+        composeRule.onNodeWithContentDescription("Отменить выделение").performClick()
+        composeRule.onNodeWithTag(handleTag).assertDoesNotExist()
+
+        // Removing the selected product must not leave a stale handle behind.
+        composeRule.onNodeWithText("Овсянка").performTouchInput { longClick() }
+        composeRule.onNodeWithContentDescription("Удалить выбранные продукты").performClick()
+        composeRule.onNodeWithText("Удалить").performClick()
+        composeRule.onNodeWithTag(handleTag).assertDoesNotExist()
+        composeRule.runOnIdle {
+            assertTrue(current.value.nutritionItems.isEmpty())
+        }
+    }
 
     @Test
     fun collapsedNutritionCardKeepsStandardHeightAndFortyDpExpandTarget() {
