@@ -213,9 +213,11 @@ class NutritionRecordFlowTest {
         val handleBounds = composeRule.onNodeWithTag(handleTag).fetchSemanticsNode().boundsInRoot
         val contentWidthWithHandle = composeRule.onNodeWithTag("nutrition-card-content-${item.id}")
             .fetchSemanticsNode().boundsInRoot.width
+        val expectedHandleRightInsetPx = with(composeRule.density) { 4.dp.toPx() }
+        val expectedRailWidthPx = with(composeRule.density) { 48.dp.toPx() }
         composeRule.runOnIdle {
-            assertEquals(4.dp.toPx(), rowBounds.right - handleBounds.right, 1f)
-            assertEquals(48.dp.toPx(), contentWidthWithoutHandle - contentWidthWithHandle, 1f)
+            assertEquals(expectedHandleRightInsetPx, rowBounds.right - handleBounds.right, 1f)
+            assertEquals(expectedRailWidthPx, contentWidthWithoutHandle - contentWidthWithHandle, 1f)
         }
 
         // Deselecting the last selected product must also hide its handle.
