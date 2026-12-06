@@ -197,6 +197,10 @@ class NutritionRecordFlowTest {
             }
         }
 
+        // Long-pressing the grams field must not trigger product selection.
+        composeRule.onNodeWithText("50").performTouchInput { longClick() }
+        composeRule.onNodeWithTag(handleTag).assertDoesNotExist()
+
         composeRule.onNodeWithText("Овсянка").performTouchInput { longClick() }
         composeRule.onNodeWithTag(handleTag)
             .assertHeightIsEqualTo(40.dp)
