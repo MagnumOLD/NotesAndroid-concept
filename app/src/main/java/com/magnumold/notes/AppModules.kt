@@ -247,7 +247,7 @@ internal fun ModulesScreen(
                 item(key = "modules_description") {
                     Text(
                         "Меняйте порядок модулей перетаскиванием. Доступность настраивается отдельно.",
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = AppTypography.screenDescriptionStyle(),
                         color = LocalAppColors.current.secondaryText,
                         modifier = Modifier.padding(
                             start = AppSpacing.screenHorizontal,
