@@ -8,6 +8,7 @@ on:
       - feature/unified-card-reorder-system
       - feature/unified-reorder-card-rail
       - fix/nutrition-collapsed-card-height
+      - fix/nutrition-card-reorder-state
   pull_request:
     branches: [main]
   workflow_dispatch:
