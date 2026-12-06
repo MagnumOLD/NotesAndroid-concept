@@ -1,6 +1,10 @@
 package com.magnumold.notes
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
@@ -67,6 +71,57 @@ class ReorderableCardRailTest {
         val handleBounds = composeRule.onNodeWithTag("reorder-handle").fetchSemanticsNode().boundsInRoot
         assertEquals(cardBounds.center.y, handleBounds.center.y, 1f)
     }
+    @Test
+    fun railKeepsRightInsetWhenIdleAndMovesIntoInsetWhenVisible() {
+        val showRail = mutableStateOf(false)
+
+        composeRule.setContent {
+            MaterialTheme {
+                Box(
+                    modifier = Modifier
+                        .width(320.dp)
+                        .height(120.dp)
+                        .testTag("card")
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .testTag("card-content")
+                        )
+                        ReorderableCardRail(
+                            visible = showRail.value,
+                            showHandle = showRail.value,
+                            handleColor = Color.Black,
+                            handleTestTag = "reorder-handle",
+                            railTestTag = "reorder-rail",
+                            clipRail = false,
+                            modifier = Modifier.offset(x = 20.dp)
+                        )
+                    }
+                }
+            }
+        }
+
+        composeRule.waitForIdle()
+        val cardBounds = composeRule.onNodeWithTag("card").fetchSemanticsNode().boundsInRoot
+        val idleContentBounds = composeRule.onNodeWithTag("card-content").fetchSemanticsNode().boundsInRoot
+        assertEquals(20.dp.toPx(), cardBounds.right - idleContentBounds.right, 1f)
+        composeRule.onNodeWithTag("card-content").assertWidthIsEqualTo(280.dp)
+
+        composeRule.runOnIdle { showRail.value = true }
+        composeRule.waitForIdle()
+
+        val activeRailBounds = composeRule.onNodeWithTag("reorder-rail").fetchSemanticsNode().boundsInRoot
+        assertEquals(cardBounds.right, activeRailBounds.right, 1f)
+        composeRule.onNodeWithTag("reorder-rail").assertWidthIsEqualTo(48.dp)
+        composeRule.onNodeWithTag("reorder-handle").assertWidthIsEqualTo(40.dp)
+    }
+
     @Test
     fun railCollapsesImmediatelyWhenSelectionEnds() {
         val showRail = mutableStateOf(true)
