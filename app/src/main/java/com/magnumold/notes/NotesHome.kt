@@ -127,7 +127,6 @@ internal fun NotesHome(
     }
     val activeButtonLayout = if (isMainHome) homeButtonLayout else HomeButtonLayout.VERTICAL_PANEL
     val homeBarColor = themeColors.topBar
-    val homeContentColor = noteTextColor(homeBarColor)
     val selectedNoteBackground = themeColors.selection
     val isDragging = draggingIds.isNotEmpty()
     val dragRows = reorderSession?.keys?.mapNotNull { dragBaseRows[it] }.orEmpty()
@@ -186,22 +185,22 @@ internal fun NotesHome(
     AppPageScaffold(
         containerColor = LocalAppColors.current.background,
         topBar = {
-            Surface(color = homeBarColor, contentColor = homeContentColor) {
-                Row(
-                    modifier = Modifier.fillMaxWidth()
-                        .windowInsetsPadding(WindowInsets.statusBars)
-                        .height(AppPageLayout.toolbarHeight)
-                        .padding(start = AppSpacing.screenHorizontal, end = AppSpacing.toolbarControlInset),
-                    verticalAlignment = Alignment.CenterVertically                ) {
+            AppPageTopBar(
+                backgroundColor = homeBarColor,
+                title = {
+                    Text(
+                        if (selectionMode) "${selectedNoteIds.size} выбрано" else screenTitle,
+                        style = AppTypography.screenTitleStyle()
+                    )
+                },
+                actions = {
                     if (selectionMode) {
-                        Text("${selectedNoteIds.size} выбрано", style = AppTypography.screenTitleStyle())
-                        Spacer(Modifier.weight(1f))
                         val selectedRecords = notes.filter { it.id in selectedNoteIds }
                         val allSelectedPinned = selectedRecords.isNotEmpty() && selectedRecords.all { it.pinned }
                         val allSelectedFavorite = selectedRecords.isNotEmpty() && selectedRecords.all { it.favorite }
                         val allSelectedShownOnHome = selectedRecords.isNotEmpty() && selectedRecords.all { it.showOnHome }
                         Box {
-                            IconButton(onClick = { showSelectionActionsMenu = true }) {
+                            AppTopBarIconButton(onClick = { showSelectionActionsMenu = true }) {
                                 AppIcon(NoteIcon.More, contentDescription = "Дополнительные действия")
                             }
                             DropdownMenu(
@@ -234,42 +233,67 @@ internal fun NotesHome(
                                 )
                             }
                         }
-                        IconButton(onClick = { onArchiveSelected(selectedNoteIds); selectedNoteIds = emptySet() }) { AppIcon(NoteIcon.Archive, contentDescription = "В архив") }
-                        IconButton(onClick = { showMoveMenu = true }, enabled = collectionsAvailable) { AppIcon(NoteIcon.Folder, contentDescription = "Переместить заметки") }
-                        DropdownMenu(expanded = showMoveMenu, onDismissRequest = { showMoveMenu = false }) {
-                            if (activeCollectionId != null) DropdownMenuItem(text = { Text("В основной блокнот") }, onClick = {
-                                onTransferSelected(selectedNoteIds, null); selectedNoteIds = emptySet(); showMoveMenu = false
-                            })
-                            collections.filter { it.id != activeCollectionId }.forEach { collection ->
-                                DropdownMenuItem(text = { Text(collection.name) }, onClick = {
-                                    onTransferSelected(selectedNoteIds, collection.id); selectedNoteIds = emptySet(); showMoveMenu = false
-                                })
+                        AppTopBarIconButton(
+                            onClick = { onArchiveSelected(selectedNoteIds); selectedNoteIds = emptySet() }
+                        ) {
+                            AppIcon(NoteIcon.Archive, contentDescription = "В архив")
+                        }
+                        Box {
+                            AppTopBarIconButton(
+                                onClick = { showMoveMenu = true },
+                                enabled = collectionsAvailable
+                            ) {
+                                AppIcon(NoteIcon.Folder, contentDescription = "Переместить заметки")
                             }
-                            if (collections.isEmpty() || (collections.size == 1 && activeCollectionId != null)) {
-                                DropdownMenuItem(text = { Text("Нет других подборок") }, enabled = false, onClick = {})
+                            DropdownMenu(expanded = showMoveMenu, onDismissRequest = { showMoveMenu = false }) {
+                                if (activeCollectionId != null) DropdownMenuItem(
+                                    text = { Text("В основной блокнот") },
+                                    onClick = {
+                                        onTransferSelected(selectedNoteIds, null)
+                                        selectedNoteIds = emptySet()
+                                        showMoveMenu = false
+                                    }
+                                )
+                                collections.filter { it.id != activeCollectionId }.forEach { collection ->
+                                    DropdownMenuItem(
+                                        text = { Text(collection.name) },
+                                        onClick = {
+                                            onTransferSelected(selectedNoteIds, collection.id)
+                                            selectedNoteIds = emptySet()
+                                            showMoveMenu = false
+                                        }
+                                    )
+                                }
+                                if (collections.isEmpty() || (collections.size == 1 && activeCollectionId != null)) {
+                                    DropdownMenuItem(
+                                        text = { Text("Нет других подборок") },
+                                        enabled = false,
+                                        onClick = {}
+                                    )
+                                }
                             }
                         }
-                        IconButton(onClick = { selectedNoteIds = emptySet() }) {
+                        AppTopBarIconButton(onClick = { selectedNoteIds = emptySet() }) {
                             AppIcon(NoteIcon.Close, contentDescription = "Отменить выделение")
                         }
-                        IconButton(onClick = { showDeleteConfirmation = true }) { AppIcon(NoteIcon.Trash, contentDescription = "Удалить выбранные заметки") }
+                        AppTopBarIconButton(onClick = { showDeleteConfirmation = true }) {
+                            AppIcon(NoteIcon.Trash, contentDescription = "Удалить выбранные заметки")
+                        }
                     } else {
-                        Text(screenTitle, style = AppTypography.screenTitleStyle())
-                        Spacer(Modifier.weight(1f))
                         if (activeButtonLayout == HomeButtonLayout.SEPARATE) {
-                            IconButton(onClick = onOpenModules) {
+                            AppTopBarIconButton(onClick = onOpenModules) {
                                 AppIcon(NoteIcon.Modules, contentDescription = "Модули")
                             }
                         }
-                        IconButton(onClick = onToggleSearch) {
+                        AppTopBarIconButton(onClick = onToggleSearch) {
                             AppIcon(if (searchVisible) NoteIcon.Close else NoteIcon.Search, contentDescription = "Поиск")
                         }
-                        IconButton(onClick = onOpenSettings) {
+                        AppTopBarIconButton(onClick = onOpenSettings) {
                             AppIcon(NoteIcon.More, contentDescription = "Настройки")
                         }
                     }
                 }
-            }
+            )
         },
         floatingActionButton = {
             if (!selectionMode && !isDragging) {
