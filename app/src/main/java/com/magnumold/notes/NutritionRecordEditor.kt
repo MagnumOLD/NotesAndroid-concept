@@ -809,7 +809,7 @@ internal fun NutritionProductCatalogScreen(
     AppPageScaffold(
         containerColor = LocalAppColors.current.background,
         topBar = {
-            AppEditorTopBar(title = "База продуктов", backgroundColor = topBarColor)
+            AppEditorTopBar(title = "База продуктов", backgroundColor = topBarColor) {}
         },
         floatingActionButton = {
             Box(
