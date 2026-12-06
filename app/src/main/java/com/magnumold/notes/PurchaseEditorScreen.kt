@@ -223,21 +223,7 @@ internal fun PurchaseEditor(
                 AppEditorTopBar(
                     title = if (isPurchaseListItem) "Товар" else "Заметка",
                     actions = {
-                        if (isPurchaseListItem) {
-                            IconButton(onClick = { purchaseDetailsExpanded = !purchaseDetailsExpanded }) {
-                                Icon(Icons.Outlined.MoreVert, contentDescription = if (purchaseDetailsExpanded) "Скрыть дату" else "Показать дату")
-                            }
-                        }
-                        if (!isPurchaseListItem && note.type != RecordType.NOTE) {
-                            IconButton(onClick = { onChange(note.copy(descriptionEnabled = !note.descriptionEnabled)) }) {
-                                Icon(
-                                    Icons.Outlined.Description,
-                                    contentDescription = "Описание",
-                                    tint = if (note.descriptionEnabled) LocalAppColors.current.accent else LocalAppColors.current.mutedText
-                                )
-                            }
-                        }
-                        IconButton(
+                        AppTopBarIconButton(
                             onClick = {
                                 if (historyIndex > 0) {
                                     editingBlockId = null
@@ -247,7 +233,7 @@ internal fun PurchaseEditor(
                             },
                             enabled = historyIndex > 0
                         ) { AppIcon(NoteIcon.Undo, "Отменить") }
-                        IconButton(
+                        AppTopBarIconButton(
                             onClick = {
                                 if (historyIndex < history.lastIndex) {
                                     editingBlockId = null
@@ -257,8 +243,22 @@ internal fun PurchaseEditor(
                             },
                             enabled = historyIndex < history.lastIndex
                         ) { AppIcon(NoteIcon.Redo, "Повторить") }
-                        IconButton(onClick = { onDelete(false) }) { AppIcon(NoteIcon.Trash, "Удалить") }
-                        if (!isPurchaseListItem) IconButton(onClick = onShare) { AppIcon(NoteIcon.Share, "Поделиться") }
+                        if (isPurchaseListItem) {
+                            AppTopBarIconButton(onClick = { purchaseDetailsExpanded = !purchaseDetailsExpanded }) {
+                                Icon(Icons.Outlined.MoreVert, contentDescription = if (purchaseDetailsExpanded) "Скрыть дату" else "Показать дату")
+                            }
+                        }
+                        if (!isPurchaseListItem && note.type != RecordType.NOTE) {
+                            AppTopBarIconButton(onClick = { onChange(note.copy(descriptionEnabled = !note.descriptionEnabled)) }) {
+                                Icon(
+                                    Icons.Outlined.Description,
+                                    contentDescription = "Описание",
+                                    tint = if (note.descriptionEnabled) LocalAppColors.current.accent else LocalAppColors.current.mutedText
+                                )
+                            }
+                        }
+                        if (!isPurchaseListItem) AppTopBarIconButton(onClick = onShare) { AppIcon(NoteIcon.Share, "Поделиться") }
+                        AppTopBarIconButton(onClick = { onDelete(false) }) { AppIcon(NoteIcon.Trash, "Удалить") }
                     },
                     backgroundColor = topBarColor
                 )
