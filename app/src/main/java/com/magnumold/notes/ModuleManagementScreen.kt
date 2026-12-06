@@ -1,6 +1,5 @@
 package com.magnumold.notes
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -9,7 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun ModuleManagementScreen(
@@ -34,34 +32,41 @@ internal fun ModuleManagementScreen(
                 start = AppSpacing.screenHorizontal,
                 end = AppSpacing.screenHorizontal,
                 top = AppSpacing.md,
-                bottom = 28.dp
+                bottom = AppSpacing.lg
             )
         ) {
             item(key = "module_management_description") {
                 Text(
                     "Выберите, какие модули должны быть доступны. Отключение не удаляет созданные записи.",
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = AppTypography.helperStyle(),
                     color = LocalAppColors.current.secondaryText,
                     modifier = Modifier.padding(bottom = AppSpacing.md)
                 )
             }
             items(orderedModules, key = { it.name }) { module ->
                 val enabled = module in configuration.enabled
-                Column(Modifier.fillMaxWidth().background(LocalAppColors.current.background)) {
+                RecordCardSurface(
+                    background = LocalAppColors.current.background
+                ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 76.dp),
+                        modifier = Modifier.fillMaxWidth()
+                            .heightIn(min = CardDimensions.contentHeight)
+                            .padding(
+                                horizontal = AppSpacing.screenHorizontal,
+                                vertical = AppLayoutContract.mainCardVerticalInset
+                            ),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(
-                            modifier = Modifier.weight(1f).padding(vertical = 12.dp)
+                            modifier = Modifier.weight(1f)
                         ) {
                             Text(
                                 module.title,
-                                style = MaterialTheme.typography.titleMedium
+                                style = AppTypography.cardPreviewStyle()
                             )
                             Text(
                                 module.subtitle,
-                                style = MaterialTheme.typography.bodySmall,
+                                style = AppTypography.helperStyle(),
                                 color = LocalAppColors.current.secondaryText
                             )
                         }
@@ -78,10 +83,6 @@ internal fun ModuleManagementScreen(
                             }
                         )
                     }
-                    HorizontalDivider(
-                        color = LocalAppColors.current.divider,
-                        thickness = 0.7.dp
-                    )
                 }
             }
         }
