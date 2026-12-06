@@ -30,7 +30,8 @@ internal fun Modifier.cardReorderGesture(
     onDragMove: (pointerY: Float) -> Unit,
     onDragRelease: () -> Unit,
     onDragCancel: () -> Unit,
-    handleTopOffset: Dp? = null
+    handleTopOffset: Dp? = null,
+    handleRightInset: Dp = CardDimensions.handleHitTargetRightInset
 ): Modifier = composed {
     val latestIsDragging = rememberUpdatedState(isDragging)
     val latestOnDragStart = rememberUpdatedState(onDragStart)
@@ -46,7 +47,7 @@ internal fun Modifier.cardReorderGesture(
             if (latestIsDragging.value) return@awaitEachGesture
 
             // One canonical 40dp hit target, aligned to the visible handle.
-            val handleRight = size.width - CardDimensions.handleHitTargetRightInset.toPx()
+            val handleRight = size.width - handleRightInset.toPx()
             val handleLeft = handleRight - CardDimensions.handleTouchTargetSize.toPx()
             if (down.position.x < handleLeft || down.position.x > handleRight) return@awaitEachGesture
 
