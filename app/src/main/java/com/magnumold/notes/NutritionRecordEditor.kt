@@ -132,8 +132,9 @@ internal fun NutritionRecordEditor(
     LaunchedEffect(note.nutritionItems.map { it.id }) {
         val existingIds = note.nutritionItems.mapTo(mutableSetOf()) { it.id }
         selectedNutritionItemIds = selectedNutritionItemIds intersect existingIds
-        if (visibleDragHandleId !in existingIds ||
-            visibleDragHandleId !in selectedNutritionItemIds
+        val handleId = visibleDragHandleId
+        if (handleId == null || handleId !in existingIds ||
+            handleId !in selectedNutritionItemIds
         ) {
             visibleDragHandleId = null
         }
@@ -522,7 +523,7 @@ internal fun NutritionRecordEditor(
                                                 selectedNutritionItemIds + item.id
                                             }
                                             selectedNutritionItemIds = updatedSelection
-                                            if (visibleDragHandleId !in updatedSelection) {
+                                            if (visibleDragHandleId?.let { it !in updatedSelection } == true) {
                                                 visibleDragHandleId = updatedSelection.lastOrNull()
                                             }
                                         } else {
@@ -553,9 +554,16 @@ internal fun NutritionRecordEditor(
                                     showHandle = visibleDragHandleId == item.id,
                                     handleColor = LocalAppColors.current.secondaryText,
                                     handleTestTag = "nutrition-reorder-handle-${item.id}",
-                                    handleModifier = Modifier.pointerInput(item.id, itemIndex) {
+                                    modifier = Modifier.pointerInput(item.id, itemIndex) {
                                         detectDragGestures(
                                             onDragStart = { start ->
+                                                val targetSize = with(density) { CardDimensions.handleTouchTargetSize.toPx() }
+                                                val targetTop = ((size.height - targetSize) / 2f).coerceAtLeast(0f)
+                                                // The rail itself fills the card height, but only the centered
+                                                // 40dp square is an active drag target.
+                                                if (start.x !in 0f..targetSize ||
+                                                    start.y !in targetTop..(targetTop + targetSize)
+                                                ) return@detectDragGestures
                                                 val info = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == item.id }
                                                     ?: return@detectDragGestures
                                                 val pointer = info.offset + start.y
