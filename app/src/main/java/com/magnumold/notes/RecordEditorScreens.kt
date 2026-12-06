@@ -161,9 +161,6 @@ internal fun ParentRecordHeader(
                         modifier = Modifier.size(AppLayoutContract.toolbarIconSize)
                     )
                 }
-                AppTopBarIconButton(onClick = onDelete) {
-                    AppIcon(NoteIcon.Trash, "Удалить", tint = foreground)
-                }
                 Box {
                     AppTopBarIconButton(onClick = { actionsMenuExpanded = true }) {
                         AppIcon(NoteIcon.More, "Действия", tint = foreground)
@@ -189,6 +186,13 @@ internal fun ParentRecordHeader(
                                 }
                             )
                         }
+                        DropdownMenuItem(
+                            text = { Text("Удалить") },
+                            onClick = {
+                                actionsMenuExpanded = false
+                                onDelete()
+                            }
+                        )
                     }
                 }
             }
