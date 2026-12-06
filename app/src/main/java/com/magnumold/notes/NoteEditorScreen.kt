@@ -596,7 +596,6 @@ internal fun NoteEditor(
                             }
                         }
                         if (isTaskListItem) {
-                            AppTopBarIconButton(onClick = { onDelete(false) }) { AppIcon(NoteIcon.Trash, "Удалить") }
                             Box {
                                 AppTopBarIconButton(onClick = { subtaskMenuExpanded = true }) {
                                     Icon(Icons.Outlined.MoreVert, contentDescription = "Действия")
@@ -624,6 +623,13 @@ internal fun NoteEditor(
                                         onClick = {
                                             subtaskMenuExpanded = false
                                             timeAnalyticsVisible = true
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Удалить подзадачу") },
+                                        onClick = {
+                                            subtaskMenuExpanded = false
+                                            onDelete(false)
                                         }
                                     )
                                 }
