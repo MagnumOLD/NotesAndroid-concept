@@ -171,6 +171,21 @@ class AppNavigationStateTest {
     }
 
     @Test
+    fun nutritionCatalogIsAStandaloneTopLevelDestinationAndBackClosesIt() {
+        val state = AppNavigationState()
+        state.selectModule(AppModule.NUTRITION)
+
+        state.openNutritionCatalog()
+
+        assertTrue(state.nutritionCatalogVisible)
+        assertTrue(state.hasTopLevelBackAction)
+        state.handleTopLevelBack()
+        assertFalse(state.nutritionCatalogVisible)
+        assertFalse(state.hasTopLevelBackAction)
+        assertEquals(AppModule.NUTRITION, state.activeModule)
+    }
+
+    @Test
     fun timerEditorOpenedFromHomeReturnsDirectlyHomeOnExit() {
         val state = AppNavigationState()
         state.openTimerEditorFromHome()

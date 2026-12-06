@@ -224,57 +224,20 @@ internal fun NutritionRecordEditor(
     ) { padding ->
         when {
             catalogVisible -> {
-                Column(Modifier.fillMaxSize().padding(padding)) {
-                    OutlinedTextField(
-                        value = catalogSearch,
-                        onValueChange = { catalogSearch = it },
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = AppSpacing.screenHorizontal, vertical = AppSpacing.sm),
-                        singleLine = true,
-                        label = { Text("Поиск продуктов") }
-                    )
-                    val filtered = products.filter { it.name.contains(catalogSearch.trim(), ignoreCase = true) }
-                        .sortedBy { it.name.lowercase() }
-                    if (filtered.isEmpty()) {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text(
-                                if (products.isEmpty()) "База пока пуста. Нажми +, чтобы добавить продукт." else "Ничего не найдено",
-                                style = AppTypography.helperStyle(),
-                                color = LocalAppColors.current.secondaryText,
-                                modifier = Modifier.padding(horizontal = AppSpacing.screenHorizontal)
-                            )
-                        }
-                    } else {
-                        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
-                            itemsIndexed(filtered, key = { _, p -> p.id }) { _, product ->
-                                RecordCardSurface(background = LocalAppColors.current.background) {
-                                    Row(
-                                        Modifier.fillMaxWidth().heightIn(min = CardDimensions.contentHeight)
-                                            .padding(horizontal = AppSpacing.screenHorizontal, vertical = AppSpacing.sm),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppSpacing.xxs)) {
-                                            Text(product.name, style = AppTypography.emphasisBodyStyle())
-                                            Text(
-                                                NutritionOperations.formatCalories(product.caloriesPer100g) + " ккал / 100 г · Б " +
-                                                    NutritionOperations.formatAmount(product.proteinPer100g) + " · Ж " +
-                                                    NutritionOperations.formatAmount(product.fatPer100g) + " · У " +
-                                                    NutritionOperations.formatAmount(product.carbsPer100g),
-                                                style = AppTypography.helperStyle(),
-                                                color = LocalAppColors.current.secondaryText
-                                            )
-                                        }
-                                        IconButton(onClick = { editingProduct = product; returnToCatalog = true; productFormVisible = true }) {
-                                            Icon(Icons.Outlined.Edit, contentDescription = "Изменить продукт")
-                                        }
-                                        IconButton(onClick = { onProductsChange(products.filterNot { it.id == product.id }) }) {
-                                            Icon(Icons.Outlined.Delete, contentDescription = "Удалить продукт")
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+                NutritionProductCatalogContent(
+                    products = products,
+                    search = catalogSearch,
+                    onSearchChange = { catalogSearch = it },
+                    onEdit = { product ->
+                        editingProduct = product
+                        returnToCatalog = true
+                        productFormVisible = true
+                    },
+                    onDelete = { product ->
+                        onProductsChange(products.filterNot { it.id == product.id })
+                    },
+                    modifier = Modifier.fillMaxSize().padding(padding)
+                )
             }
             addingProducts -> {
                 Column(
@@ -755,6 +718,147 @@ internal fun NutritionRecordEditor(
                 pendingDraftId = null; productFormVisible = false; editingProduct = null
                 if (returnToCatalog) catalogVisible = true
                 returnToCatalog = false
+            }
+        )
+    }
+}
+
+
+@Composable
+private fun NutritionProductCatalogContent(
+    products: List<NutritionProduct>,
+    search: String,
+    onSearchChange: (String) -> Unit,
+    onEdit: (NutritionProduct) -> Unit,
+    onDelete: (NutritionProduct) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier) {
+        OutlinedTextField(
+            value = search,
+            onValueChange = onSearchChange,
+            modifier = Modifier.fillMaxWidth().padding(
+                horizontal = AppSpacing.screenHorizontal,
+                vertical = AppSpacing.sm
+            ),
+            singleLine = true,
+            label = { Text("Поиск продуктов") }
+        )
+        val filtered = products.filter { it.name.contains(search.trim(), ignoreCase = true) }
+            .sortedBy { it.name.lowercase() }
+        if (filtered.isEmpty()) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(
+                    if (products.isEmpty()) "База пока пуста. Нажми +, чтобы добавить продукт." else "Ничего не найдено",
+                    style = AppTypography.helperStyle(),
+                    color = LocalAppColors.current.secondaryText,
+                    modifier = Modifier.padding(horizontal = AppSpacing.screenHorizontal)
+                )
+            }
+        } else {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+                itemsIndexed(filtered, key = { _, product -> product.id }) { _, product ->
+                    RecordCardSurface(background = LocalAppColors.current.background) {
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = CardDimensions.contentHeight)
+                                .padding(horizontal = AppSpacing.screenHorizontal, vertical = AppSpacing.sm),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(
+                                Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(AppSpacing.xxs)
+                            ) {
+                                Text(product.name, style = AppTypography.emphasisBodyStyle())
+                                Text(
+                                    NutritionOperations.formatCalories(product.caloriesPer100g) + " ккал / 100 г · Б " +
+                                        NutritionOperations.formatAmount(product.proteinPer100g) + " · Ж " +
+                                        NutritionOperations.formatAmount(product.fatPer100g) + " · У " +
+                                        NutritionOperations.formatAmount(product.carbsPer100g),
+                                    style = AppTypography.helperStyle(),
+                                    color = LocalAppColors.current.secondaryText
+                                )
+                            }
+                            IconButton(onClick = { onEdit(product) }) {
+                                Icon(Icons.Outlined.Edit, contentDescription = "Изменить продукт")
+                            }
+                            IconButton(onClick = { onDelete(product) }) {
+                                Icon(Icons.Outlined.Delete, contentDescription = "Удалить продукт")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun NutritionProductCatalogScreen(
+    products: List<NutritionProduct>,
+    topBarColor: Color,
+    addButtonColor: Color,
+    onBack: () -> Unit,
+    onProductsChange: (List<NutritionProduct>) -> Unit
+) {
+    var search by remember { mutableStateOf("") }
+    var editingProduct by remember { mutableStateOf<NutritionProduct?>(null) }
+    var productFormVisible by remember { mutableStateOf(false) }
+
+    BackHandler(enabled = !productFormVisible, onBack = onBack)
+
+    AppPageScaffold(
+        containerColor = LocalAppColors.current.background,
+        topBar = {
+            AppEditorTopBar(title = "База продуктов", backgroundColor = topBarColor)
+        },
+        floatingActionButton = {
+            Box(
+                Modifier.offset(y = PrimaryAddButtonDimensions.verticalOffset)
+                    .size(PrimaryAddButtonDimensions.diameter)
+                    .shadow(6.dp, CircleShape)
+                    .clip(CircleShape)
+                    .background(addButtonColor)
+                    .clickable {
+                        editingProduct = null
+                        productFormVisible = true
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Text("+", fontSize = 34.sp, fontWeight = FontWeight.Light, color = noteTextColor(addButtonColor))
+            }
+        }
+    ) { padding ->
+        NutritionProductCatalogContent(
+            products = products,
+            search = search,
+            onSearchChange = { search = it },
+            onEdit = {
+                editingProduct = it
+                productFormVisible = true
+            },
+            onDelete = { product ->
+                onProductsChange(products.filterNot { it.id == product.id })
+            },
+            modifier = Modifier.fillMaxSize().padding(padding)
+        )
+    }
+
+    if (productFormVisible) {
+        NutritionProductFormDialog(
+            product = editingProduct,
+            onDismiss = {
+                productFormVisible = false
+                editingProduct = null
+            },
+            onSave = { saved ->
+                val updated = if (products.any { it.id == saved.id }) {
+                    products.map { if (it.id == saved.id) saved else it }
+                } else {
+                    products + saved
+                }
+                onProductsChange(updated.sortedBy { it.name.lowercase() })
+                productFormVisible = false
+                editingProduct = null
             }
         )
     }
