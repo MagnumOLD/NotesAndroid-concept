@@ -28,7 +28,7 @@ internal data class ThemeColorSets(
     val custom: CustomThemeColors = CustomThemeColors()
 )
 internal val defaultCustomThemeColors = CustomThemeColors()
-internal fun appBackgroundColor(dark: Boolean): Color = if (dark) Color.Black else Color.White
+internal fun appBackgroundColor(dark: Boolean): Color = if (dark) Color.Black else Color(0xFFFCFCFC)
 internal data class NoteColorOpacities(val light: Float = 0.5f, val dark: Float = 0.5f, val custom: Float = 0.5f)
 internal data class TimelineDateColors(val background: Color, val text: Color)
 internal data class TimelineDateColorSets(
