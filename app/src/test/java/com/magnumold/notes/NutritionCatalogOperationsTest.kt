@@ -1,6 +1,7 @@
 package com.magnumold.notes
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,6 +36,25 @@ class NutritionCatalogOperationsTest {
         assertEquals(300.0, note.nutritionGrams, 0.000001)
         assertEquals(1029.0, note.nutritionCalories, 0.000001)
     }
+    @Test fun reorderingIsAllowedOnlyWithinTheSameMeal() {
+        val breakfastFirst = NutritionCatalogOperations.createMealItem(
+            buckwheat, 100.0, id = "breakfast-1", mealId = "breakfast", mealName = "Завтрак"
+        )
+        val breakfastSecond = NutritionCatalogOperations.createMealItem(
+            buckwheat, 80.0, id = "breakfast-2", mealId = "breakfast", mealName = "Завтрак"
+        )
+        val lunch = NutritionCatalogOperations.createMealItem(
+            buckwheat, 120.0, id = "lunch-1", mealId = "lunch", mealName = "Обед"
+        )
+        val items = listOf(breakfastFirst, breakfastSecond, lunch)
+
+        assertTrue(NutritionCatalogOperations.canReorderWithinMeal(items, "breakfast-1", "breakfast-2"))
+        assertFalse(NutritionCatalogOperations.canReorderWithinMeal(items, "breakfast-2", "lunch-1"))
+        assertFalse(NutritionCatalogOperations.canReorderWithinMeal(items, "lunch-1", "breakfast-2"))
+        assertFalse(NutritionCatalogOperations.canReorderWithinMeal(items, "missing", "breakfast-1"))
+        assertFalse(NutritionCatalogOperations.canReorderWithinMeal(items, "breakfast-1", "missing"))
+    }
+
     @Test fun mealTotalsAndNoteFieldsStayInSync() {
         val items = listOf(NutritionCatalogOperations.createMealItem(buckwheat, 150.0), NutritionCatalogOperations.createMealItem(buckwheat, 50.0))
         val note = NutritionCatalogOperations.withMealItems(Note(1L, "", emptyList(), 1L, type = RecordType.NUTRITION), items)
