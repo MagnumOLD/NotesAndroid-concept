@@ -554,19 +554,16 @@ internal fun NutritionRecordEditor(
                                     showHandle = visibleDragHandleId == item.id,
                                     handleColor = LocalAppColors.current.secondaryText,
                                     handleTestTag = "nutrition-reorder-handle-${item.id}",
-                                    modifier = Modifier.pointerInput(item.id, itemIndex) {
+                                    handleModifier = Modifier.pointerInput(item.id, itemIndex) {
                                         detectDragGestures(
                                             onDragStart = { start ->
-                                                val targetSize = with(density) { CardDimensions.handleTouchTargetSize.toPx() }
-                                                val targetTop = ((size.height - targetSize) / 2f).coerceAtLeast(0f)
-                                                // The rail itself fills the card height, but only the centered
-                                                // 40dp square is an active drag target.
-                                                if (start.x !in 0f..targetSize ||
-                                                    start.y !in targetTop..(targetTop + targetSize)
-                                                ) return@detectDragGestures
                                                 val info = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == item.id }
                                                     ?: return@detectDragGestures
-                                                val pointer = info.offset + start.y
+                                                val handleSize = with(density) { CardDimensions.handleTouchTargetSize.toPx() }
+                                                val handleTop = ((info.size - handleSize) / 2f).coerceAtLeast(0f)
+                                                // The pointer is local to the centered 40dp handle;
+                                                // convert it back to the row's coordinate space.
+                                                val pointer = info.offset + handleTop + start.y
                                                 activeDragId = item.id
                                                 reorderSession = AdjacentReorderEngine.begin(displayedItems.map { it.id }, item.id)
                                                 dragPointerY = pointer
