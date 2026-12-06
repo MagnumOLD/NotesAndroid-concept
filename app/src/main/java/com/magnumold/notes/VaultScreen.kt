@@ -32,7 +32,10 @@ internal fun VaultScreen(
                 title = { Text(title, style = AppTypography.screenTitleStyle()) },
                 actions = {
                     if (isTrash && entries.isNotEmpty()) {
-                        TextButton(onClick = { confirmEmpty = true }) { Text("Очистить") }
+                        TextButton(
+                            onClick = { confirmEmpty = true },
+                            modifier = Modifier.height(AppLayoutContract.toolbarTouchTarget)
+                        ) { Text("Очистить") }
                     }
                 }
             )
