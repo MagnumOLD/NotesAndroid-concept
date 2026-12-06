@@ -518,15 +518,6 @@ internal fun NoteEditor(
                 AppEditorTopBar(
                     title = if (isTaskListItem) "Подзадача" else "Заметка",
                     actions = {
-                        if (!isTaskListItem && note.type != RecordType.NOTE) {
-                            AppTopBarIconButton(onClick = { onChange(note.copy(descriptionEnabled = !note.descriptionEnabled)) }) {
-                                Icon(
-                                    Icons.Outlined.Description,
-                                    contentDescription = "Описание",
-                                    tint = if (note.descriptionEnabled) LocalAppColors.current.accent else LocalAppColors.current.mutedText
-                                )
-                            }
-                        }
                         AppTopBarIconButton(
                             onClick = {
                                 if (historyIndex > 0) {
@@ -547,6 +538,15 @@ internal fun NoteEditor(
                             },
                             enabled = historyIndex < history.lastIndex
                         ) { AppIcon(NoteIcon.Redo, "Повторить") }
+                        if (!isTaskListItem && note.type != RecordType.NOTE) {
+                            AppTopBarIconButton(onClick = { onChange(note.copy(descriptionEnabled = !note.descriptionEnabled)) }) {
+                                Icon(
+                                    Icons.Outlined.Description,
+                                    contentDescription = "Описание",
+                                    tint = if (note.descriptionEnabled) LocalAppColors.current.accent else LocalAppColors.current.mutedText
+                                )
+                            }
+                        }
                         if (!isTaskListItem) AppTopBarIconButton(onClick = onShare) { AppIcon(NoteIcon.Share, "Поделиться") }
                         if (!isTaskListItem) {
                             Box {
