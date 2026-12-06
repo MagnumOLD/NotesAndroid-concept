@@ -200,10 +200,7 @@ internal fun NotesHome(
                         val allSelectedFavorite = selectedRecords.isNotEmpty() && selectedRecords.all { it.favorite }
                         val allSelectedShownOnHome = selectedRecords.isNotEmpty() && selectedRecords.all { it.showOnHome }
                         Box {
-                            AppTopBarIconButton(onClick = { showSelectionActionsMenu = true }) {
-                                AppIcon(NoteIcon.More, contentDescription = "Дополнительные действия")
-                            }
-                            DropdownMenu(
+DropdownMenu(
                                 expanded = showSelectionActionsMenu,
                                 onDismissRequest = { showSelectionActionsMenu = false }
                             ) {
@@ -278,6 +275,9 @@ internal fun NotesHome(
                         }
                         AppTopBarIconButton(onClick = { showDeleteConfirmation = true }) {
                             AppIcon(NoteIcon.Trash, contentDescription = "Удалить выбранные заметки")
+                        }
+                        AppTopBarIconButton(onClick = { showSelectionActionsMenu = true }) {
+                            AppIcon(NoteIcon.More, contentDescription = "Дополнительные действия")
                         }
                     } else {
                         if (activeButtonLayout == HomeButtonLayout.SEPARATE) {
