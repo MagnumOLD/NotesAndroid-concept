@@ -7,7 +7,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.longClick
@@ -66,7 +65,7 @@ class ModulesScreenCardTest {
             }
         }
 
-        composeRule.onNodeWithTag("module-card-NOTES").assertDoesNotExist()
+        assertEquals(0, composeRule.onAllNodesWithTag("module-card-NOTES").fetchSemanticsNodes().size)
         composeRule.onNodeWithTag("module-card-TASKS").assertIsDisplayed()
     }
 
