@@ -165,30 +165,26 @@ internal fun ModulesScreen(
     AppPageScaffold(
         containerColor = LocalAppColors.current.background,
         topBar = {
-            Surface(color = themeColors.topBar, contentColor = noteTextColor(themeColors.topBar)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth()
-                        .windowInsetsPadding(WindowInsets.statusBars)
-                        .height(AppPageLayout.toolbarHeight)
-                        .padding(start = AppSpacing.screenHorizontal, end = AppSpacing.toolbarControlInset),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+            AppPageTopBar(
+                backgroundColor = themeColors.topBar,
+                title = {
                     Text(
                         if (selectedModules.isEmpty()) "Модули" else "${selectedModules.size} выбрано",
                         style = AppTypography.screenTitleStyle()
                     )
-                    Spacer(Modifier.weight(1f))
+                },
+                actions = {
                     if (selectedModules.isNotEmpty()) {
-                        IconButton(onClick = { selectedModules = emptySet() }) {
+                        AppTopBarIconButton(onClick = { selectedModules = emptySet() }) {
                             Icon(Icons.Outlined.Close, contentDescription = "Снять выделение")
                         }
                     } else {
-                        IconButton(onClick = onOpenManagement) {
+                        AppTopBarIconButton(onClick = onOpenManagement) {
                             Icon(Icons.Outlined.Tune, contentDescription = "Управление модулями")
                         }
                     }
                 }
-            }
+            )
         }
     ) { padding ->
         Box(
