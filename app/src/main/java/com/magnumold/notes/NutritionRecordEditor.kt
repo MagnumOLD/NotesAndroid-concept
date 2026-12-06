@@ -25,6 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.font.FontWeight
@@ -66,6 +67,7 @@ internal fun NutritionRecordEditor(
     var focusDraftId by remember(note.id) { mutableStateOf(draftLines.firstOrNull()?.id) }
     var focusGramsDraftId by remember(note.id) { mutableStateOf<String?>(null) }
     val keyboardController = LocalSoftwareKeyboardController.current
+    val density = LocalDensity.current
     var editingProduct by remember(note.id) { mutableStateOf<NutritionProduct?>(null) }
     var productFormVisible by remember(note.id) { mutableStateOf(false) }
     var pendingDraftId by remember(note.id) { mutableStateOf<String?>(null) }
