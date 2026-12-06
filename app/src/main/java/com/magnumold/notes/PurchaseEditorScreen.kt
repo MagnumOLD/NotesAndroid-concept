@@ -223,20 +223,6 @@ internal fun PurchaseEditor(
                 AppEditorTopBar(
                     title = if (isPurchaseListItem) "Товар" else "Заметка",
                     actions = {
-                        if (isPurchaseListItem) {
-                            AppTopBarIconButton(onClick = { purchaseDetailsExpanded = !purchaseDetailsExpanded }) {
-                                Icon(Icons.Outlined.MoreVert, contentDescription = if (purchaseDetailsExpanded) "Скрыть дату" else "Показать дату")
-                            }
-                        }
-                        if (!isPurchaseListItem && note.type != RecordType.NOTE) {
-                            AppTopBarIconButton(onClick = { onChange(note.copy(descriptionEnabled = !note.descriptionEnabled)) }) {
-                                Icon(
-                                    Icons.Outlined.Description,
-                                    contentDescription = "Описание",
-                                    tint = if (note.descriptionEnabled) LocalAppColors.current.accent else LocalAppColors.current.mutedText
-                                )
-                            }
-                        }
                         AppTopBarIconButton(
                             onClick = {
                                 if (historyIndex > 0) {
@@ -257,6 +243,20 @@ internal fun PurchaseEditor(
                             },
                             enabled = historyIndex < history.lastIndex
                         ) { AppIcon(NoteIcon.Redo, "Повторить") }
+                        if (isPurchaseListItem) {
+                            AppTopBarIconButton(onClick = { purchaseDetailsExpanded = !purchaseDetailsExpanded }) {
+                                Icon(Icons.Outlined.MoreVert, contentDescription = if (purchaseDetailsExpanded) "Скрыть дату" else "Показать дату")
+                            }
+                        }
+                        if (!isPurchaseListItem && note.type != RecordType.NOTE) {
+                            AppTopBarIconButton(onClick = { onChange(note.copy(descriptionEnabled = !note.descriptionEnabled)) }) {
+                                Icon(
+                                    Icons.Outlined.Description,
+                                    contentDescription = "Описание",
+                                    tint = if (note.descriptionEnabled) LocalAppColors.current.accent else LocalAppColors.current.mutedText
+                                )
+                            }
+                        }
                         if (!isPurchaseListItem) AppTopBarIconButton(onClick = onShare) { AppIcon(NoteIcon.Share, "Поделиться") }
                         AppTopBarIconButton(onClick = { onDelete(false) }) { AppIcon(NoteIcon.Trash, "Удалить") }
                     },
