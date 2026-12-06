@@ -79,11 +79,12 @@ internal fun NotesApp(
             var manualHomeOrderIds by remember(homeTimelineDisplayStore) {
                 androidx.compose.runtime.mutableStateOf(homeTimelineDisplayStore.loadManualOrder())
             }
-            val backupFileStore = remember(activity, timeTrackingRepository, recoveryDataRepository) {
+            val backupFileStore = remember(activity, timeTrackingRepository, recoveryDataRepository, moduleSettingsStore) {
                 BackupFileStore(
                     contentResolver = activity.contentResolver,
                     timeTrackingStateProvider = { timeTrackingRepository.load() },
-                    recoveryDataProvider = { recoveryDataRepository.exportEntries() }
+                    recoveryDataProvider = { recoveryDataRepository.exportEntries() },
+                    moduleConfigurationProvider = { moduleSettingsStore.load() }
                 )
             }
             val timeTrackingState by timeTrackingRepository.state.collectAsStateWithLifecycle()
@@ -246,7 +247,16 @@ internal fun NotesApp(
                 activity = activity,
                 snapshot = snapshot,
                 recordsViewModel = recordsViewModel,
-                backupFileStore = backupFileStore
+                backupFileStore = backupFileStore,
+                moduleSettingsStore = moduleSettingsStore,
+                onModuleConfigurationImported = { importedConfiguration ->
+                    moduleConfiguration = importedConfiguration
+                    if (navigation.activeModule != AppModule.ALL &&
+                        navigation.activeModule !in importedConfiguration.enabled
+                    ) {
+                        navigation.returnToHomeKeepingModuleScreens()
+                    }
+                }
             )
 
             AppBackHandler(enabled = navigation.hasTopLevelBackAction) {
