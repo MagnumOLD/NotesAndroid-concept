@@ -660,4 +660,37 @@ class ModuleRecordBackupTest {
         assertEquals(task.blocks.map { Triple(it.text, it.checked, it.isChecklist) },
             restored.blocks.map { Triple(it.text, it.checked, it.isChecklist) })
     }
+    @Test
+    fun moduleEnabledStateAndOrderSurviveBackupRoundTrip() {
+        val configuration = ModuleConfiguration(
+            enabled = setOf(AppModule.PURCHASES, AppModule.TASKS),
+            order = listOf(
+                AppModule.PURCHASES, AppModule.NOTES, AppModule.TASKS,
+                AppModule.TIMERS, AppModule.NUTRITION, AppModule.WORKOUTS
+            )
+        )
+
+        val decoded = parseBackupJson(
+            createBackupJson(
+                items = emptyList(),
+                collections = emptyList(),
+                archived = emptyList(),
+                trash = emptyList(),
+                moduleConfiguration = configuration
+            )
+        )
+
+        assertEquals(configuration.normalized(), decoded.moduleConfiguration)
+    }
+
+    @Test
+    fun legacyBackupWithoutModuleConfigurationDoesNotOverrideCurrentSettings() {
+        val decoded = parseBackupJson(
+            """{"format":"notes_backup","version":16,"notes":[],"collections":[],"archive":[],"trash":[]}"""
+        )
+
+        assertEquals(null, decoded.moduleConfiguration)
+    }
+
+
 }
