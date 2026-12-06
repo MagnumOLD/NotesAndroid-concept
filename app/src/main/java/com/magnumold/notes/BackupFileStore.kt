@@ -12,7 +12,8 @@ import android.net.Uri
 internal class BackupFileStore(
     private val contentResolver: ContentResolver,
     private val timeTrackingStateProvider: () -> TimeTrackingState = { TimeTrackingState() },
-    private val recoveryDataProvider: () -> List<RecoveryEntry> = { emptyList() }
+    private val recoveryDataProvider: () -> List<RecoveryEntry> = { emptyList() },
+    private val moduleConfigurationProvider: () -> ModuleConfiguration = { ModuleConfiguration() }
 ) {
     fun writeBackup(uri: Uri, snapshot: PersistenceSnapshot, timeTracking: TimeTrackingState = timeTrackingStateProvider()) {
         // Serialize before opening the destination so an encoding failure
@@ -25,7 +26,8 @@ internal class BackupFileStore(
             timeTracking,
             recoveryDataProvider(),
             snapshot.nutritionProducts,
-            snapshot.timerSettings
+            snapshot.timerSettings,
+            moduleConfigurationProvider()
         ).toByteArray(Charsets.UTF_8)
         val output = contentResolver.openOutputStream(uri)
             ?: error("Не удалось открыть файл")
