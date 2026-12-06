@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.ui.Alignment
@@ -33,8 +34,8 @@ import androidx.compose.ui.unit.sp
  * Screen-specific components may expose semantic aliases, but must not
  * redefine the underlying measurements independently.
  *
- * NotesHome intentionally remains unchanged while this contract is introduced:
- * its current literal dimensions match these values exactly.
+ * All page-level top bars use this contract for their shared geometry.
+ * Keep toolbar measurements here; do not redefine them in individual screens.
  */
 internal object AppLayoutContract {
     // Base spacing scale.
@@ -50,8 +51,10 @@ internal object AppLayoutContract {
     val pageHorizontalInset = spaceLg
     val pageVerticalInset = spaceMd
     val toolbarLeadingInset = pageHorizontalInset
-    val toolbarActionInset = space2xs
+    val toolbarActionInset = spaceLg
     val toolbarHeight = 64.dp
+    val toolbarIconSize = 24.dp
+    val toolbarTouchTarget = 48.dp
 
     // Main list geometry from the approved NotesHome layout.
     // Shared compact row height for collection navigation and section headers.
@@ -133,8 +136,6 @@ internal object AppSpacing {
     val screenHorizontal = AppLayoutContract.pageHorizontalInset
     val screenVertical = AppLayoutContract.pageVerticalInset
     val toolbarControlInset = AppLayoutContract.toolbarActionInset
-    // Material3 ListItem has a 16.dp default content inset; 4.dp outside
-    // aligns its visible content with the app's 20.dp page guide.
     val settingsListItemOuterInset = xxs
 }
 
@@ -278,6 +279,21 @@ internal fun AppToolbarSurface(
             content = content
         )
     }
+}
+
+/** Standard icon action for every application top bar. */
+@Composable
+internal fun AppTopBarIconButton(
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    content: @Composable () -> Unit
+) {
+    androidx.compose.material3.IconButton(
+        onClick = onClick,
+        modifier = Modifier.size(AppLayoutContract.toolbarTouchTarget),
+        enabled = enabled,
+        content = content
+    )
 }
 
 /**
