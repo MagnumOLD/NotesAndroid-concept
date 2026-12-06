@@ -283,6 +283,7 @@ internal fun ReorderableCardRail(
     clipRail: Boolean = true,
     handleTestTag: String? = null,
     railTestTag: String? = null,
+    handleModifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit = {}
 ) {
     val railWidth = if (visible) CardDimensions.reorderableRailWidth else 0.dp
@@ -301,7 +302,7 @@ internal fun ReorderableCardRail(
                 .fillMaxHeight()
         ) {
             if (showHandle) {
-                val handleModifier = if (handleTestTag == null) {
+                val handleTagModifier = if (handleTestTag == null) {
                     Modifier
                 } else {
                     Modifier.testTag(handleTestTag)
@@ -310,6 +311,7 @@ internal fun ReorderableCardRail(
                     modifier = Modifier
                         .size(CardDimensions.handleTouchTargetSize)
                         .align(Alignment.Center)
+                        .then(handleTagModifier)
                         .then(handleModifier),
                     contentAlignment = Alignment.Center
                 ) {
