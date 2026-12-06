@@ -372,6 +372,7 @@ internal fun NoteEditor(
         TimeTrackingAnalyticsScreen(
             state = timeTrackingState,
             onStateChange = onTimeTrackingStateChange,
+            topBarColor = topBarColor,
             onBack = { timeAnalyticsVisible = false },
             manualTaskId = if (isTaskListItem) note.id else null,
             manualParentTaskId = parentTaskId,
