@@ -17,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -143,18 +144,17 @@ internal fun NutritionRecordEditor(
                     IconButton(onClick = { showDeleteConfirmation = true }) {
                         AppIcon(NoteIcon.Trash, contentDescription = "Удалить выбранные продукты")
                     }
-                } else if (!catalogVisible && !addingProducts) {
-                    TextButton(
-                        onClick = { catalogSearch = ""; catalogVisible = true },
-                        contentPadding = PaddingValues(
-                            horizontal = AppSpacing.sm,
-                            vertical = AppSpacing.xs
-                        )
+                } else if (!catalogVisible) {
+                    IconButton(
+                        onClick = {
+                            catalogSearch = ""
+                            catalogVisible = true
+                        }
                     ) {
-                        Text(
-                            "База продуктов",
-                            style = AppTypography.compactTitleStyle(),
-                            color = noteTextColor(topBarColor)
+                        Icon(
+                            Icons.Outlined.Storage,
+                            contentDescription = "Открыть базу продуктов",
+                            tint = noteTextColor(topBarColor)
                         )
                     }
                 }
