@@ -35,17 +35,15 @@ internal fun createChildDragRows(
     children: List<Note>,
     selectedIds: Set<Long>,
     anchorId: Long
-): List<ChildDragRow> {
-    val selected = children.filter { it.id in selectedIds }
-    if (selected.size <= 1) return children.map { ChildDragRow(listOf(it), "nested_${it.id}") }
-    val groupAnchorIndex = children.indexOfFirst { it.id == anchorId }
-    return buildList {
-        children.forEachIndexed { index, child ->
-            if (index == groupAnchorIndex) add(ChildDragRow(selected, "nested_group"))
-            if (child.id !in selectedIds) add(ChildDragRow(listOf(child), "nested_${child.id}"))
-        }
-    }
-}
+): List<ChildDragRow> =
+    GroupedReorderModel.createRows(
+        orderedItems = children,
+        movingKeys = selectedIds,
+        grabbedKey = anchorId,
+        keyOf = { it.id },
+        rowKey = { "nested_${it.id}" },
+        groupKey = { _, _ -> "nested_group" }
+    )?.map { ChildDragRow(it.items, it.key) }.orEmpty()
 internal fun formatRecordDate(timestamp: Long): String =
     java.text.SimpleDateFormat("dd.MM.yyyy", java.util.Locale.getDefault()).apply {
         timeZone = java.util.TimeZone.getTimeZone("UTC")
