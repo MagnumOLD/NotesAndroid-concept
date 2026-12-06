@@ -16,7 +16,8 @@ internal data class BackupData(
     val timeTracking: TimeTrackingState? = null,
     val recoveryEntries: List<RecoveryEntry> = emptyList(),
     val nutritionProducts: List<NutritionProduct> = emptyList(),
-    val timerSettings: KitchenTimerSettings? = null
+    val timerSettings: KitchenTimerSettings? = null,
+    val moduleConfiguration: ModuleConfiguration? = null
 )
 private fun noteToJson(note: Note): JSONObject {
     val blocks = JSONArray()
@@ -197,7 +198,8 @@ internal fun createBackupJson(
     timeTracking: TimeTrackingState = TimeTrackingState(),
     recoveryEntries: List<RecoveryEntry> = emptyList(),
     nutritionProducts: List<NutritionProduct> = emptyList(),
-    timerSettings: KitchenTimerSettings = KitchenTimerSettings()
+    timerSettings: KitchenTimerSettings = KitchenTimerSettings(),
+    moduleConfiguration: ModuleConfiguration = ModuleConfiguration()
 ): String {
     val collectionArray = JSONArray()
     collections.forEach { collection ->
@@ -219,19 +221,24 @@ internal fun createBackupJson(
         .put("alertDurationMode", timerSettings.alertDurationMode.name)
         .put("customAlertDurationSeconds", timerSettings.customAlertDurationSeconds)
         .put("defaultSoundUri", timerSettings.defaultSoundUri ?: JSONObject.NULL)
-    return JSONObject().put("format", "notes_backup").put("version", 16).put("exportedAt", System.currentTimeMillis())
+    val safeModules = moduleConfiguration.normalized()
+    val moduleConfigurationJson = JSONObject()
+        .put("enabled", JSONArray().apply { safeModules.enabled.sortedBy { it.name }.forEach { put(it.name) } })
+        .put("order", JSONArray().apply { safeModules.order.forEach { put(it.name) } })
+    return JSONObject().put("format", "notes_backup").put("version", 17).put("exportedAt", System.currentTimeMillis())
         .put("notes", notesToJson(items)).put("collections", collectionArray)
         .put("archive", vaultToJson(archived)).put("trash", vaultToJson(trash))
         .put("timeTracking", timeTrackingToJson(timeTracking))
         .put("recoveryData", recoveryArray)
         .put("nutritionProducts", NutritionCatalogOperations.productsToJson(nutritionProducts))
         .put("timerSettings", timerSettingsJson)
+        .put("moduleConfiguration", moduleConfigurationJson)
         .toString(2)
 }
 internal fun parseBackupJson(raw: String): BackupData {
     val root = JSONObject(raw)
     require(root.optString("format") == "notes_backup") { "Это не резервная копия блокнота" }
-    require(root.optInt("version") in 1..16) { "Неподдерживаемая версия файла" }
+    require(root.optInt("version") in 1..17) { "Неподдерживаемая версия файла" }
     val notes = parseNotesArray(root.getJSONArray("notes"))
     val collections = if (!root.has("collections") || root.isNull("collections")) emptyList()
         else parseCollectionsArray(root.getJSONArray("collections"))
@@ -291,7 +298,26 @@ internal fun parseBackupJson(raw: String): BackupData {
                 else settings.optString("defaultSoundUri").takeIf { it.isNotBlank() }
         ).normalized()
     }
-    return BackupData(notes, collections, archived, trash, timeTracking, recoveryEntries, nutritionProducts, timerSettings)
+    val moduleConfiguration = root.optJSONObject("moduleConfiguration")?.let { settings ->
+        val enabledArray = settings.optJSONArray("enabled")
+        val orderArray = settings.optJSONArray("order")
+        val enabled = if (enabledArray == null) {
+            ModuleConfiguration().enabled
+        } else {
+            (0 until enabledArray.length()).mapNotNull { index ->
+                runCatching { AppModule.valueOf(enabledArray.optString(index)) }.getOrNull()
+            }.filter { it != AppModule.ALL }.toSet()
+        }
+        val order = if (orderArray == null) {
+            ModuleConfiguration().order
+        } else {
+            (0 until orderArray.length()).mapNotNull { index ->
+                runCatching { AppModule.valueOf(orderArray.optString(index)) }.getOrNull()
+            }.filter { it != AppModule.ALL }
+        }
+        ModuleConfiguration(enabled, order).normalized()
+    }
+    return BackupData(notes, collections, archived, trash, timeTracking, recoveryEntries, nutritionProducts, timerSettings, moduleConfiguration)
 }
 
 private fun Note.sameRecordContent(other: Note): Boolean =
