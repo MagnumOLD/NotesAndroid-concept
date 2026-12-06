@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.longClick
@@ -45,6 +46,28 @@ class ModulesScreenCardTest {
             composeRule.onNodeWithTag("module-card-${module.name}").assertIsDisplayed()
         }
         composeRule.onNodeWithText("Текст, списки и быстрые записи").assertIsDisplayed()
+    }
+
+    @Test
+    fun disabledModulesAreHiddenFromTheModulesCardsPage() {
+        val configuration = ModuleConfiguration(
+            enabled = ModuleConfiguration().enabled - AppModule.NOTES
+        )
+        composeRule.setContent {
+            MaterialTheme {
+                ModulesScreen(
+                    configuration = configuration,
+                    onConfigurationChange = {},
+                    onOpenModule = {},
+                    onOpenManagement = {},
+                    onBack = {},
+                    themeColors = CustomThemeColors(topBar = Color.DarkGray)
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("module-card-NOTES").assertDoesNotExist()
+        composeRule.onNodeWithTag("module-card-TASKS").assertIsDisplayed()
     }
 
     @Test
