@@ -177,7 +177,7 @@ internal fun KitchenTimersScreen(
                 backgroundColor = topBarColor,
                 title = { Text("Таймеры", style = AppTypography.screenTitleStyle()) },
                 actions = {
-                    IconButton(onClick = { settingsVisible = true }) {
+                    AppTopBarIconButton(onClick = { settingsVisible = true }) {
                         Icon(Icons.Outlined.MoreVert, contentDescription = "Настройки таймеров")
                     }
                 }
@@ -479,11 +479,11 @@ private fun KitchenTimerSettingsScreen(
             AppPageTopBar(
                 backgroundColor = topBarColor,
                 title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = onBack) {
-                            Icon(Icons.Outlined.ArrowBack, contentDescription = "Назад")
-                        }
-                        Text("Настройки таймеров", style = AppTypography.screenTitleStyle())
+                    Text("Настройки таймеров", style = AppTypography.screenTitleStyle())
+                },
+                navigationIcon = {
+                    AppTopBarIconButton(onClick = onBack) {
+                        Icon(Icons.Outlined.ArrowBack, contentDescription = "Назад")
                     }
                 }
             )
