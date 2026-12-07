@@ -660,4 +660,46 @@ class ModuleRecordBackupTest {
         assertEquals(task.blocks.map { Triple(it.text, it.checked, it.isChecklist) },
             restored.blocks.map { Triple(it.text, it.checked, it.isChecklist) })
     }
+
+    @Test
+    fun version17BackupRoundTripsModuleConfiguration() {
+        val configuration = ModuleConfiguration(
+            enabled = setOf(AppModule.PURCHASES, AppModule.TASKS),
+            order = listOf(AppModule.PURCHASES, AppModule.WORKOUTS, AppModule.TASKS)
+        ).normalized()
+
+        val json = createBackupJson(
+            items = emptyList(),
+            collections = emptyList(),
+            archived = emptyList(),
+            trash = emptyList(),
+            moduleConfiguration = configuration
+        )
+        val root = org.json.JSONObject(json)
+        val decoded = parseBackupJson(json)
+
+        assertEquals(17, root.getInt("version"))
+        assertEquals(configuration, decoded.moduleConfiguration)
+    }
+
+    @Test
+    fun legacyBackupWithoutModuleConfigurationDoesNotSpecifyModuleSettings() {
+        val legacy = """{"format":"notes_backup","version":16,"notes":[],"collections":[],"archive":[],"trash":[]}"""
+
+        assertEquals(null, parseBackupJson(legacy).moduleConfiguration)
+    }
+
+    @Test
+    fun version17ModuleConfigurationIgnoresUnknownAndDuplicateModuleNames() {
+        val raw = """{"format":"notes_backup","version":17,"notes":[],"collections":[],"archive":[],"trash":[],
+            "moduleConfiguration":{"enabled":["TASKS","FUTURE_MODULE","TASKS","ALL"],"order":["PURCHASES","TASKS","TASKS","FUTURE_MODULE"]}}"""
+
+        val configuration = parseBackupJson(raw).moduleConfiguration
+
+        assertEquals(setOf(AppModule.TASKS), configuration?.enabled)
+        assertEquals(
+            listOf(AppModule.PURCHASES, AppModule.TASKS, AppModule.NOTES, AppModule.TIMERS, AppModule.NUTRITION, AppModule.WORKOUTS),
+            configuration?.order
+        )
+    }
 }
