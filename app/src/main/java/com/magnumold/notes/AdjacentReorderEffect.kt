@@ -122,6 +122,7 @@ internal fun AdjacentReorderEffect(
                 // so an offset derived from an arbitrary visible row is incorrect.
                 // The moving row and its allowed neighbour share the same section;
                 // derive the offset from the moving row itself.
+                val movingIndex = keys.indexOf(session.movingKey)
                 val indexOffset = movingInfo.index - movingIndex
 
                 val firstVisibleItem = visibleItems.firstOrNull()
