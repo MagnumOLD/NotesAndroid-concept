@@ -29,4 +29,75 @@ class AppTypographyComposeTest {
             assertEquals(20.sp, requireNotNull(style).lineHeight)
         }
     }
+    @Test
+    fun moduleBaseSizeChangesOnlyTheSelectedRoleAndKeepsTitleFixed() {
+        var bodySize: TextStyle? = null
+        var helperSize: TextStyle? = null
+        var screenTitleSize: TextStyle? = null
+        val bases = ModuleTextBaseConfiguration()
+            .withBaseSize(AppModule.TASKS, ModuleTextRole.BODY, 20f)
+            .withBaseSize(AppModule.TASKS, ModuleTextRole.HELPER, 11f)
+
+        composeRule.setContent {
+            MaterialTheme(typography = AppMaterialTypography) {
+                ModuleTextScaleProvider(
+                    module = AppModule.TASKS,
+                    configuration = ModuleTextSizeConfiguration(),
+                    baseConfiguration = bases
+                ) {
+                    bodySize = AppTypography.bodyStyle()
+                    helperSize = AppTypography.helperStyle()
+                    screenTitleSize = AppTypography.screenTitleStyle()
+                }
+            }
+        }
+
+        composeRule.runOnIdle {
+            assertEquals(20.sp, requireNotNull(bodySize).fontSize)
+            assertEquals(11.sp, requireNotNull(helperSize).fontSize)
+            assertEquals(18.sp, requireNotNull(screenTitleSize).fontSize)
+        }
+    }
+
+    @Test
+    fun smallAndLargeModesAreCalculatedFromIndividualRoleBases() {
+        var smallBody: TextStyle? = null
+        var largeHelper: TextStyle? = null
+        val bases = ModuleTextBaseConfiguration()
+            .withBaseSize(AppModule.NOTES, ModuleTextRole.BODY, 20f)
+            .withBaseSize(AppModule.NOTES, ModuleTextRole.HELPER, 12f)
+
+        composeRule.setContent {
+            MaterialTheme(typography = AppMaterialTypography) {
+                ModuleTextScaleProvider(
+                    module = AppModule.NOTES,
+                    configuration = ModuleTextSizeConfiguration()
+                        .withSize(AppModule.NOTES, ModuleTextSize.SMALL),
+                    baseConfiguration = bases
+                ) {
+                    smallBody = AppTypography.bodyStyle()
+                }
+            }
+        }
+        composeRule.runOnIdle {
+            assertEquals(19.sp, requireNotNull(smallBody).fontSize)
+        }
+
+        composeRule.setContent {
+            MaterialTheme(typography = AppMaterialTypography) {
+                ModuleTextScaleProvider(
+                    module = AppModule.NOTES,
+                    configuration = ModuleTextSizeConfiguration()
+                        .withSize(AppModule.NOTES, ModuleTextSize.LARGE),
+                    baseConfiguration = bases
+                ) {
+                    largeHelper = AppTypography.helperStyle()
+                }
+            }
+        }
+        composeRule.runOnIdle {
+            assertEquals(13.5.sp, requireNotNull(largeHelper).fontSize)
+        }
+    }
+
 }
