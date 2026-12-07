@@ -165,28 +165,25 @@ internal object AppTypography {
         MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp, lineHeight = 24.sp)
 
     @Composable
-    fun editorTitleStyle(): TextStyle =
-        LocalModuleTextMetrics.current?.style(ModuleTextRole.EDITOR_TITLE)
-            ?: MaterialTheme.typography.titleLarge
+    fun editorTitleStyle(): TextStyle = MaterialTheme.typography.titleLarge
 
     @Composable
     fun sectionHeadingStyle(): TextStyle =
-        (LocalModuleTextMetrics.current?.style(ModuleTextRole.SECTION_HEADING)
+        (LocalModuleTextMetrics.current?.style(ModuleTextRole.SECTION_HEADING, MaterialTheme.typography.bodyLarge)
             ?: MaterialTheme.typography.bodyLarge.copy(fontSize = sectionHeading, lineHeight = 24.sp))
             .copy(fontWeight = FontWeight.Medium)
 
     @Composable
-    fun bodyStyle(): TextStyle =
-        LocalModuleTextMetrics.current?.style(ModuleTextRole.BODY) ?: MaterialTheme.typography.bodyLarge
+    fun bodyStyle(): TextStyle = MaterialTheme.typography.bodyLarge
 
     @Composable
     fun cardPreviewStyle(): TextStyle =
-        LocalModuleTextMetrics.current?.style(ModuleTextRole.CARD_PRIMARY)
+        LocalModuleTextMetrics.current?.style(ModuleTextRole.CARD_PRIMARY, MaterialTheme.typography.bodyLarge)
             ?: MaterialTheme.typography.bodyLarge.copy(lineHeight = cardPreviewLineHeight)
 
     @Composable
     fun sectionLabelStyle(): TextStyle =
-        LocalModuleTextMetrics.current?.style(ModuleTextRole.SECTION_LABEL)
+        LocalModuleTextMetrics.current?.style(ModuleTextRole.SECTION_LABEL, MaterialTheme.typography.labelLarge)
             ?: MaterialTheme.typography.bodyLarge.copy(fontSize = sectionLabel, lineHeight = sectionLabelLineHeight)
 
     @Composable
@@ -198,13 +195,10 @@ internal object AppTypography {
     )
 
     @Composable
-    fun secondaryStyle(): TextStyle =
-        LocalModuleTextMetrics.current?.style(ModuleTextRole.SECONDARY) ?: MaterialTheme.typography.bodyMedium
+    fun secondaryStyle(): TextStyle = MaterialTheme.typography.bodyMedium
 
     @Composable
-    fun helperStyle(): TextStyle =
-        LocalModuleTextMetrics.current?.style(ModuleTextRole.HELPER)
-            ?: MaterialTheme.typography.bodySmall.copy(fontSize = helper, lineHeight = helperLineHeight)
+    fun helperStyle(): TextStyle = MaterialTheme.typography.bodySmall
 
     @Composable
     fun emphasisBodyStyle(): TextStyle = bodyStyle().copy(fontWeight = FontWeight.Medium)
@@ -216,25 +210,22 @@ internal object AppTypography {
     fun emphasisCompactBodyStyle(): TextStyle = compactBodyStyle().copy(fontWeight = FontWeight.Medium)
 
     @Composable
-    fun smallBodyStyle(): TextStyle =
-        LocalModuleTextMetrics.current?.style(ModuleTextRole.HELPER) ?: MaterialTheme.typography.bodySmall
+    fun smallBodyStyle(): TextStyle = MaterialTheme.typography.bodySmall
 
     @Composable
-    fun compactTitleStyle(): TextStyle =
-        LocalModuleTextMetrics.current?.style(ModuleTextRole.SECONDARY) ?: MaterialTheme.typography.titleSmall
+    fun compactTitleStyle(): TextStyle = MaterialTheme.typography.titleSmall
 
     @Composable
-    fun smallLabelStyle(): TextStyle =
-        LocalModuleTextMetrics.current?.style(ModuleTextRole.METADATA) ?: MaterialTheme.typography.labelSmall
+    fun smallLabelStyle(): TextStyle = MaterialTheme.typography.labelSmall
 
     @Composable
     fun metadataStyle(): TextStyle =
-        LocalModuleTextMetrics.current?.style(ModuleTextRole.METADATA)
+        LocalModuleTextMetrics.current?.style(ModuleTextRole.METADATA, MaterialTheme.typography.bodySmall)
             ?: MaterialTheme.typography.bodySmall.copy(fontSize = metadata, lineHeight = metadataLineHeight)
 
     @Composable
     fun cardMetadataStyle(): TextStyle =
-        LocalModuleTextMetrics.current?.style(ModuleTextRole.CARD_METADATA)
+        LocalModuleTextMetrics.current?.style(ModuleTextRole.CARD_METADATA, MaterialTheme.typography.bodySmall)
             ?: MaterialTheme.typography.bodySmall.copy(fontSize = cardMetadata, lineHeight = cardMetadataLineHeight)
 }
 
