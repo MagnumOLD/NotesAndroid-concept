@@ -729,6 +729,7 @@ internal fun NotesHome(
                 }
             }
         }
+        }
     }
 
     if (showDeleteConfirmation) {
@@ -795,8 +796,6 @@ internal fun NotesHome(
                 TextButton(onClick = { sharingCollectionId = null }) { Text("Отмена") }
             }
         )
-    }
-        }
     }
 }
 
