@@ -76,4 +76,64 @@ class AdjacentReorderEngineTest {
 
         assertEquals(listOf("a", "d", "group-1-2-3"), moved?.keys)
     }
+    @Test
+    fun movesSeveralSelectedRowsAsOneBlockAndPreservesTheirOrder() {
+        val started = AdjacentReorderEngine.begin(
+            listOf("a", "b", "c", "d", "e"),
+            movingKey = "b",
+            selectedKeys = listOf("b", "d")
+        )
+
+        val moved = AdjacentReorderEngine.requestSwap(started, ReorderDirection.TowardEnd)
+
+        assertEquals(listOf("a", "c", "e", "b", "d"), moved?.keys)
+        assertEquals(3, moved?.expectedIndex)
+        assertEquals("e", moved?.expectedNeighborKey)
+        assertEquals(2, moved?.expectedNeighborIndex)
+    }
+
+    @Test
+    fun movesSelectedRowsTowardStartWithoutChangingTheirInternalOrder() {
+        val started = AdjacentReorderEngine.begin(
+            listOf("a", "b", "c", "d", "e"),
+            movingKey = "d",
+            selectedKeys = listOf("b", "d")
+        )
+
+        val moved = AdjacentReorderEngine.requestSwap(started, ReorderDirection.TowardStart)
+
+        assertEquals(listOf("b", "d", "a", "c", "e"), moved?.keys)
+        assertEquals(1, moved?.expectedIndex)
+        assertEquals("a", moved?.expectedNeighborKey)
+        assertEquals(2, moved?.expectedNeighborIndex)
+    }
+
+    @Test
+    fun doesNotMoveSelectedGroupBeyondListBoundaries() {
+        val atStart = AdjacentReorderEngine.begin(
+            listOf("a", "b", "c"),
+            movingKey = "b",
+            selectedKeys = listOf("a", "b")
+        )
+        val atEnd = AdjacentReorderEngine.begin(
+            listOf("a", "b", "c"),
+            movingKey = "b",
+            selectedKeys = listOf("b", "c")
+        )
+
+        assertNull(AdjacentReorderEngine.requestSwap(atStart, ReorderDirection.TowardStart))
+        assertNull(AdjacentReorderEngine.requestSwap(atEnd, ReorderDirection.TowardEnd))
+    }
+
+    @Test
+    fun selectedRowsAreNormalizedToTheirOriginalListOrder() {
+        val started = AdjacentReorderEngine.begin(
+            listOf("a", "b", "c", "d"),
+            movingKey = "d",
+            selectedKeys = listOf("d", "b")
+        )
+
+        assertEquals(listOf("b", "d"), started.movingKeys)
+    }
+
 }
