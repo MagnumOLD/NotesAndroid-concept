@@ -527,8 +527,14 @@ internal fun NutritionRecordEditor(
                             Row(
                                 Modifier.fillMaxWidth().heightIn(min = CardDimensions.contentHeight)
                                     .padding(
-                                        horizontal = AppSpacing.screenHorizontal,
-                                        vertical = AppLayoutContract.mainCardVerticalInset
+                                        start = AppSpacing.screenHorizontal,
+                                        top = AppLayoutContract.mainCardVerticalInset,
+                                        end = if (showNutritionDragHandles && item.id in selectedNutritionItemIds) {
+                                            0.dp
+                                        } else {
+                                            AppSpacing.screenHorizontal
+                                        },
+                                        bottom = AppLayoutContract.mainCardVerticalInset
                                     ),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
