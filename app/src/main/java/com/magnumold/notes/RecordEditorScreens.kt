@@ -67,6 +67,7 @@ internal fun ParentRecordHeader(
     onAutoFocusConsumed: () -> Unit,
     selectedCount: Int,
     onClearSelection: () -> Unit,
+    onDeleteSelected: () -> Unit,
     onDelete: () -> Unit,
     onOpenStatistics: () -> Unit,
     onShare: () -> Unit,
@@ -140,6 +141,9 @@ internal fun ParentRecordHeader(
         },
         actions = {
             if (selectedCount > 0) {
+                IconButton(onClick = onDeleteSelected) {
+                    AppIcon(NoteIcon.Trash, "Удалить выбранные подзадачи", tint = foreground)
+                }
                 IconButton(onClick = onClearSelection) {
                     AppIcon(NoteIcon.Close, "Отменить выделение", tint = foreground)
                 }
