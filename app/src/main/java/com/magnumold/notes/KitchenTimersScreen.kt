@@ -221,6 +221,10 @@ internal fun KitchenTimersScreen(
         return
     }
 
+    BackHandler(enabled = selectedTimerId != null) {
+        selectedTimerId = null
+    }
+
     Scaffold(
         containerColor = LocalAppColors.current.background,
         topBar = {
@@ -249,6 +253,7 @@ internal fun KitchenTimersScreen(
                 addButtonColor = addButtonColor,
                 onOpenModules = onOpenModules,
                 onAddClick = {
+                    selectedTimerId = null
                     val nextId = newRecordId()
                     val created = KitchenTimerOperations.create(nextId)
                     editingTimer = created
