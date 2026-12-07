@@ -6,6 +6,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -648,7 +649,9 @@ private fun NutritionProductDetailsRow(
     productName: String,
     nutritionSummary: String,
     grams: String,
-    onGramsChange: (String) -> Unit
+    onGramsChange: (String) -> Unit,
+    onClick: () -> Unit = {},
+    onLongPress: () -> Unit = {}
 ) {
     Row(
         modifier = modifier.height(IntrinsicSize.Min),
@@ -656,7 +659,9 @@ private fun NutritionProductDetailsRow(
         verticalAlignment = Alignment.Top
     ) {
         Column(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).pointerInput(productName, onClick, onLongPress) {
+                detectTapGestures(onTap = { onClick() }, onLongPress = { onLongPress() })
+            },
             verticalArrangement = Arrangement.spacedBy(AppSpacing.xxs)
         ) {
             Text(productName, style = AppTypography.emphasisBodyStyle())
