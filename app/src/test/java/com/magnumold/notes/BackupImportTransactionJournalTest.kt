@@ -85,4 +85,35 @@ class BackupImportTransactionJournalTest {
         assertEquals("tracking-before-crash", tracking.getString("time_tracking_state_v1", null))
         assertFalse(journal.contains("active_backup_import_v1"))
     }
+    @Test
+    fun failedImportRestoresModuleTextSettings() {
+        val records = preferences("import_journal_text_records")
+        val tracking = preferences("import_journal_text_tracking")
+        val journal = preferences("import_journal_text_journal")
+        val textSizes = preferences("import_journal_text_sizes")
+        textSizes.edit()
+            .putString("module_text_size_TASKS", "SMALL")
+            .putString("module_text_base_TASKS_BODY", "19.5")
+            .commit()
+        val transaction = BackupImportTransactionJournal(records, tracking, journal, null, textSizes)
+
+        try {
+            transaction.execute {
+                textSizes.edit()
+                    .putString("module_text_size_TASKS", "LARGE")
+                    .putString("module_text_base_TASKS_BODY", "23.0")
+                    .putString("module_text_base_NOTES_BODY", "18.0")
+                    .commit()
+                throw IllegalStateException("simulated typography import failure")
+            }
+        } catch (_: IllegalStateException) {
+            // Expected: all typography preferences must be rolled back.
+        }
+
+        assertEquals("SMALL", textSizes.getString("module_text_size_TASKS", null))
+        assertEquals("19.5", textSizes.getString("module_text_base_TASKS_BODY", null))
+        assertFalse(textSizes.contains("module_text_base_NOTES_BODY"))
+        assertFalse(journal.contains("active_backup_import_v1"))
+    }
+
 }
