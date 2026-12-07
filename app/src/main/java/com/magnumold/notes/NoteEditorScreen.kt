@@ -269,6 +269,7 @@ internal fun NoteEditor(
     var autoFocusChildId by remember(note.id) { mutableStateOf<Long?>(null) }
     var parentAutoFocusConsumed by remember(note.id) { mutableStateOf(false) }
     var selectedChildIds by remember(note.id) { mutableStateOf<Set<Long>>(emptySet()) }
+    var showDeleteSelectedChildrenConfirmation by remember(note.id) { mutableStateOf(false) }
     var undoGroupingState by remember(note.id) { mutableStateOf(UndoGroupingState()) }
     val locallyPublishedBlocks = remember(note.id) { mutableListOf<List<NoteBlock>>() }
     val latestEditorBlocks = rememberUpdatedState(editorBlocks)
@@ -514,6 +515,7 @@ internal fun NoteEditor(
                     onAutoFocusConsumed = { parentAutoFocusConsumed = true },
                     selectedCount = selectedChildIds.size,
                     onClearSelection = { selectedChildIds = emptySet() },
+                    onDeleteSelected = { showDeleteSelectedChildrenConfirmation = true },
                     onDelete = { onDelete(false) },
                     onOpenStatistics = { timeAnalyticsVisible = true },
                     onShare = onShare,
@@ -1107,6 +1109,31 @@ internal fun NoteEditor(
             }
             }
         }
+    }
+    if (showDeleteSelectedChildrenConfirmation && selectedChildIds.isNotEmpty()) {
+        AlertDialog(
+            onDismissRequest = { showDeleteSelectedChildrenConfirmation = false },
+            title = { Text("Удалить подзадачи?") },
+            text = {
+                Text(
+                    if (selectedChildIds.size == 1) "Выбранная подзадача будет удалена."
+                    else "Выбранные подзадачи будут удалены."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val idsToDelete = selectedChildIds
+                    onChange(withUpdatedRecordChildren(note, note.children.filterNot { it.id in idsToDelete }))
+                    selectedChildIds = emptySet()
+                    showDeleteSelectedChildrenConfirmation = false
+                }) { Text("Удалить") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteSelectedChildrenConfirmation = false }) {
+                    Text("Отмена")
+                }
+            }
+        )
     }
     if (datePickerVisible) {
         DatePickerDialog(
