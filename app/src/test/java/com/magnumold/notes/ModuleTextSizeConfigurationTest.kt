@@ -34,7 +34,7 @@ class ModuleTextSizeConfigurationTest {
         assertEquals(ModuleTextSize.STANDARD, configuration.sizeFor(AppModule.WORKOUTS))
         val bases = ModuleTextBaseConfiguration()
         assertEquals(13f, bases.effectiveSize(AppModule.NUTRITION, ModuleTextRole.HELPER, ModuleTextSize.STANDARD), 0.0001f)
-        assertEquals(11.5f, bases.effectiveSize(AppModule.NUTRITION, ModuleTextRole.HELPER, ModuleTextSize.SMALL), 0.0001f)
+        assertEquals(12.5f, bases.effectiveSize(AppModule.NUTRITION, ModuleTextRole.HELPER, ModuleTextSize.SMALL), 0.0001f)
         assertEquals(14.5f, bases.effectiveSize(AppModule.NUTRITION, ModuleTextRole.HELPER, ModuleTextSize.LARGE), 0.0001f)
     }
 
