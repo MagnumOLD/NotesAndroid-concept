@@ -147,6 +147,10 @@ internal class AppNavigationState {
         if (!searchVisible) search = ""
     }
 
+    fun openNutritionCatalog() { nutritionCatalogVisible = true }
+
+    fun closeNutritionCatalog() { nutritionCatalogVisible = false }
+
     fun openSettings() {
         settingsVisible = true
     }
