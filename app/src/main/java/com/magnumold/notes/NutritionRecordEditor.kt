@@ -789,7 +789,7 @@ private fun NutritionProductDetailsRow(
             ),
             verticalArrangement = Arrangement.spacedBy(AppSpacing.xxs)
         ) {
-            Text(productName, style = AppTypography.emphasisBodyStyle())
+            Text(productName, style = AppTypography.secondaryStyle())
             Text(
                 nutritionSummary,
                 style = AppTypography.secondaryStyle(),
