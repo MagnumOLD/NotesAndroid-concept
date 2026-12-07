@@ -126,6 +126,20 @@ class AppNavigationStateTest {
     }
 
     @Test
+    fun productCatalogIsClosedByTopLevelBack() {
+        val state = AppNavigationState()
+        state.openNutritionCatalog()
+
+        assertTrue(state.nutritionCatalogVisible)
+        assertTrue(state.hasTopLevelBackAction)
+
+        state.handleTopLevelBack()
+
+        assertFalse(state.nutritionCatalogVisible)
+        assertFalse(state.hasTopLevelBackAction)
+    }
+
+    @Test
     fun topLevelBackClosesNestedDestinationsBeforeTheirParents() {
         val state = AppNavigationState()
 
