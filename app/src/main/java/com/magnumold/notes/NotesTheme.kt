@@ -5,6 +5,8 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -80,6 +82,8 @@ internal fun recordStatusColor(status: RecordStatus, colors: AppColors): Color =
     RecordStatus.MISSED -> colors.error
 }
 
+internal val LocalAppBaseDensity = androidx.compose.runtime.staticCompositionLocalOf { Density(1f, 1f) }
+
 internal val LocalAppColors = androidx.compose.runtime.staticCompositionLocalOf {
     appColorsForTheme(dark = false, themeColors = defaultCustomThemeColors)
 }
@@ -102,7 +106,11 @@ internal fun NotesTheme(dark: Boolean, themeColors: CustomThemeColors, content: 
         surfaceVariant = appColors.surfaceVariant, onSurfaceVariant = appColors.secondaryText,
         outline = appColors.divider, error = appColors.error
     )
-    androidx.compose.runtime.CompositionLocalProvider(LocalAppColors provides appColors) {
+    val baseDensity = LocalDensity.current
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalAppColors provides appColors,
+        LocalAppBaseDensity provides baseDensity
+    ) {
         MaterialTheme(
             colorScheme = scheme,
             typography = AppMaterialTypography,
