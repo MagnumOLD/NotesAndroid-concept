@@ -48,6 +48,7 @@ internal class AppNavigationState {
      */
     fun handleTopLevelBack() {
         when {
+            nutritionCatalogVisible -> closeNutritionCatalog()
             settingsVisible && vaultScreen != null -> closeVault()
             settingsVisible -> closeSettings()
             modulesVisible && moduleManagementVisible -> closeModuleManagement()
