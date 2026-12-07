@@ -23,7 +23,8 @@ internal class NotesViewModel(
     private val repository: NotesRepository,
     private val timeTrackingRepository: TimeTrackingRepository,
     private val recoveryDataRepository: RecoveryDataRepository,
-    private val backupImportJournal: BackupImportTransactionJournal
+    private val backupImportJournal: BackupImportTransactionJournal,
+    private val moduleSettingsStore: ModuleSettingsStore? = null
 ) : ViewModel() {
     private val _snapshot = MutableStateFlow(repository.loadSnapshot())
     val snapshot: StateFlow<PersistenceSnapshot> = _snapshot.asStateFlow()
@@ -205,7 +206,8 @@ internal class NotesViewModel(
                         flush()
                         val importedRecoveryCount =
                             recoveryDataRepository.importEntries(imported.recoveryEntries)
-                        BackupImportResult(importedCount, importedRecoveryCount)
+                        imported.moduleConfiguration?.let { moduleSettingsStore?.save(it) }
+                        BackupImportResult(importedCount, importedRecoveryCount, imported.moduleConfiguration)
                     } catch (failure: Throwable) {
                         _snapshot.value = before
                         runCatching { flush() }
@@ -250,13 +252,16 @@ internal class NotesViewModelFactory(
     private val repository: NotesRepository,
     private val timeTrackingRepository: TimeTrackingRepository,
     private val recoveryDataRepository: RecoveryDataRepository,
-    private val backupImportJournal: BackupImportTransactionJournal
+    private val backupImportJournal: BackupImportTransactionJournal,
+    private val moduleSettingsStore: ModuleSettingsStore? = null
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         require(modelClass.isAssignableFrom(NotesViewModel::class.java)) {
             "Unknown ViewModel class: ${modelClass.name}"
         }
-        return NotesViewModel(repository, timeTrackingRepository, recoveryDataRepository, backupImportJournal) as T
+        return NotesViewModel(
+            repository, timeTrackingRepository, recoveryDataRepository, backupImportJournal, moduleSettingsStore
+        ) as T
     }
 }
