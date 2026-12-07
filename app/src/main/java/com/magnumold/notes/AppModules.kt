@@ -321,24 +321,21 @@ internal fun ModulesScreen(
                                 )
                             }
 
-                            if (showDragHandle) {
-                                Column(
-                                    modifier = Modifier.fillMaxHeight()
-                                        .padding(
-                                            top = CardDimensions.moduleSideRailTopInset,
-                                            end = CardDimensions.sideRailEndInset
-                                        ),
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    Box(
-                                        modifier = Modifier.size(CardDimensions.sideRailControlSize)
-                                            .testTag("module-drag-handle-${row.key}"),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        DragHandleIcon(color = cardTextColor)
-                                    }
-                                }
-                            }
+                            ReorderableCardRail(
+                                visible = showDragHandle,
+                                showHandle = showDragHandle,
+                                handleColor = cardTextColor,
+                                modifier = if (showDragHandle) {
+                                    Modifier.padding(
+                                        top = CardDimensions.moduleSideRailTopInset,
+                                        end = CardDimensions.sideRailEndInset
+                                    )
+                                } else {
+                                    Modifier
+                                },
+                                handleTestTag = "module-drag-handle-${row.key}",
+                                handleAlignment = Alignment.TopCenter
+                            )
                         }
                     }
                     }
