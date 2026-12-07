@@ -2,6 +2,7 @@ package com.magnumold.notes
 
 import android.content.Context
 import android.content.SharedPreferences
+import org.json.JSONArray
 import org.json.JSONObject
 
 /**
@@ -12,7 +13,8 @@ import org.json.JSONObject
 internal class BackupImportTransactionJournal(
     private val recordPreferences: SharedPreferences,
     private val trackingPreferences: SharedPreferences,
-    private val journalPreferences: SharedPreferences
+    private val journalPreferences: SharedPreferences,
+    private val modulePreferences: SharedPreferences? = null
 ) {
     fun <T> execute(block: () -> T): T = synchronized(LOCK) {
         // Share the timer repository's process-wide lock for the whole
@@ -67,7 +69,18 @@ internal class BackupImportTransactionJournal(
         trackingKeys.forEach { key ->
             tracking.put(key, trackingPreferences.getString(key, null) ?: JSONObject.NULL)
         }
-        return JSONObject().put("records", records).put("tracking", tracking)
+        val modules = JSONObject()
+        modulePreferences?.let { preferences ->
+            val enabled = runCatching {
+                preferences.getStringSet(MODULES_ENABLED_KEY, null)?.toSet()
+            }.getOrNull()
+            val order = runCatching { preferences.getString(MODULES_ORDER_KEY, null) }.getOrNull()
+            modules.put("enabled", enabled?.let { values ->
+                JSONArray().apply { values.forEach(::put) }
+            } ?: JSONObject.NULL)
+            modules.put("order", order ?: JSONObject.NULL)
+        }
+        return JSONObject().put("records", records).put("tracking", tracking).put("modules", modules)
     }
 
     private fun restore(journal: JSONObject) {
@@ -78,6 +91,21 @@ internal class BackupImportTransactionJournal(
             { it == TRACKING_STATE_KEY || isRecoveryKey(it) },
             listOf(TRACKING_STATE_KEY)
         )
+        if (modulePreferences != null && journal.has("modules")) {
+            val savedModules = journal.getJSONObject("modules")
+            val editor = modulePreferences.edit()
+                .remove(MODULES_ENABLED_KEY)
+                .remove(MODULES_ORDER_KEY)
+            val enabled = savedModules.optJSONArray("enabled")
+            if (enabled != null) {
+                val values = (0 until enabled.length()).map { enabled.getString(it) }.toSet()
+                editor.putStringSet(MODULES_ENABLED_KEY, values)
+            }
+            if (!savedModules.isNull("order")) {
+                editor.putString(MODULES_ORDER_KEY, savedModules.getString("order"))
+            }
+            check(editor.commit()) { "Не удалось восстановить настройки модулей после импорта" }
+        }
     }
 
     private fun restoreStore(
@@ -110,6 +138,8 @@ internal class BackupImportTransactionJournal(
     private companion object {
         const val JOURNAL_KEY = "active_backup_import_v1"
         const val TRACKING_STATE_KEY = "time_tracking_state_v1"
+        const val MODULES_ENABLED_KEY = "concept_modules_enabled"
+        const val MODULES_ORDER_KEY = "concept_modules_order"
         val RECORD_DATA_KEYS = listOf("notes", "collections", "archive", "trash", "nutrition_products")
         val LOCK = Any()
     }
@@ -122,6 +152,7 @@ internal fun recoverBackupImportIfNeeded(context: Context) {
     BackupImportTransactionJournal(
         records,
         tracking,
-        context.getSharedPreferences("backup_import_journal", Context.MODE_PRIVATE)
+        context.getSharedPreferences("backup_import_journal", Context.MODE_PRIVATE),
+        context.getSharedPreferences("notes_modules", Context.MODE_PRIVATE)
     ).recoverIfNeeded()
 }
