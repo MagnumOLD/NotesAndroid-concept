@@ -279,6 +279,10 @@ internal fun NotesApp(
                             navigation.selectModule(AppModule.ALL)
                         }
                     }
+                },
+                onModuleTextSettingsImported = { importedModes, importedBases ->
+                    importedModes?.let { moduleTextSizes = it.normalized() }
+                    importedBases?.let { moduleTextBases = it.normalized() }
                 }
             )
 
