@@ -52,7 +52,7 @@ internal object AppLayoutContract {
     val pageHorizontalInset = spaceLg
     val pageVerticalInset = spaceMd
     val toolbarLeadingInset = pageHorizontalInset
-    val toolbarActionInset = space2xs
+    val toolbarActionInset = spaceLg
     val toolbarHeight = 64.dp
 
     // Main list geometry from the approved NotesHome layout.
