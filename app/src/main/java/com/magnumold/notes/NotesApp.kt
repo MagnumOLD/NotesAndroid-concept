@@ -277,7 +277,31 @@ internal fun NotesApp(
 
             NotesTheme(dark, activeThemeColors) {
                 val selected = activeNotes.firstOrNull { it.id == selectedId }
-                if (navigation.modulesVisible && navigation.moduleManagementVisible && selected == null) {
+                if (navigation.nutritionCatalogVisible && selected == null) {
+                    val catalogPlaceholder = remember {
+                        Note(
+                            id = Long.MIN_VALUE,
+                            title = "",
+                            blocks = listOf(NoteBlock()),
+                            updated = 0L,
+                            created = 0L,
+                            type = RecordType.NUTRITION
+                        )
+                    }
+                    NutritionRecordEditor(
+                        note = catalogPlaceholder,
+                        products = snapshot.nutritionProducts,
+                        onProductsChange = recordsViewModel::updateNutritionProducts,
+                        topBarColor = activeThemeColors.topBar,
+                        addButtonColor = activeThemeColors.addButton,
+                        selectionColor = activeThemeColors.selection,
+                        onBack = { navigation.closeNutritionCatalog() },
+                        onSaved = { navigation.closeNutritionCatalog() },
+                        onChange = {},
+                        initialCatalogVisible = true,
+                        standaloneCatalog = true
+                    )
+                } else if (navigation.modulesVisible && navigation.moduleManagementVisible && selected == null) {
                     ModuleManagementScreen(
                         configuration = moduleConfiguration,
                         onConfigurationChange = { updated ->
@@ -470,6 +494,7 @@ internal fun NotesApp(
                         onToggleSearch = { navigation.toggleSearch() },
                         dark = dark,
                         onOpenSettings = { navigation.openSettings() },
+                        onOpenNutritionCatalog = { navigation.openNutritionCatalog() },
                         onOpen = { id ->
                             val record = homeDisplayNotes.firstOrNull { it.id == id }
                             if (record?.type == RecordType.TIMER) {
