@@ -79,10 +79,12 @@ internal class ModuleSettingsStore(private val preferences: SharedPreferences) {
 
     fun save(configuration: ModuleConfiguration) {
         val safe = configuration.normalized()
-        preferences.edit()
-            .putStringSet(KEY_ENABLED, safe.enabled.map { it.name }.toSet())
-            .putString(KEY_ORDER, safe.order.joinToString(",") { it.name })
-            .apply()
+        check(
+            preferences.edit()
+                .putStringSet(KEY_ENABLED, safe.enabled.map { it.name }.toSet())
+                .putString(KEY_ORDER, safe.order.joinToString(",") { it.name })
+                .commit()
+        ) { "Не удалось сохранить настройки модулей" }
     }
 
     private companion object {
