@@ -35,6 +35,8 @@ internal class AppNavigationState {
         private set
     var settingsVisible by mutableStateOf(false)
         private set
+    var nutritionCatalogVisible by mutableStateOf(false)
+        private set
     var vaultScreen by mutableStateOf<String?>(null)
         private set
     val hasTopLevelBackAction: Boolean
