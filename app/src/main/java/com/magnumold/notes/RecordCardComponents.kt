@@ -262,6 +262,7 @@ internal fun ReorderableCardRail(
     minimumHeight: androidx.compose.ui.unit.Dp = CardDimensions.handleTouchTargetSize,
     handleTestTag: String? = null,
     railTestTag: String? = null,
+    handleAlignment: Alignment = Alignment.Center,
     content: @Composable BoxScope.() -> Unit = {}
 ) {
     val railWidth = if (visible) CardDimensions.reorderableRailWidth else 0.dp
@@ -288,7 +289,7 @@ internal fun ReorderableCardRail(
                 Box(
                     modifier = Modifier
                         .size(CardDimensions.handleTouchTargetSize)
-                        .align(Alignment.Center)
+                        .align(handleAlignment)
                         .then(handleModifier),
                     contentAlignment = Alignment.Center
                 ) {
