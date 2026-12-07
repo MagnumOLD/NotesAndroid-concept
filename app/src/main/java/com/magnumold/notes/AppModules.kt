@@ -53,6 +53,24 @@ internal data class ModuleConfiguration(
         val safe = normalized()
         return safe.order.filter { it in safe.enabled }
     }
+
+    /** Reorders visible modules without changing the relative positions of disabled modules. */
+    fun withEnabledOrder(enabledOrder: List<AppModule>): ModuleConfiguration {
+        val current = normalized()
+        val safeEnabledOrder = (
+            enabledOrder.filter { it in current.enabled }.distinct() +
+                current.enabled.filterNot { it in enabledOrder }
+            )
+        var enabledIndex = 0
+        val mergedOrder = current.order.map { module ->
+            if (module in current.enabled) {
+                safeEnabledOrder.getOrNull(enabledIndex++) ?: module
+            } else {
+                module
+            }
+        }
+        return current.copy(order = mergedOrder).normalized()
+    }
 }
 
 internal typealias ModuleDragRow = GroupedDragRow<AppModule>
@@ -103,7 +121,7 @@ internal fun ModulesScreen(
     onBack: () -> Unit,
     themeColors: CustomThemeColors
 ) {
-    val ordered = configuration.normalized().order
+    val ordered = configuration.normalized().enabledInOrder()
     val listState = rememberLazyListState()
     val density = androidx.compose.ui.platform.LocalDensity.current
 
@@ -121,7 +139,7 @@ internal fun ModulesScreen(
 
     fun finishDrag() {
         if (draggingModules.isNotEmpty()) {
-            onConfigurationChange(configuration.copy(order = dragRows.flatMap { it.items }))
+            onConfigurationChange(configuration.withEnabledOrder(dragRows.flatMap { it.items }))
         }
         draggingModules = emptySet()
         reorderSession = null
@@ -227,7 +245,7 @@ internal fun ModulesScreen(
                 item(key = "modules_description") {
                     Text(
                         "Меняйте порядок модулей перетаскиванием. Доступность настраивается отдельно.",
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = AppTypography.screenDescriptionStyle(),
                         color = LocalAppColors.current.secondaryText,
                         modifier = Modifier.padding(
                             start = AppSpacing.screenHorizontal,
@@ -297,8 +315,8 @@ internal fun ModulesScreen(
                                 )
                                 Text(
                                     if (row.isGroup) "${row.items.size} модулей" else module.subtitle,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = cardTextColor.copy(alpha = 0.76f),
+                                    style = AppTypography.cardDescriptionStyle(),
+                                    color = LocalAppColors.current.secondaryText,
                                     modifier = Modifier.padding(top = AppSpacing.xs)
                                 )
                             }
