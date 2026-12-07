@@ -5,7 +5,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -432,7 +431,35 @@ internal fun NutritionRecordEditor(
             else -> {
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxSize().padding(padding),
+                    modifier = Modifier.fillMaxSize().padding(padding).cardReorderGesture(
+                        enabled = selectedNutritionItemIds.isNotEmpty() && visibleDragHandleId != null,
+                        isDragging = activeDragId != null,
+                        listState = listState,
+                        onDragStart = { key, pointerY, grabOffset ->
+                            if (key != visibleDragHandleId || key !in selectedNutritionItemIds) {
+                                false
+                            } else {
+                                activeDragId = key
+                                reorderSession = AdjacentReorderEngine.begin(orderedItems.map { it.id }, key)
+                                dragPointerY = pointerY
+                                dragGrabOffsetPx = grabOffset
+                                dragReleaseRequested = false
+                                true
+                            }
+                        },
+                        onDragMove = { dragPointerY = it },
+                        onDragRelease = { dragReleaseRequested = true },
+                        onDragCancel = {
+                            if (activeDragId != null) {
+                                activeDragId = null
+                                visibleDragHandleId = null
+                                reorderSession = null
+                                dragPointerY = 0f
+                                dragGrabOffsetPx = 0f
+                                dragReleaseRequested = false
+                            }
+                        }
+                    ),
                     contentPadding = PaddingValues(
                         top = AppSpacing.xs, bottom = 104.dp
                     )
@@ -482,9 +509,11 @@ internal fun NutritionRecordEditor(
                             modifier = Modifier.animateItemPlacement(tween(CARD_REORDER_ANIMATION_DURATION_MILLIS))
                         ) {
                             Row(
-                                Modifier.fillMaxWidth().heightIn(min = 64.dp)
-                                    .padding(horizontal = AppSpacing.screenHorizontal,
-                                        vertical = AppSpacing.xxs),
+                                Modifier.fillMaxWidth().heightIn(min = CardDimensions.contentHeight)
+                                    .padding(
+                                        horizontal = AppSpacing.screenHorizontal,
+                                        vertical = AppLayoutContract.mainCardVerticalInset
+                                    ),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 var grams by remember(item.id, item.grams) {
@@ -522,31 +551,7 @@ internal fun NutritionRecordEditor(
                                 ReorderableCardRail(
                                     visible = visibleDragHandleId == item.id,
                                     showHandle = visibleDragHandleId == item.id,
-                                    handleColor = LocalAppColors.current.secondaryText,
-                                    modifier = Modifier.pointerInput(item.id, itemIndex) {
-                                        detectDragGestures(
-                                            onDragStart = { start ->
-                                                val info = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == item.id }
-                                                    ?: return@detectDragGestures
-                                                val pointer = info.offset + start.y
-                                                activeDragId = item.id
-                                                reorderSession = AdjacentReorderEngine.begin(orderedItems.map { it.id }, item.id)
-                                                dragPointerY = pointer
-                                                dragGrabOffsetPx = pointer - info.offset
-                                                dragReleaseRequested = false
-                                            },
-                                            onDrag = { change, amount ->
-                                                if (activeDragId == item.id) { dragPointerY += amount.y; change.consume() }
-                                            },
-                                            onDragEnd = { if (activeDragId == item.id) dragReleaseRequested = true },
-                                            onDragCancel = {
-                                                if (activeDragId == item.id) {
-                                                    activeDragId = null; visibleDragHandleId = null; reorderSession = null
-                                                    dragPointerY = 0f; dragGrabOffsetPx = 0f; dragReleaseRequested = false
-                                                }
-                                            }
-                                        )
-                                    }
+                                    handleColor = LocalAppColors.current.secondaryText
                                 )
                             }
                         }
