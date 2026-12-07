@@ -174,13 +174,21 @@ internal class ModuleTextBaseSizeStore(private val preferences: SharedPreference
         check(editor.commit()) { "Не удалось сохранить базовые размеры текста" }
     }
 
-    /** Slider updates use apply() to keep continuous dragging off the disk-blocking path. */
-    fun saveFromUi(configuration: ModuleTextBaseConfiguration) {
+    /** Persist only changed roles; continuous slider dragging never blocks on disk I/O. */
+    fun saveFromUi(previous: ModuleTextBaseConfiguration, configuration: ModuleTextBaseConfiguration) {
+        val before = previous.normalized()
+        val after = configuration.normalized()
         val editor = preferences.edit()
-        configuration.normalized().values.forEach { (module, roleValues) ->
-            roleValues.forEach { (role, value) -> editor.putString(keyFor(module, role), value.toString()) }
+        var changed = false
+        after.values.forEach { (module, roleValues) ->
+            roleValues.forEach { (role, value) ->
+                if (before.baseSize(module, role) != value) {
+                    editor.putString(keyFor(module, role), value.toString())
+                    changed = true
+                }
+            }
         }
-        editor.apply()
+        if (changed) editor.apply()
     }
 
     private fun keyFor(module: AppModule, role: ModuleTextRole) =
