@@ -590,12 +590,7 @@ private fun KitchenTimerSettingsScreen(
             AppPageTopBar(
                 backgroundColor = topBarColor,
                 title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = onBack) {
-                            Icon(Icons.Outlined.ArrowBack, contentDescription = "Назад")
-                        }
-                        Text("Настройки таймеров", style = AppTypography.screenTitleStyle())
-                    }
+                    Text("Настройки таймеров", style = AppTypography.screenTitleStyle())
                 }
             )
         },
