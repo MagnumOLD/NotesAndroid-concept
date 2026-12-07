@@ -31,6 +31,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowBack
@@ -59,13 +60,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -90,6 +94,7 @@ internal fun KitchenTimersScreen(
     noteColors: List<androidx.compose.ui.graphics.Color>,
     dark: Boolean,
     onTimersChange: (List<KitchenTimer>) -> Unit,
+    onReorderTimers: (List<KitchenTimer>) -> Unit,
     onSettingsChange: (KitchenTimerSettings) -> Unit,
     onRefresh: () -> Unit,
     initialEditingTimerId: Long? = null,
@@ -102,6 +107,17 @@ internal fun KitchenTimersScreen(
     }
     var editingIsNew by remember { mutableStateOf(false) }
     var settingsVisible by remember { mutableStateOf(false) }
+    var selectedTimerId by remember { mutableStateOf<Long?>(null) }
+    var reorderSession by remember { mutableStateOf<ReorderSession?>(null) }
+    var dragPointerY by remember { mutableFloatStateOf(0f) }
+    var dragGrabOffsetPx by remember { mutableFloatStateOf(0f) }
+    var dragReleaseRequested by remember { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+    val density = LocalDensity.current
+    val latestTimers = rememberUpdatedState(timers)
+    val orderedTimers = reorderSession?.keys?.mapNotNull { key ->
+        latestTimers.value.firstOrNull { it.id.toString() == key }
+    } ?: timers
     val lifecycleOwner = LocalLifecycleOwner.current
     val context = LocalContext.current
     DisposableEffect(lifecycleOwner, context) {
@@ -134,6 +150,41 @@ internal fun KitchenTimersScreen(
             delay(1_000L)
         }
     }
+
+    fun resetTimerDrag() {
+        reorderSession = null
+        dragPointerY = 0f
+        dragGrabOffsetPx = 0f
+        dragReleaseRequested = false
+    }
+
+    fun finishTimerDrag() {
+        val session = reorderSession
+        if (session != null) {
+            val current = latestTimers.value
+            val byKey = current.associateBy { it.id.toString() }
+            val reordered = session.keys.mapNotNull(byKey::get)
+            if (reordered.size == current.size &&
+                reordered.map { it.id } != current.map { it.id }
+            ) {
+                onReorderTimers(reordered)
+            }
+        }
+        resetTimerDrag()
+    }
+
+    AdjacentReorderEffect(
+        isDragging = reorderSession != null,
+        orderedKeys = orderedTimers.map { it.id.toString() },
+        reorderSession = reorderSession,
+        pointerY = dragPointerY,
+        grabOffsetPx = dragGrabOffsetPx,
+        releaseRequested = dragReleaseRequested,
+        listState = listState,
+        density = density,
+        onSessionChange = { reorderSession = it },
+        onFinishDrag = { finishTimerDrag() }
+    )
 
     fun closeEditor() {
         editingTimer = null
@@ -175,8 +226,18 @@ internal fun KitchenTimersScreen(
         topBar = {
             AppPageTopBar(
                 backgroundColor = topBarColor,
-                title = { Text("Таймеры", style = AppTypography.screenTitleStyle()) },
+                title = {
+                    Text(
+                        if (selectedTimerId != null) "Выбрано: 1" else "Таймеры",
+                        style = AppTypography.screenTitleStyle()
+                    )
+                },
                 actions = {
+                    if (selectedTimerId != null) {
+                        IconButton(onClick = { selectedTimerId = null }) {
+                            AppIcon(NoteIcon.Close, contentDescription = "Отменить выделение")
+                        }
+                    }
                     IconButton(onClick = { settingsVisible = true }) {
                         Icon(Icons.Outlined.MoreVert, contentDescription = "Настройки таймеров")
                     }
@@ -199,17 +260,54 @@ internal fun KitchenTimersScreen(
         }
     ) { padding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
+            state = listState,
+            modifier = Modifier.fillMaxSize().padding(padding).cardReorderGesture(
+                enabled = selectedTimerId != null,
+                isDragging = reorderSession != null,
+                listState = listState,
+                onDragStart = { key, pointerY, grabOffset ->
+                    val timer = orderedTimers.firstOrNull { it.id.toString() == key }
+                    if (timer == null || orderedTimers.size < 2) {
+                        false
+                    } else {
+                        selectedTimerId = timer.id
+                        reorderSession = AdjacentReorderEngine.begin(
+                            orderedTimers.map { it.id.toString() },
+                            key
+                        )
+                        dragPointerY = pointerY
+                        dragGrabOffsetPx = grabOffset
+                        dragReleaseRequested = false
+                        true
+                    }
+                },
+                onDragMove = { dragPointerY = it },
+                onDragRelease = { dragReleaseRequested = true },
+                onDragCancel = {
+                    if (reorderSession != null) resetTimerDrag()
+                }
+            ),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
                 top = AppSpacing.md,
                 bottom = 88.dp
             ),
         ) {
-            items(timers, key = { it.id }) { timer ->
+            items(orderedTimers, key = { it.id.toString() }) { timer ->
                 KitchenTimerCard(
                     timer = timer,
                     noteColors = noteColors,
                     dark = dark,
+                    selected = selectedTimerId == timer.id,
+                    showDragHandle = selectedTimerId != null,
+                    onClick = {
+                        if (selectedTimerId != null) {
+                            selectedTimerId = if (selectedTimerId == timer.id) null else timer.id
+                        } else {
+                            editingTimer = timer
+                            editingIsNew = false
+                        }
+                    },
+                    onLongPress = { selectedTimerId = timer.id },
                     onChangeColor = { colorIndex ->
                         onTimersChange(timers.map {
                             if (it.id == timer.id) it.copy(colorIndex = colorIndex) else it
@@ -230,7 +328,6 @@ internal fun KitchenTimersScreen(
                             if (it.id == timer.id) KitchenTimerOperations.reset(it) else it
                         })
                     },
-                    onEdit = { editingTimer = timer; editingIsNew = false },
                     onDelete = { onTimersChange(timers.filterNot { it.id == timer.id }) }
                 )
             }
@@ -245,11 +342,14 @@ private fun KitchenTimerCard(
     timer: KitchenTimer,
     noteColors: List<androidx.compose.ui.graphics.Color>,
     dark: Boolean,
+    selected: Boolean,
+    showDragHandle: Boolean,
+    onClick: () -> Unit,
+    onLongPress: () -> Unit,
     onChangeColor: (Int) -> Unit,
     onStart: () -> Unit,
     onPause: () -> Unit,
     onReset: () -> Unit,
-    onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
     NoteRow(
@@ -257,16 +357,16 @@ private fun KitchenTimerCard(
         dark = dark,
         noteColors = noteColors,
         pinned = timer.pinned,
-        selected = false,
-        onClick = onEdit,
-        onLongPress = {},
-        colorSwipeEnabled = true,
+        selected = selected,
+        onClick = onClick,
+        onLongPress = onLongPress,
+        colorSwipeEnabled = !showDragHandle,
         onChangeColor = onChangeColor,
         interactiveCards = true,
         onQuickAction = if (timer.status == KitchenTimerStatus.RUNNING) onPause else onStart,
         onResetAction = onReset,
         onDeleteRequest = onDelete,
-        showDragHandle = false
+        showDragHandle = showDragHandle
     )
 }
 
