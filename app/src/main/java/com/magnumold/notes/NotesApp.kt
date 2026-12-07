@@ -477,6 +477,7 @@ internal fun NotesApp(
                         },
                         activeModule = navigation.activeModule,
                         moduleTextSizes = moduleTextSizes,
+                        moduleTextBases = moduleTextBases,
                         onSetCollectionSharing = { id, modules ->
                             val collection = collections.firstOrNull { it.id == id }
                             recordsViewModel.setCollectionSharing(id, modules)
