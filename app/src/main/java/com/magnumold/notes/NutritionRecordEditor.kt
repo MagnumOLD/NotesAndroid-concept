@@ -145,7 +145,7 @@ internal fun NutritionRecordEditor(
                 backgroundColor = topBarColor
             ) {
                 if (selectedNutritionItemIds.isNotEmpty()) {
-                    IconButton(onClick = { selectedNutritionItemIds = emptySet() }) {
+                    IconButton(onClick = { selectedNutritionItemIds = emptySet(); showNutritionDragHandles = false }) {
                         AppIcon(NoteIcon.Close, contentDescription = "Отменить выделение")
                     }
                     IconButton(onClick = { showDeleteConfirmation = true }) {
@@ -620,6 +620,7 @@ internal fun NutritionRecordEditor(
                         )
                     )
                     selectedNutritionItemIds = emptySet()
+                    showNutritionDragHandles = false
                     showDeleteConfirmation = false
                 }) { Text("Удалить") }
             },
