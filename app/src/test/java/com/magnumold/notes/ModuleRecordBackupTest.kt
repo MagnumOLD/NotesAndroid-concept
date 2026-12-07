@@ -662,7 +662,7 @@ class ModuleRecordBackupTest {
     }
 
     @Test
-    fun version17BackupRoundTripsModuleConfiguration() {
+    fun version18BackupRoundTripsModuleConfiguration() {
         val configuration = ModuleConfiguration(
             enabled = setOf(AppModule.PURCHASES, AppModule.TASKS),
             order = listOf(AppModule.PURCHASES, AppModule.WORKOUTS, AppModule.TASKS)
@@ -678,7 +678,7 @@ class ModuleRecordBackupTest {
         val root = org.json.JSONObject(json)
         val decoded = parseBackupJson(json)
 
-        assertEquals(17, root.getInt("version"))
+        assertEquals(18, root.getInt("version"))
         assertEquals(configuration, decoded.moduleConfiguration)
     }
 
@@ -690,7 +690,7 @@ class ModuleRecordBackupTest {
     }
 
     @Test
-    fun version17ModuleConfigurationIgnoresUnknownAndDuplicateModuleNames() {
+    fun version18ModuleConfigurationIgnoresUnknownAndDuplicateModuleNames() {
         val raw = """{"format":"notes_backup","version":17,"notes":[],"collections":[],"archive":[],"trash":[],
             "moduleConfiguration":{"enabled":["TASKS","FUTURE_MODULE","TASKS","ALL"],"order":["PURCHASES","TASKS","TASKS","FUTURE_MODULE"]}}"""
 
