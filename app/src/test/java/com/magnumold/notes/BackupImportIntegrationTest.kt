@@ -147,4 +147,47 @@ class BackupImportIntegrationTest {
             journal.edit().clear().commit()
         }
     }
+
+    @Test
+    fun importingVersion17RestoresModuleConfiguration() {
+        val records = preferences("backup_modules_records")
+        val tracking = preferences("backup_modules_tracking")
+        val journal = preferences("backup_modules_journal")
+        val modulePreferences = preferences("backup_modules_settings")
+        val moduleStore = ModuleSettingsStore(modulePreferences)
+        val importedConfiguration = ModuleConfiguration(
+            enabled = setOf(AppModule.PURCHASES, AppModule.TASKS),
+            order = listOf(AppModule.PURCHASES, AppModule.TASKS, AppModule.WORKOUTS)
+        ).normalized()
+        val store = ViewModelStore()
+        val viewModel = NotesViewModel(
+            NotesRepository(records),
+            TimeTrackingRepository(tracking),
+            RecoveryDataRepository(records, tracking),
+            BackupImportTransactionJournal(records, tracking, journal, modulePreferences),
+            moduleStore
+        )
+        store.put("backup-module-import-test", viewModel)
+        try {
+            val backup = createBackupJson(
+                items = emptyList(),
+                collections = emptyList(),
+                archived = emptyList(),
+                trash = emptyList(),
+                moduleConfiguration = importedConfiguration
+            )
+
+            val result = viewModel.importBackup(backup)
+
+            assertEquals(17, org.json.JSONObject(backup).getInt("version"))
+            assertEquals(importedConfiguration, result.moduleConfiguration)
+            assertEquals(importedConfiguration, moduleStore.load())
+        } finally {
+            store.clear()
+            records.edit().clear().commit()
+            tracking.edit().clear().commit()
+            journal.edit().clear().commit()
+            modulePreferences.edit().clear().commit()
+        }
+    }
 }
