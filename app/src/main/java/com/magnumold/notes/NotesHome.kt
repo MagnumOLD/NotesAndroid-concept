@@ -188,15 +188,7 @@ internal fun NotesHome(
     AppPageScaffold(
         containerColor = LocalAppColors.current.background,
         topBar = {
-            Surface(color = homeBarColor, contentColor = homeContentColor) {
-                CompositionLocalProvider(LocalDensity provides LocalAppBaseDensity.current) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth()
-                            .windowInsetsPadding(WindowInsets.statusBars)
-                            .height(AppPageLayout.toolbarHeight)
-                            .padding(start = AppSpacing.screenHorizontal, end = AppSpacing.toolbarControlInset),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+            AppToolbarSurface(backgroundColor = homeBarColor) {
                     if (selectionMode) {
                         Text("${selectedNoteIds.size} выбрано", style = AppTypography.screenTitleStyle())
                         Spacer(Modifier.weight(1f))
@@ -272,8 +264,6 @@ internal fun NotesHome(
                             AppIcon(NoteIcon.More, contentDescription = "Настройки")
                         }
                     }
-                    }
-                }
             }
         },
         floatingActionButton = {
