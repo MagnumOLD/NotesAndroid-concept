@@ -35,7 +35,23 @@ internal enum class ModuleTextRole(
     CARD_METADATA("Метаинформация карточек", 9f, 7f, 16f, 0.5f, 1f, 12f),
     TITLE_MEDIUM("Заголовки компактных элементов", 16f, 10f, 28f, 1f, 2f, 22f),
     HEADLINE("Крупные заголовки", 18f, 12f, 32f, 1f, 2f, 24f),
-    DISPLAY("Крупные значения и таймеры", 32f, 18f, 48f, 2f, 4f, 40f)
+    DISPLAY("Крупные значения и таймеры", 32f, 18f, 48f, 2f, 4f, 40f);
+
+    val previewText: String
+        get() = when (this) {
+            CARD_PRIMARY -> "Текст заметки или записи"
+            BODY -> "Основной текст записи"
+            SECTION_HEADING -> "Заголовок раздела"
+            EDITOR_TITLE -> "Название записи"
+            SECONDARY -> "Дополнительная информация"
+            SECTION_LABEL -> "Название поля"
+            HELPER -> "Подсказка к полю"
+            METADATA -> "Дата и статус"
+            CARD_METADATA -> "Создано сегодня"
+            TITLE_MEDIUM -> "Итого"
+            HEADLINE -> "20 кг · 3 × 8"
+            DISPLAY -> "05:30"
+        }
 }
 
 internal data class ModuleTextSizeConfiguration(
