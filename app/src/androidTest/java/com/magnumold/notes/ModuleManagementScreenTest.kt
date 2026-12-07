@@ -44,6 +44,24 @@ class ModuleManagementScreenTest {
     }
 
     @Test
+    fun disabledModulesRemainVisibleInManagement() {
+        composeRule.setContent {
+            MaterialTheme {
+                ModuleManagementScreen(
+                    configuration = ModuleConfiguration(enabled = emptySet()),
+                    onConfigurationChange = {},
+                    themeColors = CustomThemeColors(topBar = Color.DarkGray)
+                )
+            }
+        }
+
+        AppModule.entries.filter { it != AppModule.ALL }.forEach { module ->
+            composeRule.onNodeWithTag("module-switch-${module.name}").assertIsDisplayed()
+            composeRule.onNodeWithTag("module-management-card-${module.name}").assertIsDisplayed()
+        }
+    }
+
+    @Test
     fun togglingModuleChangesOnlyItsEnabledState() {
         val state = androidx.compose.runtime.mutableStateOf(ModuleConfiguration())
 
