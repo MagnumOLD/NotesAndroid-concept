@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - experimental
       - feature/unified-card-reorder-system
       - feature/unified-reorder-card-rail
   pull_request:
