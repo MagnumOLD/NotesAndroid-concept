@@ -275,19 +275,24 @@ internal fun AppToolbarSurface(
     endInset: Dp = AppLayoutContract.toolbarActionInset,
     content: @Composable RowScope.() -> Unit
 ) {
-    CompositionLocalProvider(LocalDensity provides LocalAppBaseDensity.current) {
-        Surface(
-            color = backgroundColor,
-            contentColor = noteTextColor(backgroundColor)
-        ) {
-            Row(
-            modifier = Modifier.fillMaxWidth()
-                .windowInsetsPadding(WindowInsets.statusBars)
-                .height(AppPageLayout.toolbarHeight)
-                .padding(start = startInset, end = endInset),
-            verticalAlignment = Alignment.CenterVertically,
-                content = content
-            )
+    CompositionLocalProvider(
+        LocalDensity provides LocalAppBaseDensity.current,
+        LocalModuleTextMetrics provides null
+    ) {
+        MaterialTheme(typography = AppMaterialTypography) {
+            Surface(
+                color = backgroundColor,
+                contentColor = noteTextColor(backgroundColor)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth()
+                        .windowInsetsPadding(WindowInsets.statusBars)
+                        .height(AppPageLayout.toolbarHeight)
+                        .padding(start = startInset, end = endInset),
+                    verticalAlignment = Alignment.CenterVertically,
+                    content = content
+                )
+            }
         }
     }
 }
