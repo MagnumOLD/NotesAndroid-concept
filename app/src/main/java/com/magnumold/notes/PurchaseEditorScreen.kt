@@ -463,7 +463,6 @@ internal fun PurchaseEditor(
                         dark = dark,
                         selectionColor = selectionColor,
                         showDivider = index != displayedChildRows.lastIndex,
-                        contentEndInset = if (selectedChildIds.isNotEmpty()) 0.dp else AppSpacing.screenHorizontal,
                         modifier = Modifier.fillMaxWidth()
                             .animateItem(
                                 placementSpec = tween(durationMillis = CARD_REORDER_ANIMATION_DURATION_MILLIS)
@@ -484,7 +483,8 @@ internal fun PurchaseEditor(
                                 ReorderableCardRail(
                                     visible = selectedChildIds.isNotEmpty(),
                                     showHandle = selectedChildIds.isNotEmpty(),
-                                    handleColor = LocalAppColors.current.secondaryText
+                                    handleColor = LocalAppColors.current.secondaryText,
+                                    modifier = Modifier.offset(x = AppSpacing.screenHorizontal)
                                 )
                             }
                         } else {
@@ -532,7 +532,8 @@ internal fun PurchaseEditor(
                                 ReorderableCardRail(
                                     visible = selectedChildIds.isNotEmpty(),
                                     showHandle = selectedChildIds.isNotEmpty(),
-                                    handleColor = childTextColor
+                                    handleColor = childTextColor,
+                                    modifier = Modifier.offset(x = AppSpacing.screenHorizontal)
                                 )
                             }
                         }

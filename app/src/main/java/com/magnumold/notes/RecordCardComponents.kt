@@ -162,7 +162,6 @@ internal fun NestedRecordCard(
     selectionColor: Color,
     showDivider: Boolean,
     modifier: Modifier = Modifier,
-    contentEndInset: androidx.compose.ui.unit.Dp = AppSpacing.screenHorizontal,
     content: @Composable () -> Unit
 ) {
     val background = mainCardBackground(
@@ -179,7 +178,7 @@ internal fun NestedRecordCard(
     ) {
         Column(
             modifier = Modifier.fillMaxWidth()
-                .padding(start = AppSpacing.screenHorizontal, end = contentEndInset)
+                .padding(horizontal = AppSpacing.screenHorizontal)
         ) {
             content()
         }
@@ -269,6 +268,7 @@ internal fun ReorderableCardRail(
     visible: Boolean,
     showHandle: Boolean,
     handleColor: Color,
+    modifier: Modifier = Modifier,
     minimumHeight: androidx.compose.ui.unit.Dp = CardDimensions.handleTouchTargetSize,
     handleTestTag: String? = null,
     railTestTag: String? = null,
@@ -281,6 +281,7 @@ internal fun ReorderableCardRail(
             .width(railWidth)
             .fillMaxHeight()
             .clipToBounds()
+            .then(modifier)
             .then(if (railTestTag == null) Modifier else Modifier.testTag(railTestTag))
     ) {
         Box(
