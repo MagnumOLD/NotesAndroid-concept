@@ -30,6 +30,9 @@ internal fun NotesApp(
             val moduleTextSizeStore = remember(activity) {
                 ModuleTextSizeStore(activity.getSharedPreferences("notes_module_text_size", Context.MODE_PRIVATE))
             }
+            val moduleTextBaseSizeStore = remember(activity) {
+                ModuleTextBaseSizeStore(activity.getSharedPreferences("notes_module_text_bases", Context.MODE_PRIVATE))
+            }
             val cardInteractionStore = remember(activity) {
                 CardInteractionSettingsStore(activity.getSharedPreferences("notes_card_behavior", Context.MODE_PRIVATE))
             }
@@ -70,9 +73,16 @@ internal fun NotesApp(
             var moduleTextSizes by remember(moduleTextSizeStore) {
                 androidx.compose.runtime.mutableStateOf(moduleTextSizeStore.load())
             }
+            var moduleTextBases by remember(moduleTextBaseSizeStore) {
+                androidx.compose.runtime.mutableStateOf(moduleTextBaseSizeStore.load())
+            }
             fun updateModuleTextSize(module: AppModule, size: ModuleTextSize) {
                 moduleTextSizes = moduleTextSizes.withSize(module, size)
                 moduleTextSizeStore.save(moduleTextSizes)
+            }
+            fun updateModuleTextBases(updated: ModuleTextBaseConfiguration) {
+                moduleTextBases = updated.normalized()
+                moduleTextBaseSizeStore.save(moduleTextBases)
             }
             val themeSettings = remember(activity) {
                 ThemeSettingsStore(activity.getSharedPreferences("notes_settings", Context.MODE_PRIVATE))
@@ -94,7 +104,8 @@ internal fun NotesApp(
                     contentResolver = activity.contentResolver,
                     timeTrackingStateProvider = { timeTrackingRepository.load() },
                     recoveryDataProvider = { recoveryDataRepository.exportEntries() },
-                    moduleConfigurationProvider = { moduleSettingsStore.load() }
+                    moduleConfigurationProvider = { moduleSettingsStore.load() },
+                    moduleTextBaseConfigurationProvider = { moduleTextBaseSizeStore.load() }
                 )
             }
             val timeTrackingState by timeTrackingRepository.state.collectAsStateWithLifecycle()
@@ -392,6 +403,8 @@ internal fun NotesApp(
                         enabledModules = moduleConfiguration.enabled,
                         moduleTextSizes = moduleTextSizes,
                         onModuleTextSizeChange = ::updateModuleTextSize,
+                        moduleTextBases = moduleTextBases,
+                        onModuleTextBasesChange = ::updateModuleTextBases,
                         onHomeAddRecordTypeChange = { type ->
                             homeAddRecordType = type
                             homeAddRecordTypeStore.save(type)
@@ -414,7 +427,7 @@ internal fun NotesApp(
                     activeCollectionId == null &&
                     selected == null
                 ) {
-                    ModuleTextScaleProvider(AppModule.TIMERS, moduleTextSizes) {
+                    ModuleTextScaleProvider(AppModule.TIMERS, moduleTextSizes, moduleTextBases) {
                         KitchenTimersScreen(
                             timers = kitchenTimers,
                         settings = kitchenTimerSettings,
@@ -633,7 +646,7 @@ internal fun NotesApp(
                     )
                     }
                 } else {
-                    ModuleTextScaleProvider(moduleForRecordType(selected.type), moduleTextSizes) {
+                    ModuleTextScaleProvider(moduleForRecordType(selected.type), moduleTextSizes, moduleTextBases) {
                         if (selected.type == RecordType.WORKOUT) {
                             WorkoutRecordEditor(
                         note = selected,
