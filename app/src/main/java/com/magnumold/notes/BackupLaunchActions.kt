@@ -20,7 +20,8 @@ internal fun rememberBackupActions(
     snapshot: PersistenceSnapshot,
     recordsViewModel: NotesViewModel,
     backupFileStore: BackupFileStore,
-    onModuleConfigurationImported: (ModuleConfiguration?) -> Unit = {}
+    onModuleConfigurationImported: (ModuleConfiguration?) -> Unit = {},
+    onModuleTextSettingsImported: (ModuleTextSizeConfiguration?, ModuleTextBaseConfiguration?) -> Unit = { _, _ -> }
 ): BackupLaunchActions {
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
@@ -42,6 +43,10 @@ internal fun rememberBackupActions(
                 val json = backupFileStore.readBackup(uri)
                 val result = recordsViewModel.importBackup(json)
                 onModuleConfigurationImported(result.moduleConfiguration)
+                onModuleTextSettingsImported(
+                    result.moduleTextSizeConfiguration,
+                    result.moduleTextBaseConfiguration
+                )
                 val message = buildString {
                     append("Импортировано записей: ${result.importedRecordCount}")
                     if (result.importedRecoveryCount > 0) {
