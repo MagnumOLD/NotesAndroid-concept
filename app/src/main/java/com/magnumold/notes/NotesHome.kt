@@ -67,7 +67,8 @@ internal fun NotesHome(
     homeButtonLayout: HomeButtonLayout = HomeButtonLayout.VERTICAL_PANEL,
     homeAddRecordType: RecordType = RecordType.NOTE,
     isMainHome: Boolean = timelineMode,
-    allCollections: List<NoteCollection> = collections
+    allCollections: List<NoteCollection> = collections,
+    moduleTextSizes: ModuleTextSizeConfiguration = ModuleTextSizeConfiguration()
 ) {
     var selectedNoteIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var showDeleteConfirmation by remember { mutableStateOf(false) }
@@ -187,12 +188,14 @@ internal fun NotesHome(
         containerColor = LocalAppColors.current.background,
         topBar = {
             Surface(color = homeBarColor, contentColor = homeContentColor) {
-                Row(
-                    modifier = Modifier.fillMaxWidth()
-                        .windowInsetsPadding(WindowInsets.statusBars)
-                        .height(AppPageLayout.toolbarHeight)
-                        .padding(start = AppSpacing.screenHorizontal, end = AppSpacing.toolbarControlInset),
-                    verticalAlignment = Alignment.CenterVertically                ) {
+                CompositionLocalProvider(LocalDensity provides LocalAppBaseDensity.current) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                            .windowInsetsPadding(WindowInsets.statusBars)
+                            .height(AppPageLayout.toolbarHeight)
+                            .padding(start = AppSpacing.screenHorizontal, end = AppSpacing.toolbarControlInset),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                     if (selectionMode) {
                         Text("${selectedNoteIds.size} выбрано", style = AppTypography.screenTitleStyle())
                         Spacer(Modifier.weight(1f))
@@ -267,6 +270,7 @@ internal fun NotesHome(
                         IconButton(onClick = onOpenSettings) {
                             AppIcon(NoteIcon.More, contentDescription = "Настройки")
                         }
+                    }
                     }
                 }
             }
@@ -357,6 +361,7 @@ internal fun NotesHome(
             }
         }
     ) { padding ->
+        ModuleTextScaleProvider(activeModule, moduleTextSizes) {
         if (showDisabledAddModuleDialog) {
             AlertDialog(
                 onDismissRequest = { showDisabledAddModuleDialog = false },
@@ -652,8 +657,9 @@ internal fun NotesHome(
                                     Modifier.fillMaxWidth().then(rowPlacementModifier)
                                 ) {
                                     if (dragRow.notes.size > 1) {
-                                        DraggedNotesGroup(
-                                            notes = dragRow.notes,
+                                        ModuleTextScaleProvider(moduleForRecordType(anchorNote.type), moduleTextSizes) {
+                                            DraggedNotesGroup(
+                                                notes = dragRow.notes,
                                             dark = dark,
                                             noteColors = noteColors,
                                             customSelectionColor = selectedNoteBackground,
@@ -661,13 +667,15 @@ internal fun NotesHome(
                                             rowHeight = with(density) {
                                                 (measuredNoteCardHeights[anchorNote.id] ?: CardDimensions.rowHeight.roundToPx()).toDp()
                                             },
-                                            modifier = Modifier.fillMaxWidth()
-                                        )
+                                                modifier = Modifier.fillMaxWidth()
+                                            )
+                                        }
                                     } else {
                                         val note = dragRow.notes.first()
                                         val isSelected = note.id in selectedNoteIds
-                                        NoteRow(
-                                            note = note, dark = dark, noteColors = noteColors,
+                                        ModuleTextScaleProvider(moduleForRecordType(note.type), moduleTextSizes) {
+                                            NoteRow(
+                                                note = note, dark = dark, noteColors = noteColors,
                                             customSelectionColor = selectedNoteBackground, pinned = note.pinned, selected = isSelected,
                                             onClick = {
                                                 handleRecordCardClick(
@@ -697,8 +705,9 @@ internal fun NotesHome(
                                                 if (measuredNoteCardHeights[note.id] != heightPx) {
                                                     measuredNoteCardHeights[note.id] = heightPx
                                                 }
-                                            }
-                                        )
+                                                }
+                                            )
+                                        }
                                     }
 
                                     // This handle layer belongs to the stable keyed row, not to
@@ -786,6 +795,8 @@ internal fun NotesHome(
                 TextButton(onClick = { sharingCollectionId = null }) { Text("Отмена") }
             }
         )
+    }
+        }
     }
 }
 
