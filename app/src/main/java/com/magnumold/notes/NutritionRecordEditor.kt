@@ -59,13 +59,15 @@ internal fun NutritionRecordEditor(
     onBack: () -> Unit,
     onSaved: () -> Unit,
     onChange: (Note) -> Unit,
-    onProductsChange: (List<NutritionProduct>) -> Unit
+    onProductsChange: (List<NutritionProduct>) -> Unit,
+    initialCatalogVisible: Boolean = false,
+    standaloneCatalog: Boolean = false
 ) {
     val legacyRecord = note.nutritionItems.isEmpty() && (
         note.nutritionGrams > 0 || note.nutritionCalories > 0 ||
         note.nutritionProtein > 0 || note.nutritionFat > 0 || note.nutritionCarbs > 0
     )
-    var catalogVisible by remember(note.id) { mutableStateOf(false) }
+    var catalogVisible by remember(note.id) { mutableStateOf(initialCatalogVisible) }
     var catalogSearch by remember(note.id) { mutableStateOf("") }
     var addingProducts by remember(note.id) { mutableStateOf(note.nutritionItems.isEmpty() && !legacyRecord) }
     var draftLines by remember(note.id) { mutableStateOf(listOf(NutritionDraftLine())) }
@@ -148,6 +150,7 @@ internal fun NutritionRecordEditor(
     AppBackHandler {
         when {
             selectedNutritionItemIds.isNotEmpty() -> clearSelection()
+            catalogVisible && standaloneCatalog -> onBack()
             catalogVisible -> catalogVisible = false
             else -> onBack()
         }
