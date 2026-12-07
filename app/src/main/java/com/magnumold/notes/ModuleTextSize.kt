@@ -33,6 +33,7 @@ internal enum class ModuleTextRole(
     HELPER("Пояснения и подсказки", 13f, 8f, 22f, 0.5f, 1.5f, 18f),
     METADATA("Мелкие подписи", 12f, 8f, 20f, 0.5f, 1f, 18f),
     CARD_METADATA("Метаинформация карточек", 9f, 7f, 16f, 0.5f, 1f, 12f),
+    HEADLINE("Крупные заголовки", 18f, 12f, 32f, 1f, 2f, 24f),
     DISPLAY("Крупные значения и таймеры", 32f, 18f, 48f, 2f, 4f, 40f)
 }
 
@@ -180,12 +181,15 @@ internal fun ModuleTextScaleProvider(
     val typography = MaterialTheme.typography
     val updatedTypography = typography.copy(
         displayLarge = typography.displayLarge.merge(metrics.style(ModuleTextRole.DISPLAY)),
+        headlineSmall = typography.headlineSmall.merge(metrics.style(ModuleTextRole.HEADLINE)),
         titleLarge = typography.titleLarge.merge(metrics.style(ModuleTextRole.EDITOR_TITLE)),
-        titleMedium = typography.titleMedium.merge(metrics.style(ModuleTextRole.SECONDARY)),
+        titleMedium = typography.titleMedium.merge(metrics.style(ModuleTextRole.BODY)),
         titleSmall = typography.titleSmall.merge(metrics.style(ModuleTextRole.SECONDARY)),
         bodyLarge = typography.bodyLarge.merge(metrics.style(ModuleTextRole.BODY)),
         bodyMedium = typography.bodyMedium.merge(metrics.style(ModuleTextRole.SECONDARY)),
         bodySmall = typography.bodySmall.merge(metrics.style(ModuleTextRole.HELPER)),
+        labelLarge = typography.labelLarge.merge(metrics.style(ModuleTextRole.SECTION_LABEL)),
+        labelMedium = typography.labelMedium.merge(metrics.style(ModuleTextRole.HELPER)),
         labelSmall = typography.labelSmall.merge(metrics.style(ModuleTextRole.METADATA))
     )
     CompositionLocalProvider(LocalModuleTextMetrics provides metrics) {
