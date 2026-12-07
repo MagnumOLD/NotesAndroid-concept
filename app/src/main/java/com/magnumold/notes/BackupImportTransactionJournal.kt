@@ -76,7 +76,7 @@ internal class BackupImportTransactionJournal(
             }.getOrNull()
             val order = runCatching { preferences.getString(MODULES_ORDER_KEY, null) }.getOrNull()
             modules.put("enabled", enabled?.let { values ->
-                JSONArray().apply { values.forEach(::put) }
+                JSONArray().apply { values.forEach { put(it) } }
             } ?: JSONObject.NULL)
             modules.put("order", order ?: JSONObject.NULL)
         }
