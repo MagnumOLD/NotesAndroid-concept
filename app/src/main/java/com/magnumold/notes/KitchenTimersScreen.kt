@@ -292,6 +292,9 @@ internal fun KitchenTimersScreen(
                 bottom = 88.dp
             ),
         ) {
+            item(key = "kitchen_timer_reorder_anchor") {
+                Spacer(Modifier.height(1.dp))
+            }
             items(orderedTimers, key = { it.id.toString() }) { timer ->
                 KitchenTimerCard(
                     timer = timer,
@@ -328,7 +331,10 @@ internal fun KitchenTimersScreen(
                             if (it.id == timer.id) KitchenTimerOperations.reset(it) else it
                         })
                     },
-                    onDelete = { onTimersChange(timers.filterNot { it.id == timer.id }) }
+                    onDelete = {
+                        onTimersChange(timers.filterNot { it.id == timer.id })
+                        if (selectedTimerId == timer.id) selectedTimerId = null
+                    }
                 )
             }
 
