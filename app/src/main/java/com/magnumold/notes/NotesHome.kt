@@ -68,7 +68,8 @@ internal fun NotesHome(
     homeAddRecordType: RecordType = RecordType.NOTE,
     isMainHome: Boolean = timelineMode,
     allCollections: List<NoteCollection> = collections,
-    moduleTextSizes: ModuleTextSizeConfiguration = ModuleTextSizeConfiguration()
+    moduleTextSizes: ModuleTextSizeConfiguration = ModuleTextSizeConfiguration(),
+    moduleTextBases: ModuleTextBaseConfiguration = ModuleTextBaseConfiguration()
 ) {
     var selectedNoteIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var showDeleteConfirmation by remember { mutableStateOf(false) }
@@ -361,7 +362,7 @@ internal fun NotesHome(
             }
         }
     ) { padding ->
-        ModuleTextScaleProvider(activeModule, moduleTextSizes) {
+        ModuleTextScaleProvider(activeModule, moduleTextSizes, moduleTextBases) {
         if (showDisabledAddModuleDialog) {
             AlertDialog(
                 onDismissRequest = { showDisabledAddModuleDialog = false },
@@ -657,7 +658,7 @@ internal fun NotesHome(
                                     Modifier.fillMaxWidth().then(rowPlacementModifier)
                                 ) {
                                     if (dragRow.notes.size > 1) {
-                                        ModuleTextScaleProvider(moduleForRecordType(anchorNote.type), moduleTextSizes) {
+                                        ModuleTextScaleProvider(moduleForRecordType(anchorNote.type), moduleTextSizes, moduleTextBases) {
                                             DraggedNotesGroup(
                                                 notes = dragRow.notes,
                                             dark = dark,
@@ -673,7 +674,7 @@ internal fun NotesHome(
                                     } else {
                                         val note = dragRow.notes.first()
                                         val isSelected = note.id in selectedNoteIds
-                                        ModuleTextScaleProvider(moduleForRecordType(note.type), moduleTextSizes) {
+                                        ModuleTextScaleProvider(moduleForRecordType(note.type), moduleTextSizes, moduleTextBases) {
                                             NoteRow(
                                                 note = note, dark = dark, noteColors = noteColors,
                                             customSelectionColor = selectedNoteBackground, pinned = note.pinned, selected = isSelected,
