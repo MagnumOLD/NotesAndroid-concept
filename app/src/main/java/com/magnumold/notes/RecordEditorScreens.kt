@@ -142,7 +142,11 @@ internal fun ParentRecordHeader(
         actions = {
             if (selectedCount > 0) {
                 IconButton(onClick = onDeleteSelected) {
-                    AppIcon(NoteIcon.Trash, "Удалить выбранные подзадачи", tint = foreground)
+                    AppIcon(
+                        NoteIcon.Trash,
+                        if (note.type == RecordType.TASK) "Удалить выбранные подзадачи" else "Удалить выбранные товары",
+                        tint = foreground
+                    )
                 }
                 IconButton(onClick = onClearSelection) {
                     AppIcon(NoteIcon.Close, "Отменить выделение", tint = foreground)
