@@ -154,7 +154,7 @@ internal class ModuleTextBaseSizeStore(private val preferences: SharedPreference
         "module_text_base_${module.name}_${role.name}"
 }
 
-private data class ModuleTextMetrics(
+internal data class ModuleTextMetrics(
     val module: AppModule,
     val mode: ModuleTextSize,
     val bases: ModuleTextBaseConfiguration
