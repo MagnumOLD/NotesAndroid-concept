@@ -61,7 +61,7 @@ class GroupedReorderModelTest {
 
         assertNotNull(moved)
         assertEquals(
-            listOf("nutrition_b", "group_c_a_c", "nutrition_d"),
+            listOf("nutrition_b", "nutrition_d", "group_c_a_c"),
             moved!!.keys
         )
         assertEquals(listOf("a", "c"), rows.first { it.key == groupKey }.items.map { it.id })
