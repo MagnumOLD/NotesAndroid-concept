@@ -20,6 +20,7 @@ internal enum class ReorderPhase {
 internal data class ReorderSession(
     val keys: List<String>,
     val movingKey: String,
+    val movingKeys: List<String> = listOf(movingKey),
     val phase: ReorderPhase = ReorderPhase.Tracking,
     val expectedIndex: Int? = null,
     val expectedNeighborKey: String? = null,
@@ -27,20 +28,38 @@ internal data class ReorderSession(
 ) {
     val movingIndex: Int
         get() = keys.indexOf(movingKey)
+
+    val firstMovingIndex: Int
+        get() = movingKeys.map(keys::indexOf).filter { it >= 0 }.minOrNull() ?: -1
+
+    val lastMovingIndex: Int
+        get() = movingKeys.map(keys::indexOf).filter { it >= 0 }.maxOrNull() ?: -1
 }
 
 internal object AdjacentReorderEngine {
 
-    fun begin(keys: List<String>, movingKey: String): ReorderSession {
+    fun begin(
+        keys: List<String>,
+        movingKey: String,
+        selectedKeys: List<String> = listOf(movingKey)
+    ): ReorderSession {
         require(keys.isNotEmpty()) { "A reorder session needs at least one item" }
         require(keys.size == keys.toSet().size) { "Reorder keys must be unique" }
         require(movingKey in keys) { "The moving item must exist in the ordered list" }
-        return ReorderSession(keys = keys.toList(), movingKey = movingKey)
+        val movingGroup = selectedKeys.distinct().filter { it in keys }
+        require(movingGroup.isNotEmpty() && movingKey in movingGroup) {
+            "The moving item must belong to the moving group"
+        }
+        return ReorderSession(
+            keys = keys.toList(),
+            movingKey = movingKey,
+            movingKeys = keys.filter { it in movingGroup }
+        )
     }
 
     /**
-     * Requests exactly one neighbouring exchange. While the previous exchange
-     * is animating, another request is rejected instead of being queued implicitly.
+     * Moves the selected rows as one stable block across the nearest unselected
+     * neighbour. The order inside the selected block is always preserved.
      */
     fun requestSwap(
         session: ReorderSession,
@@ -48,32 +67,39 @@ internal object AdjacentReorderEngine {
     ): ReorderSession? {
         if (session.phase != ReorderPhase.Tracking) return null
 
-        val from = session.movingIndex
-        if (from < 0) return null
+        val first = session.firstMovingIndex
+        val last = session.lastMovingIndex
+        if (first < 0 || last < first) return null
 
-        val to = from + when (direction) {
-            ReorderDirection.TowardStart -> -1
-            ReorderDirection.TowardEnd -> 1
+        val neighbourIndex = when (direction) {
+            ReorderDirection.TowardStart -> first - 1
+            ReorderDirection.TowardEnd -> last + 1
         }
-        if (to !in session.keys.indices) return null
+        if (neighbourIndex !in session.keys.indices) return null
+        val neighbourKey = session.keys[neighbourIndex]
+        if (neighbourKey in session.movingKeys) return null
 
-        val reordered = session.keys.toMutableList()
-        val neighborKey = reordered[to]
-        val moving = reordered.removeAt(from)
-        reordered.add(to, moving)
+        val reordered = session.keys.filterNot { it in session.movingKeys }.toMutableList()
+        val remainingNeighbourIndex = reordered.indexOf(neighbourKey)
+        if (remainingNeighbourIndex < 0) return null
+        val insertionIndex = when (direction) {
+            ReorderDirection.TowardStart -> remainingNeighbourIndex
+            ReorderDirection.TowardEnd -> remainingNeighbourIndex + 1
+        }
+        reordered.addAll(insertionIndex, session.movingKeys)
 
         return session.copy(
             keys = reordered,
             phase = ReorderPhase.Animating,
-            expectedIndex = to,
-            expectedNeighborKey = neighborKey,
-            expectedNeighborIndex = from
+            expectedIndex = reordered.indexOf(session.movingKey),
+            expectedNeighborKey = neighbourKey,
+            expectedNeighborIndex = reordered.indexOf(neighbourKey)
         )
     }
 
     /**
-     * Unlocks the next exchange only when the UI confirms the moving key reached
-     * the exact index requested by the state machine.
+     * Unlocks the next exchange only when the UI confirms the anchor row and
+     * displaced neighbour reached their exact target indices.
      */
     fun completeSwap(
         session: ReorderSession,
@@ -95,5 +121,4 @@ internal object AdjacentReorderEngine {
             expectedNeighborIndex = null
         )
     }
-
 }
