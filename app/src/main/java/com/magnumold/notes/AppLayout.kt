@@ -201,6 +201,11 @@ internal object AppTypography {
     fun helperStyle(): TextStyle = MaterialTheme.typography.bodySmall
 
     @Composable
+    fun cardSecondaryStyle(): TextStyle =
+        LocalModuleTextMetrics.current?.style(ModuleTextRole.CARD_SECONDARY, MaterialTheme.typography.bodySmall)
+            ?: MaterialTheme.typography.bodySmall
+
+    @Composable
     fun emphasisBodyStyle(): TextStyle = bodyStyle().copy(fontWeight = FontWeight.Medium)
 
     @Composable
