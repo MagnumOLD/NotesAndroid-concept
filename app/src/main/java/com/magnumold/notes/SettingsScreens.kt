@@ -312,7 +312,7 @@ internal fun SettingsScreen(
                             valueRange = role.minSp..role.maxSp
                         )
                         Text(
-                            "Пример текста",
+                            role.previewText,
                             style = androidx.compose.ui.text.TextStyle(fontSize = base.sp, lineHeight = previewLineHeight.sp),
                             color = LocalAppColors.current.primaryText
                         )
