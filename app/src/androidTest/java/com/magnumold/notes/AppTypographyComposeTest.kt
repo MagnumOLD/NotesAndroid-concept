@@ -82,6 +82,13 @@ class AppTypographyComposeTest {
         composeRule.runOnIdle {
             assertEquals(19.sp, requireNotNull(smallBody).fontSize)
         }
+    }
+
+    @Test
+    fun largeModeUsesTheConfiguredBaseForEachRole() {
+        var largeHelper: TextStyle? = null
+        val bases = ModuleTextBaseConfiguration()
+            .withBaseSize(AppModule.NOTES, ModuleTextRole.HELPER, 12f)
 
         composeRule.setContent {
             MaterialTheme(typography = AppMaterialTypography) {
