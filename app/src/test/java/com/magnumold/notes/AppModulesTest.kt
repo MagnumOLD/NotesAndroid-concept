@@ -36,6 +36,51 @@ class AppModulesTest {
     }
 
     @Test
+    fun reorderingVisibleModulesKeepsDisabledModulesInTheirOriginalSlots() {
+        val configuration = ModuleConfiguration(
+            enabled = setOf(AppModule.NOTES, AppModule.TIMERS, AppModule.WORKOUTS, AppModule.PURCHASES),
+            order = listOf(
+                AppModule.NOTES,
+                AppModule.TASKS,
+                AppModule.TIMERS,
+                AppModule.NUTRITION,
+                AppModule.WORKOUTS,
+                AppModule.PURCHASES
+            )
+        )
+
+        val updated = configuration.withEnabledOrder(
+            listOf(AppModule.PURCHASES, AppModule.TIMERS, AppModule.NOTES, AppModule.WORKOUTS)
+        )
+
+        assertEquals(
+            listOf(
+                AppModule.PURCHASES,
+                AppModule.TASKS,
+                AppModule.TIMERS,
+                AppModule.NUTRITION,
+                AppModule.NOTES,
+                AppModule.WORKOUTS
+            ),
+            updated.order
+        )
+        assertEquals(configuration.enabled, updated.enabled)
+    }
+
+    @Test
+    fun visibleOrderIgnoresDisabledModulesAfterReordering() {
+        val configuration = ModuleConfiguration(
+            enabled = setOf(AppModule.NOTES, AppModule.PURCHASES),
+            order = listOf(AppModule.PURCHASES, AppModule.TASKS, AppModule.NOTES, AppModule.TIMERS)
+        )
+
+        assertEquals(
+            listOf(AppModule.PURCHASES, AppModule.NOTES),
+            configuration.enabledInOrder()
+        )
+    }
+
+    @Test
     fun eachFunctionalModuleMapsToItsOwnRecordType() {
         assertEquals(RecordType.NOTE, AppModule.NOTES.recordType)
         assertEquals(RecordType.TASK, AppModule.TASKS.recordType)
