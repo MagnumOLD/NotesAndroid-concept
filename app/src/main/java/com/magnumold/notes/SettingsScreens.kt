@@ -274,7 +274,9 @@ internal fun SettingsScreen(
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
             if (moduleTextBaseVisible) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = AppSpacing.screenHorizontal, vertical = AppSpacing.sm),
+                    modifier = Modifier.fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = AppSpacing.screenHorizontal, vertical = AppSpacing.sm),
                     horizontalArrangement = Arrangement.spacedBy(AppSpacing.xs)
                 ) {
                     AppModule.entries.filter { it != AppModule.ALL }.forEach { module ->
