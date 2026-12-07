@@ -40,7 +40,7 @@ internal class AppNavigationState {
     var vaultScreen by mutableStateOf<String?>(null)
         private set
     val hasTopLevelBackAction: Boolean
-        get() = settingsVisible || modulesVisible || (canReturnToModules && selectedId == null)
+        get() = nutritionCatalogVisible || settingsVisible || modulesVisible || (canReturnToModules && selectedId == null)
 
     /**
      * Resolves app-level Back in one explicit priority order.
