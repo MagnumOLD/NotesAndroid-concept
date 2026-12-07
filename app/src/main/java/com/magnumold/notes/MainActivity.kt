@@ -164,6 +164,8 @@ class MainActivity : ComponentActivity() {
         val recordPreferences = getPreferences(Context.MODE_PRIVATE)
         val timeTrackingPreferences = getSharedPreferences("time_tracking", Context.MODE_PRIVATE)
         val repository = NotesRepository(recordPreferences)
+        val modulePreferences = getSharedPreferences("notes_modules", Context.MODE_PRIVATE)
+        val moduleSettingsStore = ModuleSettingsStore(modulePreferences)
         // Recover an interrupted multi-store import before repositories load state.
         recoverBackupImportIfNeeded(this)
         repository.migrateLegacyKitchenTimers(
@@ -172,7 +174,8 @@ class MainActivity : ComponentActivity() {
         val backupImportJournal = BackupImportTransactionJournal(
             recordPreferences,
             timeTrackingPreferences,
-            getSharedPreferences("backup_import_journal", Context.MODE_PRIVATE)
+            getSharedPreferences("backup_import_journal", Context.MODE_PRIVATE),
+            modulePreferences
         )
         timeTrackingRepository = TimeTrackingRepository(timeTrackingPreferences)
         recoveryDataRepository = RecoveryDataRepository(recordPreferences, timeTrackingPreferences)
@@ -180,7 +183,9 @@ class MainActivity : ComponentActivity() {
         lastExternalTimerStateUpdate = recordPreferences.getLong(ExternalRecordUpdateKeys.TIMER_STATE_AT, 0L)
         recordsViewModel = ViewModelProvider(
             this,
-            NotesViewModelFactory(repository, timeTrackingRepository, recoveryDataRepository, backupImportJournal)
+            NotesViewModelFactory(
+                repository, timeTrackingRepository, recoveryDataRepository, backupImportJournal, moduleSettingsStore
+            )
         )[NotesViewModel::class.java]
         setContent {
             NotesApp(
