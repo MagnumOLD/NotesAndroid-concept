@@ -74,6 +74,9 @@ internal fun NutritionRecordEditor(
     var pendingDraftId by remember(note.id) { mutableStateOf<String?>(null) }
     var returnToCatalog by remember(note.id) { mutableStateOf(false) }
     var activeDragId by remember(note.id) { mutableStateOf<String?>(null) }
+    var visibleDragHandleId by remember(note.id) { mutableStateOf<String?>(null) }
+    var selectedNutritionItemIds by remember(note.id) { mutableStateOf<Set<String>>(emptySet()) }
+    var showDeleteConfirmation by remember(note.id) { mutableStateOf(false) }
     var dragPointerY by remember(note.id) { mutableFloatStateOf(0f) }
     var dragGrabOffsetPx by remember(note.id) { mutableFloatStateOf(0f) }
     var dragReleaseRequested by remember(note.id) { mutableStateOf(false) }
@@ -95,6 +98,7 @@ internal fun NutritionRecordEditor(
             }
         }
         activeDragId = null
+        visibleDragHandleId = null
         reorderSession = null
         dragPointerY = 0f
         dragGrabOffsetPx = 0f
@@ -115,22 +119,40 @@ internal fun NutritionRecordEditor(
     // The product form is a platform dialog and handles its own Back event.
     // Otherwise dismiss the catalog first; on the record itself, leave the editor.
     AppBackHandler {
-        if (catalogVisible) catalogVisible = false else onBack()
+        when {
+            selectedNutritionItemIds.isNotEmpty() -> selectedNutritionItemIds = emptySet()
+            catalogVisible -> catalogVisible = false
+            else -> onBack()
+        }
     }
 
     AppPageScaffold(
         containerColor = LocalAppColors.current.background,
         topBar = {
             AppEditorTopBar(
-                title = when {
+                title = if (selectedNutritionItemIds.isNotEmpty()) {
+                    "Выбрано: ${selectedNutritionItemIds.size}"
+                } else when {
                     catalogVisible -> "База продуктов"
                     addingProducts -> "Добавить продукты"
                     else -> "Рацион"
                 },
                 backgroundColor = topBarColor
             ) {
-                if (!catalogVisible) {
-                    IconButton(onClick = { catalogSearch = ""; catalogVisible = true }) {
+                if (selectedNutritionItemIds.isNotEmpty()) {
+                    IconButton(onClick = { selectedNutritionItemIds = emptySet() }) {
+                        AppIcon(NoteIcon.Close, contentDescription = "Отменить выделение")
+                    }
+                    IconButton(onClick = { showDeleteConfirmation = true }) {
+                        AppIcon(NoteIcon.Trash, contentDescription = "Удалить выбранные продукты")
+                    }
+                } else if (!catalogVisible) {
+                    IconButton(
+                        onClick = {
+                            catalogSearch = ""
+                            catalogVisible = true
+                        }
+                    ) {
                         Icon(
                             Icons.Outlined.Storage,
                             contentDescription = "Открыть базу продуктов",
@@ -141,7 +163,7 @@ internal fun NutritionRecordEditor(
             }
         },
         floatingActionButton = {
-            if ((!legacyRecord || catalogVisible || addingProducts) && !legacyRecord) {
+            if ((!legacyRecord || catalogVisible || addingProducts) && !legacyRecord && selectedNutritionItemIds.isEmpty()) {
                 Box(
                     Modifier.offset(y = PrimaryAddButtonDimensions.verticalOffset)
                         .size(PrimaryAddButtonDimensions.diameter)
@@ -453,8 +475,11 @@ internal fun NutritionRecordEditor(
                         }
                         itemsIndexed(mealItems, key = { _, item -> item.id }) { _, item ->
                         val itemIndex = note.nutritionItems.indexOfFirst { it.id == item.id }
-                        RecordCardSurface(background = LocalAppColors.current.background,
-                            modifier = Modifier.animateItemPlacement(tween(CARD_REORDER_ANIMATION_DURATION_MILLIS))) {
+                        val isSelected = item.id in selectedNutritionItemIds
+                        RecordCardSurface(
+                            background = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else LocalAppColors.current.background,
+                            modifier = Modifier.animateItemPlacement(tween(CARD_REORDER_ANIMATION_DURATION_MILLIS))
+                        ) {
                             Row(
                                 Modifier.fillMaxWidth().heightIn(min = 64.dp)
                                     .padding(horizontal = AppSpacing.screenHorizontal,
@@ -467,6 +492,17 @@ internal fun NutritionRecordEditor(
                                 NutritionProductDetailsRow(
                                     modifier = Modifier.weight(1f),
                                     productName = item.productName,
+                                    onClick = {
+                                        if (selectedNutritionItemIds.isNotEmpty()) {
+                                            selectedNutritionItemIds = if (isSelected) selectedNutritionItemIds - item.id else selectedNutritionItemIds + item.id
+                                        } else {
+                                            visibleDragHandleId = null
+                                        }
+                                    },
+                                    onLongPress = {
+                                        visibleDragHandleId = item.id
+                                        selectedNutritionItemIds = selectedNutritionItemIds + item.id
+                                    },
                                     nutritionSummary = NutritionOperations.formatCalories(item.calories) + " ккал · Б " +
                                         NutritionOperations.formatAmount(item.protein) + " г · Ж " +
                                         NutritionOperations.formatAmount(item.fat) + " г · У " +
@@ -482,45 +518,35 @@ internal fun NutritionRecordEditor(
                                         }
                                     }
                                 )
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Box(
-                                        Modifier.size(40.dp).clickable {
-                                            onChange(NutritionCatalogOperations.withMealItems(note, note.nutritionItems.filterNot { it.id == item.id }))
-                                        },
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(Icons.Outlined.Delete, contentDescription = "Удалить продукт")
-                                    }
-                                    Box(
-                                        Modifier.size(CardDimensions.handleTouchTargetSize)
-                                            .pointerInput(item.id, itemIndex) {
-                                                detectDragGestures(
-                                                    onDragStart = { start ->
-                                                        val info = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == item.id }
-                                                            ?: return@detectDragGestures
-                                                        val handleTop = with(density) { CardDimensions.handleHitTargetTopOffset.toPx() }
-                                                        val pointer = info.offset + handleTop + start.y
-                                                        activeDragId = item.id
-                                                        reorderSession = AdjacentReorderEngine.begin(orderedItems.map { it.id }, item.id)
-                                                        dragPointerY = pointer
-                                                        dragGrabOffsetPx = pointer - info.offset
-                                                        dragReleaseRequested = false
-                                                    },
-                                                    onDrag = { change, amount ->
-                                                        if (activeDragId == item.id) { dragPointerY += amount.y; change.consume() }
-                                                    },
-                                                    onDragEnd = { if (activeDragId == item.id) dragReleaseRequested = true },
-                                                    onDragCancel = {
-                                                        if (activeDragId == item.id) {
-                                                            activeDragId = null; reorderSession = null
-                                                            dragPointerY = 0f; dragGrabOffsetPx = 0f; dragReleaseRequested = false
-                                                        }
-                                                    }
-                                                )
+                                ReorderableCardRail(
+                                    visible = visibleDragHandleId == item.id,
+                                    showHandle = visibleDragHandleId == item.id,
+                                    handleColor = LocalAppColors.current.secondaryText,
+                                    modifier = Modifier.pointerInput(item.id, itemIndex) {
+                                        detectDragGestures(
+                                            onDragStart = { start ->
+                                                val info = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == item.id }
+                                                    ?: return@detectDragGestures
+                                                val pointer = info.offset + start.y
+                                                activeDragId = item.id
+                                                reorderSession = AdjacentReorderEngine.begin(orderedItems.map { it.id }, item.id)
+                                                dragPointerY = pointer
+                                                dragGrabOffsetPx = pointer - info.offset
+                                                dragReleaseRequested = false
                                             },
-                                        contentAlignment = Alignment.Center
-                                    ) { DragHandleIcon(color = LocalAppColors.current.secondaryText) }
-                                }
+                                            onDrag = { change, amount ->
+                                                if (activeDragId == item.id) { dragPointerY += amount.y; change.consume() }
+                                            },
+                                            onDragEnd = { if (activeDragId == item.id) dragReleaseRequested = true },
+                                            onDragCancel = {
+                                                if (activeDragId == item.id) {
+                                                    activeDragId = null; visibleDragHandleId = null; reorderSession = null
+                                                    dragPointerY = 0f; dragGrabOffsetPx = 0f; dragReleaseRequested = false
+                                                }
+                                            }
+                                        )
+                                    }
+                                )
                             }
                         }
                     }
@@ -557,6 +583,29 @@ internal fun NutritionRecordEditor(
                 }
             }
         }
+    }
+
+    if (showDeleteConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirmation = false },
+            title = { Text("Удалить выбранное?") },
+            text = { Text("Будет удалено продуктов: ${selectedNutritionItemIds.size}.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    onChange(
+                        NutritionCatalogOperations.withMealItems(
+                            note,
+                            note.nutritionItems.filterNot { it.id in selectedNutritionItemIds }
+                        )
+                    )
+                    selectedNutritionItemIds = emptySet()
+                    showDeleteConfirmation = false
+                }) { Text("Удалить") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirmation = false }) { Text("Отмена") }
+            }
+        )
     }
 
     if (productFormVisible) {
