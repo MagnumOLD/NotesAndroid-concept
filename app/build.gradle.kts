@@ -4,6 +4,11 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val githubRunNumber = providers.environmentVariable("GITHUB_RUN_NUMBER")
+    .orElse("0")
+    .get()
+    .toInt()
+
 val gitCommit = providers.environmentVariable("APP_GIT_COMMIT")
     .orElse(providers.environmentVariable("GITHUB_SHA"))
     .orElse(
@@ -27,8 +32,10 @@ android {
         minSdk = 23
         targetSdk = 35
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 1
-        versionName = "1.0.0-concept"
+        // GitHub Actions run numbers are unique and increasing for this workflow.
+        // Keep local builds on the original development version.
+        versionCode = if (githubRunNumber > 0) 100_000 + githubRunNumber else 1
+        versionName = if (githubRunNumber > 0) "1.0.$githubRunNumber" else "1.0.0-concept"
         buildConfigField("String", "GIT_COMMIT", "\"$gitCommit\"")
     }
 
