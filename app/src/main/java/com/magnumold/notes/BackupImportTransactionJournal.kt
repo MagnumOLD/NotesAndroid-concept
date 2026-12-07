@@ -14,7 +14,8 @@ internal class BackupImportTransactionJournal(
     private val recordPreferences: SharedPreferences,
     private val trackingPreferences: SharedPreferences,
     private val journalPreferences: SharedPreferences,
-    private val modulePreferences: SharedPreferences? = null
+    private val modulePreferences: SharedPreferences? = null,
+    private val textSizePreferences: SharedPreferences? = null
 ) {
     fun <T> execute(block: () -> T): T = synchronized(LOCK) {
         // Share the timer repository's process-wide lock for the whole
@@ -80,7 +81,15 @@ internal class BackupImportTransactionJournal(
             } ?: JSONObject.NULL)
             modules.put("order", order ?: JSONObject.NULL)
         }
-        return JSONObject().put("records", records).put("tracking", tracking).put("modules", modules)
+        val textSizes = JSONObject()
+        textSizePreferences?.let { preferences ->
+            preferences.all.keys.filter(::isTextSizeKey).forEach { key ->
+                val value = runCatching { preferences.getString(key, null) }.getOrNull()
+                textSizes.put(key, value ?: JSONObject.NULL)
+            }
+        }
+        return JSONObject().put("records", records).put("tracking", tracking)
+            .put("modules", modules).put("textSizes", textSizes)
     }
 
     private fun restore(journal: JSONObject) {
@@ -105,6 +114,16 @@ internal class BackupImportTransactionJournal(
                 editor.putString(MODULES_ORDER_KEY, savedModules.getString("order"))
             }
             check(editor.commit()) { "Не удалось восстановить настройки модулей после импорта" }
+        }
+        if (textSizePreferences != null && journal.has("textSizes")) {
+            val saved = journal.getJSONObject("textSizes")
+            val editor = textSizePreferences.edit()
+            textSizePreferences.all.keys.filter(::isTextSizeKey).forEach(editor::remove)
+            saved.keys().forEach { key ->
+                val value = saved.get(key)
+                if (value != JSONObject.NULL) editor.putString(key, value as String)
+            }
+            check(editor.commit()) { "Не удалось восстановить настройки шрифта после импорта" }
         }
     }
 
@@ -135,6 +154,9 @@ internal class BackupImportTransactionJournal(
     private fun isRecoveryKey(key: String): Boolean =
         key.startsWith(RecoveryDataRepository.RECOVERY_KEY_PREFIX)
 
+    private fun isTextSizeKey(key: String): Boolean =
+        key.startsWith("module_text_size_") || key.startsWith("module_text_base_")
+
     private companion object {
         const val JOURNAL_KEY = "active_backup_import_v1"
         const val TRACKING_STATE_KEY = "time_tracking_state_v1"
@@ -153,6 +175,7 @@ internal fun recoverBackupImportIfNeeded(context: Context) {
         records,
         tracking,
         context.getSharedPreferences("backup_import_journal", Context.MODE_PRIVATE),
-        context.getSharedPreferences("notes_modules", Context.MODE_PRIVATE)
+        context.getSharedPreferences("notes_modules", Context.MODE_PRIVATE),
+        context.getSharedPreferences("notes_module_text_size", Context.MODE_PRIVATE)
     ).recoverIfNeeded()
 }
