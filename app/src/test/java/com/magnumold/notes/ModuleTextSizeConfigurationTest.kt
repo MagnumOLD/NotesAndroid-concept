@@ -32,7 +32,7 @@ class ModuleTextSizeConfigurationTest {
 
         assertEquals(ModuleTextSize.SMALL, configuration.sizeFor(AppModule.NUTRITION))
         assertEquals(ModuleTextSize.STANDARD, configuration.sizeFor(AppModule.WORKOUTS))
-        assertEquals(0.90f, configuration.sizeFor(AppModule.NUTRITION).scale)
-        assertEquals(1.15f, ModuleTextSize.LARGE.scale)
+        assertEquals(0.90f, configuration.sizeFor(AppModule.NUTRITION).scale, 0.0001f)
+        assertEquals(1.15f, ModuleTextSize.LARGE.scale, 0.0001f)
     }
 }
