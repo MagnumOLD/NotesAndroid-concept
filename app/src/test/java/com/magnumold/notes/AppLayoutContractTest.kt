@@ -1,5 +1,6 @@
 package com.magnumold.notes
 
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -11,6 +12,8 @@ class AppLayoutContractTest {
         assertEquals(64f, AppLayoutContract.toolbarHeight.value, 0f)
         assertEquals(20f, AppLayoutContract.toolbarLeadingInset.value, 0f)
         assertEquals(20f, AppLayoutContract.toolbarActionInset.value, 0f)
+        assertEquals(8f, AppLayoutContract.toolbarActionContentInset.value, 0f)
+        assertEquals(20f, (AppLayoutContract.toolbarActionContentInset + 12.dp).value, 0f)
         assertEquals(48f, AppLayoutContract.collectionRowHeight.value, 0f)
         assertEquals(62f, AppLayoutContract.mainCardMinHeight.value, 0f)
         assertEquals(20f, AppLayoutContract.mainCardVerticalInset.value, 0f)
