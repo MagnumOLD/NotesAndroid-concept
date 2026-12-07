@@ -777,7 +777,9 @@ internal fun NoteEditor(
                         }
                     }
                 },
-            verticalArrangement = Arrangement.spacedBy(AppPageLayout.editorListItemSpacing),
+            verticalArrangement = Arrangement.spacedBy(
+                if (note.type == RecordType.TASK) 0.dp else AppPageLayout.editorListItemSpacing
+            ),
             contentPadding = when {
                 note.type == RecordType.NOTE -> PaddingValues(0.dp)
                 note.type == RecordType.TASK && !isTaskListItem -> PaddingValues(0.dp)
