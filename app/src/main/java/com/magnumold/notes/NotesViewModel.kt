@@ -24,7 +24,9 @@ internal class NotesViewModel(
     private val timeTrackingRepository: TimeTrackingRepository,
     private val recoveryDataRepository: RecoveryDataRepository,
     private val backupImportJournal: BackupImportTransactionJournal,
-    private val moduleSettingsStore: ModuleSettingsStore? = null
+    private val moduleSettingsStore: ModuleSettingsStore? = null,
+    private val moduleTextSizeStore: ModuleTextSizeStore? = null,
+    private val moduleTextBaseSizeStore: ModuleTextBaseSizeStore? = null
 ) : ViewModel() {
     private val _snapshot = MutableStateFlow(repository.loadSnapshot())
     val snapshot: StateFlow<PersistenceSnapshot> = _snapshot.asStateFlow()
@@ -207,7 +209,15 @@ internal class NotesViewModel(
                         val importedRecoveryCount =
                             recoveryDataRepository.importEntries(imported.recoveryEntries)
                         imported.moduleConfiguration?.let { moduleSettingsStore?.save(it) }
-                        BackupImportResult(importedCount, importedRecoveryCount, imported.moduleConfiguration)
+                        imported.moduleTextSizeConfiguration?.let { moduleTextSizeStore?.save(it) }
+                        imported.moduleTextBaseConfiguration?.let { moduleTextBaseSizeStore?.save(it) }
+                        BackupImportResult(
+                            importedCount,
+                            importedRecoveryCount,
+                            imported.moduleConfiguration,
+                            imported.moduleTextSizeConfiguration,
+                            imported.moduleTextBaseConfiguration
+                        )
                     } catch (failure: Throwable) {
                         _snapshot.value = before
                         runCatching { flush() }
@@ -253,7 +263,9 @@ internal class NotesViewModelFactory(
     private val timeTrackingRepository: TimeTrackingRepository,
     private val recoveryDataRepository: RecoveryDataRepository,
     private val backupImportJournal: BackupImportTransactionJournal,
-    private val moduleSettingsStore: ModuleSettingsStore? = null
+    private val moduleSettingsStore: ModuleSettingsStore? = null,
+    private val moduleTextSizeStore: ModuleTextSizeStore? = null,
+    private val moduleTextBaseSizeStore: ModuleTextBaseSizeStore? = null
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -261,7 +273,8 @@ internal class NotesViewModelFactory(
             "Unknown ViewModel class: ${modelClass.name}"
         }
         return NotesViewModel(
-            repository, timeTrackingRepository, recoveryDataRepository, backupImportJournal, moduleSettingsStore
+            repository, timeTrackingRepository, recoveryDataRepository, backupImportJournal,
+            moduleSettingsStore, moduleTextSizeStore, moduleTextBaseSizeStore
         ) as T
     }
 }
