@@ -27,6 +27,9 @@ internal fun NotesApp(
             val moduleSettingsStore = remember(activity) {
                 ModuleSettingsStore(activity.getSharedPreferences("notes_modules", Context.MODE_PRIVATE))
             }
+            val moduleTextSizeStore = remember(activity) {
+                ModuleTextSizeStore(activity.getSharedPreferences("notes_module_text_size", Context.MODE_PRIVATE))
+            }
             val cardInteractionStore = remember(activity) {
                 CardInteractionSettingsStore(activity.getSharedPreferences("notes_card_behavior", Context.MODE_PRIVATE))
             }
@@ -63,6 +66,13 @@ internal fun NotesApp(
             }
             var moduleConfiguration by remember(moduleSettingsStore) {
                 androidx.compose.runtime.mutableStateOf(moduleSettingsStore.load())
+            }
+            var moduleTextSizes by remember(moduleTextSizeStore) {
+                androidx.compose.runtime.mutableStateOf(moduleTextSizeStore.load())
+            }
+            fun updateModuleTextSize(module: AppModule, size: ModuleTextSize) {
+                moduleTextSizes = moduleTextSizes.withSize(module, size)
+                moduleTextSizeStore.save(moduleTextSizes)
             }
             val themeSettings = remember(activity) {
                 ThemeSettingsStore(activity.getSharedPreferences("notes_settings", Context.MODE_PRIVATE))
@@ -380,6 +390,8 @@ internal fun NotesApp(
                         },
                         homeAddRecordType = homeAddRecordType,
                         enabledModules = moduleConfiguration.enabled,
+                        moduleTextSizes = moduleTextSizes,
+                        onModuleTextSizeChange = ::updateModuleTextSize,
                         onHomeAddRecordTypeChange = { type ->
                             homeAddRecordType = type
                             homeAddRecordTypeStore.save(type)
@@ -402,8 +414,9 @@ internal fun NotesApp(
                     activeCollectionId == null &&
                     selected == null
                 ) {
-                    KitchenTimersScreen(
-                        timers = kitchenTimers,
+                    ModuleTextScaleProvider(AppModule.TIMERS, moduleTextSizes) {
+                        KitchenTimersScreen(
+                            timers = kitchenTimers,
                         settings = kitchenTimerSettings,
                         initialEditingTimerId = pendingKitchenTimerEditId,
                         onEditorExit = {
@@ -417,8 +430,9 @@ internal fun NotesApp(
                         onTimersChange = ::updateKitchenTimers,
                         onSettingsChange = recordsViewModel::updateTimerSettings,
                         onRefresh = { recordsViewModel.refreshTimerStatesFromRepository() },
-                        onOpenModules = { navigation.openModules() }
-                    )
+                            onOpenModules = { navigation.openModules() }
+                        )
+                    }
                 } else if (selected == null) {
                     screenStateHolder.SaveableStateProvider(notesListStateKey) {
                     NotesHome(
@@ -449,6 +463,7 @@ internal fun NotesApp(
                             recordsViewModel.moveCollection(id, delta)
                         },
                         activeModule = navigation.activeModule,
+                        moduleTextSizes = moduleTextSizes,
                         onSetCollectionSharing = { id, modules ->
                             val collection = collections.firstOrNull { it.id == id }
                             recordsViewModel.setCollectionSharing(id, modules)
@@ -617,8 +632,10 @@ internal fun NotesApp(
                         }
                     )
                     }
-                } else if (selected.type == RecordType.WORKOUT) {
-                    WorkoutRecordEditor(
+                } else {
+                    ModuleTextScaleProvider(moduleForRecordType(selected.type), moduleTextSizes) {
+                        if (selected.type == RecordType.WORKOUT) {
+                            WorkoutRecordEditor(
                         note = selected,
                         topBarColor = activeThemeColors.topBar,
                         onBack = {
@@ -737,6 +754,8 @@ internal fun NotesApp(
                         },
                         onShare = { activity.shareNote(selected) }
                     )
+                        }
+                    }
                 }
             }
 }
