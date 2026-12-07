@@ -105,7 +105,8 @@ internal fun NotesApp(
                     timeTrackingStateProvider = { timeTrackingRepository.load() },
                     recoveryDataProvider = { recoveryDataRepository.exportEntries() },
                     moduleConfigurationProvider = { moduleSettingsStore.load() },
-                    moduleTextBaseConfigurationProvider = { moduleTextBaseSizeStore.load() }
+                    moduleTextBaseConfigurationProvider = { moduleTextBaseSizeStore.load() },
+                    moduleTextSizeConfigurationProvider = { moduleTextSizeStore.load() }
                 )
             }
             val timeTrackingState by timeTrackingRepository.state.collectAsStateWithLifecycle()
