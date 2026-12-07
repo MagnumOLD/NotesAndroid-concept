@@ -48,6 +48,40 @@ class ModulesScreenCardTest {
     }
 
     @Test
+    fun disabledModulesAreHiddenFromModulesScreen() {
+        val configuration = ModuleConfiguration(
+            enabled = setOf(AppModule.TASKS, AppModule.PURCHASES),
+            order = listOf(
+                AppModule.NOTES,
+                AppModule.TASKS,
+                AppModule.TIMERS,
+                AppModule.NUTRITION,
+                AppModule.WORKOUTS,
+                AppModule.PURCHASES
+            )
+        )
+        composeRule.setContent {
+            MaterialTheme {
+                ModulesScreen(
+                    configuration = configuration,
+                    onConfigurationChange = {},
+                    onOpenModule = {},
+                    onOpenManagement = {},
+                    onBack = {},
+                    themeColors = CustomThemeColors(topBar = Color.DarkGray)
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Заметки").assertDoesNotExist()
+        composeRule.onNodeWithText("Таймеры").assertDoesNotExist()
+        composeRule.onNodeWithText("КБЖУ").assertDoesNotExist()
+        composeRule.onNodeWithText("Тренировки").assertDoesNotExist()
+        composeRule.onNodeWithText("Задачи").assertIsDisplayed()
+        composeRule.onNodeWithText("Покупки").assertIsDisplayed()
+    }
+
+    @Test
     fun dragHandleIsVerticallyCenteredOnFirstTitleLine() {
         composeRule.setContent {
             MaterialTheme {
