@@ -13,7 +13,9 @@ internal class BackupFileStore(
     private val contentResolver: ContentResolver,
     private val timeTrackingStateProvider: () -> TimeTrackingState = { TimeTrackingState() },
     private val recoveryDataProvider: () -> List<RecoveryEntry> = { emptyList() },
-    private val moduleConfigurationProvider: () -> ModuleConfiguration = { ModuleConfiguration() }
+    private val moduleConfigurationProvider: () -> ModuleConfiguration = { ModuleConfiguration() },
+    private val moduleTextBaseConfigurationProvider: () -> ModuleTextBaseConfiguration = { ModuleTextBaseConfiguration() },
+    private val moduleTextSizeConfigurationProvider: () -> ModuleTextSizeConfiguration = { ModuleTextSizeConfiguration() }
 ) {
     fun writeBackup(uri: Uri, snapshot: PersistenceSnapshot, timeTracking: TimeTrackingState = timeTrackingStateProvider()) {
         // Serialize before opening the destination so an encoding failure
@@ -27,7 +29,9 @@ internal class BackupFileStore(
             recoveryDataProvider(),
             snapshot.nutritionProducts,
             snapshot.timerSettings,
-            moduleConfigurationProvider()
+            moduleConfigurationProvider(),
+            moduleTextSizeConfigurationProvider(),
+            moduleTextBaseConfigurationProvider()
         ).toByteArray(Charsets.UTF_8)
         val output = contentResolver.openOutputStream(uri)
             ?: error("Не удалось открыть файл")
