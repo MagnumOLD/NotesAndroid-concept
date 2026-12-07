@@ -8,10 +8,10 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
 
-internal enum class ModuleTextSize(val label: String, val scale: Float) {
-    SMALL("Мелкий", 0.90f),
-    STANDARD("Стандартный", 1.00f),
-    LARGE("Крупный", 1.15f)
+internal enum class ModuleTextSize(val label: String) {
+    SMALL("Мелкий"),
+    STANDARD("Стандартный"),
+    LARGE("Крупный")
 }
 
 /** Text roles exposed in the per-module base-size editor. Defaults preserve the current UI. */
