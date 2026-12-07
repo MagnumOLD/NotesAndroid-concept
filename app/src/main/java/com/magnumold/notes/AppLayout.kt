@@ -206,18 +206,10 @@ internal object AppTypography {
         MaterialTheme.typography.bodySmall.copy(fontSize = helper, lineHeight = helperLineHeight)
 
     @Composable
-    fun cardDescriptionStyle(): TextStyle =
-        MaterialTheme.typography.bodyMedium.copy(
-            fontSize = AppLayoutContract.cardDescriptionTextSize,
-            lineHeight = AppLayoutContract.cardDescriptionLineHeight
-        )
+    fun cardDescriptionStyle(): TextStyle = secondaryStyle()
 
     @Composable
-    fun screenDescriptionStyle(): TextStyle =
-        MaterialTheme.typography.bodyMedium.copy(
-            fontSize = AppLayoutContract.screenDescriptionTextSize,
-            lineHeight = AppLayoutContract.screenDescriptionLineHeight
-        )
+    fun screenDescriptionStyle(): TextStyle = secondaryStyle()
 
     @Composable
     fun emphasisBodyStyle(): TextStyle = bodyStyle().copy(fontWeight = FontWeight.Medium)

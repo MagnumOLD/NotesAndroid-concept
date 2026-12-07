@@ -16,17 +16,23 @@ class AppTypographyComposeTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun secondaryStyleUsesTheSharedSecondaryTextSizeAndLineHeight() {
-        var style: TextStyle? = null
+    fun allSecondaryDescriptionStylesUseTheSharedSizeAndLineHeight() {
+        var styles: List<TextStyle>? = null
         composeRule.setContent {
             MaterialTheme {
-                style = AppTypography.secondaryStyle()
+                styles = listOf(
+                    AppTypography.secondaryStyle(),
+                    AppTypography.cardDescriptionStyle(),
+                    AppTypography.screenDescriptionStyle()
+                )
             }
         }
 
         composeRule.runOnIdle {
-            assertEquals(14.sp, requireNotNull(style).fontSize)
-            assertEquals(20.sp, requireNotNull(style).lineHeight)
+            requireNotNull(styles).forEach { style ->
+                assertEquals(14.sp, style.fontSize)
+                assertEquals(20.sp, style.lineHeight)
+            }
         }
     }
 }

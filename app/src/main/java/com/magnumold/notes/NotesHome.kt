@@ -589,7 +589,7 @@ internal fun NotesHome(
                                 ) {
                                     Text(
                                         moduleSummary,
-                                        style = MaterialTheme.typography.bodyMedium,
+                                        style = AppTypography.secondaryStyle(),
                                         color = LocalAppColors.current.secondaryText
                                     )
                                 }
