@@ -135,8 +135,8 @@ internal class ModuleTextBaseSizeStore(private val preferences: SharedPreference
     fun load(): ModuleTextBaseConfiguration {
         val values = AppModule.entries.filter { it != AppModule.ALL }.associateWith { module ->
             ModuleTextRole.entries.associateWith { role ->
-                preferences.getFloat(keyFor(module, role), role.defaultSp)
-                    .takeIf { it.isFinite() }?.coerceIn(role.minSp, role.maxSp) ?: role.defaultSp
+                preferences.getString(keyFor(module, role), null)?.toFloatOrNull()
+                    ?.takeIf { it.isFinite() }?.coerceIn(role.minSp, role.maxSp) ?: role.defaultSp
             }
         }
         return ModuleTextBaseConfiguration(values)
@@ -145,7 +145,7 @@ internal class ModuleTextBaseSizeStore(private val preferences: SharedPreference
     fun save(configuration: ModuleTextBaseConfiguration) {
         val editor = preferences.edit()
         configuration.normalized().values.forEach { (module, roleValues) ->
-            roleValues.forEach { (role, value) -> editor.putFloat(keyFor(module, role), value) }
+            roleValues.forEach { (role, value) -> editor.putString(keyFor(module, role), value.toString()) }
         }
         check(editor.commit()) { "Не удалось сохранить базовые размеры текста" }
     }
