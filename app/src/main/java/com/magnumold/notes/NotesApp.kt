@@ -83,7 +83,8 @@ internal fun NotesApp(
                 BackupFileStore(
                     contentResolver = activity.contentResolver,
                     timeTrackingStateProvider = { timeTrackingRepository.load() },
-                    recoveryDataProvider = { recoveryDataRepository.exportEntries() }
+                    recoveryDataProvider = { recoveryDataRepository.exportEntries() },
+                    moduleConfigurationProvider = { moduleSettingsStore.load() }
                 )
             }
             val timeTrackingState by timeTrackingRepository.state.collectAsStateWithLifecycle()
@@ -246,7 +247,17 @@ internal fun NotesApp(
                 activity = activity,
                 snapshot = snapshot,
                 recordsViewModel = recordsViewModel,
-                backupFileStore = backupFileStore
+                backupFileStore = backupFileStore,
+                onModuleConfigurationImported = { importedConfiguration ->
+                    if (importedConfiguration != null) {
+                        moduleConfiguration = importedConfiguration.normalized()
+                        if (navigation.activeModule != AppModule.ALL &&
+                            navigation.activeModule !in moduleConfiguration.enabled
+                        ) {
+                            navigation.selectModule(AppModule.ALL)
+                        }
+                    }
+                }
             )
 
             AppBackHandler(enabled = navigation.hasTopLevelBackAction) {
