@@ -117,6 +117,7 @@ internal fun NotesApp(
             val kitchenTimers = remember(snapshot.notes, snapshot.collections) {
                 HomeTimelineOperations.records(snapshot)
                     .filter { it.type == RecordType.TIMER }
+                    .sortedByDescending { it.homeOrder }
                     .map { it.toKitchenTimer() }
             }
             var pendingKitchenTimerEditId by remember { androidx.compose.runtime.mutableStateOf<Long?>(null) }
@@ -137,6 +138,24 @@ internal fun NotesApp(
                     if (existing == null) recordsViewModel.createActiveRecord(null, record)
                     else recordsViewModel.updateHomeRecord(record)
                     recordTimerScheduler.sync(record)
+                }
+            }
+
+            fun reorderKitchenTimers(updated: List<KitchenTimer>) {
+                val currentRecords = HomeTimelineOperations.records(recordsViewModel.snapshot.value)
+                    .filter { it.type == RecordType.TIMER }
+                    .sortedByDescending { it.homeOrder }
+                if (updated.size != currentRecords.size ||
+                    updated.map { it.id }.toSet() != currentRecords.map { it.id }.toSet()
+                ) return
+
+                // Keep the timers' existing positions in the unified home order;
+                // only exchange which timer occupies each of those positions.
+                val orderSlots = currentRecords.map { it.homeOrder }
+                updated.forEachIndexed { index, timer ->
+                    val existing = currentRecords.firstOrNull { it.id == timer.id } ?: return@forEachIndexed
+                    val reordered = timer.toRecord(existing).copy(homeOrder = orderSlots[index])
+                    recordsViewModel.updateHomeRecord(reordered)
                 }
             }
             DisposableEffect(activity) {
@@ -447,6 +466,7 @@ internal fun NotesApp(
                         noteColors = displayedNoteColors,
                         dark = dark,
                         onTimersChange = ::updateKitchenTimers,
+                        onReorderTimers = ::reorderKitchenTimers,
                         onSettingsChange = recordsViewModel::updateTimerSettings,
                         onRefresh = { recordsViewModel.refreshTimerStatesFromRepository() },
                             onOpenModules = { navigation.openModules() }
