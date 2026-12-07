@@ -65,11 +65,12 @@ internal fun AdjacentReorderEffect(
                 break
             }
 
-            val movingIndex = keys.indexOf(session.movingKey)
             val visibleItems = listState.layoutInfo.visibleItemsInfo
             val movingInfo = visibleItems.firstOrNull { it.key == session.movingKey }
-            val previousKey = keys.getOrNull(movingIndex - 1)
-            val nextKey = keys.getOrNull(movingIndex + 1)
+            val firstMovingIndex = session.movingKeys.map(keys::indexOf).filter { it >= 0 }.minOrNull() ?: -1
+            val lastMovingIndex = session.movingKeys.map(keys::indexOf).filter { it >= 0 }.maxOrNull() ?: -1
+            val previousKey = keys.getOrNull(firstMovingIndex - 1)
+            val nextKey = keys.getOrNull(lastMovingIndex + 1)
             val previousInfo = previousKey?.let { key -> visibleItems.firstOrNull { it.key == key } }
             val nextInfo = nextKey?.let { key -> visibleItems.firstOrNull { it.key == key } }
 
