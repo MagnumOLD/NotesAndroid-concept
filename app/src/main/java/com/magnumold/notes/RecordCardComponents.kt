@@ -657,7 +657,7 @@ private fun NutritionMealGroupsContent(
                     Text(
                         item.productName,
                         style = AppTypography.secondaryStyle(),
-                        color = LocalAppColors.current.secondaryText
+                        color = cardSecondaryTextColor(textColor, note.colorIndex == 0)
                     )
                 }
             }
