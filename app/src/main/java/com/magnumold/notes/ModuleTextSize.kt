@@ -34,6 +34,7 @@ internal enum class ModuleTextRole(
     METADATA("Мелкие подписи", 12f, 8f, 20f, 0.5f, 1f, 18f),
     CARD_METADATA("Метаинформация карточек", 9f, 7f, 16f, 0.5f, 1f, 12f),
     TITLE_MEDIUM("Заголовки компактных элементов", 16f, 10f, 28f, 1f, 2f, 22f),
+    LABEL_SMALL("Компактные подписи", 12f, 8f, 20f, 0.5f, 1f, 16f),
     HEADLINE("Крупные заголовки", 18f, 12f, 32f, 1f, 2f, 24f),
     DISPLAY("Крупные значения и таймеры", 32f, 18f, 48f, 2f, 4f, 40f);
 
@@ -49,6 +50,7 @@ internal enum class ModuleTextRole(
             METADATA -> "Дата и статус"
             CARD_METADATA -> "Создано сегодня"
             TITLE_MEDIUM -> "Итого"
+            LABEL_SMALL -> "Короткая подпись"
             HEADLINE -> "20 кг · 3 × 8"
             DISPLAY -> "05:30"
         }
@@ -205,9 +207,9 @@ internal fun ModuleTextScaleProvider(
         bodyLarge = typography.bodyLarge.merge(metrics.style(ModuleTextRole.BODY)),
         bodyMedium = typography.bodyMedium.merge(metrics.style(ModuleTextRole.SECONDARY)),
         bodySmall = typography.bodySmall.merge(metrics.style(ModuleTextRole.HELPER)),
-        labelLarge = typography.labelLarge.merge(metrics.style(ModuleTextRole.SECTION_LABEL)),
+        labelLarge = typography.labelLarge.merge(metrics.style(ModuleTextRole.SECONDARY)),
         labelMedium = typography.labelMedium.merge(metrics.style(ModuleTextRole.HELPER)),
-        labelSmall = typography.labelSmall.merge(metrics.style(ModuleTextRole.METADATA))
+        labelSmall = typography.labelSmall.merge(metrics.style(ModuleTextRole.LABEL_SMALL))
     )
     CompositionLocalProvider(LocalModuleTextMetrics provides metrics) {
         MaterialTheme(typography = updatedTypography, content = content)
