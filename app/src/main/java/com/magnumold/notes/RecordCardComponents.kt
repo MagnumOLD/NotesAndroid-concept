@@ -67,7 +67,7 @@ internal fun MainCardHeader(
     onClick: (() -> Unit)? = null,
     onLongPress: (() -> Unit)? = null,
     compressed: Boolean = false,
-    showDragHandle: Boolean = true
+    showDragHandle: Boolean = false
 ) {
     val latestOnClick by rememberUpdatedState(onClick)
     val latestOnLongPress by rememberUpdatedState(onLongPress)
@@ -162,6 +162,7 @@ internal fun NestedRecordCard(
     selectionColor: Color,
     showDivider: Boolean,
     modifier: Modifier = Modifier,
+    contentEndInset: androidx.compose.ui.unit.Dp = AppSpacing.screenHorizontal,
     content: @Composable () -> Unit
 ) {
     val background = mainCardBackground(
@@ -178,7 +179,7 @@ internal fun NestedRecordCard(
     ) {
         Column(
             modifier = Modifier.fillMaxWidth()
-                .padding(horizontal = AppSpacing.screenHorizontal)
+                .padding(start = AppSpacing.screenHorizontal, end = contentEndInset)
         ) {
             content()
         }
@@ -208,6 +209,7 @@ internal fun DraggedNotesGroup(
     customSelectionColor: Color? = null,
     anchorNoteId: Long,
     rowHeight: androidx.compose.ui.unit.Dp,
+    showDragHandle: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val anchorNote = notes.firstOrNull { it.id == anchorNoteId } ?: notes.first()
@@ -217,7 +219,6 @@ internal fun DraggedNotesGroup(
         noteColors[anchorNote.colorIndex - 1]
     }
     val groupTextColor = mainCardTextColor(groupColor, anchorNote.colorIndex == 0)
-    // Regular notes use the Apple-inspired selection color; colored notes keep the previous muted overlay.
     val selectedBackground = mainCardBackground(
         color = groupColor,
         selected = true,
@@ -229,19 +230,29 @@ internal fun DraggedNotesGroup(
         background = selectedBackground,
         modifier = modifier.height(rowHeight)
     ) {
-        Box(
+        Row(
             modifier = Modifier.fillMaxWidth().weight(1f),
-            contentAlignment = Alignment.TopStart
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth().padding(
+                modifier = Modifier.weight(1f).fillMaxHeight().padding(
                     start = AppSpacing.screenHorizontal,
-                    end = AppSpacing.screenHorizontal,
+                    end = if (showDragHandle) 0.dp else AppSpacing.screenHorizontal,
                     top = AppSpacing.md
                 )
             ) {
-                MainCardHeader("Группа", groupTextColor, compressed = true)
+                MainCardHeader(
+                    text = "Группа",
+                    textColor = groupTextColor,
+                    compressed = true,
+                    showDragHandle = false
+                )
             }
+            ReorderableCardRail(
+                visible = showDragHandle,
+                showHandle = showDragHandle,
+                handleColor = groupTextColor
+            )
         }
     }
 }
@@ -258,17 +269,15 @@ internal fun ReorderableCardRail(
     visible: Boolean,
     showHandle: Boolean,
     handleColor: Color,
-    modifier: Modifier = Modifier,
     minimumHeight: androidx.compose.ui.unit.Dp = CardDimensions.handleTouchTargetSize,
     handleTestTag: String? = null,
     railTestTag: String? = null,
-    handleAlignment: Alignment = Alignment.Center,
     content: @Composable BoxScope.() -> Unit = {}
 ) {
     val railWidth = if (visible) CardDimensions.reorderableRailWidth else 0.dp
 
     Box(
-        modifier = modifier
+        modifier = Modifier
             .width(railWidth)
             .fillMaxHeight()
             .clipToBounds()
@@ -289,7 +298,7 @@ internal fun ReorderableCardRail(
                 Box(
                     modifier = Modifier
                         .size(CardDimensions.handleTouchTargetSize)
-                        .align(handleAlignment)
+                        .align(Alignment.Center)
                         .then(handleModifier),
                     contentAlignment = Alignment.Center
                 ) {

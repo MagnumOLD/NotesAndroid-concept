@@ -44,6 +44,7 @@ class KitchenTimerCardTest {
                     ),
                     dark = false,
                     onTimersChange = {},
+                    onReorderTimers = {},
                     onSettingsChange = {},
                     onRefresh = {}
                 )

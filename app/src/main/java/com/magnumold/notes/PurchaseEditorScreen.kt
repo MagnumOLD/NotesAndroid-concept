@@ -463,6 +463,7 @@ internal fun PurchaseEditor(
                         dark = dark,
                         selectionColor = selectionColor,
                         showDivider = index != displayedChildRows.lastIndex,
+                        contentEndInset = if (selectedChildIds.isNotEmpty()) 0.dp else AppSpacing.screenHorizontal,
                         modifier = Modifier.fillMaxWidth()
                             .animateItem(
                                 placementSpec = tween(durationMillis = CARD_REORDER_ANIMATION_DURATION_MILLIS)
@@ -474,28 +475,17 @@ internal fun PurchaseEditor(
                                     .heightIn(min = CardDimensions.nestedRowMinHeight),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Box(
+                                Text(
+                                    "Группа",
                                     modifier = Modifier.weight(1f),
-                                    contentAlignment = Alignment.CenterStart
-                                ) {
-                                    MainCardHeader(
-                                        text = "Группа",
-                                        textColor = LocalAppColors.current.primaryText,
-                                        compressed = true,
-                                        showDragHandle = false
-                                    )
-                                }
-                                Box(
-                                    modifier = Modifier
-                                        .width(if (selectedChildIds.isNotEmpty()) CardDimensions.reorderableRailWidth else 0.dp)
-                                        .height(CardDimensions.nestedRowMinHeight)
-                                        .offset(x = if (selectedChildIds.isNotEmpty()) 13.dp else 0.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    if (selectedChildIds.isNotEmpty()) {
-                                        DragHandleIcon(color = LocalAppColors.current.secondaryText)
-                                    }
-                                }
+                                    color = LocalAppColors.current.primaryText,
+                                    style = AppTypography.cardPreviewStyle()
+                                )
+                                ReorderableCardRail(
+                                    visible = selectedChildIds.isNotEmpty(),
+                                    showHandle = selectedChildIds.isNotEmpty(),
+                                    handleColor = LocalAppColors.current.secondaryText
+                                )
                             }
                         } else {
                             val child = row.notes.first()
@@ -503,7 +493,6 @@ internal fun PurchaseEditor(
                             val childText = child.blocks.toPlainText().ifBlank { "Пустой товар" }
                             val childSelected = child.id in selectedChildIds
                             val childTextColor = if (childStatus == RecordStatus.COMPLETED) LocalAppColors.current.secondaryText else LocalAppColors.current.primaryText
-                            val dragHandleColor = childTextColor
                             NestedRecordRow {
                                 Text(
                                     childText,
@@ -540,22 +529,11 @@ internal fun PurchaseEditor(
                                     },
                                     modifier = Modifier.size(AppRowDimensions.purchaseCheckboxTouchTarget)
                                 )
-                                Spacer(
-                                    Modifier.width(
-                                        if (selectedChildIds.isNotEmpty()) AppRowDimensions.purchaseCheckboxToHandleGap else 0.dp
-                                    )
+                                ReorderableCardRail(
+                                    visible = selectedChildIds.isNotEmpty(),
+                                    showHandle = selectedChildIds.isNotEmpty(),
+                                    handleColor = childTextColor
                                 )
-                                Box(
-                                    modifier = Modifier
-                                        .width(if (selectedChildIds.isNotEmpty()) CardDimensions.reorderableRailWidth else 0.dp)
-                                        .height(CardDimensions.nestedRowContentMinHeight)
-                                        .offset(x = if (selectedChildIds.isNotEmpty()) 13.dp else 0.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    if (selectedChildIds.isNotEmpty()) {
-                                        DragHandleIcon(color = dragHandleColor)
-                                    }
-                                }
                             }
                         }
                     }

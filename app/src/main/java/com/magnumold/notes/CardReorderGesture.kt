@@ -7,7 +7,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.composed
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -29,8 +28,7 @@ internal fun Modifier.cardReorderGesture(
     onDragStart: (key: String, pointerY: Float, grabOffsetPx: Float) -> Boolean,
     onDragMove: (pointerY: Float) -> Unit,
     onDragRelease: () -> Unit,
-    onDragCancel: () -> Unit,
-    handleTopOffset: Dp? = null
+    onDragCancel: () -> Unit
 ): Modifier = composed {
     val latestIsDragging = rememberUpdatedState(isDragging)
     val latestOnDragStart = rememberUpdatedState(onDragStart)
@@ -53,9 +51,9 @@ internal fun Modifier.cardReorderGesture(
             val item = listState.layoutInfo.visibleItemsInfo.firstOrNull {
                 down.position.y >= it.offset && down.position.y < it.offset + it.size
             } ?: return@awaitEachGesture
-            // Main cards center the target on their full height; Modules can pass an explicit title-aligned offset.
-            val handleTop = item.offset + (handleTopOffset?.toPx()
-                ?: ((item.size - CardDimensions.handleTouchTargetSize.toPx()) / 2f).coerceAtLeast(0f))
+            // Every card uses the same vertically centered handle hit target.
+            val handleTop = item.offset +
+                ((item.size - CardDimensions.handleTouchTargetSize.toPx()) / 2f).coerceAtLeast(0f)
             val handleBottom = handleTop + CardDimensions.handleTouchTargetSize.toPx()
             if (down.position.y < handleTop || down.position.y > handleBottom) return@awaitEachGesture
             val key = item.key as? String ?: return@awaitEachGesture

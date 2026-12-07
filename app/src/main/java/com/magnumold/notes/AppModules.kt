@@ -227,8 +227,7 @@ internal fun ModulesScreen(
                             dragGrabOffsetPx = 0f
                             dragReleaseRequested = false
                         }
-                    },
-                    handleTopOffset = CardDimensions.moduleHandleHitTargetTopOffset
+                    }
                 )
         ) {
             LazyColumn(
@@ -325,16 +324,7 @@ internal fun ModulesScreen(
                                 visible = showDragHandle,
                                 showHandle = showDragHandle,
                                 handleColor = cardTextColor,
-                                modifier = if (showDragHandle) {
-                                    Modifier.padding(
-                                        top = CardDimensions.moduleSideRailTopInset,
-                                        end = CardDimensions.sideRailEndInset
-                                    )
-                                } else {
-                                    Modifier
-                                },
-                                handleTestTag = "module-drag-handle-${row.key}",
-                                handleAlignment = Alignment.TopCenter
+                                handleTestTag = "module-drag-handle-${row.key}"
                             )
                         }
                     }

@@ -83,7 +83,7 @@ class ModulesScreenCardTest {
     }
 
     @Test
-    fun dragHandleIsVerticallyCenteredOnFirstTitleLine() {
+    fun dragHandleIsVerticallyCenteredInCard() {
         composeRule.setContent {
             MaterialTheme {
                 ModulesScreen(
@@ -98,12 +98,12 @@ class ModulesScreenCardTest {
         }
 
         composeRule.onNodeWithText("Заметки").performTouchInput { longClick() }
-        val titleBounds = composeRule.onNodeWithText("Заметки").getUnclippedBoundsInRoot()
+        val cardBounds = composeRule.onNodeWithTag("module-card-NOTES").getUnclippedBoundsInRoot()
         val handleBounds = composeRule.onNodeWithTag("module-drag-handle-NOTES").getUnclippedBoundsInRoot()
-        val titleCenter = (titleBounds.top.value + titleBounds.bottom.value) / 2f
+        val cardCenter = (cardBounds.top.value + cardBounds.bottom.value) / 2f
         val handleCenter = (handleBounds.top.value + handleBounds.bottom.value) / 2f
 
-        assertEquals(titleCenter, handleCenter, 2f)
+        assertEquals(cardCenter, handleCenter, 2f)
     }
 
     @Test
