@@ -64,6 +64,77 @@ class ModuleTextSizeConfigurationTest {
     }
 
     @Test
+    fun eachModuleExposesOnlyRolesUsedByItsVisibleContent() {
+        assertEquals(
+            listOf(
+                ModuleTextRole.CARD_PRIMARY,
+                ModuleTextRole.CARD_SECONDARY,
+                ModuleTextRole.BODY,
+                ModuleTextRole.EDITOR_TITLE,
+                ModuleTextRole.SECONDARY,
+                ModuleTextRole.SECTION_LABEL,
+                ModuleTextRole.HELPER
+            ),
+            moduleTextRoles(AppModule.NOTES)
+        )
+        assertEquals(
+            listOf(
+                ModuleTextRole.CARD_PRIMARY,
+                ModuleTextRole.CARD_SECONDARY,
+                ModuleTextRole.BODY,
+                ModuleTextRole.EDITOR_TITLE,
+                ModuleTextRole.SECONDARY,
+                ModuleTextRole.SECTION_LABEL,
+                ModuleTextRole.HELPER,
+                ModuleTextRole.LABEL_SMALL
+            ),
+            moduleTextRoles(AppModule.TASKS)
+        )
+        assertEquals(
+            listOf(
+                ModuleTextRole.CARD_PRIMARY,
+                ModuleTextRole.CARD_SECONDARY,
+                ModuleTextRole.BODY,
+                ModuleTextRole.SECTION_HEADING,
+                ModuleTextRole.SECONDARY,
+                ModuleTextRole.HELPER,
+                ModuleTextRole.TITLE_MEDIUM,
+                ModuleTextRole.HEADLINE_MEDIUM,
+                ModuleTextRole.DISPLAY
+            ),
+            moduleTextRoles(AppModule.TIMERS)
+        )
+        assertEquals(
+            listOf(
+                ModuleTextRole.CARD_PRIMARY,
+                ModuleTextRole.CARD_SECONDARY,
+                ModuleTextRole.BODY,
+                ModuleTextRole.SECTION_HEADING,
+                ModuleTextRole.EDITOR_TITLE,
+                ModuleTextRole.SECONDARY,
+                ModuleTextRole.HELPER,
+                ModuleTextRole.LABEL_SMALL
+            ),
+            moduleTextRoles(AppModule.NUTRITION)
+        )
+        listOf(AppModule.WORKOUTS, AppModule.PURCHASES).forEach { module ->
+            assertEquals(
+                listOf(
+                    ModuleTextRole.CARD_PRIMARY,
+                    ModuleTextRole.CARD_SECONDARY,
+                    ModuleTextRole.BODY,
+                    ModuleTextRole.SECONDARY,
+                    ModuleTextRole.HELPER,
+                    ModuleTextRole.TITLE_MEDIUM,
+                    ModuleTextRole.HEADLINE
+                ),
+                moduleTextRoles(module)
+            )
+        }
+        assertEquals(emptyList<ModuleTextRole>(), moduleTextRoles(AppModule.ALL))
+    }
+
+    @Test
     fun resetRestoresDefaultRoleAndModuleValues() {
         val changed = ModuleTextBaseConfiguration()
             .withBaseSize(AppModule.PURCHASES, ModuleTextRole.BODY, 23f)

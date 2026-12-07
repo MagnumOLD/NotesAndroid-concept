@@ -293,7 +293,7 @@ internal fun SettingsScreen(
                     color = LocalAppColors.current.secondaryText,
                     modifier = Modifier.padding(horizontal = AppSpacing.screenHorizontal, vertical = AppSpacing.xs)
                 )
-                ModuleTextRole.entries.forEach { role ->
+                moduleTextRoles(selectedFontModule).forEach { role ->
                     val base = moduleTextBases.baseSize(selectedFontModule, role)
                     val previewLineHeight = role.defaultLineHeightSp * (base / role.defaultSp)
                     Column(

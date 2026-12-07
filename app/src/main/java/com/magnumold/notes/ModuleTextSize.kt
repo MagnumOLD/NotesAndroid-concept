@@ -60,6 +60,75 @@ internal enum class ModuleTextRole(
         }
 }
 
+/**
+ * Only expose text roles that have a real consumer in the selected module.
+ *
+ * The remaining enum values are retained for persisted settings/backward
+ * compatibility, but are intentionally not offered as sliders where they
+ * cannot affect visible module content.
+ */
+internal fun moduleTextRoles(module: AppModule): List<ModuleTextRole> = when (module) {
+    AppModule.ALL -> emptyList()
+    AppModule.NOTES -> listOf(
+        ModuleTextRole.CARD_PRIMARY,
+        ModuleTextRole.CARD_SECONDARY,
+        ModuleTextRole.BODY,
+        ModuleTextRole.EDITOR_TITLE,
+        ModuleTextRole.SECONDARY,
+        ModuleTextRole.SECTION_LABEL,
+        ModuleTextRole.HELPER
+    )
+    AppModule.TASKS -> listOf(
+        ModuleTextRole.CARD_PRIMARY,
+        ModuleTextRole.CARD_SECONDARY,
+        ModuleTextRole.BODY,
+        ModuleTextRole.EDITOR_TITLE,
+        ModuleTextRole.SECONDARY,
+        ModuleTextRole.SECTION_LABEL,
+        ModuleTextRole.HELPER,
+        ModuleTextRole.LABEL_SMALL
+    )
+    AppModule.TIMERS -> listOf(
+        ModuleTextRole.CARD_PRIMARY,
+        ModuleTextRole.CARD_SECONDARY,
+        ModuleTextRole.BODY,
+        ModuleTextRole.SECTION_HEADING,
+        ModuleTextRole.SECONDARY,
+        ModuleTextRole.HELPER,
+        ModuleTextRole.TITLE_MEDIUM,
+        ModuleTextRole.HEADLINE_MEDIUM,
+        ModuleTextRole.DISPLAY
+    )
+    AppModule.NUTRITION -> listOf(
+        ModuleTextRole.CARD_PRIMARY,
+        ModuleTextRole.CARD_SECONDARY,
+        ModuleTextRole.BODY,
+        ModuleTextRole.SECTION_HEADING,
+        ModuleTextRole.EDITOR_TITLE,
+        ModuleTextRole.SECONDARY,
+        ModuleTextRole.HELPER,
+        ModuleTextRole.LABEL_SMALL
+    )
+    AppModule.WORKOUTS -> listOf(
+        ModuleTextRole.CARD_PRIMARY,
+        ModuleTextRole.CARD_SECONDARY,
+        ModuleTextRole.BODY,
+        ModuleTextRole.SECONDARY,
+        ModuleTextRole.HELPER,
+        ModuleTextRole.TITLE_MEDIUM,
+        ModuleTextRole.HEADLINE
+    )
+    AppModule.PURCHASES -> listOf(
+        ModuleTextRole.CARD_PRIMARY,
+        ModuleTextRole.CARD_SECONDARY,
+        ModuleTextRole.BODY,
+        ModuleTextRole.SECONDARY,
+        ModuleTextRole.HELPER,
+        ModuleTextRole.TITLE_MEDIUM,
+        ModuleTextRole.HEADLINE
+    )
+}
+
 internal data class ModuleTextSizeConfiguration(
     val sizes: Map<AppModule, ModuleTextSize> = AppModule.entries
         .filter { it != AppModule.ALL }
