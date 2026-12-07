@@ -81,8 +81,9 @@ internal fun NotesApp(
                 moduleTextSizeStore.save(moduleTextSizes)
             }
             fun updateModuleTextBases(updated: ModuleTextBaseConfiguration) {
-                moduleTextBases = updated.normalized()
-                moduleTextBaseSizeStore.saveFromUi(moduleTextBases)
+                val normalized = updated.normalized()
+                moduleTextBaseSizeStore.saveFromUi(moduleTextBases, normalized)
+                moduleTextBases = normalized
             }
             val themeSettings = remember(activity) {
                 ThemeSettingsStore(activity.getSharedPreferences("notes_settings", Context.MODE_PRIVATE))
