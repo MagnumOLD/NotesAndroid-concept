@@ -45,6 +45,7 @@ internal fun NotesHome(
     manualHomeOrderIds: List<Long>? = null,
     onSearch: (String) -> Unit,
     onToggleSearch: () -> Unit, dark: Boolean, onOpenSettings: () -> Unit,
+    onOpenNutritionCatalog: () -> Unit = {},
     onOpen: (Long) -> Unit, onCreate: (RecordType) -> Unit,
     onChangeNoteColor: (Long, Int) -> Unit, onDeleteSelected: (Set<Long>) -> Unit, onArchiveSelected: (Set<Long>) -> Unit,
     onTogglePinned: (Set<Long>) -> Unit,
@@ -82,6 +83,7 @@ internal fun NotesHome(
     var sharingCollectionId by remember { mutableStateOf<Long?>(null) }
     var sharingModules by remember { mutableStateOf<Set<AppModule>>(emptySet()) }
     var createMenuExpanded by remember { mutableStateOf(false) }
+    var showModuleMoreMenu by remember { mutableStateOf(false) }
     var showDisabledAddModuleDialog by remember { mutableStateOf(false) }
     var draggingIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var dragBaseRows by remember { mutableStateOf<Map<String, DragRow>>(emptyMap()) }
@@ -288,8 +290,36 @@ internal fun NotesHome(
                         AppTopBarIconButton(onClick = onToggleSearch) {
                             AppIcon(if (searchVisible) NoteIcon.Close else NoteIcon.Search, contentDescription = "Поиск")
                         }
-                        AppTopBarIconButton(onClick = onOpenSettings) {
-                            AppIcon(NoteIcon.More, contentDescription = "Настройки")
+                        Box {
+                            AppTopBarIconButton(
+                                onClick = {
+                                    if (activeModule == AppModule.NUTRITION) showModuleMoreMenu = true
+                                    else onOpenSettings()
+                                }
+                            ) {
+                                AppIcon(NoteIcon.More, contentDescription = "Дополнительные действия")
+                            }
+                            if (activeModule == AppModule.NUTRITION) {
+                                DropdownMenu(
+                                    expanded = showModuleMoreMenu,
+                                    onDismissRequest = { showModuleMoreMenu = false }
+                                ) {
+                                    DropdownMenuItem(
+                                        text = { Text("Настройки") },
+                                        onClick = {
+                                            showModuleMoreMenu = false
+                                            onOpenSettings()
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("База продуктов") },
+                                        onClick = {
+                                            showModuleMoreMenu = false
+                                            onOpenNutritionCatalog()
+                                        }
+                                    )
+                                }
+                            }
                         }
                     }
                 }
