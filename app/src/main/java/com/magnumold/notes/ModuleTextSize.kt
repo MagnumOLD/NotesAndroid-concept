@@ -36,6 +36,7 @@ internal enum class ModuleTextRole(
     TITLE_MEDIUM("Заголовки компактных элементов", 16f, 10f, 28f, 1f, 2f, 22f),
     LABEL_SMALL("Компактные подписи", 12f, 8f, 20f, 0.5f, 1f, 16f),
     HEADLINE("Крупные заголовки", 18f, 12f, 32f, 1f, 2f, 24f),
+    HEADLINE_MEDIUM("Выделенные значения", 20f, 12f, 36f, 1f, 2f, 26f),
     DISPLAY("Крупные значения и таймеры", 32f, 18f, 48f, 2f, 4f, 40f);
 
     val previewText: String
@@ -52,6 +53,7 @@ internal enum class ModuleTextRole(
             TITLE_MEDIUM -> "Итого"
             LABEL_SMALL -> "Короткая подпись"
             HEADLINE -> "20 кг · 3 × 8"
+            HEADLINE_MEDIUM -> "15 минут"
             DISPLAY -> "05:30"
         }
 }
@@ -201,6 +203,7 @@ internal fun ModuleTextScaleProvider(
     val updatedTypography = typography.copy(
         displayLarge = typography.displayLarge.merge(metrics.style(ModuleTextRole.DISPLAY)),
         headlineSmall = typography.headlineSmall.merge(metrics.style(ModuleTextRole.HEADLINE)),
+        headlineMedium = typography.headlineMedium.merge(metrics.style(ModuleTextRole.HEADLINE_MEDIUM)),
         titleLarge = typography.titleLarge.merge(metrics.style(ModuleTextRole.EDITOR_TITLE)),
         titleMedium = typography.titleMedium.merge(metrics.style(ModuleTextRole.TITLE_MEDIUM)),
         titleSmall = typography.titleSmall.merge(metrics.style(ModuleTextRole.SECONDARY)),
