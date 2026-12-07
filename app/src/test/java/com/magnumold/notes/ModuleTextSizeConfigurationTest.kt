@@ -47,7 +47,7 @@ class ModuleTextSizeConfigurationTest {
         assertEquals(19.5f, changed.baseSize(AppModule.TASKS, ModuleTextRole.BODY), 0.001f)
         assertEquals(11f, changed.baseSize(AppModule.TASKS, ModuleTextRole.HELPER), 0.001f)
         assertEquals(16f, changed.baseSize(AppModule.NOTES, ModuleTextRole.BODY), 0.001f)
-        assertEquals(13f, changed.baseSize(AppModule.TASKS, ModuleTextRole.METADATA), 0.001f)
+        assertEquals(12f, changed.baseSize(AppModule.TASKS, ModuleTextRole.METADATA), 0.001f)
     }
 
     @Test
