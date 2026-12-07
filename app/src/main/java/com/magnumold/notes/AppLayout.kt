@@ -52,7 +52,10 @@ internal object AppLayoutContract {
     val pageHorizontalInset = spaceLg
     val pageVerticalInset = spaceMd
     val toolbarLeadingInset = pageHorizontalInset
+    // Visible icon/text edge remains 20dp from the screen edge. Standard
+    // 48dp IconButton content has a 12dp inset around its 24dp icon.
     val toolbarActionInset = spaceLg
+    val toolbarActionContentInset = toolbarActionInset - 12.dp
     val toolbarHeight = 64.dp
 
     // Main list geometry from the approved NotesHome layout.
@@ -282,7 +285,7 @@ internal object AppRowDimensions {
 internal fun AppToolbarSurface(
     backgroundColor: Color,
     startInset: Dp = AppLayoutContract.toolbarLeadingInset,
-    endInset: Dp = AppLayoutContract.toolbarActionInset,
+    endInset: Dp = AppLayoutContract.toolbarActionContentInset,
     content: @Composable RowScope.() -> Unit
 ) {
     CompositionLocalProvider(
