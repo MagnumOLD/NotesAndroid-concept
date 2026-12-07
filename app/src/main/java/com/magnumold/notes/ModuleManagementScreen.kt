@@ -88,10 +88,6 @@ internal fun ModuleManagementScreen(
                         )
                     }
                 }
-                HorizontalDivider(
-                    color = LocalAppColors.current.divider,
-                    thickness = CardDimensions.dividerThickness
-                )
             }
         }
     }
