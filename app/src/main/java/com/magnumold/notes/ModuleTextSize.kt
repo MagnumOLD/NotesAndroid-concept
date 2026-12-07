@@ -31,6 +31,7 @@ internal enum class ModuleTextRole(
     SECONDARY("Вторичный текст", 14f, 9f, 24f, 1f, 2f, 20f),
     SECTION_LABEL("Подписи полей и разделов", 14f, 9f, 24f, 1f, 2f, 24f),
     HELPER("Пояснения и подсказки", 13f, 8f, 22f, 0.5f, 1.5f, 18f),
+    CARD_SECONDARY("Дополнительный текст карточек", 13f, 8f, 22f, 0.5f, 1.5f, 18f),
     METADATA("Мелкие подписи", 12f, 8f, 20f, 0.5f, 1f, 18f),
     CARD_METADATA("Метаинформация карточек", 9f, 7f, 16f, 0.5f, 1f, 12f),
     TITLE_MEDIUM("Заголовки компактных элементов", 16f, 10f, 28f, 1f, 2f, 22f),
@@ -48,6 +49,7 @@ internal enum class ModuleTextRole(
             SECONDARY -> "Дополнительная информация"
             SECTION_LABEL -> "Название поля"
             HELPER -> "Подсказка к полю"
+            CARD_SECONDARY -> "Детали записи"
             METADATA -> "Дата и статус"
             CARD_METADATA -> "Создано сегодня"
             TITLE_MEDIUM -> "Итого"
