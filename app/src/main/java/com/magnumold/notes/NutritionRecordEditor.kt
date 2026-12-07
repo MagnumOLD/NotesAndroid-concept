@@ -89,7 +89,7 @@ internal fun NutritionRecordEditor(
     val displayedNutritionRows = remember(note.nutritionItems, reorderSession?.keys, nutritionDragBaseRows) {
         reorderSession?.keys?.mapNotNull(nutritionDragBaseRows::get)
             ?: note.nutritionItems.map { item ->
-                GroupedDragRow("nutrition_${item.id}", listOf(item))
+                GroupedDragRow(item.id, listOf(item))
             }
     }
     val orderedItems = remember(displayedNutritionRows) {
