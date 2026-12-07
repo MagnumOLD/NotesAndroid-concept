@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -75,7 +76,6 @@ internal fun NutritionRecordEditor(
     var returnToCatalog by remember(note.id) { mutableStateOf(false) }
     var activeDragId by remember(note.id) { mutableStateOf<String?>(null) }
     var selectedNutritionItemIds by remember(note.id) { mutableStateOf<Set<String>>(emptySet()) }
-    var showNutritionDragHandles by remember(note.id) { mutableStateOf(false) }
     var showDeleteConfirmation by remember(note.id) { mutableStateOf(false) }
     var dragPointerY by remember(note.id) { mutableFloatStateOf(0f) }
     var dragGrabOffsetPx by remember(note.id) { mutableFloatStateOf(0f) }
@@ -98,7 +98,6 @@ internal fun NutritionRecordEditor(
             }
         }
         activeDragId = null
-        showNutritionDragHandles = false
         reorderSession = null
         dragPointerY = 0f
         dragGrabOffsetPx = 0f
@@ -125,7 +124,7 @@ internal fun NutritionRecordEditor(
     // Otherwise dismiss the catalog first; on the record itself, leave the editor.
     AppBackHandler {
         when {
-            selectedNutritionItemIds.isNotEmpty() -> { selectedNutritionItemIds = emptySet(); showNutritionDragHandles = false }
+            selectedNutritionItemIds.isNotEmpty() -> { selectedNutritionItemIds = emptySet() }
             catalogVisible -> catalogVisible = false
             else -> onBack()
         }
@@ -145,7 +144,7 @@ internal fun NutritionRecordEditor(
                 backgroundColor = topBarColor
             ) {
                 if (selectedNutritionItemIds.isNotEmpty()) {
-                    IconButton(onClick = { selectedNutritionItemIds = emptySet(); showNutritionDragHandles = false }) {
+                    IconButton(onClick = { selectedNutritionItemIds = emptySet() }) {
                         AppIcon(NoteIcon.Close, contentDescription = "Отменить выделение")
                     }
                     IconButton(onClick = { showDeleteConfirmation = true }) {
@@ -437,25 +436,21 @@ internal fun NutritionRecordEditor(
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize().padding(padding).cardReorderGesture(
-                        enabled = selectedNutritionItemIds.isNotEmpty() && showNutritionDragHandles,
+                        enabled = selectedNutritionItemIds.isNotEmpty(),
                         isDragging = activeDragId != null,
                         listState = listState,
                         onDragStart = { key, pointerY, grabOffset ->
-                            val selectedMeals = note.nutritionItems
-                                .filter { it.id in selectedNutritionItemIds }
-                                .map { it.mealId }
-                                .distinct()
+                            val movingIds = if (key in selectedNutritionItemIds) selectedNutritionItemIds else setOf(key)
+                            val movingMeals = note.nutritionItems.filter { it.id in movingIds }.map { it.mealId }.distinct()
                             val draggedMeal = note.nutritionItems.firstOrNull { it.id == key }?.mealId
-                            if (key !in selectedNutritionItemIds || selectedMeals.size != 1 ||
-                                draggedMeal == null || selectedMeals.single() != draggedMeal
-                            ) {
+                            if (movingMeals.size != 1 || draggedMeal == null || movingMeals.single() != draggedMeal) {
                                 false
                             } else {
                                 activeDragId = key
                                 reorderSession = AdjacentReorderEngine.begin(
                                     orderedItems.map { it.id },
                                     key,
-                                    selectedNutritionItemIds.toList()
+                                    movingIds.toList()
                                 )
                                 dragPointerY = pointerY
                                 dragGrabOffsetPx = grabOffset
@@ -468,7 +463,6 @@ internal fun NutritionRecordEditor(
                         onDragCancel = {
                             if (activeDragId != null) {
                                 activeDragId = null
-                                showNutritionDragHandles = false
                                 reorderSession = null
                                 dragPointerY = 0f
                                 dragGrabOffsetPx = 0f
@@ -521,7 +515,13 @@ internal fun NutritionRecordEditor(
                         val itemIndex = note.nutritionItems.indexOfFirst { it.id == item.id }
                         val isSelected = item.id in selectedNutritionItemIds
                         RecordCardSurface(
-                            background = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else LocalAppColors.current.background,
+                            background = mainCardBackground(
+                                color = LocalAppColors.current.background,
+                                selected = isSelected,
+                                isBaseColor = true,
+                                dark = LocalAppColors.current.background.luminance() < 0.5f,
+                                selectionColor = null
+                            ),
                             modifier = Modifier.animateItemPlacement(tween(CARD_REORDER_ANIMATION_DURATION_MILLIS))
                         ) {
                             Row(
@@ -529,7 +529,7 @@ internal fun NutritionRecordEditor(
                                     .padding(
                                         start = AppSpacing.screenHorizontal,
                                         top = AppLayoutContract.mainCardVerticalInset,
-                                        end = if (showNutritionDragHandles && item.id in selectedNutritionItemIds) {
+                                        end = if (selectedNutritionItemIds.isNotEmpty()) {
                                             0.dp
                                         } else {
                                             AppSpacing.screenHorizontal
@@ -552,7 +552,6 @@ internal fun NutritionRecordEditor(
                                     },
                                     onLongPress = {
                                         selectedNutritionItemIds = selectedNutritionItemIds + item.id
-                                        showNutritionDragHandles = true
                                     },
                                     nutritionSummary = NutritionOperations.formatCalories(item.calories) + " ккал · Б " +
                                         NutritionOperations.formatAmount(item.protein) + " г · Ж " +
@@ -570,8 +569,8 @@ internal fun NutritionRecordEditor(
                                     }
                                 )
                                 ReorderableCardRail(
-                                    visible = showNutritionDragHandles && item.id in selectedNutritionItemIds,
-                                    showHandle = showNutritionDragHandles && item.id in selectedNutritionItemIds,
+                                    visible = selectedNutritionItemIds.isNotEmpty(),
+                                    showHandle = selectedNutritionItemIds.isNotEmpty(),
                                     handleColor = LocalAppColors.current.secondaryText
                                 )
                             }
@@ -626,7 +625,6 @@ internal fun NutritionRecordEditor(
                         )
                     )
                     selectedNutritionItemIds = emptySet()
-                    showNutritionDragHandles = false
                     showDeleteConfirmation = false
                 }) { Text("Удалить") }
             },
