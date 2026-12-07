@@ -167,27 +167,19 @@ internal fun ModulesScreen(
     AppPageScaffold(
         containerColor = LocalAppColors.current.background,
         topBar = {
-            Surface(color = themeColors.topBar, contentColor = noteTextColor(themeColors.topBar)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth()
-                        .windowInsetsPadding(WindowInsets.statusBars)
-                        .height(AppPageLayout.toolbarHeight)
-                        .padding(start = AppSpacing.screenHorizontal, end = AppSpacing.toolbarControlInset),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        if (selectedModules.isEmpty()) "Модули" else "${selectedModules.size} выбрано",
-                        style = AppTypography.screenTitleStyle()
-                    )
-                    Spacer(Modifier.weight(1f))
-                    if (selectedModules.isNotEmpty()) {
-                        IconButton(onClick = { selectedModules = emptySet() }) {
-                            Icon(Icons.Outlined.Close, contentDescription = "Снять выделение")
-                        }
-                    } else {
-                        IconButton(onClick = onOpenManagement) {
-                            Icon(Icons.Outlined.Tune, contentDescription = "Управление модулями")
-                        }
+            AppToolbarSurface(backgroundColor = themeColors.topBar) {
+                Text(
+                    if (selectedModules.isEmpty()) "Модули" else "${selectedModules.size} выбрано",
+                    style = AppTypography.screenTitleStyle()
+                )
+                Spacer(Modifier.weight(1f))
+                if (selectedModules.isNotEmpty()) {
+                    IconButton(onClick = { selectedModules = emptySet() }) {
+                        Icon(Icons.Outlined.Close, contentDescription = "Снять выделение")
+                    }
+                } else {
+                    IconButton(onClick = onOpenManagement) {
+                        Icon(Icons.Outlined.Tune, contentDescription = "Управление модулями")
                     }
                 }
             }
