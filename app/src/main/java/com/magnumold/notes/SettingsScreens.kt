@@ -148,6 +148,8 @@ internal fun SettingsScreen(
     onHomeButtonLayoutChange: (HomeButtonLayout) -> Unit = {},
     homeAddRecordType: RecordType = RecordType.NOTE,
     enabledModules: Set<AppModule> = ModuleConfiguration().enabled,
+    moduleTextSizes: ModuleTextSizeConfiguration,
+    onModuleTextSizeChange: (AppModule, ModuleTextSize) -> Unit,
     onHomeAddRecordTypeChange: (RecordType) -> Unit = {},
     onTrashRetentionDaysChange: (Int) -> Unit,
     buildVersion: String,
@@ -163,9 +165,10 @@ internal fun SettingsScreen(
     var cardBehaviorVisible by remember { mutableStateOf(false) }
     var storageVisible by remember { mutableStateOf(false) }
     var moduleCollectionsVisible by remember { mutableStateOf(false) }
+    var moduleTextSizeVisible by remember { mutableStateOf(false) }
     var retentionMenuExpanded by remember { mutableStateOf(false) }
 
-    AppBackHandler(enabled = colorEditorIndex != null || customColorEditorKey != null || dateColorEditorKey != null || personalizationVisible || homePageVisible || cardBehaviorVisible || storageVisible || moduleCollectionsVisible) {
+    AppBackHandler(enabled = colorEditorIndex != null || customColorEditorKey != null || dateColorEditorKey != null || personalizationVisible || homePageVisible || cardBehaviorVisible || storageVisible || moduleCollectionsVisible || moduleTextSizeVisible) {
         if (colorEditorIndex != null || customColorEditorKey != null || dateColorEditorKey != null) {
             colorEditorIndex = null
             customColorEditorKey = null
@@ -178,6 +181,8 @@ internal fun SettingsScreen(
             cardBehaviorVisible = false
         } else if (storageVisible) {
             storageVisible = false
+        } else if (moduleTextSizeVisible) {
+            moduleTextSizeVisible = false
         } else {
             moduleCollectionsVisible = false
         }
@@ -249,6 +254,7 @@ internal fun SettingsScreen(
                             cardBehaviorVisible -> "Поведение карточек"
                             storageVisible -> "Хранение"
                             moduleCollectionsVisible -> "Подборки"
+                            moduleTextSizeVisible -> "Размер шрифта"
                             else -> "Настройки"
                         },
                         style = AppTypography.screenTitleStyle()
@@ -258,7 +264,31 @@ internal fun SettingsScreen(
         }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
-            if (homePageVisible) {
+            if (moduleTextSizeVisible) {
+                AppModule.entries.filter { it != AppModule.ALL }.forEach { module ->
+                    Column(
+                        modifier = Modifier.fillMaxWidth()
+                            .padding(horizontal = AppSpacing.screenHorizontal, vertical = AppSpacing.sm),
+                        verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)
+                    ) {
+                        Text(module.title, style = AppTypography.emphasisBodyStyle())
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(AppSpacing.xs)
+                        ) {
+                            ModuleTextSize.entries.forEach { size ->
+                                FilterChip(
+                                    selected = moduleTextSizes.sizeFor(module) == size,
+                                    onClick = { onModuleTextSizeChange(module, size) },
+                                    label = { Text(size.label) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
+                    HorizontalDivider(color = LocalAppColors.current.divider)
+                }
+            } else if (homePageVisible) {
                 ListItem(
                     headlineContent = { Text("Расположение кнопок", style = AppTypography.emphasisBodyStyle()) },
                     supportingContent = { Text("Выберите расположение кнопок модулей и добавления записи") },
@@ -498,6 +528,14 @@ internal fun SettingsScreen(
                     icon = NoteIcon.Home,
                     showChevron = true,
                     onClick = { homePageVisible = true }
+                )
+                HorizontalDivider(color = LocalAppColors.current.divider)
+                SettingsNavigationItem(
+                    title = "Размер шрифта",
+                    description = "Отдельный размер текста для каждого модуля",
+                    icon = NoteIcon.Modules,
+                    showChevron = true,
+                    onClick = { moduleTextSizeVisible = true }
                 )
                 HorizontalDivider(color = LocalAppColors.current.divider)
                 SettingsNavigationItem(
