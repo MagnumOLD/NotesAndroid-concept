@@ -7,13 +7,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import org.junit.Assert.assertEquals
@@ -74,10 +74,10 @@ class ModulesScreenCardTest {
             }
         }
 
-        composeRule.onNodeWithText("Заметки").assertDoesNotExist()
-        composeRule.onNodeWithText("Таймеры").assertDoesNotExist()
-        composeRule.onNodeWithText("КБЖУ").assertDoesNotExist()
-        composeRule.onNodeWithText("Тренировки").assertDoesNotExist()
+        assertEquals(0, composeRule.onAllNodesWithText("Заметки").fetchSemanticsNodes().size)
+        assertEquals(0, composeRule.onAllNodesWithText("Таймеры").fetchSemanticsNodes().size)
+        assertEquals(0, composeRule.onAllNodesWithText("КБЖУ").fetchSemanticsNodes().size)
+        assertEquals(0, composeRule.onAllNodesWithText("Тренировки").fetchSemanticsNodes().size)
         composeRule.onNodeWithText("Задачи").assertIsDisplayed()
         composeRule.onNodeWithText("Покупки").assertIsDisplayed()
     }
