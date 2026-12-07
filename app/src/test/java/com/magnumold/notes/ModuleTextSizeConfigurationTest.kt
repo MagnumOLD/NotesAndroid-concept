@@ -35,4 +35,45 @@ class ModuleTextSizeConfigurationTest {
         assertEquals(0.90f, configuration.sizeFor(AppModule.NUTRITION).scale, 0.0001f)
         assertEquals(1.15f, ModuleTextSize.LARGE.scale, 0.0001f)
     }
+
+    @Test
+    fun baseSizesAreIndependentByModuleAndRole() {
+        val changed = ModuleTextBaseConfiguration()
+            .withBaseSize(AppModule.TASKS, ModuleTextRole.BODY, 19.5f)
+            .withBaseSize(AppModule.TASKS, ModuleTextRole.HELPER, 11f)
+
+        assertEquals(19.5f, changed.baseSize(AppModule.TASKS, ModuleTextRole.BODY), 0.001f)
+        assertEquals(11f, changed.baseSize(AppModule.TASKS, ModuleTextRole.HELPER), 0.001f)
+        assertEquals(16f, changed.baseSize(AppModule.NOTES, ModuleTextRole.BODY), 0.001f)
+        assertEquals(13f, changed.baseSize(AppModule.TASKS, ModuleTextRole.METADATA), 0.001f)
+    }
+
+    @Test
+    fun smallAndLargeModesUseRoleSpecificOffsetsFromTheChosenBase() {
+        val bases = ModuleTextBaseConfiguration()
+            .withBaseSize(AppModule.NOTES, ModuleTextRole.BODY, 20f)
+            .withBaseSize(AppModule.NOTES, ModuleTextRole.HELPER, 12f)
+
+        assertEquals(20f, bases.effectiveSize(AppModule.NOTES, ModuleTextRole.BODY, ModuleTextSize.STANDARD), 0.001f)
+        assertEquals(19f, bases.effectiveSize(AppModule.NOTES, ModuleTextRole.BODY, ModuleTextSize.SMALL), 0.001f)
+        assertEquals(22f, bases.effectiveSize(AppModule.NOTES, ModuleTextRole.BODY, ModuleTextSize.LARGE), 0.001f)
+        assertEquals(11.5f, bases.effectiveSize(AppModule.NOTES, ModuleTextRole.HELPER, ModuleTextSize.SMALL), 0.001f)
+        assertEquals(13.5f, bases.effectiveSize(AppModule.NOTES, ModuleTextRole.HELPER, ModuleTextSize.LARGE), 0.001f)
+    }
+
+    @Test
+    fun resetRestoresDefaultRoleAndModuleValues() {
+        val changed = ModuleTextBaseConfiguration()
+            .withBaseSize(AppModule.PURCHASES, ModuleTextRole.BODY, 23f)
+            .withBaseSize(AppModule.PURCHASES, ModuleTextRole.HELPER, 10f)
+
+        val roleReset = changed.resetRole(AppModule.PURCHASES, ModuleTextRole.BODY)
+        assertEquals(16f, roleReset.baseSize(AppModule.PURCHASES, ModuleTextRole.BODY), 0.001f)
+        assertEquals(10f, roleReset.baseSize(AppModule.PURCHASES, ModuleTextRole.HELPER), 0.001f)
+
+        val moduleReset = changed.resetModule(AppModule.PURCHASES)
+        ModuleTextRole.entries.forEach { role ->
+            assertEquals(role.defaultSp, moduleReset.baseSize(AppModule.PURCHASES, role), 0.001f)
+        }
+    }
 }
