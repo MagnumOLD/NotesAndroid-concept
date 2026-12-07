@@ -224,7 +224,9 @@ internal fun createBackupJson(
         .put("defaultSoundUri", timerSettings.defaultSoundUri ?: JSONObject.NULL)
     val safeModuleConfiguration = moduleConfiguration.normalized()
     val moduleConfigurationJson = JSONObject()
-        .put("enabled", JSONArray().apply { safeModuleConfiguration.enabled.forEach { put(it.name) } })
+        .put("enabled", JSONArray().apply {
+            safeModuleConfiguration.order.filter { it in safeModuleConfiguration.enabled }.forEach { put(it.name) }
+        })
         .put("order", JSONArray().apply { safeModuleConfiguration.order.forEach { put(it.name) } })
     return JSONObject().put("format", "notes_backup").put("version", 17).put("exportedAt", System.currentTimeMillis())
         .put("notes", notesToJson(items)).put("collections", collectionArray)
@@ -311,8 +313,14 @@ internal fun parseBackupJson(raw: String): BackupData {
             (0 until array.length()).mapNotNull { index ->
                 runCatching { AppModule.valueOf(array.getString(index)) }.getOrNull()
             }
+        val parsedEnabled = parseModules(enabledArray).filter { it != AppModule.ALL }.toSet()
+        val safeEnabled = if (enabledArray.length() > 0 && parsedEnabled.isEmpty()) {
+            ModuleConfiguration().enabled
+        } else {
+            parsedEnabled
+        }
         ModuleConfiguration(
-            enabled = parseModules(enabledArray).toSet(),
+            enabled = safeEnabled,
             order = parseModules(orderArray)
         ).normalized()
     }
