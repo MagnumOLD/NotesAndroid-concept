@@ -166,6 +166,9 @@ class MainActivity : ComponentActivity() {
         val repository = NotesRepository(recordPreferences)
         val modulePreferences = getSharedPreferences("notes_modules", Context.MODE_PRIVATE)
         val moduleSettingsStore = ModuleSettingsStore(modulePreferences)
+        val textSizePreferences = getSharedPreferences("notes_module_text_size", Context.MODE_PRIVATE)
+        val moduleTextSizeStore = ModuleTextSizeStore(textSizePreferences)
+        val moduleTextBaseSizeStore = ModuleTextBaseSizeStore(textSizePreferences)
         // Recover an interrupted multi-store import before repositories load state.
         recoverBackupImportIfNeeded(this)
         repository.migrateLegacyKitchenTimers(
@@ -175,7 +178,8 @@ class MainActivity : ComponentActivity() {
             recordPreferences,
             timeTrackingPreferences,
             getSharedPreferences("backup_import_journal", Context.MODE_PRIVATE),
-            modulePreferences
+            modulePreferences,
+            textSizePreferences
         )
         timeTrackingRepository = TimeTrackingRepository(timeTrackingPreferences)
         recoveryDataRepository = RecoveryDataRepository(recordPreferences, timeTrackingPreferences)
@@ -184,7 +188,8 @@ class MainActivity : ComponentActivity() {
         recordsViewModel = ViewModelProvider(
             this,
             NotesViewModelFactory(
-                repository, timeTrackingRepository, recoveryDataRepository, backupImportJournal, moduleSettingsStore
+                repository, timeTrackingRepository, recoveryDataRepository, backupImportJournal,
+                moduleSettingsStore, moduleTextSizeStore, moduleTextBaseSizeStore
             )
         )[NotesViewModel::class.java]
         setContent {
