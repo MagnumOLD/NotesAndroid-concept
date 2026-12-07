@@ -75,6 +75,7 @@ internal fun NutritionRecordEditor(
     var returnToCatalog by remember(note.id) { mutableStateOf(false) }
     var activeDragId by remember(note.id) { mutableStateOf<String?>(null) }
     var selectedNutritionItemIds by remember(note.id) { mutableStateOf<Set<String>>(emptySet()) }
+    var showNutritionDragHandles by remember(note.id) { mutableStateOf(false) }
     var showDeleteConfirmation by remember(note.id) { mutableStateOf(false) }
     var dragPointerY by remember(note.id) { mutableFloatStateOf(0f) }
     var dragGrabOffsetPx by remember(note.id) { mutableFloatStateOf(0f) }
@@ -97,6 +98,7 @@ internal fun NutritionRecordEditor(
             }
         }
         activeDragId = null
+        showNutritionDragHandles = false
         reorderSession = null
         dragPointerY = 0f
         dragGrabOffsetPx = 0f
@@ -123,7 +125,7 @@ internal fun NutritionRecordEditor(
     // Otherwise dismiss the catalog first; on the record itself, leave the editor.
     AppBackHandler {
         when {
-            selectedNutritionItemIds.isNotEmpty() -> selectedNutritionItemIds = emptySet()
+            selectedNutritionItemIds.isNotEmpty() -> { selectedNutritionItemIds = emptySet(); showNutritionDragHandles = false }
             catalogVisible -> catalogVisible = false
             else -> onBack()
         }
@@ -435,7 +437,7 @@ internal fun NutritionRecordEditor(
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize().padding(padding).cardReorderGesture(
-                        enabled = selectedNutritionItemIds.isNotEmpty(),
+                        enabled = selectedNutritionItemIds.isNotEmpty() && showNutritionDragHandles,
                         isDragging = activeDragId != null,
                         listState = listState,
                         onDragStart = { key, pointerY, grabOffset ->
@@ -466,6 +468,7 @@ internal fun NutritionRecordEditor(
                         onDragCancel = {
                             if (activeDragId != null) {
                                 activeDragId = null
+                                showNutritionDragHandles = false
                                 reorderSession = null
                                 dragPointerY = 0f
                                 dragGrabOffsetPx = 0f
@@ -543,6 +546,7 @@ internal fun NutritionRecordEditor(
                                     },
                                     onLongPress = {
                                         selectedNutritionItemIds = selectedNutritionItemIds + item.id
+                                        showNutritionDragHandles = true
                                     },
                                     nutritionSummary = NutritionOperations.formatCalories(item.calories) + " ккал · Б " +
                                         NutritionOperations.formatAmount(item.protein) + " г · Ж " +
@@ -560,8 +564,8 @@ internal fun NutritionRecordEditor(
                                     }
                                 )
                                 ReorderableCardRail(
-                                    visible = item.id in selectedNutritionItemIds,
-                                    showHandle = item.id in selectedNutritionItemIds,
+                                    visible = showNutritionDragHandles && item.id in selectedNutritionItemIds,
+                                    showHandle = showNutritionDragHandles && item.id in selectedNutritionItemIds,
                                     handleColor = LocalAppColors.current.secondaryText
                                 )
                             }
