@@ -6,7 +6,9 @@ import org.json.JSONObject
 internal data class BackupImportResult(
     val importedRecordCount: Int,
     val importedRecoveryCount: Int,
-    val moduleConfiguration: ModuleConfiguration? = null
+    val moduleConfiguration: ModuleConfiguration? = null,
+    val moduleTextSizeConfiguration: ModuleTextSizeConfiguration? = null,
+    val moduleTextBaseConfiguration: ModuleTextBaseConfiguration? = null
 )
 
 internal data class BackupData(
@@ -18,7 +20,9 @@ internal data class BackupData(
     val recoveryEntries: List<RecoveryEntry> = emptyList(),
     val nutritionProducts: List<NutritionProduct> = emptyList(),
     val timerSettings: KitchenTimerSettings? = null,
-    val moduleConfiguration: ModuleConfiguration? = null
+    val moduleConfiguration: ModuleConfiguration? = null,
+    val moduleTextSizeConfiguration: ModuleTextSizeConfiguration? = null,
+    val moduleTextBaseConfiguration: ModuleTextBaseConfiguration? = null
 )
 private fun noteToJson(note: Note): JSONObject {
     val blocks = JSONArray()
@@ -200,7 +204,9 @@ internal fun createBackupJson(
     recoveryEntries: List<RecoveryEntry> = emptyList(),
     nutritionProducts: List<NutritionProduct> = emptyList(),
     timerSettings: KitchenTimerSettings = KitchenTimerSettings(),
-    moduleConfiguration: ModuleConfiguration = ModuleConfiguration()
+    moduleConfiguration: ModuleConfiguration = ModuleConfiguration(),
+    moduleTextSizeConfiguration: ModuleTextSizeConfiguration = ModuleTextSizeConfiguration(),
+    moduleTextBaseConfiguration: ModuleTextBaseConfiguration = ModuleTextBaseConfiguration()
 ): String {
     val collectionArray = JSONArray()
     collections.forEach { collection ->
@@ -228,7 +234,17 @@ internal fun createBackupJson(
             safeModuleConfiguration.order.filter { it in safeModuleConfiguration.enabled }.forEach { put(it.name) }
         })
         .put("order", JSONArray().apply { safeModuleConfiguration.order.forEach { put(it.name) } })
-    return JSONObject().put("format", "notes_backup").put("version", 17).put("exportedAt", System.currentTimeMillis())
+    val moduleTextSizesJson = JSONObject().apply {
+        moduleTextSizeConfiguration.normalized().sizes.forEach { (module, size) -> put(module.name, size.name) }
+    }
+    val moduleTextBasesJson = JSONObject().apply {
+        moduleTextBaseConfiguration.normalized().values.forEach { (module, roleValues) ->
+            put(module.name, JSONObject().apply {
+                roleValues.forEach { (role, value) -> put(role.name, value.toDouble()) }
+            })
+        }
+    }
+    return JSONObject().put("format", "notes_backup").put("version", 18).put("exportedAt", System.currentTimeMillis())
         .put("notes", notesToJson(items)).put("collections", collectionArray)
         .put("archive", vaultToJson(archived)).put("trash", vaultToJson(trash))
         .put("timeTracking", timeTrackingToJson(timeTracking))
@@ -236,12 +252,14 @@ internal fun createBackupJson(
         .put("nutritionProducts", NutritionCatalogOperations.productsToJson(nutritionProducts))
         .put("timerSettings", timerSettingsJson)
         .put("moduleConfiguration", moduleConfigurationJson)
+        .put("moduleTextSizeConfiguration", moduleTextSizesJson)
+        .put("moduleTextBaseConfiguration", moduleTextBasesJson)
         .toString(2)
 }
 internal fun parseBackupJson(raw: String): BackupData {
     val root = JSONObject(raw)
     require(root.optString("format") == "notes_backup") { "Это не резервная копия блокнота" }
-    require(root.optInt("version") in 1..17) { "Неподдерживаемая версия файла" }
+    require(root.optInt("version") in 1..18) { "Неподдерживаемая версия файла" }
     val notes = parseNotesArray(root.getJSONArray("notes"))
     val collections = if (!root.has("collections") || root.isNull("collections")) emptyList()
         else parseCollectionsArray(root.getJSONArray("collections"))
@@ -324,9 +342,34 @@ internal fun parseBackupJson(raw: String): BackupData {
             order = parseModules(orderArray)
         ).normalized()
     }
+    val moduleTextSizeConfiguration = if (!root.has("moduleTextSizeConfiguration") || root.isNull("moduleTextSizeConfiguration")) {
+        null
+    } else {
+        val settings = root.getJSONObject("moduleTextSizeConfiguration")
+        ModuleTextSizeConfiguration(
+            AppModule.entries.filter { it != AppModule.ALL }.associateWith { module ->
+                runCatching { ModuleTextSize.valueOf(settings.optString(module.name, "STANDARD")) }
+                    .getOrDefault(ModuleTextSize.STANDARD)
+            }
+        ).normalized()
+    }
+    val moduleTextBaseConfiguration = if (!root.has("moduleTextBaseConfiguration") || root.isNull("moduleTextBaseConfiguration")) {
+        null
+    } else {
+        val settings = root.getJSONObject("moduleTextBaseConfiguration")
+        val values = AppModule.entries.filter { it != AppModule.ALL }.associateWith { module ->
+            val moduleSettings = settings.optJSONObject(module.name)
+            ModuleTextRole.entries.associateWith { role ->
+                val raw = moduleSettings?.optDouble(role.name, role.defaultSp.toDouble()) ?: role.defaultSp.toDouble()
+                if (raw.isFinite()) raw.toFloat().coerceIn(role.minSp, role.maxSp) else role.defaultSp
+            }
+        }
+        ModuleTextBaseConfiguration(values).normalized()
+    }
     return BackupData(
         notes, collections, archived, trash, timeTracking, recoveryEntries,
-        nutritionProducts, timerSettings, moduleConfiguration
+        nutritionProducts, timerSettings, moduleConfiguration,
+        moduleTextSizeConfiguration, moduleTextBaseConfiguration
     )
 }
 
