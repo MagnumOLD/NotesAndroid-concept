@@ -149,7 +149,7 @@ class BackupImportIntegrationTest {
     }
 
     @Test
-    fun importingVersion17RestoresModuleConfiguration() {
+    fun importingVersion18RestoresModuleConfiguration() {
         val records = preferences("backup_modules_records")
         val tracking = preferences("backup_modules_tracking")
         val journal = preferences("backup_modules_journal")
@@ -179,7 +179,7 @@ class BackupImportIntegrationTest {
 
             val result = viewModel.importBackup(backup)
 
-            assertEquals(17, org.json.JSONObject(backup).getInt("version"))
+            assertEquals(18, org.json.JSONObject(backup).getInt("version"))
             assertEquals(importedConfiguration, result.moduleConfiguration)
             assertEquals(importedConfiguration, moduleStore.load())
         } finally {
@@ -190,4 +190,55 @@ class BackupImportIntegrationTest {
             modulePreferences.edit().clear().commit()
         }
     }
+    @Test
+    fun importingVersion18RestoresModuleTextModesAndBaseSizes() {
+        val records = preferences("backup_text_records")
+        val tracking = preferences("backup_text_tracking")
+        val journal = preferences("backup_text_journal")
+        val modulePreferences = preferences("backup_text_modules")
+        val textPreferences = preferences("backup_text_sizes")
+        val moduleTextSizeStore = ModuleTextSizeStore(textPreferences)
+        val moduleTextBaseSizeStore = ModuleTextBaseSizeStore(textPreferences)
+        val modes = ModuleTextSizeConfiguration().withSize(AppModule.TASKS, ModuleTextSize.LARGE)
+        val bases = ModuleTextBaseConfiguration()
+            .withBaseSize(AppModule.TASKS, ModuleTextRole.BODY, 19.5f)
+            .withBaseSize(AppModule.PURCHASES, ModuleTextRole.HELPER, 11.5f)
+        val store = ViewModelStore()
+        val viewModel = NotesViewModel(
+            NotesRepository(records),
+            TimeTrackingRepository(tracking),
+            RecoveryDataRepository(records, tracking),
+            BackupImportTransactionJournal(records, tracking, journal, modulePreferences, textPreferences),
+            ModuleSettingsStore(modulePreferences),
+            moduleTextSizeStore,
+            moduleTextBaseSizeStore
+        )
+        store.put("backup-text-import-test", viewModel)
+        try {
+            val backup = createBackupJson(
+                items = emptyList(),
+                collections = emptyList(),
+                archived = emptyList(),
+                trash = emptyList(),
+                moduleTextSizeConfiguration = modes,
+                moduleTextBaseConfiguration = bases
+            )
+
+            val result = viewModel.importBackup(backup)
+
+            assertEquals(18, org.json.JSONObject(backup).getInt("version"))
+            assertEquals(modes, result.moduleTextSizeConfiguration)
+            assertEquals(bases.normalized(), result.moduleTextBaseConfiguration)
+            assertEquals(modes, moduleTextSizeStore.load())
+            assertEquals(bases.normalized(), moduleTextBaseSizeStore.load())
+        } finally {
+            store.clear()
+            records.edit().clear().commit()
+            tracking.edit().clear().commit()
+            journal.edit().clear().commit()
+            modulePreferences.edit().clear().commit()
+            textPreferences.edit().clear().commit()
+        }
+    }
+
 }
