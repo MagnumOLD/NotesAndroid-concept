@@ -74,7 +74,6 @@ internal fun NutritionRecordEditor(
     var pendingDraftId by remember(note.id) { mutableStateOf<String?>(null) }
     var returnToCatalog by remember(note.id) { mutableStateOf(false) }
     var activeDragId by remember(note.id) { mutableStateOf<String?>(null) }
-    var visibleDragHandleId by remember(note.id) { mutableStateOf<String?>(null) }
     var selectedNutritionItemIds by remember(note.id) { mutableStateOf<Set<String>>(emptySet()) }
     var showDeleteConfirmation by remember(note.id) { mutableStateOf(false) }
     var dragPointerY by remember(note.id) { mutableFloatStateOf(0f) }
@@ -98,7 +97,6 @@ internal fun NutritionRecordEditor(
             }
         }
         activeDragId = null
-        visibleDragHandleId = null
         reorderSession = null
         dragPointerY = 0f
         dragGrabOffsetPx = 0f
@@ -113,6 +111,11 @@ internal fun NutritionRecordEditor(
         releaseRequested = dragReleaseRequested,
         listState = listState,
         density = density,
+        canSwap = { movingKey, neighbourKey ->
+            val movingMeal = note.nutritionItems.firstOrNull { it.id == movingKey }?.mealId
+            val neighbourMeal = note.nutritionItems.firstOrNull { it.id == neighbourKey }?.mealId
+            movingMeal != null && movingMeal == neighbourMeal
+        },
         onSessionChange = { reorderSession = it },
         onFinishDrag = { finishDrag() }
     )
@@ -432,15 +435,26 @@ internal fun NutritionRecordEditor(
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize().padding(padding).cardReorderGesture(
-                        enabled = selectedNutritionItemIds.isNotEmpty() && visibleDragHandleId != null,
+                        enabled = selectedNutritionItemIds.isNotEmpty(),
                         isDragging = activeDragId != null,
                         listState = listState,
                         onDragStart = { key, pointerY, grabOffset ->
-                            if (key != visibleDragHandleId || key !in selectedNutritionItemIds) {
+                            val selectedMeals = note.nutritionItems
+                                .filter { it.id in selectedNutritionItemIds }
+                                .map { it.mealId }
+                                .distinct()
+                            val draggedMeal = note.nutritionItems.firstOrNull { it.id == key }?.mealId
+                            if (key !in selectedNutritionItemIds || selectedMeals.size != 1 ||
+                                draggedMeal == null || selectedMeals.single() != draggedMeal
+                            ) {
                                 false
                             } else {
                                 activeDragId = key
-                                reorderSession = AdjacentReorderEngine.begin(orderedItems.map { it.id }, key)
+                                reorderSession = AdjacentReorderEngine.begin(
+                                    orderedItems.map { it.id },
+                                    key,
+                                    selectedNutritionItemIds.toList()
+                                )
                                 dragPointerY = pointerY
                                 dragGrabOffsetPx = grabOffset
                                 dragReleaseRequested = false
@@ -452,7 +466,6 @@ internal fun NutritionRecordEditor(
                         onDragCancel = {
                             if (activeDragId != null) {
                                 activeDragId = null
-                                visibleDragHandleId = null
                                 reorderSession = null
                                 dragPointerY = 0f
                                 dragGrabOffsetPx = 0f
@@ -526,11 +539,9 @@ internal fun NutritionRecordEditor(
                                         if (selectedNutritionItemIds.isNotEmpty()) {
                                             selectedNutritionItemIds = if (isSelected) selectedNutritionItemIds - item.id else selectedNutritionItemIds + item.id
                                         } else {
-                                            visibleDragHandleId = null
                                         }
                                     },
                                     onLongPress = {
-                                        visibleDragHandleId = item.id
                                         selectedNutritionItemIds = selectedNutritionItemIds + item.id
                                     },
                                     nutritionSummary = NutritionOperations.formatCalories(item.calories) + " ккал · Б " +
@@ -549,8 +560,8 @@ internal fun NutritionRecordEditor(
                                     }
                                 )
                                 ReorderableCardRail(
-                                    visible = visibleDragHandleId == item.id,
-                                    showHandle = visibleDragHandleId == item.id,
+                                    visible = item.id in selectedNutritionItemIds,
+                                    showHandle = item.id in selectedNutritionItemIds,
                                     handleColor = LocalAppColors.current.secondaryText
                                 )
                             }
