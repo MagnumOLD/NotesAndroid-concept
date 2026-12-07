@@ -5,7 +5,8 @@ import org.json.JSONObject
 
 internal data class BackupImportResult(
     val importedRecordCount: Int,
-    val importedRecoveryCount: Int
+    val importedRecoveryCount: Int,
+    val moduleConfiguration: ModuleConfiguration? = null
 )
 
 internal data class BackupData(
