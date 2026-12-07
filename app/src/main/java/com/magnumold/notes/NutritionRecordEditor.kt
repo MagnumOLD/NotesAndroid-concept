@@ -81,31 +81,41 @@ internal fun NutritionRecordEditor(
     var dragGrabOffsetPx by remember(note.id) { mutableFloatStateOf(0f) }
     var dragReleaseRequested by remember(note.id) { mutableStateOf(false) }
     var reorderSession by remember(note.id) { mutableStateOf<ReorderSession?>(null) }
+    var nutritionDragBaseRows by remember(note.id) {
+        mutableStateOf<Map<String, GroupedDragRow<NutritionMealItem>>>(emptyMap())
+    }
     val listState = remember(note.id) { LazyListState() }
     val density = LocalDensity.current
-    val orderedItems = remember(note.nutritionItems, reorderSession?.keys) {
-        val byId = note.nutritionItems.associateBy { it.id }
-        reorderSession?.keys?.mapNotNull(byId::get) ?: note.nutritionItems
+    val displayedNutritionRows = remember(note.nutritionItems, reorderSession?.keys, nutritionDragBaseRows) {
+        reorderSession?.keys?.mapNotNull(nutritionDragBaseRows::get)
+            ?: note.nutritionItems.map { item ->
+                GroupedDragRow("nutrition_${item.id}", listOf(item))
+            }
+    }
+    val orderedItems = remember(displayedNutritionRows) {
+        displayedNutritionRows.flatMap { it.items }
     }
     val mealGroups = remember(orderedItems) { orderedItems.groupBy { it.mealId } }
     fun finishDrag() {
         val session = reorderSession
         if (session != null) {
-            val byId = note.nutritionItems.associateBy { it.id }
-            val reordered = session.keys.mapNotNull(byId::get)
-            if (reordered.size == note.nutritionItems.size) {
+            val reordered = session.keys.flatMap { nutritionDragBaseRows[it]?.items.orEmpty() }
+            if (reordered.size == note.nutritionItems.size &&
+                reordered.map { it.id }.toSet() == note.nutritionItems.map { it.id }.toSet()
+            ) {
                 onChange(NutritionCatalogOperations.withMealItems(note, reordered))
             }
         }
         activeDragId = null
         reorderSession = null
+        nutritionDragBaseRows = emptyMap()
         dragPointerY = 0f
         dragGrabOffsetPx = 0f
         dragReleaseRequested = false
     }
     AdjacentReorderEffect(
         isDragging = activeDragId != null,
-        orderedKeys = orderedItems.map { it.id },
+        orderedKeys = displayedNutritionRows.map { it.key },
         reorderSession = reorderSession,
         pointerY = dragPointerY,
         grabOffsetPx = dragGrabOffsetPx,
@@ -113,8 +123,10 @@ internal fun NutritionRecordEditor(
         listState = listState,
         density = density,
         canSwap = { movingKey, neighbourKey ->
-            val movingMeal = note.nutritionItems.firstOrNull { it.id == movingKey }?.mealId
-            val neighbourMeal = note.nutritionItems.firstOrNull { it.id == neighbourKey }?.mealId
+            val movingMeal = nutritionDragBaseRows[movingKey]?.items?.firstOrNull()?.mealId
+                ?: note.nutritionItems.firstOrNull { it.id == movingKey }?.mealId
+            val neighbourMeal = nutritionDragBaseRows[neighbourKey]?.items?.firstOrNull()?.mealId
+                ?: note.nutritionItems.firstOrNull { it.id == neighbourKey }?.mealId
             movingMeal != null && movingMeal == neighbourMeal
         },
         onSessionChange = { reorderSession = it },
@@ -446,16 +458,28 @@ internal fun NutritionRecordEditor(
                             if (movingMeals.size != 1 || draggedMeal == null || movingMeals.single() != draggedMeal) {
                                 false
                             } else {
-                                activeDragId = key
-                                reorderSession = AdjacentReorderEngine.begin(
-                                    orderedItems.map { it.id },
-                                    key,
-                                    movingIds.toList()
+                                val rows = GroupedReorderModel.createRows(
+                                    orderedItems = note.nutritionItems,
+                                    movingKeys = movingIds,
+                                    grabbedKey = key,
+                                    keyOf = { it.id },
+                                    rowKey = { "nutrition_${it.id}" },
+                                    groupKey = { items, _ ->
+                                        "nutrition_group_${items.joinToString("_") { it.id }}"
+                                    }
                                 )
-                                dragPointerY = pointerY
-                                dragGrabOffsetPx = grabOffset
-                                dragReleaseRequested = false
-                                true
+                                val movingRow = rows?.firstOrNull { row -> row.items.any { it.id == key } }
+                                if (rows == null || movingRow == null) {
+                                    false
+                                } else {
+                                    nutritionDragBaseRows = rows.associateBy { it.key }
+                                    activeDragId = key
+                                    reorderSession = AdjacentReorderEngine.begin(rows.map { it.key }, movingRow.key)
+                                    dragPointerY = pointerY
+                                    dragGrabOffsetPx = grabOffset
+                                    dragReleaseRequested = false
+                                    true
+                                }
                             }
                         },
                         onDragMove = { dragPointerY = it },
@@ -464,6 +488,7 @@ internal fun NutritionRecordEditor(
                             if (activeDragId != null) {
                                 activeDragId = null
                                 reorderSession = null
+                                nutritionDragBaseRows = emptyMap()
                                 dragPointerY = 0f
                                 dragGrabOffsetPx = 0f
                                 dragReleaseRequested = false
@@ -511,71 +536,105 @@ internal fun NutritionRecordEditor(
                                 }
                             }
                         }
-                        itemsIndexed(mealItems, key = { _, item -> item.id }) { _, item ->
-                        val itemIndex = note.nutritionItems.indexOfFirst { it.id == item.id }
-                        val isSelected = item.id in selectedNutritionItemIds
-                        RecordCardSurface(
-                            background = mainCardBackground(
-                                color = LocalAppColors.current.background,
-                                selected = isSelected,
-                                isBaseColor = true,
-                                dark = LocalAppColors.current.background.luminance() < 0.5f,
-                                selectionColor = null
-                            ),
-                            modifier = Modifier.animateItemPlacement(tween(CARD_REORDER_ANIMATION_DURATION_MILLIS))
-                        ) {
-                            Row(
-                                Modifier.fillMaxWidth().heightIn(min = CardDimensions.contentHeight)
-                                    .padding(
-                                        start = AppSpacing.screenHorizontal,
-                                        top = AppLayoutContract.mainCardVerticalInset,
-                                        end = if (selectedNutritionItemIds.isNotEmpty()) {
-                                            0.dp
-                                        } else {
-                                            AppSpacing.screenHorizontal
-                                        },
-                                        bottom = AppLayoutContract.mainCardVerticalInset
+                        val mealRows = displayedNutritionRows.filter { row ->
+                            row.items.firstOrNull()?.mealId == mealId
+                        }
+                        itemsIndexed(mealRows, key = { _, row -> row.key }) { _, dragRow ->
+                            if (dragRow.isGroup) {
+                                RecordCardSurface(
+                                    background = mainCardBackground(
+                                        color = LocalAppColors.current.background,
+                                        selected = true,
+                                        isBaseColor = true,
+                                        dark = LocalAppColors.current.background.luminance() < 0.5f,
+                                        selectionColor = null
                                     ),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                var grams by remember(item.id, item.grams) {
-                                    mutableStateOf(DecimalInputOperations.format(item.grams))
-                                }
-                                NutritionProductDetailsRow(
-                                    modifier = Modifier.weight(1f),
-                                    productName = item.productName,
-                                    onClick = {
-                                        if (selectedNutritionItemIds.isNotEmpty()) {
-                                            selectedNutritionItemIds = if (isSelected) selectedNutritionItemIds - item.id else selectedNutritionItemIds + item.id
-                                        } else {
-                                        }
-                                    },
-                                    onLongPress = {
-                                        selectedNutritionItemIds = selectedNutritionItemIds + item.id
-                                    },
-                                    nutritionSummary = NutritionOperations.formatCalories(item.calories) + " ккал · Б " +
-                                        NutritionOperations.formatAmount(item.protein) + " г · Ж " +
-                                        NutritionOperations.formatAmount(item.fat) + " г · У " +
-                                        NutritionOperations.formatAmount(item.carbs) + " г",
-                                    grams = grams,
-                                    onGramsChange = { raw ->
-                                        if (DecimalInputOperations.isValid(raw, maxLength = 10)) {
-                                            grams = raw
-                                            val amount = DecimalInputOperations.parse(raw).coerceAtLeast(0.0)
-                                            onChange(NutritionCatalogOperations.withMealItems(note, note.nutritionItems.map {
-                                                if (it.id == item.id) NutritionCatalogOperations.updateGrams(it, amount) else it
-                                            }))
-                                        }
+                                    modifier = Modifier.animateItemPlacement(tween(CARD_REORDER_ANIMATION_DURATION_MILLIS))
+                                ) {
+                                    Row(
+                                        Modifier.fillMaxWidth().heightIn(min = CardDimensions.contentHeight)
+                                            .padding(
+                                                start = AppSpacing.screenHorizontal,
+                                                top = AppLayoutContract.mainCardVerticalInset,
+                                                end = 0.dp,
+                                                bottom = AppLayoutContract.mainCardVerticalInset
+                                            ),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            "Группа (${dragRow.items.size})",
+                                            modifier = Modifier.weight(1f),
+                                            color = LocalAppColors.current.primaryText,
+                                            style = AppTypography.cardPreviewStyle()
+                                        )
+                                        ReorderableCardRail(
+                                            visible = true,
+                                            showHandle = true,
+                                            handleColor = LocalAppColors.current.secondaryText
+                                        )
                                     }
-                                )
-                                ReorderableCardRail(
-                                    visible = selectedNutritionItemIds.isNotEmpty(),
-                                    showHandle = selectedNutritionItemIds.isNotEmpty(),
-                                    handleColor = LocalAppColors.current.secondaryText
-                                )
+                                }
+                            } else {
+                                val item = dragRow.items.single()
+                                val isSelected = item.id in selectedNutritionItemIds
+                                RecordCardSurface(
+                                    background = mainCardBackground(
+                                        color = LocalAppColors.current.background,
+                                        selected = isSelected,
+                                        isBaseColor = true,
+                                        dark = LocalAppColors.current.background.luminance() < 0.5f,
+                                        selectionColor = null
+                                    ),
+                                    modifier = Modifier.animateItemPlacement(tween(CARD_REORDER_ANIMATION_DURATION_MILLIS))
+                                ) {
+                                    Row(
+                                        Modifier.fillMaxWidth().heightIn(min = CardDimensions.contentHeight)
+                                            .padding(
+                                                start = AppSpacing.screenHorizontal,
+                                                top = AppLayoutContract.mainCardVerticalInset,
+                                                end = if (selectedNutritionItemIds.isNotEmpty()) 0.dp else AppSpacing.screenHorizontal,
+                                                bottom = AppLayoutContract.mainCardVerticalInset
+                                            ),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        var grams by remember(item.id, item.grams) {
+                                            mutableStateOf(DecimalInputOperations.format(item.grams))
+                                        }
+                                        NutritionProductDetailsRow(
+                                            modifier = Modifier.weight(1f),
+                                            productName = item.productName,
+                                            onClick = {
+                                                if (selectedNutritionItemIds.isNotEmpty()) {
+                                                    selectedNutritionItemIds = if (isSelected) selectedNutritionItemIds - item.id else selectedNutritionItemIds + item.id
+                                                }
+                                            },
+                                            onLongPress = {
+                                                selectedNutritionItemIds = selectedNutritionItemIds + item.id
+                                            },
+                                            nutritionSummary = NutritionOperations.formatCalories(item.calories) + " ккал · Б " +
+                                                NutritionOperations.formatAmount(item.protein) + " г · Ж " +
+                                                NutritionOperations.formatAmount(item.fat) + " г · У " +
+                                                NutritionOperations.formatAmount(item.carbs) + " г",
+                                            grams = grams,
+                                            onGramsChange = { raw ->
+                                                if (DecimalInputOperations.isValid(raw, maxLength = 10)) {
+                                                    grams = raw
+                                                    val amount = DecimalInputOperations.parse(raw).coerceAtLeast(0.0)
+                                                    onChange(NutritionCatalogOperations.withMealItems(note, note.nutritionItems.map {
+                                                        if (it.id == item.id) NutritionCatalogOperations.updateGrams(it, amount) else it
+                                                    }))
+                                                }
+                                            }
+                                        )
+                                        ReorderableCardRail(
+                                            visible = selectedNutritionItemIds.isNotEmpty(),
+                                            showHandle = selectedNutritionItemIds.isNotEmpty(),
+                                            handleColor = LocalAppColors.current.secondaryText
+                                        )
+                                    }
+                                }
                             }
                         }
-                    }
                     }
                     item(key = "add_meal") {
                         TextButton(
