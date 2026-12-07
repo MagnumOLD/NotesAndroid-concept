@@ -829,7 +829,7 @@ internal fun NoteRow(
                                 Text(
                                     details,
                                     modifier = Modifier.weight(1f),
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = AppTypography.cardSecondaryStyle(),
                                     color = cardSecondaryTextColor(rowTextColor, note.colorIndex == 0),
                                     maxLines = 1,
                                     softWrap = false,
@@ -843,7 +843,7 @@ internal fun NoteRow(
                                     status,
                                     modifier = Modifier.clickable(onClick = onQuickAction)
                                         .padding(start = AppSpacing.sm),
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = AppTypography.cardSecondaryStyle(),
                                     color = LocalAppColors.current.success,
                                     maxLines = 1,
                                     softWrap = false
@@ -910,7 +910,7 @@ internal fun NoteRow(
                                 recordCardSecondaryText(note, enabledFields = previewFields)?.let { preview ->
                                     Text(
                                         preview,
-                                        style = MaterialTheme.typography.bodySmall,
+                                        style = AppTypography.cardSecondaryStyle(),
                                         color = rowTextColor.copy(alpha = 0.76f),
                                         modifier = Modifier.padding(top = AppSpacing.lg)
                                     )
@@ -928,7 +928,7 @@ internal fun NoteRow(
                             recordCardSecondaryText(note, enabledFields = previewFields)?.let { preview ->
                                 Text(
                                     preview,
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = AppTypography.cardSecondaryStyle(),
                                     color = rowTextColor.copy(alpha = 0.76f),
                                     modifier = Modifier.padding(top = AppSpacing.xs)
                                 )
