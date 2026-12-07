@@ -31,38 +31,49 @@ internal fun ModuleManagementScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(
-                start = AppSpacing.screenHorizontal,
-                end = AppSpacing.screenHorizontal,
                 top = AppSpacing.md,
-                bottom = 28.dp
+                bottom = AppSpacing.lg
             )
         ) {
             item(key = "module_management_description") {
                 Text(
                     "Выберите, какие модули должны быть доступны. Отключение не удаляет созданные записи.",
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = AppTypography.screenDescriptionStyle(),
                     color = LocalAppColors.current.secondaryText,
-                    modifier = Modifier.padding(bottom = AppSpacing.md)
+                    modifier = Modifier.padding(
+                        start = AppSpacing.screenHorizontal,
+                        end = AppSpacing.screenHorizontal,
+                        bottom = AppSpacing.md
+                    )
                 )
             }
             items(orderedModules, key = { it.name }) { module ->
                 val enabled = module in configuration.enabled
-                Column(Modifier.fillMaxWidth().background(LocalAppColors.current.background)) {
+                RecordCardSurface(
+                    background = LocalAppColors.current.background
+                ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 76.dp),
+                        modifier = Modifier.fillMaxWidth()
+                            .heightIn(min = CardDimensions.contentHeight)
+                            .padding(
+                                horizontal = AppSpacing.screenHorizontal,
+                                vertical = AppLayoutContract.mainCardVerticalInset
+                            )
+                            .testTag("module-management-card-${module.name}"),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(
-                            modifier = Modifier.weight(1f).padding(vertical = 12.dp)
+                            modifier = Modifier.weight(1f)
                         ) {
                             Text(
                                 module.title,
-                                style = MaterialTheme.typography.titleMedium
+                                style = AppTypography.cardPreviewStyle()
                             )
                             Text(
                                 module.subtitle,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = LocalAppColors.current.secondaryText
+                                style = AppTypography.cardDescriptionStyle(),
+                                color = LocalAppColors.current.secondaryText,
+                                modifier = Modifier.padding(top = AppSpacing.xs)
                             )
                         }
                         Switch(
@@ -78,10 +89,6 @@ internal fun ModuleManagementScreen(
                             }
                         )
                     }
-                    HorizontalDivider(
-                        color = LocalAppColors.current.divider,
-                        thickness = 0.7.dp
-                    )
                 }
             }
         }
