@@ -161,25 +161,33 @@ internal object AppTypography {
     // Semantic text styles are aliases of the app-wide Material typography.
     // This keeps screen code from rebuilding equivalent TextStyle values.
     @Composable
-    fun screenTitleStyle(): TextStyle = MaterialTheme.typography.titleLarge
+    fun screenTitleStyle(): TextStyle =
+        MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp, lineHeight = 24.sp)
 
     @Composable
-    fun editorTitleStyle(): TextStyle = MaterialTheme.typography.titleLarge
+    fun editorTitleStyle(): TextStyle =
+        LocalModuleTextMetrics.current?.style(ModuleTextRole.EDITOR_TITLE)
+            ?: MaterialTheme.typography.titleLarge
 
     @Composable
     fun sectionHeadingStyle(): TextStyle =
-        MaterialTheme.typography.bodyLarge.copy(fontSize = sectionHeading, fontWeight = FontWeight.Medium)
+        (LocalModuleTextMetrics.current?.style(ModuleTextRole.SECTION_HEADING)
+            ?: MaterialTheme.typography.bodyLarge.copy(fontSize = sectionHeading, lineHeight = 24.sp))
+            .copy(fontWeight = FontWeight.Medium)
 
     @Composable
-    fun bodyStyle(): TextStyle = MaterialTheme.typography.bodyLarge
+    fun bodyStyle(): TextStyle =
+        LocalModuleTextMetrics.current?.style(ModuleTextRole.BODY) ?: MaterialTheme.typography.bodyLarge
 
     @Composable
     fun cardPreviewStyle(): TextStyle =
-        MaterialTheme.typography.bodyLarge.copy(lineHeight = cardPreviewLineHeight)
+        LocalModuleTextMetrics.current?.style(ModuleTextRole.CARD_PRIMARY)
+            ?: MaterialTheme.typography.bodyLarge.copy(lineHeight = cardPreviewLineHeight)
 
     @Composable
     fun sectionLabelStyle(): TextStyle =
-        MaterialTheme.typography.bodyLarge.copy(fontSize = sectionLabel, lineHeight = sectionLabelLineHeight)
+        LocalModuleTextMetrics.current?.style(ModuleTextRole.SECTION_LABEL)
+            ?: MaterialTheme.typography.bodyLarge.copy(fontSize = sectionLabel, lineHeight = sectionLabelLineHeight)
 
     @Composable
     fun sectionLabelEmphasisStyle(): TextStyle = sectionLabelStyle().copy(fontWeight = FontWeight.Medium)
@@ -190,11 +198,13 @@ internal object AppTypography {
     )
 
     @Composable
-    fun secondaryStyle(): TextStyle = MaterialTheme.typography.bodyMedium
+    fun secondaryStyle(): TextStyle =
+        LocalModuleTextMetrics.current?.style(ModuleTextRole.SECONDARY) ?: MaterialTheme.typography.bodyMedium
 
     @Composable
     fun helperStyle(): TextStyle =
-        MaterialTheme.typography.bodySmall.copy(fontSize = helper, lineHeight = helperLineHeight)
+        LocalModuleTextMetrics.current?.style(ModuleTextRole.HELPER)
+            ?: MaterialTheme.typography.bodySmall.copy(fontSize = helper, lineHeight = helperLineHeight)
 
     @Composable
     fun emphasisBodyStyle(): TextStyle = bodyStyle().copy(fontWeight = FontWeight.Medium)
@@ -206,21 +216,26 @@ internal object AppTypography {
     fun emphasisCompactBodyStyle(): TextStyle = compactBodyStyle().copy(fontWeight = FontWeight.Medium)
 
     @Composable
-    fun smallBodyStyle(): TextStyle = MaterialTheme.typography.bodySmall
+    fun smallBodyStyle(): TextStyle =
+        LocalModuleTextMetrics.current?.style(ModuleTextRole.HELPER) ?: MaterialTheme.typography.bodySmall
 
     @Composable
-    fun compactTitleStyle(): TextStyle = MaterialTheme.typography.titleSmall
+    fun compactTitleStyle(): TextStyle =
+        LocalModuleTextMetrics.current?.style(ModuleTextRole.SECONDARY) ?: MaterialTheme.typography.titleSmall
 
     @Composable
-    fun smallLabelStyle(): TextStyle = MaterialTheme.typography.labelSmall
+    fun smallLabelStyle(): TextStyle =
+        LocalModuleTextMetrics.current?.style(ModuleTextRole.METADATA) ?: MaterialTheme.typography.labelSmall
 
     @Composable
     fun metadataStyle(): TextStyle =
-        MaterialTheme.typography.bodySmall.copy(fontSize = metadata, lineHeight = metadataLineHeight)
+        LocalModuleTextMetrics.current?.style(ModuleTextRole.METADATA)
+            ?: MaterialTheme.typography.bodySmall.copy(fontSize = metadata, lineHeight = metadataLineHeight)
 
     @Composable
     fun cardMetadataStyle(): TextStyle =
-        MaterialTheme.typography.bodySmall.copy(fontSize = cardMetadata, lineHeight = cardMetadataLineHeight)
+        LocalModuleTextMetrics.current?.style(ModuleTextRole.CARD_METADATA)
+            ?: MaterialTheme.typography.bodySmall.copy(fontSize = cardMetadata, lineHeight = cardMetadataLineHeight)
 }
 
 /** Semantic dimensions for the common page and list structures. */
