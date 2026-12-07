@@ -178,10 +178,10 @@ internal data class ModuleTextMetrics(
     val bases: ModuleTextBaseConfiguration
 ) {
     fun size(role: ModuleTextRole) = bases.effectiveSize(module, role, mode).sp
-    fun style(role: ModuleTextRole): TextStyle {
+    fun style(role: ModuleTextRole, baseStyle: TextStyle = TextStyle.Default): TextStyle {
         val size = bases.effectiveSize(module, role, mode)
         val lineHeight = role.defaultLineHeightSp * (size / role.defaultSp)
-        return TextStyle(fontSize = size.sp, lineHeight = lineHeight.sp)
+        return baseStyle.merge(TextStyle(fontSize = size.sp, lineHeight = lineHeight.sp))
     }
 }
 
