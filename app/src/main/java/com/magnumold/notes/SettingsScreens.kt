@@ -313,7 +313,9 @@ internal fun SettingsScreen(
                         )
                         Text(
                             role.previewText,
-                            style = androidx.compose.ui.text.TextStyle(fontSize = base.sp, lineHeight = previewLineHeight.sp),
+                            style = MaterialTheme.typography.bodyLarge.merge(
+                                androidx.compose.ui.text.TextStyle(fontSize = base.sp, lineHeight = previewLineHeight.sp)
+                            ),
                             color = LocalAppColors.current.primaryText
                         )
                         TextButton(
