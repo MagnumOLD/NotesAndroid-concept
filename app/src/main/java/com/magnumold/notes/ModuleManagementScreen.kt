@@ -67,7 +67,7 @@ internal fun ModuleManagementScreen(
                         ) {
                             Text(
                                 module.title,
-                                style = AppTypography.cardPreviewStyle()
+                                style = AppTypography.unifiedCardTitleStyle()
                             )
                             Text(
                                 module.subtitle,
