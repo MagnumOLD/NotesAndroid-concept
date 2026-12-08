@@ -117,6 +117,7 @@ private val colorPickerPresets = listOf(
 )
 
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun SettingsScreen(
     themeMode: String,
