@@ -55,6 +55,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
@@ -661,6 +662,10 @@ internal fun NoteRow(
     onNutritionExpansionChanged: () -> Unit = {}
 ) {
     val firstLine = recordCardPrimaryText(note)
+    val context = LocalContext.current
+    val nutritionExpansionStore = remember(context) {
+        NutritionCardExpansionStore(context.getSharedPreferences("nutrition_card_expansion", android.content.Context.MODE_PRIVATE))
+    }
     var swipeProgress by remember(note.id) { mutableFloatStateOf(0f) }
     val fillAnimation = remember(note.id) { Animatable(0f) }
     val scope = rememberCoroutineScope()
@@ -865,7 +870,7 @@ internal fun NoteRow(
                 } else {
                     if (note.type == RecordType.NUTRITION) {
                         var nutritionExpanded by remember(note.id, note.created) {
-                            mutableStateOf(isSameNutritionCalendarDay(note.created, System.currentTimeMillis()))
+                            mutableStateOf(nutritionExpansionStore.load(note.id) ?: false)
                         }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -887,8 +892,10 @@ internal fun NoteRow(
                             )
                             IconButton(
                                 onClick = {
+                                    val expanded = !nutritionExpanded
+                                    nutritionExpanded = expanded
+                                    nutritionExpansionStore.save(note.id, expanded)
                                     onNutritionExpansionChanged()
-                                    nutritionExpanded = !nutritionExpanded
                                 },
                                 modifier = Modifier.size(40.dp)
                             ) {
