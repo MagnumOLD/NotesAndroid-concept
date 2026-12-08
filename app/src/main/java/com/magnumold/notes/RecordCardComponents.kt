@@ -179,7 +179,7 @@ internal fun NestedRecordCard(
     ) {
         Column(
             modifier = Modifier.fillMaxWidth()
-                .padding(horizontal = AppSpacing.screenHorizontal)
+                .padding(horizontal = CardDimensions.horizontalInset)
         ) {
             content()
         }
@@ -236,8 +236,8 @@ internal fun DraggedNotesGroup(
         ) {
             Column(
                 modifier = Modifier.weight(1f).fillMaxHeight().padding(
-                    start = AppSpacing.screenHorizontal,
-                    end = if (showDragHandle) 0.dp else AppSpacing.screenHorizontal,
+                    start = CardDimensions.horizontalInset,
+                    end = if (showDragHandle) 0.dp else CardDimensions.horizontalInset,
                     top = AppSpacing.md
                 )
             ) {
@@ -799,10 +799,10 @@ internal fun NoteRow(
                         }
                     )
                     .padding(
-                        start = AppSpacing.screenHorizontal,
-                        top = AppLayoutContract.mainCardVerticalInset,
-                        end = if (hasSideRail) 0.dp else AppSpacing.screenHorizontal,
-                        bottom = AppLayoutContract.mainCardVerticalInset
+                        start = CardDimensions.horizontalInset,
+                        top = CardDimensions.verticalInset,
+                        end = if (hasSideRail) 0.dp else CardDimensions.horizontalInset,
+                        bottom = CardDimensions.verticalInset
                     )
             ) {
                 val purchasedPurchase = note.type == RecordType.PURCHASE && note.status == RecordStatus.COMPLETED
@@ -969,7 +969,7 @@ internal fun NoteRow(
                 visible = pinned,
                 textColor = rowTextColor,
                 modifier = if (pinned && !showDragHandle) {
-                    Modifier.padding(end = AppSpacing.screenHorizontal)
+                    Modifier.padding(end = CardDimensions.horizontalInset)
                 } else {
                     Modifier
                 }
@@ -1017,10 +1017,10 @@ internal fun TimerRecordCardContent(
         modifier = Modifier.fillMaxWidth()
             .heightIn(min = CardDimensions.contentHeight)
             .padding(
-                start = AppSpacing.screenHorizontal,
-                end = if (showDragHandle || pinned) 0.dp else AppSpacing.screenHorizontal,
-                top = AppLayoutContract.mainCardVerticalInset,
-                bottom = AppLayoutContract.mainCardVerticalInset
+                start = CardDimensions.horizontalInset,
+                end = if (showDragHandle || pinned) 0.dp else CardDimensions.horizontalInset,
+                top = CardDimensions.verticalInset,
+                bottom = CardDimensions.verticalInset
             ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(2.dp)
@@ -1098,7 +1098,7 @@ internal fun TimerRecordCardContent(
             visible = pinned,
             textColor = textColor,
             modifier = if (pinned && !showDragHandle) {
-                Modifier.padding(end = AppSpacing.screenHorizontal)
+                Modifier.padding(end = CardDimensions.horizontalInset)
             } else {
                 Modifier
             }
