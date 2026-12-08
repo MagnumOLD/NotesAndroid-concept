@@ -27,12 +27,6 @@ internal fun NotesApp(
             val moduleSettingsStore = remember(activity) {
                 ModuleSettingsStore(activity.getSharedPreferences("notes_modules", Context.MODE_PRIVATE))
             }
-            val moduleTextSizeStore = remember(activity) {
-                ModuleTextSizeStore(activity.getSharedPreferences("notes_module_text_size", Context.MODE_PRIVATE))
-            }
-            val moduleTextBaseSizeStore = remember(activity) {
-                ModuleTextBaseSizeStore(activity.getSharedPreferences("notes_module_text_bases", Context.MODE_PRIVATE))
-            }
             val cardInteractionStore = remember(activity) {
                 CardInteractionSettingsStore(activity.getSharedPreferences("notes_card_behavior", Context.MODE_PRIVATE))
             }
@@ -70,21 +64,8 @@ internal fun NotesApp(
             var moduleConfiguration by remember(moduleSettingsStore) {
                 androidx.compose.runtime.mutableStateOf(moduleSettingsStore.load())
             }
-            var moduleTextSizes by remember(moduleTextSizeStore) {
-                androidx.compose.runtime.mutableStateOf(moduleTextSizeStore.load())
-            }
-            var moduleTextBases by remember(moduleTextBaseSizeStore) {
-                androidx.compose.runtime.mutableStateOf(moduleTextBaseSizeStore.load())
-            }
-            fun updateModuleTextSize(module: AppModule, size: ModuleTextSize) {
-                moduleTextSizes = moduleTextSizes.withSize(module, size)
-                moduleTextSizeStore.save(moduleTextSizes)
-            }
-            fun updateModuleTextBases(updated: ModuleTextBaseConfiguration) {
-                val normalized = updated.normalized()
-                moduleTextBaseSizeStore.saveFromUi(moduleTextBases, normalized)
-                moduleTextBases = normalized
-            }
+            val moduleTextSizes = remember { ModuleTextSizeConfiguration() }
+            val moduleTextBases = remember { ModuleTextBaseConfiguration() }
             val themeSettings = remember(activity) {
                 ThemeSettingsStore(activity.getSharedPreferences("notes_settings", Context.MODE_PRIVATE))
             }
@@ -106,8 +87,6 @@ internal fun NotesApp(
                     timeTrackingStateProvider = { timeTrackingRepository.load() },
                     recoveryDataProvider = { recoveryDataRepository.exportEntries() },
                     moduleConfigurationProvider = { moduleSettingsStore.load() },
-                    moduleTextBaseConfigurationProvider = { moduleTextBaseSizeStore.load() },
-                    moduleTextSizeConfigurationProvider = { moduleTextSizeStore.load() }
                 )
             }
             val timeTrackingState by timeTrackingRepository.state.collectAsStateWithLifecycle()
@@ -300,10 +279,6 @@ internal fun NotesApp(
                         }
                     }
                 },
-                onModuleTextSettingsImported = { importedModes, importedBases ->
-                    importedModes?.let { moduleTextSizes = it.normalized() }
-                    importedBases?.let { moduleTextBases = it.normalized() }
-                }
             )
 
             AppBackHandler(enabled = navigation.hasTopLevelBackAction) {
@@ -425,11 +400,6 @@ internal fun NotesApp(
                             homeButtonLayoutStore.save(layout)
                         },
                         homeAddRecordType = homeAddRecordType,
-                        enabledModules = moduleConfiguration.enabled,
-                        moduleTextSizes = moduleTextSizes,
-                        onModuleTextSizeChange = ::updateModuleTextSize,
-                        moduleTextBases = moduleTextBases,
-                        onModuleTextBasesChange = ::updateModuleTextBases,
                         onHomeAddRecordTypeChange = { type ->
                             homeAddRecordType = type
                             homeAddRecordTypeStore.save(type)
