@@ -148,6 +148,7 @@ internal fun SettingsScreen(
     homeButtonLayout: HomeButtonLayout = HomeButtonLayout.VERTICAL_PANEL,
     onHomeButtonLayoutChange: (HomeButtonLayout) -> Unit = {},
     homeAddRecordType: RecordType = RecordType.NOTE,
+    enabledModules: Set<AppModule> = ModuleConfiguration().enabled,
     onHomeAddRecordTypeChange: (RecordType) -> Unit = {},
     onTrashRetentionDaysChange: (Int) -> Unit,
     buildVersion: String,
