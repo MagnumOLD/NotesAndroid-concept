@@ -67,6 +67,7 @@ internal object AppLayoutContract {
     val collectionRowHeight = compactSectionRowHeight
     val timeTrackingHeaderRowHeight = compactSectionRowHeight
     val mainCardMinHeight = 62.dp
+    val mainCardHorizontalInset = spaceLg
     val mainCardVerticalInset = spaceLg
     val mainCardTextSize = 16.sp
     val pageTitleSize = 18.sp
@@ -436,6 +437,8 @@ internal fun Modifier.appPageContentInsets(): Modifier =
  */
 internal object CardDimensions {
     val contentHeight = AppLayoutContract.mainCardMinHeight
+    val horizontalInset = AppLayoutContract.mainCardHorizontalInset
+    val verticalInset = AppLayoutContract.mainCardVerticalInset
     val dividerThickness = AppLayoutContract.mainCardDividerThickness
     val rowHeight = contentHeight + dividerThickness
 
@@ -449,7 +452,7 @@ internal object CardDimensions {
     // aligns directly with the card metadata/date guide.
     val handleVisualWidth = AppLayoutContract.dragHandleVisualWidth
     val handleHitTargetRightInset =
-        AppSpacing.screenHorizontal - (handleTouchTargetSize - handleVisualWidth) / 2f
+        horizontalInset - (handleTouchTargetSize - handleVisualWidth) / 2f
     // The side rail shares the drag target's visual center while keeping its
     // controls compact and reserving only the width needed by the rail.
     val sideRailWidth = 32.dp
