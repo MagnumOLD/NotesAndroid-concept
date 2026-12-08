@@ -266,6 +266,101 @@ internal fun NotesHome(
                     }
             }
         },
+        secondaryBars = {
+            if (showCollections) {
+                AppSecondaryBar {
+            Row(Modifier.fillMaxWidth().height(AppSecondaryBarDimensions.height).padding(start = AppSpacing.screenHorizontal, end = AppSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.weight(1f).fillMaxHeight().horizontalScroll(rememberScrollState()),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AppSpacing.lg)) {
+                    Text("Все",
+                        color = if (activeCollectionId == null) themeColors.collectionText else LocalAppColors.current.secondaryText,
+                        style = AppTypography.collectionLabelStyle(selected = activeCollectionId == null),
+                        modifier = Modifier.pointerInput(activeCollectionId) { detectTapGestures(onTap = { onSelectCollection(null); selectedNoteIds = emptySet() }) })
+                    collections.forEach { collection ->
+                        Box {
+                            Text(collection.name,
+                                color = if (activeCollectionId == collection.id) themeColors.collectionText else LocalAppColors.current.secondaryText,
+                                style = AppTypography.collectionLabelStyle(selected = activeCollectionId == collection.id),
+                                maxLines = 1,
+                                modifier = Modifier.pointerInput(collection.id, activeCollectionId) {
+                                    detectTapGestures(onTap = { onSelectCollection(collection.id); selectedNoteIds = emptySet() },
+                                        onLongPress = { collectionMenuId = collection.id })
+                                })
+                            DropdownMenu(expanded = collectionMenuId == collection.id, onDismissRequest = { collectionMenuId = null }) {
+                                if (activeModule == AppModule.ALL || collection.ownerModule == activeModule) {
+                                    DropdownMenuItem(text = { Text("Переименовать") }, onClick = {
+                                        renameCollectionId = collection.id; renameCollectionName = collection.name; collectionMenuId = null
+                                    })
+                                    DropdownMenuItem(text = { Text("Доступ в модулях") }, onClick = {
+                                        sharingCollectionId = collection.id
+                                        sharingModules = collection.sharedWith
+                                        collectionMenuId = null
+                                    })
+                                    DropdownMenuItem(text = { Text("Переместить влево") }, enabled = collections.indexOfFirst { it.id == collection.id } > 0, onClick = {
+                                        onMoveCollection(collection.id, -1); collectionMenuId = null
+                                    })
+                                    DropdownMenuItem(text = { Text("Переместить вправо") }, enabled = collections.indexOfFirst { it.id == collection.id } < collections.lastIndex, onClick = {
+                                        onMoveCollection(collection.id, 1); collectionMenuId = null
+                                    })
+                                    DropdownMenuItem(text = { Text("Удалить подборку") }, onClick = {
+                                        deleteCollectionId = collection.id; collectionMenuId = null
+                                    })
+                                } else {
+                                    DropdownMenuItem(
+                                        text = { Text("Создана в разделе «${collection.ownerModule.title}»") },
+                                        enabled = false,
+                                        onClick = {}
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                IconButton(onClick = { newCollectionName = ""; showNewCollectionDialog = true }) {
+                    AppIcon(NoteIcon.Add, contentDescription = "Создать подборку", tint = LocalAppColors.current.secondaryText)
+                }
+                }
+            }
+            }
+            if (timelineMode) {
+                AppSecondaryBar {
+                Row(
+                    modifier = Modifier.fillMaxWidth()
+                        .height(AppSecondaryBarDimensions.height)
+                        .padding(horizontal = AppSpacing.screenHorizontal)
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.lg),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    val ranges = listOf(
+                        HomeTimelineRange.ALL to "Лента",
+                        HomeTimelineRange.TODAY to "Сегодня",
+                        HomeTimelineRange.TOMORROW to "Завтра",
+                        HomeTimelineRange.WEEK to "Неделя",
+                        HomeTimelineRange.MONTH to "Месяц",
+                        HomeTimelineRange.FAVORITES to "Избранное"
+                    )
+                    ranges.forEach { (range, label) ->
+                        Text(
+                            text = label,
+                            color = if (timelineRange == range) {
+                                themeColors.collectionText
+                            } else {
+                                LocalAppColors.current.secondaryText
+                            },
+                            style = AppTypography.collectionLabelStyle(selected = timelineRange == range),
+                            modifier = Modifier.pointerInput(range, timelineRange) {
+                                detectTapGestures(onTap = {
+                                    timelineRange = range
+                                    selectedNoteIds = emptySet()
+                                })
+                            }
+                        )
+                    }
+                }
+                }
+            }
+        },
         floatingActionButton = {
             if (!selectionMode && !isDragging) {
                 val buttonDiameter = when (activeButtonLayout) {
@@ -376,95 +471,6 @@ internal fun NotesHome(
             )
         }
         Column(Modifier.fillMaxSize().padding(padding)) {
-            if (showCollections) {
-            Row(Modifier.fillMaxWidth().height(AppCollectionRowDimensions.height).padding(start = AppSpacing.screenHorizontal, end = AppSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
-                Row(Modifier.weight(1f).fillMaxHeight().horizontalScroll(rememberScrollState()),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AppSpacing.lg)) {
-                    Text("Все",
-                        color = if (activeCollectionId == null) themeColors.collectionText else LocalAppColors.current.secondaryText,
-                        style = AppTypography.collectionLabelStyle(selected = activeCollectionId == null),
-                        modifier = Modifier.pointerInput(activeCollectionId) { detectTapGestures(onTap = { onSelectCollection(null); selectedNoteIds = emptySet() }) })
-                    collections.forEach { collection ->
-                        Box {
-                            Text(collection.name,
-                                color = if (activeCollectionId == collection.id) themeColors.collectionText else LocalAppColors.current.secondaryText,
-                                style = AppTypography.collectionLabelStyle(selected = activeCollectionId == collection.id),
-                                maxLines = 1,
-                                modifier = Modifier.pointerInput(collection.id, activeCollectionId) {
-                                    detectTapGestures(onTap = { onSelectCollection(collection.id); selectedNoteIds = emptySet() },
-                                        onLongPress = { collectionMenuId = collection.id })
-                                })
-                            DropdownMenu(expanded = collectionMenuId == collection.id, onDismissRequest = { collectionMenuId = null }) {
-                                if (activeModule == AppModule.ALL || collection.ownerModule == activeModule) {
-                                    DropdownMenuItem(text = { Text("Переименовать") }, onClick = {
-                                        renameCollectionId = collection.id; renameCollectionName = collection.name; collectionMenuId = null
-                                    })
-                                    DropdownMenuItem(text = { Text("Доступ в модулях") }, onClick = {
-                                        sharingCollectionId = collection.id
-                                        sharingModules = collection.sharedWith
-                                        collectionMenuId = null
-                                    })
-                                    DropdownMenuItem(text = { Text("Переместить влево") }, enabled = collections.indexOfFirst { it.id == collection.id } > 0, onClick = {
-                                        onMoveCollection(collection.id, -1); collectionMenuId = null
-                                    })
-                                    DropdownMenuItem(text = { Text("Переместить вправо") }, enabled = collections.indexOfFirst { it.id == collection.id } < collections.lastIndex, onClick = {
-                                        onMoveCollection(collection.id, 1); collectionMenuId = null
-                                    })
-                                    DropdownMenuItem(text = { Text("Удалить подборку") }, onClick = {
-                                        deleteCollectionId = collection.id; collectionMenuId = null
-                                    })
-                                } else {
-                                    DropdownMenuItem(
-                                        text = { Text("Создана в разделе «${collection.ownerModule.title}»") },
-                                        enabled = false,
-                                        onClick = {}
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-                IconButton(onClick = { newCollectionName = ""; showNewCollectionDialog = true }) {
-                    AppIcon(NoteIcon.Add, contentDescription = "Создать подборку", tint = LocalAppColors.current.secondaryText)
-                }
-            }
-            }
-            if (timelineMode) {
-                Row(
-                    modifier = Modifier.fillMaxWidth()
-                        .height(AppCollectionRowDimensions.height)
-                        .padding(horizontal = AppSpacing.screenHorizontal)
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.lg),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    val ranges = listOf(
-                        HomeTimelineRange.ALL to "Лента",
-                        HomeTimelineRange.TODAY to "Сегодня",
-                        HomeTimelineRange.TOMORROW to "Завтра",
-                        HomeTimelineRange.WEEK to "Неделя",
-                        HomeTimelineRange.MONTH to "Месяц",
-                        HomeTimelineRange.FAVORITES to "Избранное"
-                    )
-                    ranges.forEach { (range, label) ->
-                        Text(
-                            text = label,
-                            color = if (timelineRange == range) {
-                                themeColors.collectionText
-                            } else {
-                                LocalAppColors.current.secondaryText
-                            },
-                            style = AppTypography.collectionLabelStyle(selected = timelineRange == range),
-                            modifier = Modifier.pointerInput(range, timelineRange) {
-                                detectTapGestures(onTap = {
-                                    timelineRange = range
-                                    selectedNoteIds = emptySet()
-                                })
-                            }
-                        )
-                    }
-                }
-            }
             if (searchVisible) OutlinedTextField(value = search, onValueChange = onSearch,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = AppSpacing.screenHorizontal, vertical = AppSpacing.sm),
                 placeholder = { Text("Поиск по заметкам") }, singleLine = true)

@@ -2,6 +2,7 @@ package com.magnumold.notes
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -56,8 +57,10 @@ internal object AppLayoutContract {
     val toolbarHeight = 64.dp
 
     // Main list geometry from the approved NotesHome layout.
+    // Shared standard height for every Secondary Bar.
+    val secondaryBarHeight = 48.dp
     // Shared compact row height for collection navigation and section headers.
-    val compactSectionRowHeight = 48.dp
+    val compactSectionRowHeight = secondaryBarHeight
     val collectionRowHeight = compactSectionRowHeight
     val timeTrackingHeaderRowHeight = compactSectionRowHeight
     val mainCardMinHeight = 62.dp
@@ -267,6 +270,10 @@ internal object AppCollectionRowDimensions {
     val height = AppLayoutContract.collectionRowHeight
 }
 
+internal object AppSecondaryBarDimensions {
+    val height = AppLayoutContract.secondaryBarHeight
+}
+
 /** Shared row geometry; leading/trailing controls may differ by row semantics. */
 internal object AppRowDimensions {
     val statusGlyphSlot = AppLayoutContract.statusGlyphSlot
@@ -308,6 +315,30 @@ internal fun AppToolbarSurface(
 }
 
 /**
+ * A reusable strip directly below the Top Bar. Every instance shares the same
+ * default geometry and surface treatment while keeping its own content.
+ */
+@Composable
+internal fun AppSecondaryBar(
+    modifier: Modifier = Modifier,
+    height: Dp = AppSecondaryBarDimensions.height,
+    backgroundColor: Color = LocalAppColors.current.background,
+    content: @Composable () -> Unit
+) {
+    Surface(
+        modifier = modifier,
+        color = backgroundColor,
+        contentColor = noteTextColor(backgroundColor)
+    ) {
+        androidx.compose.foundation.layout.Box(
+            modifier = Modifier.fillMaxWidth().height(height)
+        ) {
+            content()
+        }
+    }
+}
+
+/**
  * Shared page frame. Feature screens provide content and actions; this layer
  * owns the common Scaffold contract without taking ownership of feature state.
  */
@@ -316,13 +347,19 @@ internal fun AppPageScaffold(
     modifier: Modifier = Modifier,
     containerColor: Color,
     topBar: @Composable () -> Unit = {},
+    secondaryBars: @Composable () -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit
 ) {
     Scaffold(
         modifier = modifier,
         containerColor = containerColor,
-        topBar = topBar,
+        topBar = {
+            Column {
+                topBar()
+                secondaryBars()
+            }
+        },
         floatingActionButton = floatingActionButton,
         content = content
     )

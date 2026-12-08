@@ -12,6 +12,8 @@ class AppLayoutContractTest {
         assertEquals(20f, AppLayoutContract.toolbarLeadingInset.value, 0f)
         assertEquals(20f, AppLayoutContract.toolbarActionInset.value, 0f)
         assertEquals(48f, AppLayoutContract.collectionRowHeight.value, 0f)
+        assertEquals(48f, AppLayoutContract.secondaryBarHeight.value, 0f)
+        assertEquals(AppLayoutContract.secondaryBarHeight, AppSecondaryBarDimensions.height)
         assertEquals(62f, AppLayoutContract.mainCardMinHeight.value, 0f)
         assertEquals(20f, AppLayoutContract.mainCardVerticalInset.value, 0f)
         assertEquals(16f, AppLayoutContract.mainCardTextSize.value, 0f)
