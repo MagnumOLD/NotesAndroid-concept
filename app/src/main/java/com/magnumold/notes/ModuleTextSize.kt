@@ -1,6 +1,5 @@
 package com.magnumold.notes
 
-import android.content.SharedPreferences
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -201,67 +200,6 @@ internal data class ModuleTextBaseConfiguration(
             }
         )
     }
-}
-
-internal class ModuleTextSizeStore(private val preferences: SharedPreferences) {
-    fun load(): ModuleTextSizeConfiguration {
-        val values = AppModule.entries.filter { it != AppModule.ALL }.associateWith { module ->
-            preferences.getString(keyFor(module), null)
-                ?.let { raw -> runCatching { ModuleTextSize.valueOf(raw) }.getOrNull() }
-                ?: ModuleTextSize.STANDARD
-        }
-        return ModuleTextSizeConfiguration(values)
-    }
-
-    fun save(configuration: ModuleTextSizeConfiguration) {
-        val editor = preferences.edit()
-        configuration.normalized().sizes.forEach { (module, size) ->
-            editor.putString(keyFor(module), size.name)
-        }
-        check(editor.commit()) { "Не удалось сохранить размеры шрифта модулей" }
-    }
-
-    private fun keyFor(module: AppModule) = "module_text_size_${module.name}"
-}
-
-internal class ModuleTextBaseSizeStore(private val preferences: SharedPreferences) {
-    fun load(): ModuleTextBaseConfiguration {
-        val values = AppModule.entries.filter { it != AppModule.ALL }.associateWith { module ->
-            ModuleTextRole.entries.associateWith { role ->
-                preferences.getString(keyFor(module, role), null)?.toFloatOrNull()
-                    ?.takeIf { it.isFinite() }?.coerceIn(role.minSp, role.maxSp) ?: role.defaultSp
-            }
-        }
-        return ModuleTextBaseConfiguration(values)
-    }
-
-    fun save(configuration: ModuleTextBaseConfiguration) {
-        val editor = preferences.edit()
-        configuration.normalized().values.forEach { (module, roleValues) ->
-            roleValues.forEach { (role, value) -> editor.putString(keyFor(module, role), value.toString()) }
-        }
-        check(editor.commit()) { "Не удалось сохранить базовые размеры текста" }
-    }
-
-    /** Persist only changed roles; continuous slider dragging never blocks on disk I/O. */
-    fun saveFromUi(previous: ModuleTextBaseConfiguration, configuration: ModuleTextBaseConfiguration) {
-        val before = previous.normalized()
-        val after = configuration.normalized()
-        val editor = preferences.edit()
-        var changed = false
-        after.values.forEach { (module, roleValues) ->
-            roleValues.forEach { (role, value) ->
-                if (before.baseSize(module, role) != value) {
-                    editor.putString(keyFor(module, role), value.toString())
-                    changed = true
-                }
-            }
-        }
-        if (changed) editor.apply()
-    }
-
-    private fun keyFor(module: AppModule, role: ModuleTextRole) =
-        "module_text_base_${module.name}_${role.name}"
 }
 
 internal data class ModuleTextMetrics(
