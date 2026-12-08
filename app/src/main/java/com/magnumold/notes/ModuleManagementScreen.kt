@@ -56,8 +56,8 @@ internal fun ModuleManagementScreen(
                         modifier = Modifier.fillMaxWidth()
                             .heightIn(min = CardDimensions.contentHeight)
                             .padding(
-                                horizontal = AppSpacing.screenHorizontal,
-                                vertical = AppLayoutContract.mainCardVerticalInset
+                                horizontal = CardDimensions.horizontalInset,
+                                vertical = CardDimensions.verticalInset
                             )
                             .testTag("module-management-card-${module.name}"),
                         verticalAlignment = Alignment.CenterVertically
