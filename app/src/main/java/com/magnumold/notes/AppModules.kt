@@ -313,7 +313,8 @@ internal fun ModulesScreen(
                                 MainCardHeader(
                                     text = if (row.isGroup) "Группа" else module.title,
                                     textColor = cardTextColor,
-                                    showDragHandle = false
+                                    showDragHandle = false,
+                                    unifiedCardTitle = !row.isGroup
                                 )
                                 Text(
                                     if (row.isGroup) "${row.items.size} модулей" else module.subtitle,
