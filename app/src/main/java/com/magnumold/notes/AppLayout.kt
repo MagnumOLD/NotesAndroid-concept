@@ -196,10 +196,17 @@ internal object AppTypography {
     @Composable
     fun sectionLabelEmphasisStyle(): TextStyle = sectionLabelStyle().copy(fontWeight = FontWeight.Medium)
 
+    /**
+     * Collection and timeline navigation labels intentionally ignore per-module
+     * text scaling so every Secondary Bar uses the same app-wide typography.
+     */
     @Composable
-    fun collectionLabelStyle(selected: Boolean): TextStyle = sectionLabelStyle().copy(
-        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
-    )
+    fun collectionLabelStyle(selected: Boolean): TextStyle =
+        MaterialTheme.typography.bodyLarge.copy(
+            fontSize = sectionLabel,
+            lineHeight = sectionLabelLineHeight,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+        )
 
     @Composable
     fun secondaryStyle(): TextStyle = MaterialTheme.typography.bodyMedium
