@@ -1,7 +1,7 @@
 package com.magnumold.notes
 
 import android.content.Context
-import androidx.test.core.app.ApplicationProvider
+import org.robolectric.RuntimeEnvironment
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
@@ -15,7 +15,7 @@ class NutritionCardExpansionStoreTest {
 
     @Before
     fun setUp() {
-        preferences = ApplicationProvider.getApplicationContext<Context>()
+        preferences = RuntimeEnvironment.getApplication()
             .getSharedPreferences("nutrition-card-expansion-test", Context.MODE_PRIVATE)
         preferences.edit().clear().commit()
         store = NutritionCardExpansionStore(preferences)
