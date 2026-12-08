@@ -846,7 +846,7 @@ internal fun NoteRow(
                                 Text(
                                     details,
                                     modifier = Modifier.weight(1f),
-                                    style = AppTypography.cardSecondaryStyle(),
+                                    style = AppTypography.unifiedCardSecondaryStyle(),
                                     color = cardSecondaryTextColor(rowTextColor, note.colorIndex == 0),
                                     maxLines = 1,
                                     softWrap = false,
@@ -860,7 +860,7 @@ internal fun NoteRow(
                                     status,
                                     modifier = Modifier.clickable(onClick = onQuickAction)
                                         .padding(start = AppSpacing.sm),
-                                    style = AppTypography.cardSecondaryStyle(),
+                                    style = AppTypography.unifiedCardSecondaryStyle(),
                                     color = LocalAppColors.current.success,
                                     maxLines = 1,
                                     softWrap = false
@@ -948,7 +948,7 @@ internal fun NoteRow(
                             recordCardSecondaryText(note, enabledFields = previewFields)?.let { preview ->
                                 Text(
                                     preview,
-                                    style = AppTypography.cardSecondaryStyle(),
+                                    style = AppTypography.unifiedCardSecondaryStyle(),
                                     color = rowTextColor.copy(alpha = 0.76f),
                                     modifier = Modifier.padding(top = AppSpacing.xs)
                                 )
@@ -1044,7 +1044,7 @@ internal fun TimerRecordCardContent(
             )
             Text(
                 text = statusText,
-                style = AppTypography.helperStyle(),
+                style = AppTypography.unifiedCardSecondaryStyle(),
                 color = if (note.status == RecordStatus.COMPLETED) LocalAppColors.current.error else textColor.copy(alpha = 0.72f),
                 maxLines = 1,
                 softWrap = false
