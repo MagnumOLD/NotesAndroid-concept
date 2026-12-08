@@ -113,6 +113,33 @@ class AppTypographyComposeTest {
     }
 
     @Test
+    fun unifiedCardSecondaryStyleIsFixedAndIndependentFromModuleTypography() {
+        var style: TextStyle? = null
+        val bases = ModuleTextBaseConfiguration()
+            .withBaseSize(AppModule.PURCHASES, ModuleTextRole.CARD_SECONDARY, 22f)
+
+        composeRule.setContent {
+            MaterialTheme(typography = AppMaterialTypography) {
+                ModuleTextScaleProvider(
+                    module = AppModule.PURCHASES,
+                    configuration = ModuleTextSizeConfiguration()
+                        .withSize(AppModule.PURCHASES, ModuleTextSize.LARGE),
+                    baseConfiguration = bases
+                ) {
+                    style = AppTypography.unifiedCardSecondaryStyle()
+                }
+            }
+        }
+
+        composeRule.runOnIdle {
+            val actual = requireNotNull(style)
+            assertEquals(14.sp, actual.fontSize)
+            assertEquals(20.sp, actual.lineHeight)
+            assertEquals(FontWeight.Normal, actual.fontWeight)
+        }
+    }
+
+    @Test
     fun largeModeUsesTheConfiguredBaseForEachRole() {
         var largeHelper: TextStyle? = null
         val bases = ModuleTextBaseConfiguration()
