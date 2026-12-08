@@ -148,11 +148,6 @@ internal fun SettingsScreen(
     homeButtonLayout: HomeButtonLayout = HomeButtonLayout.VERTICAL_PANEL,
     onHomeButtonLayoutChange: (HomeButtonLayout) -> Unit = {},
     homeAddRecordType: RecordType = RecordType.NOTE,
-    enabledModules: Set<AppModule> = ModuleConfiguration().enabled,
-    moduleTextSizes: ModuleTextSizeConfiguration,
-    onModuleTextSizeChange: (AppModule, ModuleTextSize) -> Unit,
-    moduleTextBases: ModuleTextBaseConfiguration,
-    onModuleTextBasesChange: (ModuleTextBaseConfiguration) -> Unit,
     onHomeAddRecordTypeChange: (RecordType) -> Unit = {},
     onTrashRetentionDaysChange: (Int) -> Unit,
     buildVersion: String,
@@ -168,12 +163,9 @@ internal fun SettingsScreen(
     var cardBehaviorVisible by remember { mutableStateOf(false) }
     var storageVisible by remember { mutableStateOf(false) }
     var moduleCollectionsVisible by remember { mutableStateOf(false) }
-    var moduleTextSizeVisible by remember { mutableStateOf(false) }
-    var moduleTextBaseVisible by remember { mutableStateOf(false) }
-    var selectedFontModule by remember { mutableStateOf(AppModule.NOTES) }
     var retentionMenuExpanded by remember { mutableStateOf(false) }
 
-    AppBackHandler(enabled = colorEditorIndex != null || customColorEditorKey != null || dateColorEditorKey != null || personalizationVisible || homePageVisible || cardBehaviorVisible || storageVisible || moduleCollectionsVisible || moduleTextSizeVisible || moduleTextBaseVisible) {
+    AppBackHandler(enabled = colorEditorIndex != null || customColorEditorKey != null || dateColorEditorKey != null || personalizationVisible || homePageVisible || cardBehaviorVisible || storageVisible || moduleCollectionsVisible) {
         if (colorEditorIndex != null || customColorEditorKey != null || dateColorEditorKey != null) {
             colorEditorIndex = null
             customColorEditorKey = null
@@ -186,10 +178,6 @@ internal fun SettingsScreen(
             cardBehaviorVisible = false
         } else if (storageVisible) {
             storageVisible = false
-        } else if (moduleTextBaseVisible) {
-            moduleTextBaseVisible = false
-        } else if (moduleTextSizeVisible) {
-            moduleTextSizeVisible = false
         } else {
             moduleCollectionsVisible = false
         }
@@ -261,8 +249,6 @@ internal fun SettingsScreen(
                             cardBehaviorVisible -> "Поведение карточек"
                             storageVisible -> "Хранение"
                             moduleCollectionsVisible -> "Подборки"
-                            moduleTextBaseVisible -> "Настройка базовых размеров"
-                            moduleTextSizeVisible -> "Размер шрифта"
                             else -> "Настройки"
                         },
                         style = AppTypography.screenTitleStyle()
@@ -272,88 +258,7 @@ internal fun SettingsScreen(
         }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
-            if (moduleTextBaseVisible) {
-                Row(
-                    modifier = Modifier.fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = AppSpacing.screenHorizontal, vertical = AppSpacing.sm),
-                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.xs)
-                ) {
-                    AppModule.entries.filter { it != AppModule.ALL }.forEach { module ->
-                        FilterChip(
-                            selected = selectedFontModule == module,
-                            onClick = { selectedFontModule = module },
-                            label = { Text(module.title) }
-                        )
-                    }
-                }
-                Text(
-                    "Стандартный режим использует выбранные значения. Режимы «Мелкий» и «Крупный» рассчитываются отдельно для каждой роли.",
-                    style = AppTypography.helperStyle(),
-                    color = LocalAppColors.current.secondaryText,
-                    modifier = Modifier.padding(horizontal = AppSpacing.screenHorizontal, vertical = AppSpacing.xs)
-                )
-                moduleTextRoles(selectedFontModule).forEach { role ->
-                    val base = moduleTextBases.baseSize(selectedFontModule, role)
-                    val previewLineHeight = role.defaultLineHeightSp * (base / role.defaultSp)
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = AppSpacing.screenHorizontal, vertical = AppSpacing.sm),
-                        verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(role.title, style = AppTypography.emphasisBodyStyle(), modifier = Modifier.weight(1f))
-                            Text(String.format(java.util.Locale.US, "%.1f sp", base), style = AppTypography.metadataStyle(), color = LocalAppColors.current.secondaryText)
-                        }
-                        Slider(
-                            value = base,
-                            onValueChange = { value ->
-                                onModuleTextBasesChange(moduleTextBases.withBaseSize(selectedFontModule, role, value))
-                            },
-                            valueRange = role.minSp..role.maxSp
-                        )
-                        Text(
-                            role.previewText,
-                            style = MaterialTheme.typography.bodyLarge.merge(
-                                androidx.compose.ui.text.TextStyle(fontSize = base.sp, lineHeight = previewLineHeight.sp)
-                            ),
-                            color = LocalAppColors.current.primaryText
-                        )
-                        TextButton(
-                            onClick = { onModuleTextBasesChange(moduleTextBases.resetRole(selectedFontModule, role)) },
-                            contentPadding = PaddingValues(0.dp)
-                        ) { Text("Сбросить эту роль") }
-                    }
-                    HorizontalDivider(color = LocalAppColors.current.divider)
-                }
-                TextButton(
-                    onClick = { onModuleTextBasesChange(moduleTextBases.resetModule(selectedFontModule)) },
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text("Сбросить размеры модуля") }
-            } else if (moduleTextSizeVisible) {
-                AppModule.entries.filter { it != AppModule.ALL }.forEach { module ->
-                    Column(
-                        modifier = Modifier.fillMaxWidth()
-                            .padding(horizontal = AppSpacing.screenHorizontal, vertical = AppSpacing.sm),
-                        verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)
-                    ) {
-                        Text(module.title, style = AppTypography.emphasisBodyStyle())
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(AppSpacing.xs)
-                        ) {
-                            ModuleTextSize.entries.forEach { size ->
-                                FilterChip(
-                                    selected = moduleTextSizes.sizeFor(module) == size,
-                                    onClick = { onModuleTextSizeChange(module, size) },
-                                    label = { Text(size.label) },
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                        }
-                    }
-                    HorizontalDivider(color = LocalAppColors.current.divider)
-                }
-            } else if (homePageVisible) {
+            if (homePageVisible) {
                 ListItem(
                     headlineContent = { Text("Расположение кнопок", style = AppTypography.emphasisBodyStyle()) },
                     supportingContent = { Text("Выберите расположение кнопок модулей и добавления записи") },
@@ -593,22 +498,6 @@ internal fun SettingsScreen(
                     icon = NoteIcon.Home,
                     showChevron = true,
                     onClick = { homePageVisible = true }
-                )
-                HorizontalDivider(color = LocalAppColors.current.divider)
-                SettingsNavigationItem(
-                    title = "Размер шрифта",
-                    description = "Режимы «Мелкий», «Стандартный» и «Крупный» для каждого модуля",
-                    icon = NoteIcon.Modules,
-                    showChevron = true,
-                    onClick = { moduleTextSizeVisible = true }
-                )
-                HorizontalDivider(color = LocalAppColors.current.divider)
-                SettingsNavigationItem(
-                    title = "Настройка базовых размеров",
-                    description = "Подберите размер каждой текстовой роли отдельно",
-                    icon = NoteIcon.Modules,
-                    showChevron = true,
-                    onClick = { moduleTextBaseVisible = true }
                 )
                 HorizontalDivider(color = LocalAppColors.current.divider)
                 SettingsNavigationItem(
