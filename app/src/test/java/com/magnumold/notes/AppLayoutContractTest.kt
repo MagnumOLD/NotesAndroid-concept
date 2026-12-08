@@ -15,6 +15,7 @@ class AppLayoutContractTest {
         assertEquals(48f, AppLayoutContract.secondaryBarHeight.value, 0f)
         assertEquals(AppLayoutContract.secondaryBarHeight, AppSecondaryBarDimensions.height)
         assertEquals(62f, AppLayoutContract.mainCardMinHeight.value, 0f)
+        assertEquals(20f, AppLayoutContract.mainCardHorizontalInset.value, 0f)
         assertEquals(20f, AppLayoutContract.mainCardVerticalInset.value, 0f)
         assertEquals(16f, AppLayoutContract.mainCardTextSize.value, 0f)
         assertEquals(18f, AppLayoutContract.pageTitleSize.value, 0f)
@@ -29,6 +30,8 @@ class AppLayoutContractTest {
         assertEquals(32f, CardDimensions.sideRailWidth.value, 0f)
         assertEquals(28f, CardDimensions.sideRailControlSize.value, 0f)
         assertEquals(AppLayoutContract.mainCardMinHeight, CardDimensions.contentHeight)
+        assertEquals(AppLayoutContract.mainCardHorizontalInset, CardDimensions.horizontalInset)
+        assertEquals(AppLayoutContract.mainCardVerticalInset, CardDimensions.verticalInset)
         assertEquals(
             CardDimensions.handleHitTargetTopOffset + CardDimensions.handleTouchTargetSize / 2f,
             CardDimensions.sideRailTopInset + CardDimensions.sideRailControlSize / 2f
