@@ -269,7 +269,7 @@ internal fun NotesHome(
         secondaryBars = {
             if (showCollections) {
                 AppSecondaryBar {
-            Row(Modifier.fillMaxWidth().height(AppSecondaryBarDimensions.height).padding(start = AppSpacing.screenHorizontal, end = AppSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().height((AppLayoutContract.secondaryBarHeight.value + LocalAppChromeSettings.current.secondaryBarHeightOffsetDp).dp).padding(start = AppSpacing.screenHorizontal, end = AppSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.weight(1f).fillMaxHeight().horizontalScroll(rememberScrollState()),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AppSpacing.lg)) {
                     Text("Все",

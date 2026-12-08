@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -28,6 +29,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+internal val LocalAppChromeSettings = staticCompositionLocalOf { AppChromeSettings() }
 
 /**
  * Canonical layout contract derived from the approved NotesHome screen.
@@ -168,8 +171,10 @@ internal object AppTypography {
     // Semantic text styles are aliases of the app-wide Material typography.
     // This keeps screen code from rebuilding equivalent TextStyle values.
     @Composable
-    fun screenTitleStyle(): TextStyle =
-        MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp, lineHeight = 24.sp)
+    fun screenTitleStyle(): TextStyle {
+        val size = (AppLayoutContract.pageTitleSize.value + LocalAppChromeSettings.current.topBarFontOffsetSp).sp
+        return MaterialTheme.typography.titleLarge.copy(fontSize = size, lineHeight = 24.sp)
+    }
 
     @Composable
     fun editorTitleStyle(): TextStyle = MaterialTheme.typography.titleLarge
@@ -203,7 +208,7 @@ internal object AppTypography {
     @Composable
     fun collectionLabelStyle(selected: Boolean): TextStyle =
         MaterialTheme.typography.bodyLarge.copy(
-            fontSize = sectionLabel,
+            fontSize = (sectionLabel.value + LocalAppChromeSettings.current.secondaryBarFontOffsetSp).sp,
             lineHeight = sectionLabelLineHeight,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
         )
@@ -311,7 +316,7 @@ internal fun AppToolbarSurface(
                 Row(
                     modifier = Modifier.fillMaxWidth()
                         .windowInsetsPadding(WindowInsets.statusBars)
-                        .height(AppPageLayout.toolbarHeight)
+                        .height((AppLayoutContract.toolbarHeight.value + LocalAppChromeSettings.current.topBarHeightOffsetDp).dp)
                         .padding(start = startInset, end = endInset),
                     verticalAlignment = Alignment.CenterVertically,
                     content = content
@@ -328,7 +333,7 @@ internal fun AppToolbarSurface(
 @Composable
 internal fun AppSecondaryBar(
     modifier: Modifier = Modifier,
-    height: Dp = AppSecondaryBarDimensions.height,
+    height: Dp? = null,
     backgroundColor: Color = LocalAppColors.current.background,
     content: @Composable () -> Unit
 ) {
@@ -338,7 +343,7 @@ internal fun AppSecondaryBar(
         contentColor = noteTextColor(backgroundColor)
     ) {
         androidx.compose.foundation.layout.Box(
-            modifier = Modifier.fillMaxWidth().height(height)
+            modifier = Modifier.fillMaxWidth().height(height ?: (AppLayoutContract.secondaryBarHeight.value + LocalAppChromeSettings.current.secondaryBarHeightOffsetDp).dp)
         ) {
             content()
         }

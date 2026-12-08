@@ -66,6 +66,11 @@ internal fun NotesApp(
             }
             val moduleTextSizes = remember { ModuleTextSizeConfiguration() }
             val moduleTextBases = remember { ModuleTextBaseConfiguration() }
+            val developerSettingsStore = remember(activity) {
+                DeveloperSettingsStore(activity.getSharedPreferences("notes_developer_settings", Context.MODE_PRIVATE))
+            }
+            var developerModeEnabled by remember(developerSettingsStore) { androidx.compose.runtime.mutableStateOf(developerSettingsStore.loadEnabled()) }
+            var chromeSettings by remember(developerSettingsStore) { androidx.compose.runtime.mutableStateOf(developerSettingsStore.loadChromeSettings()) }
             val themeSettings = remember(activity) {
                 ThemeSettingsStore(activity.getSharedPreferences("notes_settings", Context.MODE_PRIVATE))
             }
@@ -297,6 +302,7 @@ internal fun NotesApp(
                 themeSettings = themeSettings
             )
 
+            androidx.compose.runtime.CompositionLocalProvider(LocalAppChromeSettings provides chromeSettings) {
             NotesTheme(dark, activeThemeColors) {
                 val selected = activeNotes.firstOrNull { it.id == selectedId }
                 if (navigation.modulesVisible && navigation.moduleManagementVisible && selected == null) {
@@ -412,7 +418,17 @@ internal fun NotesApp(
                             trashRetentionDays = days
                             trashRetentionStore.saveDays(days)
                         },
-                        buildVersion = BuildConfig.VERSION_NAME,
+                        developerModeEnabled = developerModeEnabled,
+                         onDeveloperModeToggle = {
+                             developerModeEnabled = !developerModeEnabled
+                             developerSettingsStore.saveEnabled(developerModeEnabled)
+                         },
+                         chromeSettings = chromeSettings,
+                         onChromeSettingsChange = { updated ->
+                             chromeSettings = updated.normalized()
+                             developerSettingsStore.saveChromeSettings(chromeSettings)
+                         },
+                         buildVersion = BuildConfig.VERSION_NAME,
                         buildCommit = BuildConfig.GIT_COMMIT,
                         isDebugBuild = BuildConfig.DEBUG,
                         onBack = { navigation.closeSettings() }
@@ -767,5 +783,6 @@ internal fun NotesApp(
                         }
                     }
                 }
+            }
             }
 }

@@ -108,6 +108,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import androidx.compose.ui.platform.LocalContext
 
 private val colorPickerPresets = listOf(
     Color(0xFF40C8E0), Color(0xFFFF9F0A), Color(0xFFFFD60A), Color(0xFF30D158),
@@ -151,11 +152,16 @@ internal fun SettingsScreen(
     enabledModules: Set<AppModule> = ModuleConfiguration().enabled,
     onHomeAddRecordTypeChange: (RecordType) -> Unit = {},
     onTrashRetentionDaysChange: (Int) -> Unit,
+    developerModeEnabled: Boolean = false,
+    onDeveloperModeToggle: () -> Unit = {},
+    chromeSettings: AppChromeSettings = AppChromeSettings(),
+    onChromeSettingsChange: (AppChromeSettings) -> Unit = {},
     buildVersion: String,
     buildCommit: String,
     isDebugBuild: Boolean,
     onBack: () -> Unit
 ) {
+    val settingsContext = LocalContext.current
     var colorEditorIndex by remember { mutableStateOf<Int?>(null) }
     var customColorEditorKey by remember { mutableStateOf<String?>(null) }
     var dateColorEditorKey by remember { mutableStateOf<String?>(null) }
@@ -164,9 +170,14 @@ internal fun SettingsScreen(
     var cardBehaviorVisible by remember { mutableStateOf(false) }
     var storageVisible by remember { mutableStateOf(false) }
     var moduleCollectionsVisible by remember { mutableStateOf(false) }
+    var developerMenuVisible by remember { mutableStateOf(false) }
+    var developerTopBarVisible by remember { mutableStateOf(false) }
+    var developerSecondaryBarVisible by remember { mutableStateOf(false) }
+    var versionTapCount by remember { mutableIntStateOf(0) }
+    var lastVersionTapAt by remember { mutableLongStateOf(0L) }
     var retentionMenuExpanded by remember { mutableStateOf(false) }
 
-    AppBackHandler(enabled = colorEditorIndex != null || customColorEditorKey != null || dateColorEditorKey != null || personalizationVisible || homePageVisible || cardBehaviorVisible || storageVisible || moduleCollectionsVisible) {
+    AppBackHandler(enabled = colorEditorIndex != null || customColorEditorKey != null || dateColorEditorKey != null || personalizationVisible || homePageVisible || cardBehaviorVisible || storageVisible || moduleCollectionsVisible || developerMenuVisible || developerTopBarVisible || developerSecondaryBarVisible) {
         if (colorEditorIndex != null || customColorEditorKey != null || dateColorEditorKey != null) {
             colorEditorIndex = null
             customColorEditorKey = null
@@ -179,6 +190,12 @@ internal fun SettingsScreen(
             cardBehaviorVisible = false
         } else if (storageVisible) {
             storageVisible = false
+        } else if (developerTopBarVisible) {
+            developerTopBarVisible = false
+        } else if (developerSecondaryBarVisible) {
+            developerSecondaryBarVisible = false
+        } else if (developerMenuVisible) {
+            developerMenuVisible = false
         } else {
             moduleCollectionsVisible = false
         }
@@ -250,6 +267,9 @@ internal fun SettingsScreen(
                             cardBehaviorVisible -> "Поведение карточек"
                             storageVisible -> "Хранение"
                             moduleCollectionsVisible -> "Подборки"
+                            developerTopBarVisible -> "Top Bar"
+                            developerSecondaryBarVisible -> "Secondary Bar"
+                            developerMenuVisible -> "Для разработчиков"
                             else -> "Настройки"
                         },
                         style = AppTypography.screenTitleStyle()
@@ -259,7 +279,31 @@ internal fun SettingsScreen(
         }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
-            if (homePageVisible) {
+            if (developerTopBarVisible) {
+                DeveloperChromeSettingsContent(
+                    fontOffset = chromeSettings.topBarFontOffsetSp,
+                    heightOffset = chromeSettings.topBarHeightOffsetDp,
+                    baseFontSize = AppLayoutContract.pageTitleSize.value.toInt(),
+                    baseHeight = AppLayoutContract.toolbarHeight.value.toInt(),
+                    onFontOffsetChange = { onChromeSettingsChange(chromeSettings.copy(topBarFontOffsetSp = it).normalized()) },
+                    onHeightOffsetChange = { onChromeSettingsChange(chromeSettings.copy(topBarHeightOffsetDp = it).normalized()) },
+                    onReset = { onChromeSettingsChange(chromeSettings.copy(topBarFontOffsetSp = 0, topBarHeightOffsetDp = 0)) }
+                )
+            } else if (developerSecondaryBarVisible) {
+                DeveloperChromeSettingsContent(
+                    fontOffset = chromeSettings.secondaryBarFontOffsetSp,
+                    heightOffset = chromeSettings.secondaryBarHeightOffsetDp,
+                    baseFontSize = AppLayoutContract.collectionLabelSize.value.toInt(),
+                    baseHeight = AppLayoutContract.secondaryBarHeight.value.toInt(),
+                    onFontOffsetChange = { onChromeSettingsChange(chromeSettings.copy(secondaryBarFontOffsetSp = it).normalized()) },
+                    onHeightOffsetChange = { onChromeSettingsChange(chromeSettings.copy(secondaryBarHeightOffsetDp = it).normalized()) },
+                    onReset = { onChromeSettingsChange(chromeSettings.copy(secondaryBarFontOffsetSp = 0, secondaryBarHeightOffsetDp = 0)) }
+                )
+            } else if (developerMenuVisible) {
+                SettingsNavigationItem(title = "Top Bar", description = "Размер текста и высота верхней панели", icon = NoteIcon.Modules, showChevron = true, onClick = { developerTopBarVisible = true })
+                HorizontalDivider(color = LocalAppColors.current.divider)
+                SettingsNavigationItem(title = "Secondary Bar", description = "Размер текста и высота панели подборок", icon = NoteIcon.Folder, showChevron = true, onClick = { developerSecondaryBarVisible = true })
+            } else if (homePageVisible) {
                 ListItem(
                     headlineContent = { Text("Расположение кнопок", style = AppTypography.emphasisBodyStyle()) },
                     supportingContent = { Text("Выберите расположение кнопок модулей и добавления записи") },
@@ -532,6 +576,10 @@ internal fun SettingsScreen(
                     showChevron = true,
                     onClick = { storageVisible = true }
                 )
+                if (developerModeEnabled) {
+                    HorizontalDivider(color = LocalAppColors.current.divider)
+                    SettingsNavigationItem(title = "Для разработчиков", description = "Экспериментальная настройка интерфейса", icon = NoteIcon.Modules, showChevron = true, onClick = { developerMenuVisible = true })
+                }
                 HorizontalDivider(color = LocalAppColors.current.divider)
                 ListItem(headlineContent = { Text("Данные", style = AppTypography.emphasisBodyStyle()) }, modifier = Modifier.padding(horizontal = AppSpacing.settingsListItemOuterInset))
                 SettingsNavigationItem(
@@ -556,7 +604,18 @@ internal fun SettingsScreen(
                     Text(
                         text = "v$buildVersion" + if (isDebugBuild) " · Debug" else "",
                         style = AppTypography.metadataStyle(),
-                        color = LocalAppColors.current.secondaryText
+                        color = LocalAppColors.current.secondaryText,
+                        modifier = Modifier.combinedClickable(onClick = {
+                            val now = android.os.SystemClock.elapsedRealtime()
+                            if (now - lastVersionTapAt > 2_000L) versionTapCount = 0
+                            lastVersionTapAt = now
+                            versionTapCount += 1
+                            if (versionTapCount >= 10) {
+                                onDeveloperModeToggle()
+                                versionTapCount = 0
+                                Toast.makeText(settingsContext, if (developerModeEnabled) "Режим разработчика отключён" else "Режим разработчика включён", Toast.LENGTH_SHORT).show()
+                            }
+                        })
                     )
                     Text(
                         text = buildCommit,
@@ -569,6 +628,18 @@ internal fun SettingsScreen(
     }
 }
 
+
+@Composable
+private fun DeveloperChromeSettingsContent(fontOffset:Int,heightOffset:Int,baseFontSize:Int,baseHeight:Int,onFontOffsetChange:(Int)->Unit,onHeightOffsetChange:(Int)->Unit,onReset:()->Unit){
+ Column(Modifier.fillMaxWidth().padding(horizontal=AppSpacing.screenHorizontal)){
+  ListItem(headlineContent={Text("Размер шрифта")},supportingContent={Text("${baseFontSize+fontOffset} sp  (стандарт: ${baseFontSize} sp)")})
+  Slider(value=fontOffset.toFloat(),onValueChange={onFontOffsetChange(it.roundToInt())},valueRange=-4f..4f,steps=7)
+  HorizontalDivider(color=LocalAppColors.current.divider)
+  ListItem(headlineContent={Text("Высота панели")},supportingContent={Text("${baseHeight+heightOffset} dp  (стандарт: ${baseHeight} dp)")})
+  Slider(value=heightOffset.toFloat(),onValueChange={onHeightOffsetChange(it.roundToInt())},valueRange=-8f..12f,steps=9)
+  TextButton(onClick=onReset){Text("Сбросить настройки раздела")}
+ }
+}
 
 @Composable
 private fun SettingsNavigationItem(
