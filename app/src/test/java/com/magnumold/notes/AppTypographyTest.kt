@@ -62,6 +62,12 @@ class AppTypographyTest {
     }
 
     @Test
+    fun collectionAndTimelineNavigationUseFixedAppWideMetrics() {
+        assertEquals(14.sp, AppLayoutContract.collectionLabelSize)
+        assertEquals(24.sp, AppLayoutContract.sectionLabelLineHeight)
+    }
+
+    @Test
     fun coreTextRolesHaveExplicitSizesAndLineHeights() {
         assertEquals(16.sp, AppMaterialTypography.bodyLarge.fontSize)
         assertEquals(24.sp, AppMaterialTypography.bodyLarge.lineHeight)
