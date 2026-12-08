@@ -287,8 +287,7 @@ internal fun SettingsScreen(
                     baseFontSize = AppLayoutContract.pageTitleSize.value.toInt(),
                     baseHeight = AppLayoutContract.toolbarHeight.value.toInt(),
                     onFontOffsetChange = { onChromeSettingsChange(chromeSettings.copy(topBarFontOffsetSp = it).normalized()) },
-                    onHeightOffsetChange = { onChromeSettingsChange(chromeSettings.copy(topBarHeightOffsetDp = it).normalized()) },
-                    onReset = { onChromeSettingsChange(chromeSettings.copy(topBarFontOffsetSp = 0, topBarHeightOffsetDp = 0)) }
+                    onHeightOffsetChange = { onChromeSettingsChange(chromeSettings.copy(topBarHeightOffsetDp = it).normalized()) }
                 )
             } else if (developerSecondaryBarVisible) {
                 DeveloperChromeSettingsContent(
@@ -297,8 +296,7 @@ internal fun SettingsScreen(
                     baseFontSize = AppLayoutContract.collectionLabelSize.value.toInt(),
                     baseHeight = AppLayoutContract.secondaryBarHeight.value.toInt(),
                     onFontOffsetChange = { onChromeSettingsChange(chromeSettings.copy(secondaryBarFontOffsetSp = it).normalized()) },
-                    onHeightOffsetChange = { onChromeSettingsChange(chromeSettings.copy(secondaryBarHeightOffsetDp = it).normalized()) },
-                    onReset = { onChromeSettingsChange(chromeSettings.copy(secondaryBarFontOffsetSp = 0, secondaryBarHeightOffsetDp = 0)) }
+                    onHeightOffsetChange = { onChromeSettingsChange(chromeSettings.copy(secondaryBarHeightOffsetDp = it).normalized()) }
                 )
             } else if (developerMenuVisible) {
                 SettingsNavigationItem(title = "Top Bar", description = "Размер текста и высота верхней панели", icon = NoteIcon.Modules, showChevron = true, onClick = { developerTopBarVisible = true })
@@ -631,14 +629,13 @@ internal fun SettingsScreen(
 
 
 @Composable
-private fun DeveloperChromeSettingsContent(fontOffset:Int,heightOffset:Int,baseFontSize:Int,baseHeight:Int,onFontOffsetChange:(Int)->Unit,onHeightOffsetChange:(Int)->Unit,onReset:()->Unit){
+private fun DeveloperChromeSettingsContent(fontOffset:Int,heightOffset:Int,baseFontSize:Int,baseHeight:Int,onFontOffsetChange:(Int)->Unit,onHeightOffsetChange:(Int)->Unit){
  Column(Modifier.fillMaxWidth().padding(horizontal=AppSpacing.screenHorizontal)){
-  ListItem(headlineContent={Text("Размер шрифта")},supportingContent={Text("${baseFontSize+fontOffset} sp  (стандарт: ${baseFontSize} sp)")})
+  ListItem(headlineContent={Text("Размер шрифта")},supportingContent={Text("${baseFontSize+fontOffset} sp  (стандарт: ${baseFontSize} sp)")},trailingContent={TextButton(onClick={onFontOffsetChange(0)}){Text("Сбросить")}})
   Slider(value=fontOffset.toFloat(),onValueChange={onFontOffsetChange(it.roundToInt())},valueRange=-4f..4f,steps=7)
   HorizontalDivider(color=LocalAppColors.current.divider)
-  ListItem(headlineContent={Text("Высота панели")},supportingContent={Text("${baseHeight+heightOffset} dp  (стандарт: ${baseHeight} dp)")})
+  ListItem(headlineContent={Text("Высота панели")},supportingContent={Text("${baseHeight+heightOffset} dp  (стандарт: ${baseHeight} dp)")},trailingContent={TextButton(onClick={onHeightOffsetChange(0)}){Text("Сбросить")}})
   Slider(value=heightOffset.toFloat(),onValueChange={onHeightOffsetChange(it.roundToInt())},valueRange=-8f..12f,steps=9)
-  TextButton(onClick=onReset){Text("Сбросить настройки раздела")}
  }
 }
 

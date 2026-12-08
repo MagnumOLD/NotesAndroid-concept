@@ -333,7 +333,7 @@ internal fun AppToolbarSurface(
 @Composable
 internal fun AppSecondaryBar(
     modifier: Modifier = Modifier,
-    height: Dp? = null,
+    height: Dp = AppSecondaryBarDimensions.height,
     backgroundColor: Color = LocalAppColors.current.background,
     content: @Composable () -> Unit
 ) {
@@ -343,7 +343,7 @@ internal fun AppSecondaryBar(
         contentColor = noteTextColor(backgroundColor)
     ) {
         androidx.compose.foundation.layout.Box(
-            modifier = Modifier.fillMaxWidth().height(height ?: (AppLayoutContract.secondaryBarHeight.value + LocalAppChromeSettings.current.secondaryBarHeightOffsetDp).dp)
+            modifier = Modifier.fillMaxWidth().height(height + LocalAppChromeSettings.current.secondaryBarHeightOffsetDp.dp)
         ) {
             content()
         }
