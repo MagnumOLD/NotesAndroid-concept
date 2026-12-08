@@ -68,7 +68,8 @@ internal fun MainCardHeader(
     onClick: (() -> Unit)? = null,
     onLongPress: (() -> Unit)? = null,
     compressed: Boolean = false,
-    showDragHandle: Boolean = false
+    showDragHandle: Boolean = false,
+    unifiedCardTitle: Boolean = false
 ) {
     val latestOnClick by rememberUpdatedState(onClick)
     val latestOnLongPress by rememberUpdatedState(onLongPress)
@@ -90,7 +91,7 @@ internal fun MainCardHeader(
         Text(
             text,
             modifier = Modifier.weight(1f).then(textInteractionModifier),
-            style = AppTypography.cardPreviewStyle(),
+            style = if (unifiedCardTitle) AppTypography.unifiedCardTitleStyle() else AppTypography.cardPreviewStyle(),
             color = textColor
         )
         if (pinned) {
@@ -815,7 +816,7 @@ internal fun NoteRow(
                         Text(
                             firstLine,
                             modifier = Modifier.weight(1f).alignByBaseline(),
-                            style = AppTypography.cardPreviewStyle(),
+                            style = AppTypography.unifiedCardTitleStyle(),
                             color = if (purchasedPurchase) cardSecondaryTextColor(rowTextColor, note.colorIndex == 0) else rowTextColor,
                             maxLines = 3,
                             softWrap = true,
@@ -884,7 +885,7 @@ internal fun NoteRow(
                                         onLongPress = { onLongPress() }
                                     )
                                 },
-                                style = AppTypography.cardPreviewStyle(),
+                                style = AppTypography.unifiedCardTitleStyle(),
                                 color = rowTextColor,
                                 maxLines = 1,
                                 softWrap = false,
@@ -940,7 +941,8 @@ internal fun NoteRow(
                             text = firstLine,
                             textColor = rowTextColor,
                             pinned = false,
-                            showDragHandle = false
+                            showDragHandle = false,
+                            unifiedCardTitle = true
                         )
                         if (showSecondaryPreview) {
                             recordCardSecondaryText(note, enabledFields = previewFields)?.let { preview ->
@@ -1034,8 +1036,7 @@ internal fun TimerRecordCardContent(
         ) {
             Text(
                 text = recordCardPrimaryText(note),
-                style = AppTypography.sectionHeadingStyle(),
-                fontWeight = FontWeight.Medium,
+                style = AppTypography.unifiedCardTitleStyle(),
                 color = textColor,
                 maxLines = 1,
                 softWrap = false,

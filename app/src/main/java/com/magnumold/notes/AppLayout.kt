@@ -194,6 +194,16 @@ internal object AppTypography {
         LocalModuleTextMetrics.current?.style(ModuleTextRole.CARD_PRIMARY, MaterialTheme.typography.bodyLarge)
             ?: MaterialTheme.typography.bodyLarge.copy(lineHeight = cardPreviewLineHeight)
 
+    /**
+     * Fixed style for the seven primary text elements in record cards.
+     * Intentionally independent from per-module scaling and CARD_PRIMARY.
+     */
+    fun unifiedCardTitleStyle(): TextStyle = AppMaterialTypography.bodyLarge.copy(
+        fontSize = 16.sp,
+        lineHeight = 22.sp,
+        fontWeight = FontWeight.Normal
+    )
+
     @Composable
     fun sectionLabelStyle(): TextStyle =
         LocalModuleTextMetrics.current?.style(ModuleTextRole.SECTION_LABEL, MaterialTheme.typography.labelLarge)

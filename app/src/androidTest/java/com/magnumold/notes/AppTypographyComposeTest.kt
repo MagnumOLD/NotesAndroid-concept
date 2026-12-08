@@ -2,6 +2,7 @@ package com.magnumold.notes
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.test.junit4.createComposeRule
 import org.junit.Assert.assertEquals
@@ -81,6 +82,33 @@ class AppTypographyComposeTest {
         }
         composeRule.runOnIdle {
             assertEquals(19.sp, requireNotNull(smallBody).fontSize)
+        }
+    }
+
+    @Test
+    fun unifiedCardTitleStyleIsFixedAndIndependentFromModuleTypography() {
+        var style: TextStyle? = null
+        val bases = ModuleTextBaseConfiguration()
+            .withBaseSize(AppModule.PURCHASES, ModuleTextRole.CARD_PRIMARY, 24f)
+
+        composeRule.setContent {
+            MaterialTheme(typography = AppMaterialTypography) {
+                ModuleTextScaleProvider(
+                    module = AppModule.PURCHASES,
+                    configuration = ModuleTextSizeConfiguration()
+                        .withSize(AppModule.PURCHASES, ModuleTextSize.LARGE),
+                    baseConfiguration = bases
+                ) {
+                    style = AppTypography.unifiedCardTitleStyle()
+                }
+            }
+        }
+
+        composeRule.runOnIdle {
+            val actual = requireNotNull(style)
+            assertEquals(16.sp, actual.fontSize)
+            assertEquals(22.sp, actual.lineHeight)
+            assertEquals(FontWeight.Normal, actual.fontWeight)
         }
     }
 
