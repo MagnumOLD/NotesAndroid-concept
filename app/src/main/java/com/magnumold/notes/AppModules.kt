@@ -318,7 +318,7 @@ internal fun ModulesScreen(
                                 )
                                 Text(
                                     if (row.isGroup) "${row.items.size} модулей" else module.subtitle,
-                                    style = AppTypography.cardDescriptionStyle(),
+                                    style = if (row.isGroup) AppTypography.cardDescriptionStyle() else AppTypography.unifiedCardSecondaryStyle(),
                                     color = LocalAppColors.current.secondaryText,
                                     modifier = Modifier.padding(top = AppSpacing.xs)
                                 )
