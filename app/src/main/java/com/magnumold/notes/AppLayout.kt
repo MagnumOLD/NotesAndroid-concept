@@ -204,6 +204,16 @@ internal object AppTypography {
         fontWeight = FontWeight.Normal
     )
 
+    /**
+     * Fixed style for approved secondary text inside selected record cards.
+     * Intentionally independent from per-module scaling and CARD_SECONDARY.
+     */
+    fun unifiedCardSecondaryStyle(): TextStyle = AppMaterialTypography.bodyMedium.copy(
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        fontWeight = FontWeight.Normal
+    )
+
     @Composable
     fun sectionLabelStyle(): TextStyle =
         LocalModuleTextMetrics.current?.style(ModuleTextRole.SECTION_LABEL, MaterialTheme.typography.labelLarge)
