@@ -950,6 +950,11 @@ internal fun NoteEditor(
                                     }
                                 }
                             )
+                            // Keep the trailing inset inside the scrollable note document.
+                            Spacer(
+                                Modifier.height(AppLayoutContract.pageVerticalInset)
+                                    .testTag("note-editor-bottom-inset")
+                            )
                         }
                     }
                 } else {
