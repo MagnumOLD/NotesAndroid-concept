@@ -86,6 +86,32 @@ class AppTypographyComposeTest {
     }
 
     @Test
+    fun unifiedCardTypographySettingsChangeOnlyFontSizes() {
+        var title: TextStyle? = null
+        var secondary: TextStyle? = null
+        composeRule.setContent {
+            MaterialTheme(typography = AppMaterialTypography) {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    LocalUnifiedCardTypographySettings provides AppCardTypographySettings(19, 12)
+                ) {
+                    title = AppTypography.unifiedCardTitleStyle()
+                    secondary = AppTypography.unifiedCardSecondaryStyle()
+                }
+            }
+        }
+        composeRule.runOnIdle {
+            val titleStyle = requireNotNull(title)
+            val secondaryStyle = requireNotNull(secondary)
+            assertEquals(19.sp, titleStyle.fontSize)
+            assertEquals(22.sp, titleStyle.lineHeight)
+            assertEquals(FontWeight.Normal, titleStyle.fontWeight)
+            assertEquals(12.sp, secondaryStyle.fontSize)
+            assertEquals(20.sp, secondaryStyle.lineHeight)
+            assertEquals(FontWeight.Normal, secondaryStyle.fontWeight)
+        }
+    }
+
+    @Test
     fun unifiedCardTitleStyleIsFixedAndIndependentFromModuleTypography() {
         var style: TextStyle? = null
         val bases = ModuleTextBaseConfiguration()

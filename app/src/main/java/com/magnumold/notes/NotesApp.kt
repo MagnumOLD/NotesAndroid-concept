@@ -71,6 +71,9 @@ internal fun NotesApp(
             }
             var developerModeEnabled by remember(developerSettingsStore) { androidx.compose.runtime.mutableStateOf(developerSettingsStore.loadEnabled()) }
             var chromeSettings by remember(developerSettingsStore) { androidx.compose.runtime.mutableStateOf(developerSettingsStore.loadChromeSettings()) }
+            var cardTypographySettings by remember(developerSettingsStore) {
+                androidx.compose.runtime.mutableStateOf(developerSettingsStore.loadCardTypographySettings())
+            }
             val themeSettings = remember(activity) {
                 ThemeSettingsStore(activity.getSharedPreferences("notes_settings", Context.MODE_PRIVATE))
             }
@@ -302,7 +305,10 @@ internal fun NotesApp(
                 themeSettings = themeSettings
             )
 
-            androidx.compose.runtime.CompositionLocalProvider(LocalAppChromeSettings provides chromeSettings) {
+            androidx.compose.runtime.CompositionLocalProvider(
+                LocalAppChromeSettings provides chromeSettings,
+                LocalUnifiedCardTypographySettings provides cardTypographySettings
+            ) {
             NotesTheme(dark, activeThemeColors) {
                 val selected = activeNotes.firstOrNull { it.id == selectedId }
                 if (navigation.modulesVisible && navigation.moduleManagementVisible && selected == null) {
@@ -427,6 +433,11 @@ internal fun NotesApp(
                          onChromeSettingsChange = { updated ->
                              chromeSettings = updated.normalized()
                              developerSettingsStore.saveChromeSettings(chromeSettings)
+                         },
+                         cardTypographySettings = cardTypographySettings,
+                         onCardTypographySettingsChange = { updated ->
+                             cardTypographySettings = updated.normalized()
+                             developerSettingsStore.saveCardTypographySettings(cardTypographySettings)
                          },
                          buildVersion = BuildConfig.VERSION_NAME,
                         buildCommit = BuildConfig.GIT_COMMIT,

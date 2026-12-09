@@ -157,6 +157,8 @@ internal fun SettingsScreen(
     onDeveloperModeToggle: () -> Unit = {},
     chromeSettings: AppChromeSettings = AppChromeSettings(),
     onChromeSettingsChange: (AppChromeSettings) -> Unit = {},
+    cardTypographySettings: AppCardTypographySettings = AppCardTypographySettings(),
+    onCardTypographySettingsChange: (AppCardTypographySettings) -> Unit = {},
     buildVersion: String,
     buildCommit: String,
     isDebugBuild: Boolean,
@@ -174,11 +176,12 @@ internal fun SettingsScreen(
     var developerMenuVisible by remember { mutableStateOf(false) }
     var developerTopBarVisible by remember { mutableStateOf(false) }
     var developerSecondaryBarVisible by remember { mutableStateOf(false) }
+    var developerCardTypographyVisible by remember { mutableStateOf(false) }
     var versionTapCount by remember { mutableIntStateOf(0) }
     var lastVersionTapAt by remember { mutableLongStateOf(0L) }
     var retentionMenuExpanded by remember { mutableStateOf(false) }
 
-    AppBackHandler(enabled = colorEditorIndex != null || customColorEditorKey != null || dateColorEditorKey != null || personalizationVisible || homePageVisible || cardBehaviorVisible || storageVisible || moduleCollectionsVisible || developerMenuVisible || developerTopBarVisible || developerSecondaryBarVisible) {
+    AppBackHandler(enabled = colorEditorIndex != null || customColorEditorKey != null || dateColorEditorKey != null || personalizationVisible || homePageVisible || cardBehaviorVisible || storageVisible || moduleCollectionsVisible || developerMenuVisible || developerTopBarVisible || developerSecondaryBarVisible || developerCardTypographyVisible) {
         if (colorEditorIndex != null || customColorEditorKey != null || dateColorEditorKey != null) {
             colorEditorIndex = null
             customColorEditorKey = null
@@ -195,6 +198,8 @@ internal fun SettingsScreen(
             developerTopBarVisible = false
         } else if (developerSecondaryBarVisible) {
             developerSecondaryBarVisible = false
+        } else if (developerCardTypographyVisible) {
+            developerCardTypographyVisible = false
         } else if (developerMenuVisible) {
             developerMenuVisible = false
         } else {
@@ -270,6 +275,7 @@ internal fun SettingsScreen(
                             moduleCollectionsVisible -> "Подборки"
                             developerTopBarVisible -> "Top Bar"
                             developerSecondaryBarVisible -> "Secondary Bar"
+                            developerCardTypographyVisible -> "Типографика карточек"
                             developerMenuVisible -> "Для разработчиков"
                             else -> "Настройки"
                         },
@@ -298,10 +304,14 @@ internal fun SettingsScreen(
                     onFontOffsetChange = { onChromeSettingsChange(chromeSettings.copy(secondaryBarFontOffsetSp = it).normalized()) },
                     onHeightOffsetChange = { onChromeSettingsChange(chromeSettings.copy(secondaryBarHeightOffsetDp = it).normalized()) }
                 )
+            } else if (developerCardTypographyVisible) {
+                DeveloperCardTypographySettingsContent(settings = cardTypographySettings, onSettingsChange = onCardTypographySettingsChange)
             } else if (developerMenuVisible) {
                 SettingsNavigationItem(title = "Top Bar", description = "Размер текста и высота верхней панели", icon = NoteIcon.Modules, showChevron = true, onClick = { developerTopBarVisible = true })
                 HorizontalDivider(color = LocalAppColors.current.divider)
                 SettingsNavigationItem(title = "Secondary Bar", description = "Размер текста и высота панели подборок", icon = NoteIcon.Folder, showChevron = true, onClick = { developerSecondaryBarVisible = true })
+                HorizontalDivider(color = LocalAppColors.current.divider)
+                SettingsNavigationItem(title = "Типографика карточек", description = "Размер основного и второстепенного текста карточек", icon = NoteIcon.Modules, showChevron = true, onClick = { developerCardTypographyVisible = true })
             } else if (homePageVisible) {
                 ListItem(
                     headlineContent = { Text("Расположение кнопок", style = AppTypography.emphasisBodyStyle()) },
@@ -627,6 +637,17 @@ internal fun SettingsScreen(
     }
 }
 
+
+@Composable
+private fun DeveloperCardTypographySettingsContent(settings:AppCardTypographySettings,onSettingsChange:(AppCardTypographySettings)->Unit){
+ Column(Modifier.fillMaxWidth().padding(horizontal=AppSpacing.screenHorizontal)){
+  ListItem(headlineContent={Text("Основной текст карточки")},supportingContent={Text("${settings.primaryFontSizeSp} sp  (стандарт: 16 sp)")},trailingContent={TextButton(onClick={onSettingsChange(settings.copy(primaryFontSizeSp=16).normalized())}){Text("Сбросить")}})
+  Slider(value=settings.primaryFontSizeSp.toFloat(),onValueChange={onSettingsChange(settings.copy(primaryFontSizeSp=it.roundToInt()).normalized())},valueRange=12f..24f,steps=11)
+  HorizontalDivider(color=LocalAppColors.current.divider)
+  ListItem(headlineContent={Text("Второстепенный текст карточки")},supportingContent={Text("${settings.secondaryFontSizeSp} sp  (стандарт: 14 sp)")},trailingContent={TextButton(onClick={onSettingsChange(settings.copy(secondaryFontSizeSp=14).normalized())}){Text("Сбросить")}})
+  Slider(value=settings.secondaryFontSizeSp.toFloat(),onValueChange={onSettingsChange(settings.copy(secondaryFontSizeSp=it.roundToInt()).normalized())},valueRange=10f..20f,steps=9)
+ }
+}
 
 @Composable
 private fun DeveloperChromeSettingsContent(fontOffset:Int,heightOffset:Int,baseFontSize:Int,baseHeight:Int,onFontOffsetChange:(Int)->Unit,onHeightOffsetChange:(Int)->Unit){

@@ -4,10 +4,17 @@ internal data class AppChromeSettings(val topBarFontOffsetSp:Int=0,val topBarHei
  fun normalized()=copy(topBarFontOffsetSp=topBarFontOffsetSp.coerceIn(-4,4),topBarHeightOffsetDp=height(topBarHeightOffsetDp),secondaryBarFontOffsetSp=secondaryBarFontOffsetSp.coerceIn(-4,4),secondaryBarHeightOffsetDp=height(secondaryBarHeightOffsetDp))
  private fun height(value:Int):Int{val v=value.coerceIn(-8,12);return v-(v+8)%2}
 }
+internal data class AppCardTypographySettings(val primaryFontSizeSp:Int=16,val secondaryFontSizeSp:Int=14){
+ fun normalized()=copy(primaryFontSizeSp=primaryFontSizeSp.coerceIn(12,24),secondaryFontSizeSp=secondaryFontSizeSp.coerceIn(10,20))
+}
 internal class DeveloperSettingsStore(private val preferences:SharedPreferences){
  fun loadEnabled()=preferences.getBoolean(KEY_ENABLED,false)
  fun saveEnabled(enabled:Boolean){preferences.edit().putBoolean(KEY_ENABLED,enabled).apply()}
  fun loadChromeSettings()=AppChromeSettings(preferences.getInt(KEY_TOP_FONT,0),preferences.getInt(KEY_TOP_HEIGHT,0),preferences.getInt(KEY_SECONDARY_FONT,0),preferences.getInt(KEY_SECONDARY_HEIGHT,0)).normalized()
  fun saveChromeSettings(settings:AppChromeSettings){val s=settings.normalized();preferences.edit().putInt(KEY_TOP_FONT,s.topBarFontOffsetSp).putInt(KEY_TOP_HEIGHT,s.topBarHeightOffsetDp).putInt(KEY_SECONDARY_FONT,s.secondaryBarFontOffsetSp).putInt(KEY_SECONDARY_HEIGHT,s.secondaryBarHeightOffsetDp).apply()}
- private companion object{const val KEY_ENABLED="developer_mode_enabled";const val KEY_TOP_FONT="chrome_top_font_offset_sp";const val KEY_TOP_HEIGHT="chrome_top_height_offset_dp";const val KEY_SECONDARY_FONT="chrome_secondary_font_offset_sp";const val KEY_SECONDARY_HEIGHT="chrome_secondary_height_offset_dp"}
-}
+ fun loadCardTypographySettings()=AppCardTypographySettings(preferences.getInt(KEY_CARD_PRIMARY_FONT,16),preferences.getInt(KEY_CARD_SECONDARY_FONT,14)).normalized()
+ fun saveCardTypographySettings(settings:AppCardTypographySettings){val s=settings.normalized();preferences.edit().putInt(KEY_CARD_PRIMARY_FONT,s.primaryFontSizeSp).putInt(KEY_CARD_SECONDARY_FONT,s.secondaryFontSizeSp).apply()}
+ private companion object{
+  const val KEY_ENABLED="developer_mode_enabled";const val KEY_TOP_FONT="chrome_top_font_offset_sp";const val KEY_TOP_HEIGHT="chrome_top_height_offset_dp";const val KEY_SECONDARY_FONT="chrome_secondary_font_offset_sp";const val KEY_SECONDARY_HEIGHT="chrome_secondary_height_offset_dp"
+  const val KEY_CARD_PRIMARY_FONT="unified_card_primary_font_size_sp";const val KEY_CARD_SECONDARY_FONT="unified_card_secondary_font_size_sp"
+ }

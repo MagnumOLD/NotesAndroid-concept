@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 internal val LocalAppChromeSettings = staticCompositionLocalOf { AppChromeSettings() }
+internal val LocalUnifiedCardTypographySettings = staticCompositionLocalOf { AppCardTypographySettings() }
 
 /**
  * Canonical layout contract derived from the approved NotesHome screen.
@@ -198,8 +199,9 @@ internal object AppTypography {
      * Fixed style for the seven primary text elements in record cards.
      * Intentionally independent from per-module scaling and CARD_PRIMARY.
      */
+    @Composable
     fun unifiedCardTitleStyle(): TextStyle = AppMaterialTypography.bodyLarge.copy(
-        fontSize = 16.sp,
+        fontSize = LocalUnifiedCardTypographySettings.current.primaryFontSizeSp.sp,
         lineHeight = 22.sp,
         fontWeight = FontWeight.Normal
     )
@@ -208,8 +210,9 @@ internal object AppTypography {
      * Fixed style for approved secondary text inside selected record cards.
      * Intentionally independent from per-module scaling and CARD_SECONDARY.
      */
+    @Composable
     fun unifiedCardSecondaryStyle(): TextStyle = AppMaterialTypography.bodyMedium.copy(
-        fontSize = 14.sp,
+        fontSize = LocalUnifiedCardTypographySettings.current.secondaryFontSizeSp.sp,
         lineHeight = 20.sp,
         fontWeight = FontWeight.Normal
     )
