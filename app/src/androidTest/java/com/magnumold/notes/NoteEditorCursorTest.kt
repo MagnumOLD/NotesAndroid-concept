@@ -165,4 +165,56 @@ class NoteEditorCursorTest {
         assertTrue("The leading inset should scroll away with the note text", scrolledEditorTop < initialEditorTop)
     }
 
+    @Test
+    fun trailingInsetRemainsAtEndOfScrollableNoteContent() {
+        val note = Note(
+            id = 7004L,
+            title = "",
+            blocks = listOf(
+                NoteBlock((1..80).joinToString("\\n") { "Line $it" }, id = "body")
+            ),
+            updated = 1L
+        )
+
+        composeRule.setContent {
+            MaterialTheme {
+                NoteEditor(
+                    note = note,
+                    dark = false,
+                    topBarColor = Color(0xFF202020),
+                    addButtonColor = Color(0xFF607D8B),
+                    selectionColor = Color(0xFF607D8B),
+                    autoFocus = false,
+                    onBack = {},
+                    onChange = {},
+                    onDelete = {},
+                    onShare = {}
+                )
+            }
+        }
+
+        val scrollContainer = composeRule.onNodeWithTag("note-editor-scroll")
+        val bottomInset = composeRule.onNodeWithTag("note-editor-bottom-inset")
+        val expectedInset = with(composeRule.density) { 16.dp.toPx() }
+        assertEquals(
+            expectedInset,
+            bottomInset.fetchSemanticsNode().boundsInRoot.height,
+            1f
+        )
+
+        repeat(5) {
+            scrollContainer.performTouchInput { swipeUp() }
+            composeRule.waitForIdle()
+        }
+
+        val viewportBottom = scrollContainer.fetchSemanticsNode().boundsInRoot.bottom
+        val insetBottom = bottomInset.fetchSemanticsNode().boundsInRoot.bottom
+        assertEquals(
+            "The bottom inset should finish at the end of the scroll viewport",
+            viewportBottom,
+            insetBottom,
+            2f
+        )
+    }
+
 }
