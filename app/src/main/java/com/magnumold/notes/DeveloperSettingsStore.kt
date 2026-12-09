@@ -18,3 +18,4 @@ internal class DeveloperSettingsStore(private val preferences:SharedPreferences)
   const val KEY_ENABLED="developer_mode_enabled";const val KEY_TOP_FONT="chrome_top_font_offset_sp";const val KEY_TOP_HEIGHT="chrome_top_height_offset_dp";const val KEY_SECONDARY_FONT="chrome_secondary_font_offset_sp";const val KEY_SECONDARY_HEIGHT="chrome_secondary_height_offset_dp"
   const val KEY_CARD_PRIMARY_FONT="unified_card_primary_font_size_sp";const val KEY_CARD_SECONDARY_FONT="unified_card_secondary_font_size_sp"
  }
+}
