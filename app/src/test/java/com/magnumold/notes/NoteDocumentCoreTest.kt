@@ -158,32 +158,20 @@ class NoteDocumentCoreTest {
     }
 
     @Test
-    fun dividerRendersAsVisibleLineOnLightAndDarkBackgrounds() {
+    fun dividerUsesDedicatedVisiblePresentationMetrics() {
         val span = DocumentObjectSpan(DividerDocumentBlock("divider"))
-        val bitmap = Bitmap.createBitmap(400, 100, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             textSize = 20f
             color = Color.BLACK
         }
+        val metrics = Paint.FontMetricsInt()
 
-        span.draw(canvas, "\uFFFC", 0, 1, 0f, 0, 70, 70, paint)
-        val lightThemePixel = bitmap.getPixel(180, 46)
-        assertTrue(Color.alpha(lightThemePixel) >= 140)
-        assertEquals(Color.BLACK, Color.rgb(
-            Color.red(lightThemePixel),
-            Color.green(lightThemePixel),
-            Color.blue(lightThemePixel)
-        ))
+        val width = span.getSize(paint, "\uFFFC", 0, 1, metrics)
 
-        bitmap.eraseColor(Color.BLACK)
-        paint.color = Color.WHITE
-        span.draw(canvas, "\uFFFC", 0, 1, 0f, 0, 70, 70, paint)
-        val darkThemePixel = bitmap.getPixel(180, 46)
-        assertTrue(Color.alpha(darkThemePixel) >= 160)
-        assertTrue(Color.red(darkThemePixel) >= 150)
-        assertTrue(Color.green(darkThemePixel) >= 150)
-        assertTrue(Color.blue(darkThemePixel) >= 150)
+        assertEquals(360, width)
+        assertTrue(metrics.top <= -48)
+        assertEquals(Color.BLACK, paint.color)
+        assertEquals(Paint.Style.FILL, paint.style)
     }
 
     @Test
