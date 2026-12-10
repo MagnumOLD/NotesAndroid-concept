@@ -56,6 +56,7 @@ class EditorInputStrategySpikeTest {
         first.performTextInputSelection(TextRange("Первый текстовый блок".length))
         first.performTextInput(" + изменение")
         first.performImeAction()
+        second.performTextInputSelection(TextRange("Второй текстовый блок".length))
         second.performTextInput(" + продолжение")
 
         first.assertTextEquals("Первый текстовый блок + изменение")
