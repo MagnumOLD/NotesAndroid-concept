@@ -253,20 +253,6 @@ internal fun NoteEditor(
     var homeDatePickerVisible by remember(note.id) { mutableStateOf(false) }
     val homeDatePickerState = rememberDatePickerState(initialSelectedDateMillis = note.scheduledAt)
     val context = LocalContext.current
-    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
-            runCatching { attachmentStore.importImage(uri) }
-                .onSuccess { payload ->
-                    val inserted = richEditorView.value?.insertImageAfterCurrentBlock(
-                        ImageDocumentBlock(assetId = payload.id)
-                    ) == true
-                    if (!inserted) Toast.makeText(context, "Не удалось вставить изображение", Toast.LENGTH_SHORT).show()
-                }
-                .onFailure { error ->
-                    Toast.makeText(context, error.message ?: "Не удалось добавить изображение", Toast.LENGTH_LONG).show()
-                }
-        }
-    }
     val ringtonePicker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val pickedUri = result.data?.getParcelableExtra<Uri>(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
         val soundUri = pickedUri?.toString()
@@ -300,6 +286,20 @@ internal fun NoteEditor(
     val latestNote = rememberUpdatedState(note)
     val latestOnChange = rememberUpdatedState(onChange)
     val richEditorView = remember(note.id) { mutableStateOf<NoteDocumentEditText?>(null) }
+    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runCatching { attachmentStore.importImage(uri) }
+                .onSuccess { payload ->
+                    val inserted = richEditorView.value?.insertImageAfterCurrentBlock(
+                        ImageDocumentBlock(assetId = payload.id)
+                    ) == true
+                    if (!inserted) Toast.makeText(context, "Не удалось вставить изображение", Toast.LENGTH_SHORT).show()
+                }
+                .onFailure { error ->
+                    Toast.makeText(context, error.message ?: "Не удалось добавить изображение", Toast.LENGTH_LONG).show()
+                }
+        }
+    }
     var richCanUndo by remember(note.id) { mutableStateOf(false) }
     var richCanRedo by remember(note.id) { mutableStateOf(false) }
     var linkDialogVisible by remember(note.id) { mutableStateOf(false) }
