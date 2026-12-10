@@ -39,6 +39,8 @@ class NoteDocumentBlockPresentationTest {
         val website = NoteLinkFactory.create("example.com/articles?id=1")
         val youtube = NoteLinkFactory.create("https://youtu.be/abc123")
         val youtubeShort = NoteLinkFactory.create("www.youtube.com/watch?v=abc123")
+        val youtubeEmbed = NoteLinkFactory.create("https://www.youtube.com/embed/abc123")
+        val youtubeShorts = NoteLinkFactory.create("https://youtube.com/shorts/abc123")
         val vimeo = NoteLinkFactory.create("https://vimeo.com/12345")
 
         assertEquals("https://example.com/articles?id=1", website?.url)
@@ -46,7 +48,12 @@ class NoteDocumentBlockPresentationTest {
         assertEquals("web", website?.resourceType)
         assertEquals("youtube", youtube?.resourceType)
         assertEquals("youtube", youtubeShort?.resourceType)
+        assertEquals("youtube", youtubeEmbed?.resourceType)
+        assertEquals("youtube", youtubeShorts?.resourceType)
+        assertEquals("https://img.youtube.com/vi/abc123/hqdefault.jpg", youtube?.thumbnailUrl)
+        assertEquals("https://img.youtube.com/vi/abc123/hqdefault.jpg", youtubeShort?.thumbnailUrl)
         assertEquals("video", vimeo?.resourceType)
+        assertEquals(null, NoteLinkFactory.create("https://youtube.com/watch?v=not-valid!")?.thumbnailUrl)
         assertEquals(DocumentBlockVisualKind.VIDEO, DocumentBlockPresentation.describe(youtube!!).kind)
         assertEquals(DocumentBlockVisualKind.VIDEO, DocumentBlockPresentation.describe(vimeo!!).kind)
     }
