@@ -105,6 +105,19 @@ class NoteParagraphFormattingTest {
     }
 
     @Test
+    fun emptyNoteCanStartDirectlyWithAChecklist() {
+        lateinit var editor: NoteDocumentEditText
+        mountEditor { editor = it }
+        composeRule.runOnIdle {
+            editor.setDocument(NoteDocument())
+            assertTrue(editor.insertChecklistAfterCurrentBlock())
+            val checklist = editor.documentSnapshot().blocks.single() as ChecklistDocumentBlock
+            assertEquals("", checklist.text)
+            assertTrue(!checklist.checked)
+        }
+    }
+
+    @Test
     fun checklistCanBeInsertedAndToggledByTappingItsCheckbox() {
         lateinit var editor: NoteDocumentEditText
         mountEditor { editor = it }
