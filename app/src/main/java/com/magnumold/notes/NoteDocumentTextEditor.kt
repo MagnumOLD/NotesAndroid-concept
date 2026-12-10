@@ -119,7 +119,12 @@ internal enum class NoteParagraphStyle { HEADING_1, HEADING_2, HEADING_3, BULLET
 internal object NoteDocumentTextCodec {
     private const val OBJECT_REPLACEMENT = '\uFFFC'
     private const val CHECKLIST_ANCHOR = '\u200B'
-    private const val BLOCK_SEPARATOR = "\n\n"
+    private const val TEXT_BLOCK_SEPARATOR = "\n\n"
+    private const val OBJECT_BLOCK_SEPARATOR = "\n"
+
+    private fun isTextBlock(block: DocumentBlock): Boolean =
+        block is TextDocumentBlock || block is HeadingDocumentBlock ||
+            block is ChecklistDocumentBlock || block is ListItemDocumentBlock
 
     fun toEditable(
         document: NoteDocument,
@@ -130,9 +135,15 @@ internal object NoteDocumentTextCodec {
         return SpannableStringBuilder().apply {
             var previousTextSpan: DocumentTextBlockSpan? = null
             var previousTextEnd = 0
+            var previousBlock: DocumentBlock? = null
             document.blocks.forEachIndexed { index, block ->
                 if (index > 0) {
-                    append(BLOCK_SEPARATOR)
+                    val separator = if (previousBlock != null && isTextBlock(previousBlock!!) && isTextBlock(block)) {
+                        TEXT_BLOCK_SEPARATOR
+                    } else {
+                        OBJECT_BLOCK_SEPARATOR
+                    }
+                    append(separator)
                     // Inclusive end affinity is needed when the user types at the
                     // end of a text block. Clamp it after adding the separator so
                     // the separator itself never becomes part of that block.
@@ -169,6 +180,7 @@ internal object NoteDocumentTextCodec {
                         ?.thumbnailUrl?.let { videoProvider?.invoke(it) }
                     setSpan(DocumentObjectSpan(block, imageBitmap, videoBitmap), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
+                previousBlock = block
             }
             refreshParagraphPresentation(this)
         }
@@ -749,7 +761,30 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         if (index < 0) return false
         val updated = NoteDocumentOperations.insert(snapshot, index + 1, link)
         applyDocumentEdit(updated, caret, caret)
+        if (link.resourceType.equals("youtube", true) && link.title == "YouTube") {
+            NoteYouTubeMetadataStore.requestTitle(link.url) { title ->
+                if (!title.isNullOrBlank()) {
+                    post { updateLinkTitle(link.id, title) }
+                }
+            }
+        }
         return true
+    }
+
+    private fun updateLinkTitle(blockId: String, title: String) {
+        if (title.isBlank()) return
+        val snapshot = documentSnapshot()
+        val existing = NoteDocumentOperations.find(snapshot, blockId) as? LinkDocumentBlock ?: return
+        if (!existing.resourceType.equals("youtube", true) || existing.title == title) return
+        val updatedBlock = existing.copy(title = title)
+        val updatedDocument = NoteDocumentOperations.replace(snapshot, blockId, updatedBlock)
+        text.getSpans(0, text.length, DocumentObjectSpan::class.java)
+            .firstOrNull { it.block.id == blockId }
+            ?.block = updatedBlock
+        currentDocument = updatedDocument
+        recordHistory(updatedDocument)
+        onDocumentChanged?.invoke(updatedDocument)
+        invalidate()
     }
 
     fun insertImageAfterCurrentBlock(image: ImageDocumentBlock): Boolean {
