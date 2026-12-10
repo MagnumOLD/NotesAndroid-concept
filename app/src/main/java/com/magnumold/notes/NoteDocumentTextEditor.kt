@@ -117,6 +117,7 @@ internal enum class NoteParagraphStyle { HEADING_1, HEADING_2, HEADING_3, BULLET
 /** One native Editable stream; non-text blocks occupy one atomic U+FFFC character. */
 internal object NoteDocumentTextCodec {
     private const val OBJECT_REPLACEMENT = '\uFFFC'
+    private const val CHECKLIST_ANCHOR = '\u200B'
     private const val BLOCK_SEPARATOR = "\n\n"
 
     fun toEditable(document: NoteDocument): SpannableStringBuilder {
@@ -139,7 +140,7 @@ internal object NoteDocumentTextCodec {
                 when (block) {
                     is TextDocumentBlock -> append(block.text)
                     is HeadingDocumentBlock -> append(block.text)
-                    is ChecklistDocumentBlock -> append(block.text)
+                    is ChecklistDocumentBlock -> append(block.text.ifEmpty { CHECKLIST_ANCHOR.toString() })
                     is ListItemDocumentBlock -> append(block.text)
                     else -> append(OBJECT_REPLACEMENT)
                 }
@@ -212,7 +213,7 @@ internal object NoteDocumentTextCodec {
                 val updated = when (val original = span.original) {
                     is TextDocumentBlock -> original.copy(text = value, styles = styles)
                     is HeadingDocumentBlock -> original.copy(text = value, styles = styles)
-                    is ChecklistDocumentBlock -> original.copy(text = value)
+                    is ChecklistDocumentBlock -> original.copy(text = value.removePrefix(CHECKLIST_ANCHOR.toString()))
                     is ListItemDocumentBlock -> original.copy(text = value)
                     else -> null
                 }
