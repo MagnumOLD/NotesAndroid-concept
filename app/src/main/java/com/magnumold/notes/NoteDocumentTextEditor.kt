@@ -764,6 +764,7 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         } finally {
             suppressWatcher = false
         }
+        requestVideoPreviews(document)
         recordHistory(document)
         onDocumentChanged?.invoke(document)
     }
