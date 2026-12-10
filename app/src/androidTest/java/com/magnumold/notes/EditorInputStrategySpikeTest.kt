@@ -1,6 +1,5 @@
 package com.magnumold.notes
 
-import android.text.Spannable
 import android.widget.EditText
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.text.TextRange
@@ -16,6 +15,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -102,14 +103,14 @@ class EditorInputStrategySpikeTest {
         composeRule.runOnIdle {
             val editable = editor.text
             val objectSpans = editable.getSpans(0, editable.length, InlineObjectSpan::class.java)
-            assert(editable.toString() == "Текст до \uFFFC и после")
-            assert(objectSpans.size == 1)
+            assertEquals("Текст до \uFFFC и после", editable.toString())
+            assertEquals(1, objectSpans.size)
             editor.setSelection(0, editable.length)
-            assert(editor.selectionStart == 0)
-            assert(editor.selectionEnd == editable.length)
+            assertEquals(0, editor.selectionStart)
+            assertEquals(editable.length, editor.selectionEnd)
             editable.insert(editable.length, "!")
-            assert(editable.toString().endsWith("после!"))
-            assert(editable.getSpans(0, editable.length, InlineObjectSpan::class.java).size == 1)
+            assertTrue(editable.toString().endsWith("после!"))
+            assertEquals(1, editable.getSpans(0, editable.length, InlineObjectSpan::class.java).size)
         }
     }
 
@@ -124,10 +125,10 @@ class EditorInputStrategySpikeTest {
             val span = editable.getSpans(0, editable.length, InlineObjectSpan::class.java).single()
             val start = editable.getSpanStart(span)
             val end = editable.getSpanEnd(span)
-            assert(end - start == 1)
+            assertEquals(1, end - start)
             editable.delete(start, end)
-            assert(editable.toString() == "Текст до  и после")
-            assert(editable.getSpans(0, editable.length, InlineObjectSpan::class.java).isEmpty())
+            assertEquals("Текст до  и после", editable.toString())
+            assertTrue(editable.getSpans(0, editable.length, InlineObjectSpan::class.java).isEmpty())
         }
     }
 
@@ -140,11 +141,11 @@ class EditorInputStrategySpikeTest {
         composeRule.runOnIdle {
             val editable = editor.text
             val boldSpans = editable.getSpans(0, editable.length, android.text.style.StyleSpan::class.java)
-            val objectSpans = editable.getSpans(0, editable.length, Spannable::class.java)
-            assert(boldSpans.size == 1)
-            assert(editable.getSpanStart(boldSpans.single()) == 0)
-            assert(editable.getSpanEnd(boldSpans.single()) == 5)
-            assert(objectSpans.isNotEmpty())
+            val objectSpans = editable.getSpans(0, editable.length, InlineObjectSpan::class.java)
+            assertEquals(1, boldSpans.size)
+            assertEquals(0, editable.getSpanStart(boldSpans.single()))
+            assertEquals(5, editable.getSpanEnd(boldSpans.single()))
+            assertTrue(objectSpans.isNotEmpty())
         }
     }
 }
