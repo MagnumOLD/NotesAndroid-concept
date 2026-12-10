@@ -65,8 +65,19 @@ internal object NoteDocumentTextCodec {
     fun toEditable(document: NoteDocument): SpannableStringBuilder {
         NoteDocumentOperations.requireValid(document)
         return SpannableStringBuilder().apply {
+            var previousTextSpan: DocumentTextBlockSpan? = null
+            var previousTextEnd = 0
             document.blocks.forEachIndexed { index, block ->
-                if (index > 0) append(BLOCK_SEPARATOR)
+                if (index > 0) {
+                    append(BLOCK_SEPARATOR)
+                    // Inclusive end affinity is needed when the user types at the
+                    // end of a text block. Clamp it after adding the separator so
+                    // the separator itself never becomes part of that block.
+                    previousTextSpan?.let { span ->
+                        setSpan(span, getSpanStart(span), previousTextEnd, Spannable.SPAN_INCLUSIVE_INCLUSIVE)
+                    }
+                    previousTextSpan = null
+                }
                 val start = length
                 when (block) {
                     is TextDocumentBlock -> append(block.text)
@@ -78,7 +89,10 @@ internal object NoteDocumentTextCodec {
                 val end = length
                 if (block is TextDocumentBlock || block is HeadingDocumentBlock ||
                     block is ChecklistDocumentBlock || block is ListItemDocumentBlock) {
-                    setSpan(DocumentTextBlockSpan(block), start, end, Spannable.SPAN_INCLUSIVE_INCLUSIVE)
+                    val marker = DocumentTextBlockSpan(block)
+                    setSpan(marker, start, end, Spannable.SPAN_INCLUSIVE_INCLUSIVE)
+                    previousTextSpan = marker
+                    previousTextEnd = end
                     when (block) {
                         is TextDocumentBlock -> applyStyles(this, start, block.styles)
                         is HeadingDocumentBlock -> applyStyles(this, start, block.styles)
