@@ -281,6 +281,8 @@ internal fun NoteEditor(
     val richEditorView = remember(note.id) { mutableStateOf<NoteDocumentEditText?>(null) }
     var richCanUndo by remember(note.id) { mutableStateOf(false) }
     var richCanRedo by remember(note.id) { mutableStateOf(false) }
+    var richFormattingMenuExpanded by remember(note.id) { mutableStateOf(false) }
+    var richHasSelection by remember(note.id) { mutableStateOf(false) }
     val keyboardController = LocalSoftwareKeyboardController.current
     val listState = remember(note.id) { LazyListState() }
     val latestTaskNote = rememberUpdatedState(note)
@@ -539,6 +541,55 @@ internal fun NoteEditor(
                                     contentDescription = "Описание",
                                     tint = if (note.descriptionEnabled) LocalAppColors.current.accent else LocalAppColors.current.mutedText
                                 )
+                            }
+                        }
+                        if (note.type == RecordType.NOTE) {
+                            Box {
+                                IconButton(
+                                    onClick = { richFormattingMenuExpanded = true },
+                                    enabled = richHasSelection
+                                ) {
+                                    Text(
+                                        "Aa",
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = LocalAppColors.current.primaryText
+                                    )
+                                }
+                                DropdownMenu(
+                                    expanded = richFormattingMenuExpanded,
+                                    onDismissRequest = { richFormattingMenuExpanded = false }
+                                ) {
+                                    DropdownMenuItem(
+                                        text = { Text("Жирный", fontWeight = FontWeight.Bold) },
+                                        enabled = richHasSelection,
+                                        onClick = {
+                                            richFormattingMenuExpanded = false
+                                            richEditorView.value?.toggleInlineStyle(InlineTextStyleType.BOLD)
+                                            richCanUndo = richEditorView.value?.canUndo() == true
+                                            richCanRedo = richEditorView.value?.canRedo() == true
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Курсив") },
+                                        enabled = richHasSelection,
+                                        onClick = {
+                                            richFormattingMenuExpanded = false
+                                            richEditorView.value?.toggleInlineStyle(InlineTextStyleType.ITALIC)
+                                            richCanUndo = richEditorView.value?.canUndo() == true
+                                            richCanRedo = richEditorView.value?.canRedo() == true
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Зачёркнутый", textDecoration = TextDecoration.LineThrough) },
+                                        enabled = richHasSelection,
+                                        onClick = {
+                                            richFormattingMenuExpanded = false
+                                            richEditorView.value?.toggleInlineStyle(InlineTextStyleType.STRIKETHROUGH)
+                                            richCanUndo = richEditorView.value?.canUndo() == true
+                                            richCanRedo = richEditorView.value?.canRedo() == true
+                                        }
+                                    )
+                                }
                             }
                         }
                         IconButton(
@@ -938,6 +989,7 @@ internal fun NoteEditor(
                                 factory = { context ->
                                     NoteDocumentEditText(context).apply {
                                         richEditorView.value = this
+                                        selectionListener = { start, end -> richHasSelection = start != end }
                                         setTextSize(editorTextStyle.fontSize.value)
                                         setTextColor(richEditorColors.primaryText.toArgb())
                                         setHintTextColor(richEditorColors.mutedText.toArgb())
@@ -971,6 +1023,8 @@ internal fun NoteEditor(
                                     .wrapContentHeight(),
                                 update = { view ->
                                     richEditorView.value = view
+                                    view.selectionListener = { start, end -> richHasSelection = start != end }
+                                    richHasSelection = view.selectionStart != view.selectionEnd
                                     view.setTextSize(editorTextStyle.fontSize.value)
                                     view.setTextColor(richEditorColors.primaryText.toArgb())
                                     view.setHintTextColor(richEditorColors.mutedText.toArgb())
