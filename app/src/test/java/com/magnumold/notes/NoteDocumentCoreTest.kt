@@ -111,6 +111,36 @@ class NoteDocumentCoreTest {
         assertFalse(NoteDocumentOperations.validate(NoteDocument(blocks = listOf(deep))).isEmpty())
     }
 
+
+    @Test
+    fun embeddedMediaUsesCompactSeparatorsWhileTextParagraphsKeepSpacing() {
+        val document = NoteDocument(blocks = listOf(
+            TextDocumentBlock("before", "До видео"),
+            LinkDocumentBlock("video", "https://youtu.be/abc123", "YouTube", resourceType = "youtube"),
+            TextDocumentBlock("after", "После видео"),
+            TextDocumentBlock("paragraph", "Следующий абзац")
+        ))
+
+        val editable = NoteDocumentTextCodec.toEditable(document)
+
+        assertEquals("До видео\n\uFFFC\nПосле видео\n\nСледующий абзац", editable.toString())
+    }
+
+    @Test
+    fun youtubeOEmbedTitleIsParsedAndUsedInCollapsedCardProjection() {
+        val title = NoteVideoThumbnailStore.parseOEmbedTitle(
+            """{"title":"Название настоящего ролика","author_name":"Автор"}"""
+        )
+        val document = NoteDocument(blocks = listOf(
+            LinkDocumentBlock("video", "https://youtu.be/abc123", title ?: "YouTube", resourceType = "youtube")
+        ))
+
+        assertEquals("Название настоящего ролика", title)
+        assertEquals("Название настоящего ролика", NoteDocumentOperations.toLegacyBlocks(document).single().text)
+        assertNull(NoteVideoThumbnailStore.parseOEmbedTitle("""{"title":""}"""))
+        assertNull(NoteVideoThumbnailStore.parseOEmbedTitle("not-json"))
+    }
+
     @Test
     fun unknownBlockTypeIsRejectedInsteadOfSilentlyDropped() {
         val json = org.json.JSONObject()
