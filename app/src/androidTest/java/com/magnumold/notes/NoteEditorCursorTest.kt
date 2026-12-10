@@ -66,8 +66,14 @@ class NoteEditorCursorTest {
         val editor = composeRule.onNodeWithTag("note-editor-body")
         // Tap near the bottom edge, well below the one-line text.
         // The entire expanded viewport must belong to the native EditText.
+        val editorSize = editor.fetchSemanticsNode().size
         editor.performTouchInput {
-            click(androidx.compose.ui.geometry.Offset(center.x, size.height - 8f))
+            click(
+                androidx.compose.ui.geometry.Offset(
+                    editorSize.width / 2f,
+                    editorSize.height - 8f
+                )
+            )
         }
         editor.performTextInput(" continued")
 
