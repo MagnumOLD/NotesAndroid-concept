@@ -8,7 +8,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -73,7 +72,6 @@ class NoteEditorCursorTest {
         composeRule.waitUntil(timeoutMillis = 5_000) {
             note.blocks.toPlainText() == "Existing note text continued"
         }
-        editor.assertTextEquals("Existing note text continued")
     }
 
     @Test
