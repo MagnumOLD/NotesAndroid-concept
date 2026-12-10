@@ -910,9 +910,13 @@ internal fun NoteEditor(
             if (note.type != RecordType.TASK || isTaskListItem) {
                 item(key = "record_body") {
                 val bodyFocusRequester = remember(note.id) { FocusRequester() }
-                LaunchedEffect(note.id, autoFocus) {
+                LaunchedEffect(note.id, autoFocus, richEditorView.value) {
                     if (autoFocus) {
-                        bodyFocusRequester.requestFocus()
+                        if (note.type == RecordType.NOTE) {
+                            richEditorView.value?.requestFocus()
+                        } else {
+                            bodyFocusRequester.requestFocus()
+                        }
                         keyboardController?.show()
                     }
                 }
