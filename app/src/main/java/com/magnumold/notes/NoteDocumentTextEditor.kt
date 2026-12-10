@@ -554,14 +554,22 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
     fun insertChecklistAfterCurrentBlock(): Boolean {
         val editable = text
         val caret = minOf(selectionStart, selectionEnd).coerceIn(0, editable.length)
+        val snapshot = documentSnapshot()
         val marker = editable.getSpans(0, editable.length, DocumentTextBlockSpan::class.java)
             .firstOrNull { span -> caret in editable.getSpanStart(span)..editable.getSpanEnd(span) }
-            ?: return false
-        val snapshot = documentSnapshot()
-        val index = snapshot.blocks.indexOfFirst { it.id == marker.original.id }
-        if (index < 0) return false
-        val checklist = ChecklistDocumentBlock()
-        val updated = NoteDocumentOperations.insert(snapshot, index + 1, checklist)
+        val emptyTextBlock = snapshot.blocks.firstOrNull { it is TextDocumentBlock && it.text.isEmpty() }
+        val checklistId = emptyTextBlock?.id ?: newDocumentBlockId()
+        val checklist = ChecklistDocumentBlock(id = checklistId)
+        val updated = when {
+            emptyTextBlock != null -> NoteDocumentOperations.replace(snapshot, emptyTextBlock.id, checklist)
+            marker != null -> {
+                val index = snapshot.blocks.indexOfFirst { it.id == marker.original.id }
+                if (index < 0) return false
+                NoteDocumentOperations.insert(snapshot, index + 1, checklist)
+            }
+            snapshot.blocks.isEmpty() -> NoteDocumentOperations.insert(snapshot, 0, checklist)
+            else -> return false
+        }
         val rendered = NoteDocumentTextCodec.toEditable(updated)
         val insertedMarker = rendered.getSpans(0, rendered.length, DocumentTextBlockSpan::class.java)
             .firstOrNull { it.original.id == checklist.id } ?: return false
