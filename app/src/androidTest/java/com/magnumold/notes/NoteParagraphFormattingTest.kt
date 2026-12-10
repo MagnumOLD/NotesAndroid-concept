@@ -102,4 +102,21 @@ class NoteParagraphFormattingTest {
             assertEquals(listOf(InlineTextStyle(0, 4, InlineTextStyleType.BOLD)), block.styles)
         }
     }
+
+    @Test
+    fun formattingCanBeEnabledAtCaretForNextTypedText() {
+        lateinit var editor: NoteDocumentEditText
+        mountEditor { editor = it }
+        composeRule.runOnIdle {
+            editor.setDocument(NoteDocument(blocks = listOf(TextDocumentBlock("body", "abc"))))
+            editor.setSelection(3)
+            assertTrue(editor.toggleInlineStyle(InlineTextStyleType.BOLD))
+            assertTrue(editor.isInlineStyleActive(InlineTextStyleType.BOLD))
+            editor.onCreateInputConnection(android.view.inputmethod.EditorInfo())!!.commitText("d", 1)
+            val block = editor.documentSnapshot().blocks.single() as TextDocumentBlock
+            assertEquals("abcd", block.text)
+            assertEquals(listOf(InlineTextStyle(3, 4, InlineTextStyleType.BOLD)), block.styles)
+        }
+    }
+
 }
