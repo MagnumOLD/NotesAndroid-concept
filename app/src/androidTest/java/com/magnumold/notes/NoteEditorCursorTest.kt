@@ -107,8 +107,9 @@ class NoteEditorCursorTest {
         val editor = composeRule.onNodeWithTag("note-editor-body")
         // Tap on the first text line near its right edge; the blank-area
         // behavior is covered separately above.
+        val editorSize = editor.fetchSemanticsNode().size
         editor.performTouchInput {
-            click(androidx.compose.ui.geometry.Offset(size.width - 8f, 20f))
+            click(androidx.compose.ui.geometry.Offset(editorSize.width - 8f, 20f))
         }
         InstrumentationRegistry.getInstrumentation().sendStringSync("X")
         composeRule.waitUntil(timeoutMillis = 5_000) {
