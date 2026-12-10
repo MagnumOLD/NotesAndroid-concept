@@ -4,6 +4,8 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLEncoder
+import org.json.JSONObject
 
 /** Small in-memory cache for remote video preview images. Downloads never run on the UI thread. */
 internal object NoteVideoThumbnailStore {
@@ -37,4 +39,35 @@ internal object NoteVideoThumbnailStore {
             onComplete()
         }, "note-video-thumbnail").start()
     }
+    fun requestTitle(videoUrl: String, onComplete: (String?) -> Unit) {
+        Thread({
+            var connection: HttpURLConnection? = null
+            val title = runCatching {
+                val encodedUrl = URLEncoder.encode(videoUrl, "UTF-8")
+                connection = (URL("https://www.youtube.com/oembed?url=$encodedUrl&format=json")
+                    .openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 5000
+                    readTimeout = 7000
+                    instanceFollowRedirects = true
+                    setRequestProperty("User-Agent", "NotesAndroid/1.0")
+                }
+                if (connection!!.responseCode !in 200..299) {
+                    null
+                } else {
+                    connection!!.inputStream.bufferedReader(Charsets.UTF_8).use { reader ->
+                        parseOEmbedTitle(reader.readText())
+                    }
+                }
+            }.getOrNull()
+            connection?.disconnect()
+            onComplete(title)
+        }, "note-youtube-title").start()
+    }
+
+    internal fun parseOEmbedTitle(payload: String): String? = runCatching {
+        JSONObject(payload).optString("title")
+            .trim()
+            .takeIf { it.isNotBlank() && it != "null" }
+    }.getOrNull()
+
 }
