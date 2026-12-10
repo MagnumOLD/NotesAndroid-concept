@@ -348,6 +348,7 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
     private var lastChangeBefore = 0
     private var lastChangeAfter = 0
     var onDocumentChanged: ((NoteDocument) -> Unit)? = null
+    var onLinkClicked: ((LinkDocumentBlock) -> Unit)? = null
     var selectionListener: ((Int, Int) -> Unit)? = null
 
     fun canUndo(): Boolean = documentHistoryIndex > 0
@@ -435,9 +436,28 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         if (event.actionMasked == MotionEvent.ACTION_DOWN && isEnabled && !hasFocus()) {
             requestFocus()
         }
-        if (event.action == MotionEvent.ACTION_UP && toggleChecklistAtTouch(event.x, event.y)) {
-            performClick()
-            return true
+        if (event.action == MotionEvent.ACTION_UP) {
+            val textLayout = layout
+            if (textLayout != null && text.isNotEmpty()) {
+                val line = textLayout.getLineForVertical(
+                    (event.y.toInt() - totalPaddingTop + scrollY)
+                        .coerceIn(0, (textLayout.height - 1).coerceAtLeast(0))
+                )
+                val offset = textLayout.getOffsetForHorizontal(line, event.x - totalPaddingLeft)
+                    .coerceIn(0, text.length - 1)
+                val linkSpan = text.getSpans(offset, offset + 1, DocumentObjectSpan::class.java)
+                    .firstOrNull { it.block is LinkDocumentBlock }
+                val link = linkSpan?.block as? LinkDocumentBlock
+                if (link != null) {
+                    onLinkClicked?.invoke(link)
+                    performClick()
+                    return true
+                }
+            }
+            if (toggleChecklistAtTouch(event.x, event.y)) {
+                performClick()
+                return true
+            }
         }
         return super.onTouchEvent(event)
     }
@@ -639,6 +659,20 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         val index = snapshot.blocks.indexOfFirst { it.id == marker.original.id }
         if (index < 0) return false
         val updated = NoteDocumentOperations.insert(snapshot, index + 1, DividerDocumentBlock())
+        applyDocumentEdit(updated, caret, caret)
+        return true
+    }
+
+    fun insertLinkAfterCurrentBlock(link: LinkDocumentBlock): Boolean {
+        val editable = text
+        val caret = minOf(selectionStart, selectionEnd).coerceIn(0, editable.length)
+        val marker = editable.getSpans(0, editable.length, DocumentTextBlockSpan::class.java)
+            .firstOrNull { span -> caret in editable.getSpanStart(span)..editable.getSpanEnd(span) }
+            ?: return false
+        val snapshot = documentSnapshot()
+        val index = snapshot.blocks.indexOfFirst { it.id == marker.original.id }
+        if (index < 0) return false
+        val updated = NoteDocumentOperations.insert(snapshot, index + 1, link)
         applyDocumentEdit(updated, caret, caret)
         return true
     }
