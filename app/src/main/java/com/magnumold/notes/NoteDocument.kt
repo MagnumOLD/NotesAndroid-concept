@@ -110,7 +110,7 @@ internal object NoteLinkFactory {
         val youtubeId = if (isYouTube) {
             when {
                 host == "youtu.be" -> uri.path.trim('/').substringBefore('/').takeIf { it.isNotBlank() }
-                uri.path == "/watch" -> uri.getQueryParameter("v")
+                uri.path == "/watch" -> uri.rawQuery?.split('&')?.firstOrNull { it.substringBefore('=') == "v" }?.substringAfter('=', "")
                 uri.path.startsWith("/shorts/") -> uri.path.removePrefix("/shorts/").substringBefore('/')
                 uri.path.startsWith("/embed/") -> uri.path.removePrefix("/embed/").substringBefore('/')
                 uri.path.startsWith("/live/") -> uri.path.removePrefix("/live/").substringBefore('/')
