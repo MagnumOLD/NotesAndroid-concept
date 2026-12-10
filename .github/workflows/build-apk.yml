@@ -164,16 +164,16 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: true
           script: |
-            if [[ "$GITHUB_REF" == "refs/heads/feature/rich-note-editor-input-spike" ]]; then
-              TEST_CLASS="com.magnumold.notes.EditorInputStrategySpikeTest"
-            elif [[ "$GITHUB_REF" == "refs/heads/feature/rich-note-document-core" ]]; then
-              TEST_CLASS="com.magnumold.notes.EditorInputStrategySpikeTest"
-            elif [[ "$GITHUB_REF" == "refs/heads/feature/rich-note-text-foundation" ]]; then
-              TEST_CLASS="com.magnumold.notes.NoteTextEditorFoundationTest"
-            else
-              TEST_CLASS=""
-            fi
-            if [[ -n "$TEST_CLASS" && "$GITHUB_EVENT_NAME" == "push" ]]; then
+            TEST_CLASS=""
+            case "$GITHUB_REF" in
+              refs/heads/feature/rich-note-editor-input-spike)
+                TEST_CLASS="com.magnumold.notes.EditorInputStrategySpikeTest" ;;
+              refs/heads/feature/rich-note-document-core)
+                TEST_CLASS="com.magnumold.notes.EditorInputStrategySpikeTest" ;;
+              refs/heads/feature/rich-note-text-foundation)
+                TEST_CLASS="com.magnumold.notes.NoteTextEditorFoundationTest" ;;
+            esac
+            if [ -n "$TEST_CLASS" ] && [ "$GITHUB_EVENT_NAME" = "push" ]; then
               echo "Instrumentation mode: $TEST_CLASS"
               gradle --no-daemon --stacktrace "-Pandroid.testInstrumentationRunnerArguments.class=$TEST_CLASS" connectedDebugAndroidTest
             else
