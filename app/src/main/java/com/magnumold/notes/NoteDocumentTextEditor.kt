@@ -393,7 +393,7 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         // temporarily overlap structural paragraph separators due to Android span
         // affinity; treating those separators as typed Enter duplicated checklist rows.
         val insertedEnd = lastChangeStart + lastChangeAfter
-        if (lastChangeBefore != 0 || lastChangeAfter <= 0 ||
+        if (lastChangeAfter <= 0 ||
             lastChangeStart < 0 || insertedEnd > editable.length ||
             !editable.subSequence(lastChangeStart, insertedEnd).contains('\n')
         ) return false
