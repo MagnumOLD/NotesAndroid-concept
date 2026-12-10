@@ -495,20 +495,30 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
                         val spanEnd = text.getSpanEnd(span)
                         if (spanStart < 0 || spanEnd <= spanStart) return@firstOrNull false
                         val spanLine = textLayout.getLineForOffset(spanStart)
-                        val top = textLayout.getLineTop(spanLine)
-                        val bottom = textLayout.getLineBottom(spanLine)
-                        val left = minOf(
-                            textLayout.getPrimaryHorizontal(spanStart),
-                            textLayout.getPrimaryHorizontal(spanEnd)
-                        )
-                        val right = maxOf(
-                            textLayout.getPrimaryHorizontal(spanStart),
-                            textLayout.getPrimaryHorizontal(spanEnd)
-                        )
+                        val baseline = textLayout.getLineBaseline(spanLine).toFloat()
+                        val left = textLayout.getPrimaryHorizontal(spanStart)
                         val touchX = event.x - totalPaddingLeft
-                        // getOffsetForHorizontal() clamps taps outside a ReplacementSpan
-                        // to its only character. Require a real hit inside the span bounds.
-                        touchX >= left && touchX <= right && touchY >= top && touchY <= bottom
+                        // The ReplacementSpan is larger than the visible YouTube preview.
+                        // For videos, only the exact preview rectangle is an active target.
+                        if (span.block is LinkDocumentBlock &&
+                            (span.block.resourceType.equals("youtube", true) ||
+                                span.block.url.contains("youtube.com", true) ||
+                                span.block.url.contains("youtu.be", true))) {
+                            span.containsVideoPreviewPoint(
+                                touchX,
+                                touchY.toFloat(),
+                                left,
+                                baseline,
+                                paint.textSize,
+                                paint.fontMetricsInt.bottom - paint.fontMetricsInt.top.toFloat()
+                            )
+                        } else {
+                            val top = textLayout.getLineTop(spanLine)
+                            val bottom = textLayout.getLineBottom(spanLine)
+                            val right = textLayout.getPrimaryHorizontal(spanEnd)
+                            touchX >= minOf(left, right) && touchX <= maxOf(left, right) &&
+                                touchY >= top && touchY <= bottom
+                        }
                     }
                 val link = linkSpan?.block as? LinkDocumentBlock
                 if (link != null) {
