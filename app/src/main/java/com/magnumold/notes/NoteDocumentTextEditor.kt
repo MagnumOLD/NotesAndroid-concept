@@ -502,6 +502,7 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
                         // For videos, only the exact preview rectangle is an active target.
                         if (span.block is LinkDocumentBlock &&
                             (span.block.resourceType.equals("youtube", true) ||
+                                span.block.resourceType.equals("video", true) ||
                                 span.block.url.contains("youtube.com", true) ||
                                 span.block.url.contains("youtu.be", true))) {
                             span.containsVideoPreviewPoint(
