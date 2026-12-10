@@ -139,14 +139,20 @@ class NoteParagraphFormattingTest {
     @Test
     fun checklistCanBeInsertedAndToggledByTappingItsCheckbox() {
         lateinit var editor: NoteDocumentEditText
+        var publishedDocument: NoteDocument? = null
         mountEditor { editor = it }
         composeRule.waitUntil(timeoutMillis = 5_000) {
             ::editor.isInitialized && editor.width > 0 && editor.height > 0 && editor.layout != null
         }
         composeRule.runOnIdle {
             editor.setDocument(NoteDocument(blocks = listOf(TextDocumentBlock("body", "Заметка"))))
+            editor.onDocumentChanged = { publishedDocument = it }
             editor.setSelection(editor.text.length)
             assertTrue(editor.insertChecklistAfterCurrentBlock())
+            assertEquals(
+                "",
+                (publishedDocument?.blocks?.lastOrNull() as? ChecklistDocumentBlock)?.text
+            )
 
             val before = editor.documentSnapshot().blocks.last() as ChecklistDocumentBlock
             assertEquals("", before.text)
@@ -174,6 +180,10 @@ class NoteParagraphFormattingTest {
             val after = editor.documentSnapshot().blocks.last() as ChecklistDocumentBlock
             assertTrue("Tapping the checkbox must toggle its independent checked state", after.checked)
             assertEquals("", after.text)
+            assertEquals(
+                true,
+                (publishedDocument?.blocks?.lastOrNull() as? ChecklistDocumentBlock)?.checked
+            )
             editor.onCreateInputConnection(android.view.inputmethod.EditorInfo())!!.commitText("Новый пункт", 1)
             val typed = editor.documentSnapshot().blocks.last() as ChecklistDocumentBlock
             assertEquals("Новый пункт", typed.text)
