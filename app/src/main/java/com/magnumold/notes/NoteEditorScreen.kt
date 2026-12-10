@@ -589,6 +589,62 @@ internal fun NoteEditor(
                                             richCanRedo = richEditorView.value?.canRedo() == true
                                         }
                                     )
+                                    HorizontalDivider()
+                                    DropdownMenuItem(
+                                        text = { Text("Заголовок 1") },
+                                        onClick = {
+                                            richFormattingMenuExpanded = false
+                                            richEditorView.value?.setCurrentParagraphStyle(NoteParagraphStyle.HEADING_1)
+                                            richCanUndo = richEditorView.value?.canUndo() == true
+                                            richCanRedo = richEditorView.value?.canRedo() == true
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Заголовок 2") },
+                                        onClick = {
+                                            richFormattingMenuExpanded = false
+                                            richEditorView.value?.setCurrentParagraphStyle(NoteParagraphStyle.HEADING_2)
+                                            richCanUndo = richEditorView.value?.canUndo() == true
+                                            richCanRedo = richEditorView.value?.canRedo() == true
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Заголовок 3") },
+                                        onClick = {
+                                            richFormattingMenuExpanded = false
+                                            richEditorView.value?.setCurrentParagraphStyle(NoteParagraphStyle.HEADING_3)
+                                            richCanUndo = richEditorView.value?.canUndo() == true
+                                            richCanRedo = richEditorView.value?.canRedo() == true
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Маркированный список") },
+                                        onClick = {
+                                            richFormattingMenuExpanded = false
+                                            richEditorView.value?.setCurrentParagraphStyle(NoteParagraphStyle.BULLET)
+                                            richCanUndo = richEditorView.value?.canUndo() == true
+                                            richCanRedo = richEditorView.value?.canRedo() == true
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Нумерованный список") },
+                                        onClick = {
+                                            richFormattingMenuExpanded = false
+                                            richEditorView.value?.setCurrentParagraphStyle(NoteParagraphStyle.NUMBERED)
+                                            richCanUndo = richEditorView.value?.canUndo() == true
+                                            richCanRedo = richEditorView.value?.canRedo() == true
+                                        }
+                                    )
+                                    HorizontalDivider()
+                                    DropdownMenuItem(
+                                        text = { Text("Разделитель") },
+                                        onClick = {
+                                            richFormattingMenuExpanded = false
+                                            richEditorView.value?.insertDividerAfterCurrentBlock()
+                                            richCanUndo = richEditorView.value?.canUndo() == true
+                                            richCanRedo = richEditorView.value?.canRedo() == true
+                                        }
+                                    )
                                 }
                             }
                         }
