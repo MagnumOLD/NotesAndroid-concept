@@ -15,6 +15,7 @@ import android.text.Layout
 import android.text.style.ReplacementSpan
 import android.text.style.StrikethroughSpan
 import android.text.style.StyleSpan
+import android.view.MotionEvent
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 
@@ -66,6 +67,48 @@ internal class HeadingPresentationSpan(private val level: Int) : CharacterStyle(
             2 -> 1.15f
             else -> 1.08f
         }
+    }
+}
+
+internal class ChecklistMarkerSpan(
+    private val checked: Boolean,
+    private val gap: Int
+) : LeadingMarginSpan {
+    override fun getLeadingMargin(first: Boolean): Int = gap * 2
+
+    override fun drawLeadingMargin(
+        canvas: Canvas,
+        paint: Paint,
+        x: Int,
+        dir: Int,
+        top: Int,
+        baseline: Int,
+        bottom: Int,
+        text: CharSequence,
+        start: Int,
+        end: Int,
+        first: Boolean,
+        layout: Layout?
+    ) {
+        if (!first) return
+        val oldColor = paint.color
+        val oldStyle = paint.style
+        val oldStroke = paint.strokeWidth
+        val size = paint.textSize * 0.72f
+        val left = x.toFloat() + dir * (gap * 0.35f)
+        val topY = baseline - size * 0.78f
+        paint.color = oldColor
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = maxOf(1.5f, paint.textSize / 14f)
+        canvas.drawRoundRect(left, topY, left + size, topY + size, size * 0.12f, size * 0.12f, paint)
+        if (checked) {
+            paint.style = Paint.Style.STROKE
+            canvas.drawLine(left + size * 0.2f, topY + size * 0.52f, left + size * 0.43f, topY + size * 0.75f, paint)
+            canvas.drawLine(left + size * 0.43f, topY + size * 0.75f, left + size * 0.82f, topY + size * 0.25f, paint)
+        }
+        paint.color = oldColor
+        paint.style = oldStyle
+        paint.strokeWidth = oldStroke
     }
 }
 
@@ -142,6 +185,13 @@ internal object NoteDocumentTextCodec {
                     numberedIndex = if (block.style == DocumentListStyle.NUMBERED) numberedIndex + 1 else 0
                     editable.setSpan(
                         DocumentListMarkerSpan(block.style, numberedIndex.coerceAtLeast(1), 18),
+                        start, end, Spannable.SPAN_EXCLUSIVE_INCLUSIVE
+                    )
+                }
+                is ChecklistDocumentBlock -> {
+                    numberedIndex = 0
+                    editable.setSpan(
+                        ChecklistMarkerSpan(block.checked, 24),
                         start, end, Spannable.SPAN_EXCLUSIVE_INCLUSIVE
                     )
                 }
@@ -343,6 +393,40 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         selectionListener?.invoke(selStart, selEnd)
     }
 
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (event.action == MotionEvent.ACTION_UP && toggleChecklistAtTouch(event.x, event.y)) {
+            performClick()
+            return true
+        }
+        return super.onTouchEvent(event)
+    }
+
+    override fun performClick(): Boolean {
+        super.performClick()
+        return true
+    }
+
+    private fun toggleChecklistAtTouch(x: Float, y: Float): Boolean {
+        val textLayout = layout ?: return false
+        if (x > paddingLeft + 36f * resources.displayMetrics.density) return false
+        val vertical = (y.toInt() + totalPaddingTop + scrollY).coerceIn(0, (textLayout.height - 1).coerceAtLeast(0))
+        val line = textLayout.getLineForVertical(vertical)
+        val lineStart = textLayout.getLineStart(line)
+        val marker = text.getSpans(0, text.length, DocumentTextBlockSpan::class.java)
+            .firstOrNull { span ->
+                span.original is ChecklistDocumentBlock &&
+                    lineStart in text.getSpanStart(span)..text.getSpanEnd(span)
+            } ?: return false
+        val snapshot = documentSnapshot()
+        val checklist = NoteDocumentOperations.find(snapshot, marker.original.id) as? ChecklistDocumentBlock
+            ?: return false
+        val updated = NoteDocumentOperations.replace(snapshot, checklist.id, checklist.copy(checked = !checklist.checked))
+        val caretStart = selectionStart.coerceIn(0, text.length)
+        val caretEnd = selectionEnd.coerceIn(0, text.length)
+        applyDocumentEdit(updated, caretStart, caretEnd)
+        return true
+    }
+
     init {
         setSingleLine(false)
         isVerticalScrollBarEnabled = true
@@ -459,6 +543,26 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         }
         val updated = replaceBlockInDocument(snapshot, blockId, replacement)
         applyDocumentEdit(updated, selectionStart.coerceIn(0, editable.length), selectionEnd.coerceIn(0, editable.length))
+        return true
+    }
+
+    fun insertChecklistAfterCurrentBlock(): Boolean {
+        val editable = text
+        val caret = minOf(selectionStart, selectionEnd).coerceIn(0, editable.length)
+        val marker = editable.getSpans(0, editable.length, DocumentTextBlockSpan::class.java)
+            .firstOrNull { span -> caret in editable.getSpanStart(span)..editable.getSpanEnd(span) }
+            ?: return false
+        val snapshot = documentSnapshot()
+        val index = snapshot.blocks.indexOfFirst { it.id == marker.original.id }
+        if (index < 0) return false
+        val checklist = ChecklistDocumentBlock()
+        val updated = NoteDocumentOperations.insert(snapshot, index + 1, checklist)
+        val rendered = NoteDocumentTextCodec.toEditable(updated)
+        val insertedMarker = rendered.getSpans(0, rendered.length, DocumentTextBlockSpan::class.java)
+            .firstOrNull { it.original.id == checklist.id } ?: return false
+        val start = rendered.getSpanStart(insertedMarker)
+        val end = rendered.getSpanEnd(insertedMarker)
+        applyDocumentEdit(updated, end.coerceAtLeast(start), end.coerceAtLeast(start))
         return true
     }
 
