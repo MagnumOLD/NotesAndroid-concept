@@ -187,4 +187,23 @@ class NoteTextEditorFoundationTest {
             assertEquals("Первый текст", block.text)
         }
     }
+
+    @Test
+    fun italicAndStrikethroughUseIndependentInlineSpans() {
+        lateinit var editor: NoteDocumentEditText
+        mountEditor { editor = it }
+        composeRule.runOnIdle {
+            editor.setDocument(NoteDocument(blocks = listOf(TextDocumentBlock("body", "слово"))))
+            editor.setSelection(0, 5)
+            assertTrue(editor.toggleInlineStyle(InlineTextStyleType.ITALIC))
+            assertTrue(editor.toggleInlineStyle(InlineTextStyleType.STRIKETHROUGH))
+            assertEquals(
+                listOf(
+                    InlineTextStyle(0, 5, InlineTextStyleType.ITALIC),
+                    InlineTextStyle(0, 5, InlineTextStyleType.STRIKETHROUGH)
+                ),
+                (editor.documentSnapshot().blocks.single() as TextDocumentBlock).styles
+            )
+        }
+    }
 }
