@@ -91,6 +91,38 @@ internal data class InlineTextStyle(
 
 internal fun newDocumentBlockId(): String = UUID.randomUUID().toString()
 
+internal object NoteLinkFactory {
+    /**
+     * Accepts pasted URLs with or without a scheme. Only web links are allowed;
+     * this keeps arbitrary intent schemes out of note content.
+     */
+    fun create(rawUrl: String): LinkDocumentBlock? {
+        val input = rawUrl.trim()
+        if (input.isEmpty()) return null
+        val normalized = if ("://" in input) input else "https://$input"
+        val uri = runCatching { java.net.URI(normalized).normalize() }.getOrNull() ?: return null
+        val scheme = uri.scheme?.lowercase() ?: return null
+        val host = uri.host?.lowercase()?.removePrefix("www.") ?: return null
+        if (scheme !in setOf("http", "https") || host.isBlank() || uri.userInfo != null) return null
+
+        val isYouTube = host == "youtu.be" || host == "youtube.com" || host.endsWith(".youtube.com")
+        val isVimeo = host == "vimeo.com" || host.endsWith(".vimeo.com")
+        return LinkDocumentBlock(
+            url = uri.toASCIIString(),
+            title = when {
+                isYouTube -> "YouTube"
+                isVimeo -> "Видео"
+                else -> host
+            },
+            resourceType = when {
+                isYouTube -> "youtube"
+                isVimeo -> "video"
+                else -> "web"
+            }
+        )
+    }
+}
+
 internal object NoteDocumentOperations {
     const val MAX_GROUP_DEPTH = 8
 
