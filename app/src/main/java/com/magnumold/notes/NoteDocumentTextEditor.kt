@@ -518,12 +518,32 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         documentHistoryIndex = documentHistory.lastIndex
     }
 
+    fun isInlineStyleActive(type: InlineTextStyleType): Boolean {
+        val start = minOf(selectionStart, selectionEnd)
+        val end = maxOf(selectionStart, selectionEnd)
+        if (start != end) {
+            return NoteDocumentTextCodec.isInlineStyleCovered(text, start, end, type)
+        }
+        if (pendingTypingStyleOffset == start && type in pendingTypingStyles) return true
+        val probe = if (start < text.length) start else start - 1
+        return probe >= 0 && NoteDocumentTextCodec.isInlineStyleCovered(text, probe, probe + 1, type)
+    }
+
     fun toggleInlineStyle(type: InlineTextStyleType): Boolean {
         val start = minOf(selectionStart, selectionEnd)
         val end = maxOf(selectionStart, selectionEnd)
+        if (start == end) {
+            if (pendingTypingStyleOffset != start) {
+                pendingTypingStyles.clear()
+                pendingTypingStyleOffset = start
+            }
+            if (!pendingTypingStyles.add(type)) pendingTypingStyles.remove(type)
+            if (pendingTypingStyles.isEmpty()) pendingTypingStyleOffset = -1
+            return true
+        }
         if (!NoteDocumentTextCodec.toggleInlineStyle(text, start, end, type)) return false
         val nowCovered = NoteDocumentTextCodec.isInlineStyleCovered(text, start, end, type)
-        if (nowCovered && start != end) {
+        if (nowCovered) {
             pendingTypingStyles += type
             pendingTypingStyleOffset = end
         } else {
