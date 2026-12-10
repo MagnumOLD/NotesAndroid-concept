@@ -89,6 +89,51 @@ class NoteParagraphFormattingTest {
     }
 
     @Test
+    fun linkBlockCanBeInsertedAndTappedToOpenItsUrl() {
+        lateinit var editor: NoteDocumentEditText
+        var openedLink: LinkDocumentBlock? = null
+        mountEditor { editor = it }
+        composeRule.waitForIdle()
+        composeRule.runOnIdle {
+            editor.setDocument(NoteDocument(blocks = listOf(
+                TextDocumentBlock("before", "Текст"),
+                TextDocumentBlock("after", "Продолжение")
+            )))
+            editor.onLinkClicked = { openedLink = it }
+            editor.setSelection(2)
+            val link = NoteLinkFactory.create("youtu.be/example123")!!
+            assertTrue(editor.insertLinkAfterCurrentBlock(link))
+            val blocks = editor.documentSnapshot().blocks
+            assertEquals("before", blocks[0].id)
+            assertEquals(link, blocks[1])
+            assertEquals("after", blocks[2].id)
+            assertTrue(editor.text.getSpans(0, editor.text.length, DocumentObjectSpan::class.java)
+                .any { it.block == link })
+        }
+
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            editor.layout != null && editor.layout.height > 0
+        }
+        composeRule.runOnIdle {
+            val span = editor.text.getSpans(0, editor.text.length, DocumentObjectSpan::class.java)
+                .first { it.block is LinkDocumentBlock }
+            val start = editor.text.getSpanStart(span)
+            val line = editor.layout.getLineForOffset(start)
+            val tapX = editor.totalPaddingLeft + editor.layout.getPrimaryHorizontal(start) +
+                editor.paint.textSize
+            val tapY = editor.layout.getLineBaseline(line) - editor.paint.textSize * 3f +
+                editor.totalPaddingTop - editor.scrollY
+            val down = MotionEvent.obtain(0L, 0L, MotionEvent.ACTION_DOWN, tapX, tapY, 0)
+            val up = MotionEvent.obtain(0L, 10L, MotionEvent.ACTION_UP, tapX, tapY, 0)
+            editor.dispatchTouchEvent(down)
+            editor.dispatchTouchEvent(up)
+            down.recycle()
+            up.recycle()
+            assertEquals("https://youtu.be/example123", openedLink?.url)
+        }
+    }
+
+    @Test
     fun typingAtEndOfBoldSelectionKeepsFormattingOnNewText() {
         lateinit var editor: NoteDocumentEditText
         mountEditor { editor = it }
