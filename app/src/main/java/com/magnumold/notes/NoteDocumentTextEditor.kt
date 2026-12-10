@@ -187,6 +187,7 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
     private val documentHistory = mutableListOf(currentDocument)
     private var documentHistoryIndex = 0
     var onDocumentChanged: ((NoteDocument) -> Unit)? = null
+    var selectionListener: ((Int, Int) -> Unit)? = null
 
     fun canUndo(): Boolean = documentHistoryIndex > 0
     fun canRedo(): Boolean = documentHistoryIndex < documentHistory.lastIndex
@@ -225,6 +226,11 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         } finally {
             suppressWatcher = false
         }
+    }
+
+    override fun onSelectionChanged(selStart: Int, selEnd: Int) {
+        super.onSelectionChanged(selStart, selEnd)
+        selectionListener?.invoke(selStart, selEnd)
     }
 
     init {
