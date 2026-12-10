@@ -410,7 +410,7 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
     private fun toggleChecklistAtTouch(x: Float, y: Float): Boolean {
         val textLayout = layout ?: return false
         if (x > paddingLeft + 36f * resources.displayMetrics.density) return false
-        val vertical = (y.toInt() + totalPaddingTop + scrollY).coerceIn(0, (textLayout.height - 1).coerceAtLeast(0))
+        val vertical = (y.toInt() - totalPaddingTop + scrollY).coerceIn(0, (textLayout.height - 1).coerceAtLeast(0))
         val line = textLayout.getLineForVertical(vertical)
         val lineStart = textLayout.getLineStart(line)
         val marker = text.getSpans(0, text.length, DocumentTextBlockSpan::class.java)
