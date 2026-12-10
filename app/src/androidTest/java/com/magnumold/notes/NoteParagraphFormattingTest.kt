@@ -117,6 +117,21 @@ class NoteParagraphFormattingTest {
         composeRule.runOnIdle {
             val span = editor.text.getSpans(0, editor.text.length, DocumentObjectSpan::class.java)
                 .first { it.block is LinkDocumentBlock }
+
+            // Tapping the preceding text must not activate the video object.
+            val textLine = editor.layout.getLineForOffset(0)
+            val textX = editor.totalPaddingLeft + editor.layout.getPrimaryHorizontal(0) +
+                editor.paint.textSize
+            val textY = editor.layout.getLineBaseline(textLine) +
+                editor.totalPaddingTop - editor.scrollY
+            val textDown = MotionEvent.obtain(0L, 0L, MotionEvent.ACTION_DOWN, textX, textY, 0)
+            val textUp = MotionEvent.obtain(0L, 10L, MotionEvent.ACTION_UP, textX, textY, 0)
+            editor.dispatchTouchEvent(textDown)
+            editor.dispatchTouchEvent(textUp)
+            textDown.recycle()
+            textUp.recycle()
+            assertEquals(null, openedLink)
+
             val start = editor.text.getSpanStart(span)
             val line = editor.layout.getLineForOffset(start)
             val tapX = editor.totalPaddingLeft + editor.layout.getPrimaryHorizontal(start) +
