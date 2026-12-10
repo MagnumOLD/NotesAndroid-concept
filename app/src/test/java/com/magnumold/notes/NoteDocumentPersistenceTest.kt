@@ -71,7 +71,7 @@ class NoteDocumentPersistenceTest {
         val raw = createBackupJson(listOf(note, task), emptyList(), emptyList(), emptyList())
         val restored = parseBackupJson(raw)
 
-        assertEquals(18, org.json.JSONObject(raw).getInt("version"))
+        assertEquals(19, org.json.JSONObject(raw).getInt("version"))
         assertEquals(document, restored.notes.first { it.id == note.id }.document)
         assertNull(restored.notes.first { it.id == task.id }.document)
         assertFalse(org.json.JSONObject(raw).getJSONArray("notes").getJSONObject(1).has("document"))

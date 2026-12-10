@@ -149,7 +149,7 @@ class BackupImportIntegrationTest {
     }
 
     @Test
-    fun importingVersion18RestoresModuleConfiguration() {
+    fun importingVersion19RestoresModuleConfiguration() {
         val records = preferences("backup_modules_records")
         val tracking = preferences("backup_modules_tracking")
         val journal = preferences("backup_modules_journal")
@@ -179,7 +179,7 @@ class BackupImportIntegrationTest {
 
             val result = viewModel.importBackup(backup)
 
-            assertEquals(18, org.json.JSONObject(backup).getInt("version"))
+            assertEquals(19, org.json.JSONObject(backup).getInt("version"))
             assertEquals(importedConfiguration, result.moduleConfiguration)
             assertEquals(importedConfiguration, moduleStore.load())
         } finally {
@@ -191,7 +191,7 @@ class BackupImportIntegrationTest {
         }
     }
     @Test
-    fun importingVersion18RestoresModuleTextModesAndBaseSizes() {
+    fun importingVersion19RestoresModuleTextModesAndBaseSizes() {
         val records = preferences("backup_text_records")
         val tracking = preferences("backup_text_tracking")
         val journal = preferences("backup_text_journal")
@@ -226,7 +226,7 @@ class BackupImportIntegrationTest {
 
             val result = viewModel.importBackup(backup)
 
-            assertEquals(18, org.json.JSONObject(backup).getInt("version"))
+            assertEquals(19, org.json.JSONObject(backup).getInt("version"))
             assertEquals(modes, result.moduleTextSizeConfiguration)
             assertEquals(bases.normalized(), result.moduleTextBaseConfiguration)
             assertEquals(modes, moduleTextSizeStore.load())
