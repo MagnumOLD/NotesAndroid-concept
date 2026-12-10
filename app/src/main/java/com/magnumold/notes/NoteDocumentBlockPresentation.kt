@@ -72,7 +72,11 @@ internal object DocumentBlockPresentation {
  * been loaded; attachment loading and block actions are handled by later host
  * integration work.
  */
-internal class DocumentObjectSpan(val block: DocumentBlock, private val imageBitmap: Bitmap? = null) : ReplacementSpan() {
+internal class DocumentObjectSpan(
+    val block: DocumentBlock,
+    private val imageBitmap: Bitmap? = null,
+    private val videoBitmap: Bitmap? = null
+) : ReplacementSpan() {
     private val spec = DocumentBlockPresentation.describe(block)
 
     override fun getSize(
@@ -155,8 +159,11 @@ internal class DocumentObjectSpan(val block: DocumentBlock, private val imageBit
                 canvas.drawLine(cx - oldTextSize * 0.22f, cy - oldTextSize * 0.12f, cx, cy + oldTextSize * 0.1f, paint)
                 canvas.drawLine(cx, cy + oldTextSize * 0.1f, cx + oldTextSize * 0.22f, cy - oldTextSize * 0.12f, paint)
             }
-            DocumentBlockVisualKind.LINK, DocumentBlockVisualKind.VIDEO, DocumentBlockVisualKind.OTHER -> {
-                val isVideo = spec.kind == DocumentBlockVisualKind.VIDEO
+            DocumentBlockVisualKind.VIDEO -> {
+                drawVideoPreview(canvas, paint, left, blockTop, right, y.toFloat(), oldTextSize, videoBitmap, fill, secondary, oldColor)
+            }
+            DocumentBlockVisualKind.LINK, DocumentBlockVisualKind.OTHER -> {
+                val isVideo = false
                 paint.textSize = oldTextSize * 0.62f
                 paint.typeface = Typeface.DEFAULT
                 paint.color = secondary
@@ -195,6 +202,67 @@ internal class DocumentObjectSpan(val block: DocumentBlock, private val imageBit
         paint.strokeWidth = oldStrokeWidth
         paint.textAlign = oldTextAlign
         paint.isAntiAlias = oldAntiAlias
+    }
+
+    private fun drawVideoPreview(
+        canvas: Canvas,
+        paint: Paint,
+        left: Float,
+        top: Float,
+        right: Float,
+        bottom: Float,
+        textSize: Float,
+        bitmap: Bitmap?,
+        fill: Int,
+        secondary: Int,
+        foreground: Int
+    ) {
+        val preview = RectF(
+            left + textSize * 0.12f, top + textSize * 0.12f,
+            right - textSize * 0.12f, bottom - textSize * 0.12f
+        )
+        paint.style = Paint.Style.FILL
+        paint.color = if (bitmap == null) fill else Color.BLACK
+        canvas.drawRoundRect(preview, textSize * 0.32f, textSize * 0.32f, paint)
+        if (bitmap != null && bitmap.width > 0 && bitmap.height > 0) {
+            val sourceRatio = bitmap.width.toFloat() / bitmap.height.toFloat()
+            val targetRatio = preview.width() / preview.height().coerceAtLeast(1f)
+            val source = if (sourceRatio > targetRatio) {
+                val cropWidth = (bitmap.height * targetRatio).toInt().coerceIn(1, bitmap.width)
+                val cropLeft = (bitmap.width - cropWidth) / 2
+                Rect(cropLeft, 0, cropLeft + cropWidth, bitmap.height)
+            } else {
+                val cropHeight = (bitmap.width / targetRatio).toInt().coerceIn(1, bitmap.height)
+                val cropTop = (bitmap.height - cropHeight) / 2
+                Rect(0, cropTop, bitmap.width, cropTop + cropHeight)
+            }
+            val save = canvas.save()
+            val clip = Path().apply { addRoundRect(preview, textSize * 0.32f, textSize * 0.32f, Path.Direction.CW) }
+            canvas.clipPath(clip)
+            canvas.drawBitmap(bitmap, source, preview, paint)
+            canvas.restoreToCount(save)
+            paint.color = Color.argb(74, 0, 0, 0)
+            canvas.drawRoundRect(preview, textSize * 0.32f, textSize * 0.32f, paint)
+        } else {
+            paint.color = secondary
+            paint.textSize = textSize * 0.7f
+            paint.typeface = Typeface.DEFAULT
+            paint.textAlign = Paint.Align.CENTER
+            canvas.drawText("YouTube · видео", preview.centerX(), preview.centerY() + textSize * 0.25f, paint)
+            paint.textAlign = Paint.Align.LEFT
+        }
+        val cx = preview.centerX()
+        val cy = preview.centerY()
+        paint.color = Color.argb(220, 0, 0, 0)
+        canvas.drawCircle(cx, cy, textSize * 1.05f, paint)
+        paint.color = foreground
+        val play = Path().apply {
+            moveTo(cx - textSize * 0.24f, cy - textSize * 0.42f)
+            lineTo(cx + textSize * 0.48f, cy)
+            lineTo(cx - textSize * 0.24f, cy + textSize * 0.42f)
+            close()
+        }
+        canvas.drawPath(play, paint)
     }
 
     private fun drawImageBitmap(
