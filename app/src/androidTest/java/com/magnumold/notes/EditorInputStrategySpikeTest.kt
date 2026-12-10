@@ -12,7 +12,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
-import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -54,6 +53,7 @@ class EditorInputStrategySpikeTest {
         val first = composeRule.onNodeWithTag("spike-block-0")
         val second = composeRule.onNodeWithTag("spike-block-1")
 
+        first.performTextInputSelection(TextRange("Первый текстовый блок".length))
         first.performTextInput(" + изменение")
         first.performImeAction()
         second.performTextInput(" + продолжение")
