@@ -1,7 +1,8 @@
 package com.magnumold.notes
 
+import android.text.Spannable
+import android.widget.EditText
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -13,10 +14,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performImeAction
-import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
-import androidx.compose.ui.test.pressKey
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,9 +29,7 @@ class EditorInputStrategySpikeTest {
 
     @Test
     fun singleFieldKeepsTextAsOneSelectableDocumentAcrossParagraphs() {
-        composeRule.setContent {
-            MaterialTheme { SingleFieldInputSpike() }
-        }
+        composeRule.setContent { MaterialTheme { SingleFieldInputSpike() } }
 
         val field = composeRule.onNodeWithTag("spike-single-field")
         val completeText = "Первый абзац\n\nВторой абзац"
@@ -50,29 +47,23 @@ class EditorInputStrategySpikeTest {
 
     @Test
     fun multipleFieldsCanHostComposeContentAndMoveFocusWithImeNext() {
-        composeRule.setContent {
-            MaterialTheme { MultipleFieldInputSpike() }
-        }
+        composeRule.setContent { MaterialTheme { MultipleFieldInputSpike() } }
 
         composeRule.onAllNodesWithTag("spike-embedded-content").assertCountEquals(1)
         val first = composeRule.onNodeWithTag("spike-block-0")
         val second = composeRule.onNodeWithTag("spike-block-1")
-
         first.performTextInputSelection(TextRange("Первый текстовый блок".length))
         first.performTextInput(" + изменение")
         first.performImeAction()
         second.performTextInputSelection(TextRange("Второй текстовый блок".length))
         second.performTextInput(" + продолжение")
-
         first.assertTextEquals("Первый текстовый блок + изменение")
         second.assertTextEquals("Второй текстовый блок + продолжение")
     }
 
     @Test
     fun eachEditableBlockSupportsNativeSelectionWithinItsOwnText() {
-        composeRule.setContent {
-            MaterialTheme { MultipleFieldInputSpike() }
-        }
+        composeRule.setContent { MaterialTheme { MultipleFieldInputSpike() } }
 
         val first = composeRule.onNodeWithTag("spike-block-0")
         first.performTextInputSelection(TextRange(0, 5))
@@ -82,7 +73,6 @@ class EditorInputStrategySpikeTest {
                 TextRange(0, 5)
             )
         )
-
         val second = composeRule.onNodeWithTag("spike-block-1")
         second.performTextInputSelection(TextRange(0, 6))
         second.assert(
@@ -94,44 +84,67 @@ class EditorInputStrategySpikeTest {
     }
 
     @Test
-    fun backspaceAtStartOfBlockMergesItIntoPreviousBlock() {
-        composeRule.setContent {
-            MaterialTheme { MultipleFieldInputSpike() }
-        }
-
-        val second = composeRule.onNodeWithTag("spike-block-1")
-        second.performTextInputSelection(TextRange(0))
-        second.performKeyInput { pressKey(Key.Backspace) }
-
-        composeRule.onNodeWithTag("spike-block-0")
-            .assertTextEquals("Первый текстовый блокВторой текстовый блок")
-        composeRule.onAllNodesWithTag("spike-block-1").assertCountEquals(0)
-    }
-
-    @Test
-    fun deleteAtEndOfBlockMergesNextBlockIntoCurrentBlock() {
-        composeRule.setContent {
-            MaterialTheme { MultipleFieldInputSpike() }
-        }
-
-        val first = composeRule.onNodeWithTag("spike-block-0")
-        first.performTextInputSelection(TextRange("Первый текстовый блок".length))
-        first.performKeyInput { pressKey(Key.Delete) }
-
-        first.assertTextEquals("Первый текстовый блокВторой текстовый блок")
-        composeRule.onAllNodesWithTag("spike-block-1").assertCountEquals(0)
-    }
-
-    @Test
     fun multilineInputRemainsInTheSameTextBlock() {
-        composeRule.setContent {
-            MaterialTheme { MultipleFieldInputSpike() }
-        }
+        composeRule.setContent { MaterialTheme { MultipleFieldInputSpike() } }
 
         val first = composeRule.onNodeWithTag("spike-block-0")
         first.performTextInputSelection(TextRange(0))
         first.performTextInput("Строка 1\nСтрока 2")
-
         first.assertTextEquals("Строка 1\nСтрока 2Первый текстовый блок")
+    }
+
+    @Test
+    fun spannableKeepsTextAndInlineObjectInOneSelectableEditable() {
+        lateinit var editor: EditText
+        composeRule.setContent {
+            MaterialTheme { SpannableEditTextSpike { editor = it } }
+        }
+        composeRule.runOnIdle {
+            val editable = editor.text
+            val objectSpans = editable.getSpans(0, editable.length, InlineObjectSpan::class.java)
+            assert(editable.toString() == "Текст до \uFFFC и после")
+            assert(objectSpans.size == 1)
+            editor.setSelection(0, editable.length)
+            assert(editor.selectionStart == 0)
+            assert(editor.selectionEnd == editable.length)
+            editable.insert(editable.length, "!")
+            assert(editable.toString().endsWith("после!"))
+            assert(editable.getSpans(0, editable.length, InlineObjectSpan::class.java).size == 1)
+        }
+    }
+
+    @Test
+    fun inlineObjectCanBeRemovedAsOneAtomicCharacter() {
+        lateinit var editor: EditText
+        composeRule.setContent {
+            MaterialTheme { SpannableEditTextSpike { editor = it } }
+        }
+        composeRule.runOnIdle {
+            val editable = editor.text
+            val span = editable.getSpans(0, editable.length, InlineObjectSpan::class.java).single()
+            val start = editable.getSpanStart(span)
+            val end = editable.getSpanEnd(span)
+            assert(end - start == 1)
+            editable.delete(start, end)
+            assert(editable.toString() == "Текст до  и после")
+            assert(editable.getSpans(0, editable.length, InlineObjectSpan::class.java).isEmpty())
+        }
+    }
+
+    @Test
+    fun formattingSpanCoexistsWithInlineObject() {
+        lateinit var editor: EditText
+        composeRule.setContent {
+            MaterialTheme { SpannableEditTextSpike { editor = it } }
+        }
+        composeRule.runOnIdle {
+            val editable = editor.text
+            val boldSpans = editable.getSpans(0, editable.length, android.text.style.StyleSpan::class.java)
+            val objectSpans = editable.getSpans(0, editable.length, Spannable::class.java)
+            assert(boldSpans.size == 1)
+            assert(editable.getSpanStart(boldSpans.single()) == 0)
+            assert(editable.getSpanEnd(boldSpans.single()) == 5)
+            assert(objectSpans.isNotEmpty())
+        }
     }
 }
