@@ -89,9 +89,11 @@ internal fun NotesApp(
             var manualHomeOrderIds by remember(homeTimelineDisplayStore) {
                 androidx.compose.runtime.mutableStateOf(homeTimelineDisplayStore.loadManualOrder())
             }
-            val backupFileStore = remember(activity, timeTrackingRepository, recoveryDataRepository) {
+            val noteAttachmentStore = remember(activity) { NoteAttachmentStore(activity) }
+            val backupFileStore = remember(activity, timeTrackingRepository, recoveryDataRepository, noteAttachmentStore) {
                 BackupFileStore(
                     contentResolver = activity.contentResolver,
+                    attachmentStore = noteAttachmentStore,
                     timeTrackingStateProvider = { timeTrackingRepository.load() },
                     recoveryDataProvider = { recoveryDataRepository.exportEntries() },
                     moduleConfigurationProvider = { moduleSettingsStore.load() },

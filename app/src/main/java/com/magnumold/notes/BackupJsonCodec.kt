@@ -8,7 +8,8 @@ internal data class BackupImportResult(
     val importedRecoveryCount: Int,
     val moduleConfiguration: ModuleConfiguration? = null,
     val moduleTextSizeConfiguration: ModuleTextSizeConfiguration? = null,
-    val moduleTextBaseConfiguration: ModuleTextBaseConfiguration? = null
+    val moduleTextBaseConfiguration: ModuleTextBaseConfiguration? = null,
+    val attachments: List<NoteAttachmentPayload> = emptyList()
 )
 
 internal data class BackupData(
@@ -218,7 +219,8 @@ internal fun createBackupJson(
     timerSettings: KitchenTimerSettings = KitchenTimerSettings(),
     moduleConfiguration: ModuleConfiguration = ModuleConfiguration(),
     moduleTextSizeConfiguration: ModuleTextSizeConfiguration = ModuleTextSizeConfiguration(),
-    moduleTextBaseConfiguration: ModuleTextBaseConfiguration = ModuleTextBaseConfiguration()
+    moduleTextBaseConfiguration: ModuleTextBaseConfiguration = ModuleTextBaseConfiguration(),
+    attachments: List<NoteAttachmentPayload> = emptyList()
 ): String {
     val collectionArray = JSONArray()
     collections.forEach { collection ->
@@ -256,7 +258,17 @@ internal fun createBackupJson(
             })
         }
     }
-    return JSONObject().put("format", "notes_backup").put("version", 19).put("exportedAt", System.currentTimeMillis())
+    val attachmentArray = JSONArray().apply {
+        attachments.forEach { attachment ->
+            require(attachment.bytes.size <= NoteAttachmentStore.MAX_ATTACHMENT_BYTES) { "Вложение слишком большое для резервной копии" }
+            put(JSONObject().put("id", attachment.id).put("mimeType", attachment.mimeType)
+                .put("data", java.util.Base64.getEncoder().encodeToString(attachment.bytes)))
+        }
+    }
+    require(attachments.sumOf { it.bytes.size.toLong() } <= NoteAttachmentStore.MAX_BACKUP_ATTACHMENT_BYTES) {
+        "Общий размер вложений превышает допустимый"
+    }
+    return JSONObject().put("format", "notes_backup").put("version", 20).put("exportedAt", System.currentTimeMillis())
         .put("notes", notesToJson(items)).put("collections", collectionArray)
         .put("archive", vaultToJson(archived)).put("trash", vaultToJson(trash))
         .put("timeTracking", timeTrackingToJson(timeTracking))
@@ -266,12 +278,13 @@ internal fun createBackupJson(
         .put("moduleConfiguration", moduleConfigurationJson)
         .put("moduleTextSizeConfiguration", moduleTextSizesJson)
         .put("moduleTextBaseConfiguration", moduleTextBasesJson)
+        .put("attachments", attachmentArray)
         .toString(2)
 }
 internal fun parseBackupJson(raw: String): BackupData {
     val root = JSONObject(raw)
     require(root.optString("format") == "notes_backup") { "Это не резервная копия блокнота" }
-    require(root.optInt("version") in 1..19) { "Неподдерживаемая версия файла" }
+    require(root.optInt("version") in 1..20) { "Неподдерживаемая версия файла" }
     val notes = parseNotesArray(root.getJSONArray("notes"))
     val collections = if (!root.has("collections") || root.isNull("collections")) emptyList()
         else parseCollectionsArray(root.getJSONArray("collections"))
@@ -318,6 +331,24 @@ internal fun parseBackupJson(raw: String): BackupData {
         require(collectionIds.add(collection.id)) {
             "Duplicate collection ID in backup: ${collection.id}"
         }
+    }
+    val attachments = if (!root.has("attachments") || root.isNull("attachments")) emptyList() else {
+        val array = root.getJSONArray("attachments")
+        val decoded = (0 until array.length()).map { index ->
+            val item = array.getJSONObject(index)
+            val id = item.getString("id")
+            require(NoteAttachmentStore.isValidId(id)) { "Некорректный идентификатор вложения" }
+            val mimeType = item.getString("mimeType")
+            require(mimeType.startsWith("image/")) { "Недопустимый тип вложения" }
+            val bytes = java.util.Base64.getDecoder().decode(item.getString("data"))
+            require(bytes.isNotEmpty() && bytes.size <= NoteAttachmentStore.MAX_ATTACHMENT_BYTES) { "Некорректный размер вложения" }
+            NoteAttachmentPayload(id, mimeType, bytes)
+        }
+        require(decoded.map { it.id }.distinct().size == decoded.size) { "Повторяющийся файл вложения" }
+        require(decoded.sumOf { it.bytes.size.toLong() } <= NoteAttachmentStore.MAX_BACKUP_ATTACHMENT_BYTES) {
+            "Общий размер вложений превышает допустимый"
+        }
+        decoded
     }
     val nutritionProducts = NutritionCatalogOperations.parseProducts(root.optJSONArray("nutritionProducts"))
     val timerSettings = if (!root.has("timerSettings") || root.isNull("timerSettings")) null else {
@@ -381,7 +412,7 @@ internal fun parseBackupJson(raw: String): BackupData {
     return BackupData(
         notes, collections, archived, trash, timeTracking, recoveryEntries,
         nutritionProducts, timerSettings, moduleConfiguration,
-        moduleTextSizeConfiguration, moduleTextBaseConfiguration
+        moduleTextSizeConfiguration, moduleTextBaseConfiguration, attachments
     )
 }
 

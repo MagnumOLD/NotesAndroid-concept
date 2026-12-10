@@ -41,6 +41,7 @@ internal fun rememberBackupActions(
         if (uri != null) {
             try {
                 val json = backupFileStore.readBackup(uri)
+                backupFileStore.restoreAttachments(json)
                 val result = recordsViewModel.importBackup(json)
                 onModuleConfigurationImported(result.moduleConfiguration)
                 onModuleTextSettingsImported(
