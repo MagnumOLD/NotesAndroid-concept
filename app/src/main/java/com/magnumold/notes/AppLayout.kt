@@ -384,6 +384,7 @@ internal fun AppPageScaffold(
     containerColor: Color,
     topBar: @Composable () -> Unit = {},
     secondaryBars: @Composable () -> Unit = {},
+    bottomBar: @Composable () -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit
 ) {
@@ -396,6 +397,7 @@ internal fun AppPageScaffold(
                 secondaryBars()
             }
         },
+        bottomBar = bottomBar,
         floatingActionButton = floatingActionButton,
         content = content
     )
