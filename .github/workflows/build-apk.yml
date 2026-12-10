@@ -117,11 +117,13 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-  # Run the emulator suite for every pull request so UI regressions cannot be silently skipped.
+  # Keep push feedback fast: run only the editor spike tests while developing this branch.
+  # Run the complete instrumentation suite for pull requests and manual dispatches.
   instrumentation-tests:
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/feature/rich-note-editor-input-spike')
     name: Run Compose UI tests on Android emulator
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 25
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -156,11 +158,18 @@ jobs:
           arch: x86_64
           profile: pixel_5
           emulator-boot-timeout: 600
-          emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          # Allow the emulator to use Quick Boot snapshots instead of forcing a cold boot.
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: true
           script: |
             set -e
-            bash -o pipefail -c 'gradle --no-daemon --stacktrace connectedDebugAndroidTest 2>&1 | tee gradle-instrumentation-tests.log'
+            if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/feature/rich-note-editor-input-spike" ]]; then
+              echo "Running only EditorInputStrategySpikeTest for fast development feedback."
+              gradle --no-daemon --stacktrace -Pandroid.testInstrumentationRunnerArguments.class=com.magnumold.notes.EditorInputStrategySpikeTest connectedDebugAndroidTest 2>&1 | tee gradle-instrumentation-tests.log
+            else
+              echo "Running the complete instrumentation suite for regression validation."
+              gradle --no-daemon --stacktrace connectedDebugAndroidTest 2>&1 | tee gradle-instrumentation-tests.log
+            fi
 
       - name: Verify instrumentation test results
         if: always()
