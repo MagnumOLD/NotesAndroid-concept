@@ -35,6 +35,31 @@ class NoteDocumentBlockPresentationTest {
     }
 
     @Test
+    fun linkFactoryNormalizesWebUrlsAndClassifiesVideoProviders() {
+        val website = NoteLinkFactory.create("example.com/articles?id=1")
+        val youtube = NoteLinkFactory.create("https://youtu.be/abc123")
+        val youtubeShort = NoteLinkFactory.create("www.youtube.com/watch?v=abc123")
+        val vimeo = NoteLinkFactory.create("https://vimeo.com/12345")
+
+        assertEquals("https://example.com/articles?id=1", website?.url)
+        assertEquals("example.com", website?.title)
+        assertEquals("web", website?.resourceType)
+        assertEquals("youtube", youtube?.resourceType)
+        assertEquals("youtube", youtubeShort?.resourceType)
+        assertEquals("video", vimeo?.resourceType)
+        assertEquals(DocumentBlockVisualKind.VIDEO, DocumentBlockPresentation.describe(youtube!!).kind)
+        assertEquals(DocumentBlockVisualKind.VIDEO, DocumentBlockPresentation.describe(vimeo!!).kind)
+    }
+
+    @Test
+    fun linkFactoryRejectsNonWebAndMalformedUrls() {
+        assertEquals(null, NoteLinkFactory.create(""))
+        assertEquals(null, NoteLinkFactory.create("javascript:alert(1)"))
+        assertEquals(null, NoteLinkFactory.create("file:///etc/passwd"))
+        assertEquals(null, NoteLinkFactory.create("https://"))
+    }
+
+    @Test
     fun replacementSpansReserveBlockHeightAndRenderWithoutCrashingOnApi29() {
         val blocks = listOf<DocumentBlock>(
             LinkDocumentBlock("link", "https://example.com", "Сайт", "Описание"),
