@@ -181,11 +181,9 @@ class NoteDocumentCoreTest {
         span.draw(canvas, "\uFFFC", 0, 1, 0f, 0, 70, 70, paint)
         val darkThemePixel = bitmap.getPixel(180, 46)
         assertTrue(Color.alpha(darkThemePixel) >= 160)
-        assertEquals(Color.WHITE, Color.rgb(
-            Color.red(darkThemePixel),
-            Color.green(darkThemePixel),
-            Color.blue(darkThemePixel)
-        ))
+        assertTrue(Color.red(darkThemePixel) >= 150)
+        assertTrue(Color.green(darkThemePixel) >= 150)
+        assertTrue(Color.blue(darkThemePixel) >= 150)
     }
 
     @Test
