@@ -1258,9 +1258,9 @@ private fun NoteFormattingToolbar(
                 .padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            NoteInlineStyleButton("B", InlineTextStyleType.BOLD, editor, revision, onEditorChanged, bold = true)
-            NoteInlineStyleButton("I", InlineTextStyleType.ITALIC, editor, revision, onEditorChanged, italic = true)
-            NoteInlineStyleButton("S", InlineTextStyleType.STRIKETHROUGH, editor, revision, onEditorChanged)
+            NoteInlineStyleButton("B", InlineTextStyleType.BOLD, editor, revision) { revision++; onEditorChanged() }
+            NoteInlineStyleButton("I", InlineTextStyleType.ITALIC, editor, revision) { revision++; onEditorChanged() }
+            NoteInlineStyleButton("S", InlineTextStyleType.STRIKETHROUGH, editor, revision) { revision++; onEditorChanged() }
 
             Box {
                 IconButton(onClick = { paragraphMenuExpanded = true }, enabled = editor != null) {
