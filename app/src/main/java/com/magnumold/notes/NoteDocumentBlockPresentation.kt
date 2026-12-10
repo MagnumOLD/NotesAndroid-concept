@@ -205,21 +205,25 @@ internal class DocumentObjectSpan(val block: DocumentBlock, private val imageBit
         val imageBottom = bottom - textSize * 1.65f
         val imageRight = right - textSize * 0.55f
         val destination = RectF(left + textSize * 0.55f, imageTop, imageRight, imageBottom)
-        val destinationRatio = destination.width() / destination.height().coerceAtLeast(1f)
-        val sourceRatio = bitmap.width.toFloat() / bitmap.height.toFloat().coerceAtLeast(1f)
-        val source = if (sourceRatio > destinationRatio) {
-            val width = (bitmap.height * destinationRatio).toInt().coerceIn(1, bitmap.width)
-            val start = (bitmap.width - width) / 2
-            Rect(start, 0, start + width, bitmap.height)
-        } else {
-            val height = (bitmap.width / destinationRatio).toInt().coerceIn(1, bitmap.height)
-            val start = (bitmap.height - height) / 2
-            Rect(0, start, bitmap.width, start + height)
-        }
+        // Fit the complete source image inside the available area. Never crop
+        // the user's photo just to fill the preview rectangle.
+        val scale = minOf(
+            destination.width() / bitmap.width.toFloat(),
+            destination.height() / bitmap.height.toFloat()
+        )
+        val fittedWidth = bitmap.width * scale
+        val fittedHeight = bitmap.height * scale
+        val fitted = RectF(
+            destination.centerX() - fittedWidth / 2f,
+            destination.centerY() - fittedHeight / 2f,
+            destination.centerX() + fittedWidth / 2f,
+            destination.centerY() + fittedHeight / 2f
+        )
+        val source = Rect(0, 0, bitmap.width, bitmap.height)
         val clip = Path().apply { addRoundRect(destination, textSize * 0.28f, textSize * 0.28f, Path.Direction.CW) }
         val save = canvas.save()
         canvas.clipPath(clip)
-        canvas.drawBitmap(bitmap, source, destination, paint)
+        canvas.drawBitmap(bitmap, source, fitted, paint)
         canvas.restoreToCount(save)
         paint.style = Paint.Style.FILL
         paint.textSize = textSize * 0.66f
