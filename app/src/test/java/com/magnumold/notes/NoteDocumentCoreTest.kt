@@ -173,8 +173,9 @@ class NoteDocumentCoreTest {
 
     @Test
     fun dividerColorContrastsWithLightAndDarkEditorBackgrounds() {
-        val lightBackgroundLine = DocumentObjectSpan.dividerColorForTextColor(Color.BLACK)
-        val darkBackgroundLine = DocumentObjectSpan.dividerColorForTextColor(Color.WHITE)
+        val span = DocumentObjectSpan(DividerDocumentBlock("divider"))
+        val lightBackgroundLine = span.dividerColorForTextColor(Color.BLACK)
+        val darkBackgroundLine = span.dividerColorForTextColor(Color.WHITE)
 
         assertEquals(0, Color.red(lightBackgroundLine))
         assertEquals(0, Color.green(lightBackgroundLine))
