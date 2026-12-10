@@ -105,6 +105,25 @@ class NoteParagraphFormattingTest {
     }
 
     @Test
+    fun pressingEnterInChecklistCreatesAnotherIndependentRow() {
+        lateinit var editor: NoteDocumentEditText
+        mountEditor { editor = it }
+        composeRule.runOnIdle {
+            editor.setDocument(NoteDocument())
+            assertTrue(editor.insertChecklistAfterCurrentBlock())
+            editor.onCreateInputConnection(android.view.inputmethod.EditorInfo())!!
+                .commitText("Первый пункт\\nВторой пункт", 1)
+
+            val rows = editor.documentSnapshot().blocks.filterIsInstance<ChecklistDocumentBlock>()
+            assertEquals(2, rows.size)
+            assertEquals("Первый пункт", rows[0].text)
+            assertEquals("Второй пункт", rows[1].text)
+            assertTrue(!rows[0].checked)
+            assertTrue(!rows[1].checked)
+        }
+    }
+
+    @Test
     fun emptyNoteCanStartDirectlyWithAChecklist() {
         lateinit var editor: NoteDocumentEditText
         mountEditor { editor = it }
