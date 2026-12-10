@@ -3,6 +3,7 @@ package com.magnumold.notes
 import android.content.Intent
 import android.media.RingtoneManager
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -35,6 +36,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.platform.LocalDensity
@@ -284,6 +286,10 @@ internal fun NoteEditor(
     val richEditorView = remember(note.id) { mutableStateOf<NoteDocumentEditText?>(null) }
     var richCanUndo by remember(note.id) { mutableStateOf(false) }
     var richCanRedo by remember(note.id) { mutableStateOf(false) }
+    var linkDialogVisible by remember(note.id) { mutableStateOf(false) }
+    var linkUrlInput by remember(note.id) { mutableStateOf("") }
+    val parsedLink = remember(linkUrlInput) { NoteLinkFactory.create(linkUrlInput) }
+    val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val listState = remember(note.id) { LazyListState() }
     val latestTaskNote = rememberUpdatedState(note)
@@ -676,6 +682,10 @@ internal fun NoteEditor(
             if (note.type == RecordType.NOTE && imeVisible) {
                 NoteFormattingToolbar(
                     editor = richEditorView.value,
+                    onAddLink = {
+                        linkUrlInput = ""
+                        linkDialogVisible = true
+                    },
                     onEditorChanged = {
                         richCanUndo = richEditorView.value?.canUndo() == true
                         richCanRedo = richEditorView.value?.canRedo() == true
@@ -962,6 +972,13 @@ internal fun NoteEditor(
                                         isFocusable = true
                                         isFocusableInTouchMode = true
                                         isClickable = true
+                                        onLinkClicked = { link ->
+                                            runCatching {
+                                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link.url)))
+                                            }.onFailure {
+                                                Toast.makeText(context, "Не удалось открыть ссылку", Toast.LENGTH_SHORT).show()
+                                            }
+                                        }
                                         onDocumentChanged = { document ->
                                             richCanUndo = canUndo()
                                             richCanRedo = canRedo()
@@ -991,6 +1008,13 @@ internal fun NoteEditor(
                                     view.setTextSize(editorTextStyle.fontSize.value)
                                     view.setTextColor(richEditorColors.primaryText.toArgb())
                                     view.setHintTextColor(richEditorColors.mutedText.toArgb())
+                                    view.onLinkClicked = { link ->
+                                        runCatching {
+                                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link.url)))
+                                        }.onFailure {
+                                            Toast.makeText(context, "Не удалось открыть ссылку", Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
                                     view.onDocumentChanged = { document ->
                                         richCanUndo = view.canUndo()
                                         richCanRedo = view.canRedo()
@@ -1152,6 +1176,38 @@ internal fun NoteEditor(
             }
         }
     }
+    if (linkDialogVisible) {
+        AlertDialog(
+            onDismissRequest = { linkDialogVisible = false },
+            title = { Text("Добавить ссылку") },
+            text = {
+                OutlinedTextField(
+                    value = linkUrlInput,
+                    onValueChange = { linkUrlInput = it },
+                    singleLine = true,
+                    label = { Text("Адрес ссылки или видео") },
+                    placeholder = { Text("https://…") },
+                    isError = linkUrlInput.isNotBlank() && parsedLink == null
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = parsedLink != null,
+                    onClick = {
+                        parsedLink?.let { link ->
+                            richEditorView.value?.insertLinkAfterCurrentBlock(link)
+                            richCanUndo = richEditorView.value?.canUndo() == true
+                            richCanRedo = richEditorView.value?.canRedo() == true
+                        }
+                        linkDialogVisible = false
+                    }
+                ) { Text("Добавить") }
+            },
+            dismissButton = {
+                TextButton(onClick = { linkDialogVisible = false }) { Text("Отмена") }
+            }
+        )
+    }
     if (showDeleteSelectedChildrenConfirmation && selectedChildIds.isNotEmpty()) {
         AlertDialog(
             onDismissRequest = { showDeleteSelectedChildrenConfirmation = false },
@@ -1241,6 +1297,7 @@ internal fun NoteEditor(
 @Composable
 private fun NoteFormattingToolbar(
     editor: NoteDocumentEditText?,
+    onAddLink: () -> Unit,
     onEditorChanged: () -> Unit
 ) {
     var paragraphMenuExpanded by remember { mutableStateOf(false) }
@@ -1336,6 +1393,11 @@ private fun NoteFormattingToolbar(
                         editor?.insertDividerAfterCurrentBlock()
                         revision++
                         onEditorChanged()
+                    })
+                    HorizontalDivider()
+                    DropdownMenuItem(text = { Text("Ссылка или видео") }, onClick = {
+                        extraMenuExpanded = false
+                        onAddLink()
                     })
                 }
             }
