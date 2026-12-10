@@ -483,14 +483,33 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         if (event.action == MotionEvent.ACTION_UP) {
             val textLayout = layout
             if (textLayout != null && text.isNotEmpty()) {
-                val line = textLayout.getLineForVertical(
-                    (event.y.toInt() - totalPaddingTop + scrollY)
-                        .coerceIn(0, (textLayout.height - 1).coerceAtLeast(0))
-                )
+                val touchY = (event.y.toInt() - totalPaddingTop + scrollY)
+                    .coerceIn(0, (textLayout.height - 1).coerceAtLeast(0))
+                val line = textLayout.getLineForVertical(touchY)
                 val offset = textLayout.getOffsetForHorizontal(line, event.x - totalPaddingLeft)
                     .coerceIn(0, text.length - 1)
                 val linkSpan = text.getSpans(offset, offset + 1, DocumentObjectSpan::class.java)
-                    .firstOrNull { it.block is LinkDocumentBlock }
+                    .firstOrNull { span ->
+                        if (span.block !is LinkDocumentBlock) return@firstOrNull false
+                        val spanStart = text.getSpanStart(span)
+                        val spanEnd = text.getSpanEnd(span)
+                        if (spanStart < 0 || spanEnd <= spanStart) return@firstOrNull false
+                        val spanLine = textLayout.getLineForOffset(spanStart)
+                        val top = textLayout.getLineTop(spanLine)
+                        val bottom = textLayout.getLineBottom(spanLine)
+                        val left = minOf(
+                            textLayout.getPrimaryHorizontal(spanStart),
+                            textLayout.getPrimaryHorizontal(spanEnd)
+                        )
+                        val right = maxOf(
+                            textLayout.getPrimaryHorizontal(spanStart),
+                            textLayout.getPrimaryHorizontal(spanEnd)
+                        )
+                        val touchX = event.x - totalPaddingLeft
+                        // getOffsetForHorizontal() clamps taps outside a ReplacementSpan
+                        // to its only character. Require a real hit inside the span bounds.
+                        touchX >= left && touchX <= right && touchY >= top && touchY <= bottom
+                    }
                 val link = linkSpan?.block as? LinkDocumentBlock
                 if (link != null) {
                     onLinkClicked?.invoke(link)
