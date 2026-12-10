@@ -5,6 +5,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -151,6 +155,51 @@ class NoteDocumentCoreTest {
         assertEquals("Название настоящего ролика", NoteDocumentOperations.toLegacyBlocks(document).single().text)
         assertNull(NoteVideoThumbnailStore.parseOEmbedTitle("""{"title":""}"""))
         assertNull(NoteVideoThumbnailStore.parseOEmbedTitle("not-json"))
+    }
+
+    @Test
+    fun dividerRendersAsVisibleLineOnLightAndDarkBackgrounds() {
+        val span = DocumentObjectSpan(DividerDocumentBlock("divider"))
+        val bitmap = Bitmap.createBitmap(400, 100, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            textSize = 20f
+            color = Color.BLACK
+        }
+
+        span.draw(canvas, "\uFFFC", 0, 1, 0f, 0, 70, 70, paint)
+        val lightThemePixel = bitmap.getPixel(180, 46)
+        assertTrue(Color.alpha(lightThemePixel) >= 140)
+        assertEquals(Color.BLACK, Color.rgb(
+            Color.red(lightThemePixel),
+            Color.green(lightThemePixel),
+            Color.blue(lightThemePixel)
+        ))
+
+        bitmap.eraseColor(Color.BLACK)
+        paint.color = Color.WHITE
+        span.draw(canvas, "\uFFFC", 0, 1, 0f, 0, 70, 70, paint)
+        val darkThemePixel = bitmap.getPixel(180, 46)
+        assertTrue(Color.alpha(darkThemePixel) >= 160)
+        assertEquals(Color.WHITE, Color.rgb(
+            Color.red(darkThemePixel),
+            Color.green(darkThemePixel),
+            Color.blue(darkThemePixel)
+        ))
+    }
+
+    @Test
+    fun dividerRemainsAnAtomicDocumentBlockAfterEditableRoundTrip() {
+        val document = NoteDocument(blocks = listOf(
+            TextDocumentBlock("before", "До разделителя"),
+            DividerDocumentBlock("divider"),
+            TextDocumentBlock("after", "После разделителя")
+        ))
+
+        val editable = NoteDocumentTextCodec.toEditable(document)
+        val restored = NoteDocumentTextCodec.fromEditable(editable, document)
+
+        assertEquals(document, restored)
     }
 
     @Test
