@@ -167,6 +167,21 @@ internal class DocumentObjectSpan(val block: DocumentBlock) : ReplacementSpan() 
                 paint.typeface = Typeface.DEFAULT
                 paint.color = secondary
                 drawText(canvas, paint, spec.subtitle, left + oldTextSize * 0.8f, blockTop + oldTextSize * (if (isVideo) 4.8f else 3.65f), width - oldTextSize * 1.6f)
+                if (isVideo) {
+                    val centerX = (left + right) / 2f
+                    val centerY = blockTop + height * 0.69f
+                    val radius = oldTextSize * 0.92f
+                    paint.color = fill
+                    canvas.drawCircle(centerX, centerY, radius, paint)
+                    paint.color = oldColor
+                    val play = android.graphics.Path().apply {
+                        moveTo(centerX - oldTextSize * 0.22f, centerY - oldTextSize * 0.38f)
+                        lineTo(centerX + oldTextSize * 0.42f, centerY)
+                        lineTo(centerX - oldTextSize * 0.22f, centerY + oldTextSize * 0.38f)
+                        close()
+                    }
+                    canvas.drawPath(play, paint)
+                }
             }
         }
 
