@@ -141,8 +141,9 @@ class NoteParagraphFormattingTest {
         lateinit var editor: NoteDocumentEditText
         var publishedDocument: NoteDocument? = null
         mountEditor { editor = it }
+        composeRule.waitForIdle()
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            ::editor.isInitialized && editor.width > 0 && editor.height > 0 && editor.layout != null
+            editor.width > 0 && editor.height > 0 && editor.layout != null
         }
         composeRule.runOnIdle {
             editor.setDocument(NoteDocument(blocks = listOf(TextDocumentBlock("body", "Заметка"))))
