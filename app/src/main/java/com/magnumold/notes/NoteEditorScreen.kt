@@ -6,9 +6,11 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.lazy.LazyListState
@@ -33,6 +35,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -281,8 +284,6 @@ internal fun NoteEditor(
     val richEditorView = remember(note.id) { mutableStateOf<NoteDocumentEditText?>(null) }
     var richCanUndo by remember(note.id) { mutableStateOf(false) }
     var richCanRedo by remember(note.id) { mutableStateOf(false) }
-    var richFormattingMenuExpanded by remember(note.id) { mutableStateOf(false) }
-    var richHasSelection by remember(note.id) { mutableStateOf(false) }
     val keyboardController = LocalSoftwareKeyboardController.current
     val listState = remember(note.id) { LazyListState() }
     val latestTaskNote = rememberUpdatedState(note)
@@ -543,111 +544,6 @@ internal fun NoteEditor(
                                 )
                             }
                         }
-                        if (note.type == RecordType.NOTE) {
-                            Box {
-                                IconButton(
-                                    onClick = { richFormattingMenuExpanded = true },
-                                    enabled = richHasSelection
-                                ) {
-                                    Text(
-                                        "Aa",
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = LocalAppColors.current.primaryText
-                                    )
-                                }
-                                DropdownMenu(
-                                    expanded = richFormattingMenuExpanded,
-                                    onDismissRequest = { richFormattingMenuExpanded = false }
-                                ) {
-                                    DropdownMenuItem(
-                                        text = { Text("Жирный", fontWeight = FontWeight.Bold) },
-                                        enabled = richHasSelection,
-                                        onClick = {
-                                            richFormattingMenuExpanded = false
-                                            richEditorView.value?.toggleInlineStyle(InlineTextStyleType.BOLD)
-                                            richCanUndo = richEditorView.value?.canUndo() == true
-                                            richCanRedo = richEditorView.value?.canRedo() == true
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text("Курсив") },
-                                        enabled = richHasSelection,
-                                        onClick = {
-                                            richFormattingMenuExpanded = false
-                                            richEditorView.value?.toggleInlineStyle(InlineTextStyleType.ITALIC)
-                                            richCanUndo = richEditorView.value?.canUndo() == true
-                                            richCanRedo = richEditorView.value?.canRedo() == true
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text("Зачёркнутый", textDecoration = TextDecoration.LineThrough) },
-                                        enabled = richHasSelection,
-                                        onClick = {
-                                            richFormattingMenuExpanded = false
-                                            richEditorView.value?.toggleInlineStyle(InlineTextStyleType.STRIKETHROUGH)
-                                            richCanUndo = richEditorView.value?.canUndo() == true
-                                            richCanRedo = richEditorView.value?.canRedo() == true
-                                        }
-                                    )
-                                    HorizontalDivider()
-                                    DropdownMenuItem(
-                                        text = { Text("Заголовок 1") },
-                                        onClick = {
-                                            richFormattingMenuExpanded = false
-                                            richEditorView.value?.setCurrentParagraphStyle(NoteParagraphStyle.HEADING_1)
-                                            richCanUndo = richEditorView.value?.canUndo() == true
-                                            richCanRedo = richEditorView.value?.canRedo() == true
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text("Заголовок 2") },
-                                        onClick = {
-                                            richFormattingMenuExpanded = false
-                                            richEditorView.value?.setCurrentParagraphStyle(NoteParagraphStyle.HEADING_2)
-                                            richCanUndo = richEditorView.value?.canUndo() == true
-                                            richCanRedo = richEditorView.value?.canRedo() == true
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text("Заголовок 3") },
-                                        onClick = {
-                                            richFormattingMenuExpanded = false
-                                            richEditorView.value?.setCurrentParagraphStyle(NoteParagraphStyle.HEADING_3)
-                                            richCanUndo = richEditorView.value?.canUndo() == true
-                                            richCanRedo = richEditorView.value?.canRedo() == true
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text("Маркированный список") },
-                                        onClick = {
-                                            richFormattingMenuExpanded = false
-                                            richEditorView.value?.setCurrentParagraphStyle(NoteParagraphStyle.BULLET)
-                                            richCanUndo = richEditorView.value?.canUndo() == true
-                                            richCanRedo = richEditorView.value?.canRedo() == true
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text("Нумерованный список") },
-                                        onClick = {
-                                            richFormattingMenuExpanded = false
-                                            richEditorView.value?.setCurrentParagraphStyle(NoteParagraphStyle.NUMBERED)
-                                            richCanUndo = richEditorView.value?.canUndo() == true
-                                            richCanRedo = richEditorView.value?.canRedo() == true
-                                        }
-                                    )
-                                    HorizontalDivider()
-                                    DropdownMenuItem(
-                                        text = { Text("Разделитель") },
-                                        onClick = {
-                                            richFormattingMenuExpanded = false
-                                            richEditorView.value?.insertDividerAfterCurrentBlock()
-                                            richCanUndo = richEditorView.value?.canUndo() == true
-                                            richCanRedo = richEditorView.value?.canRedo() == true
-                                        }
-                                    )
-                                }
-                            }
-                        }
                         IconButton(
                             onClick = {
                                 if (note.type == RecordType.NOTE) {
@@ -773,6 +669,18 @@ internal fun NoteEditor(
                         AppIcon(NoteIcon.AddBlock, contentDescription = "Добавить задачу", modifier = Modifier.size(28.dp))
                     }
                 }
+            }
+        },
+        bottomBar = {
+            val imeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+            if (note.type == RecordType.NOTE && imeVisible) {
+                NoteFormattingToolbar(
+                    editor = richEditorView.value,
+                    onEditorChanged = {
+                        richCanUndo = richEditorView.value?.canUndo() == true
+                        richCanRedo = richEditorView.value?.canRedo() == true
+                    }
+                )
             }
         }
     ) { padding ->
@@ -1045,7 +953,6 @@ internal fun NoteEditor(
                                 factory = { context ->
                                     NoteDocumentEditText(context).apply {
                                         richEditorView.value = this
-                                        selectionListener = { start, end -> richHasSelection = start != end }
                                         setTextSize(editorTextStyle.fontSize.value)
                                         setTextColor(richEditorColors.primaryText.toArgb())
                                         setHintTextColor(richEditorColors.mutedText.toArgb())
@@ -1079,8 +986,6 @@ internal fun NoteEditor(
                                     .wrapContentHeight(),
                                 update = { view ->
                                     richEditorView.value = view
-                                    view.selectionListener = { start, end -> richHasSelection = start != end }
-                                    richHasSelection = view.selectionStart != view.selectionEnd
                                     view.setTextSize(editorTextStyle.fontSize.value)
                                     view.setTextColor(richEditorColors.primaryText.toArgb())
                                     view.setHintTextColor(richEditorColors.mutedText.toArgb())
@@ -1327,6 +1232,123 @@ internal fun NoteEditor(
                 )
                 manualSessionDialogVisible = false
             }
+        )
+    }
+}
+
+@Composable
+private fun NoteFormattingToolbar(
+    editor: NoteDocumentEditText?,
+    onEditorChanged: () -> Unit
+) {
+    var paragraphMenuExpanded by remember { mutableStateOf(false) }
+    var extraMenuExpanded by remember { mutableStateOf(false) }
+    var revision by remember { mutableIntStateOf(0) }
+    val colors = LocalAppColors.current
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = colors.background,
+        shadowElevation = 2.dp
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .height(48.dp)
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            NoteInlineStyleButton("B", InlineTextStyleType.BOLD, editor, revision, onEditorChanged, bold = true)
+            NoteInlineStyleButton("I", InlineTextStyleType.ITALIC, editor, revision, onEditorChanged, italic = true)
+            NoteInlineStyleButton("S", InlineTextStyleType.STRIKETHROUGH, editor, revision, onEditorChanged)
+
+            Box {
+                IconButton(onClick = { paragraphMenuExpanded = true }, enabled = editor != null) {
+                    Text("H", color = colors.primaryText, fontWeight = FontWeight.SemiBold)
+                }
+                DropdownMenu(
+                    expanded = paragraphMenuExpanded,
+                    onDismissRequest = { paragraphMenuExpanded = false }
+                ) {
+                    DropdownMenuItem(text = { Text("Заголовок 1") }, onClick = {
+                        paragraphMenuExpanded = false
+                        editor?.setCurrentParagraphStyle(NoteParagraphStyle.HEADING_1)
+                        revision++
+                        onEditorChanged()
+                    })
+                    DropdownMenuItem(text = { Text("Заголовок 2") }, onClick = {
+                        paragraphMenuExpanded = false
+                        editor?.setCurrentParagraphStyle(NoteParagraphStyle.HEADING_2)
+                        revision++
+                        onEditorChanged()
+                    })
+                    DropdownMenuItem(text = { Text("Заголовок 3") }, onClick = {
+                        paragraphMenuExpanded = false
+                        editor?.setCurrentParagraphStyle(NoteParagraphStyle.HEADING_3)
+                        revision++
+                        onEditorChanged()
+                    })
+                    HorizontalDivider()
+                    DropdownMenuItem(text = { Text("Маркированный список") }, onClick = {
+                        paragraphMenuExpanded = false
+                        editor?.setCurrentParagraphStyle(NoteParagraphStyle.BULLET)
+                        revision++
+                        onEditorChanged()
+                    })
+                    DropdownMenuItem(text = { Text("Нумерованный список") }, onClick = {
+                        paragraphMenuExpanded = false
+                        editor?.setCurrentParagraphStyle(NoteParagraphStyle.NUMBERED)
+                        revision++
+                        onEditorChanged()
+                    })
+                }
+            }
+
+            Box {
+                IconButton(onClick = { extraMenuExpanded = true }, enabled = editor != null) {
+                    Text("+", color = colors.primaryText, fontSize = MaterialTheme.typography.titleLarge.fontSize)
+                }
+                DropdownMenu(
+                    expanded = extraMenuExpanded,
+                    onDismissRequest = { extraMenuExpanded = false }
+                ) {
+                    DropdownMenuItem(text = { Text("Разделитель") }, onClick = {
+                        extraMenuExpanded = false
+                        editor?.insertDividerAfterCurrentBlock()
+                        revision++
+                        onEditorChanged()
+                    })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NoteInlineStyleButton(
+    label: String,
+    type: InlineTextStyleType,
+    editor: NoteDocumentEditText?,
+    revision: Int,
+    onEditorChanged: () -> Unit,
+    bold: Boolean = false,
+    italic: Boolean = false
+) {
+    val colors = LocalAppColors.current
+    val active = remember(revision, editor) { editor?.isInlineStyleActive(type) == true }
+    IconButton(
+        onClick = {
+            editor?.toggleInlineStyle(type)
+            onEditorChanged()
+        },
+        enabled = editor != null
+    ) {
+        Text(
+            label,
+            color = if (active) colors.accent else colors.primaryText,
+            fontWeight = if (bold || active) FontWeight.Bold else FontWeight.Normal,
+            fontStyle = if (italic) androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal,
+            textDecoration = if (type == InlineTextStyleType.STRIKETHROUGH) TextDecoration.LineThrough else TextDecoration.None
         )
     }
 }
