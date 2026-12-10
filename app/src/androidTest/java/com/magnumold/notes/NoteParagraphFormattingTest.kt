@@ -129,8 +129,8 @@ class NoteParagraphFormattingTest {
                 (editor.layout.getLineTop(line) + editor.layout.getLineBottom(line)) / 2f +
                     editor.totalPaddingTop - editor.scrollY
                 )
-            val down = MotionEvent.obtain(0L, 0L, MotionEvent.ACTION_DOWN, 8f, tapY, 0)
-            val up = MotionEvent.obtain(0L, 10L, MotionEvent.ACTION_UP, 8f, tapY, 0)
+            val down = MotionEvent.obtain(0L, 0L, MotionEvent.ACTION_DOWN, 18f, tapY, 0)
+            val up = MotionEvent.obtain(0L, 10L, MotionEvent.ACTION_UP, 18f, tapY, 0)
             editor.dispatchTouchEvent(down)
             editor.dispatchTouchEvent(up)
             down.recycle()
@@ -139,6 +139,10 @@ class NoteParagraphFormattingTest {
             val after = editor.documentSnapshot().blocks.last() as ChecklistDocumentBlock
             assertTrue("Tapping the checkbox must toggle its independent checked state", after.checked)
             assertEquals("", after.text)
+            editor.onCreateInputConnection(android.view.inputmethod.EditorInfo())!!.commitText("Новый пункт", 1)
+            val typed = editor.documentSnapshot().blocks.last() as ChecklistDocumentBlock
+            assertEquals("Новый пункт", typed.text)
+            assertTrue(typed.checked)
         }
     }
 
