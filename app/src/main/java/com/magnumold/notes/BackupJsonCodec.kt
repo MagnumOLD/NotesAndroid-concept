@@ -30,7 +30,7 @@ private fun noteToJson(note: Note): JSONObject {
         blocks.put(JSONObject().put("id", block.id).put("text", block.text)
             .put("checked", block.checked).put("checklist", block.isChecklist))
     }
-    return JSONObject()
+    val result = JSONObject()
         .put("id", note.id).put("title", note.title).put("updated", note.updated)
         .put("created", note.created).put("colorIndex", note.colorIndex).put("pinned", note.pinned)
         .put("type", note.type.name).put("status", note.status.name).put("timeTrackingEnabled", note.timeTrackingEnabled)
@@ -55,6 +55,10 @@ private fun noteToJson(note: Note): JSONObject {
         .put("deadlineResumeOverride", note.deadlineResumeOverride)
         .put("statusBeforeAutoCompletion", note.statusBeforeAutoCompletion?.name ?: JSONObject.NULL)
         .put("blocks", blocks).put("children", notesToJson(note.children))
+    if (note.type == RecordType.NOTE) {
+        note.document?.let { result.put("document", NoteDocumentJsonCodec.toJson(it)) }
+    }
+    return result
 }
 internal fun notesToJson(items: List<Note>): JSONArray {
     val array = JSONArray()
@@ -136,7 +140,10 @@ private fun parseNoteObject(obj: JSONObject, index: Int): Note {
         descriptionText = obj.optString("descriptionText"),
         deadlineResumeOverride = obj.optBoolean("deadlineResumeOverride", false), children = children,
         statusBeforeAutoCompletion = obj.optString("statusBeforeAutoCompletion").takeIf { it.isNotBlank() && it != "null" }
-            ?.let { runCatching { RecordStatus.valueOf(it) }.getOrNull() }
+            ?.let { runCatching { RecordStatus.valueOf(it) }.getOrNull() },
+        document = if (type == RecordType.NOTE) {
+            obj.optJSONObject("document")?.let(NoteDocumentJsonCodec::fromJson)
+        } else null
     )
 }
 internal fun parseNotesArray(array: JSONArray): List<Note> =

@@ -75,7 +75,9 @@ internal data class Note(
     val purchaseUnitPrice: Double = 0.0,
     val workoutSets: Int = 3,
     val workoutReps: Int = 10,
-    val workoutWeightKg: Double = 0.0
+    val workoutWeightKg: Double = 0.0,
+    /** Canonical rich content for ordinary notes; null keeps legacy records lazy and compatible. */
+    val document: NoteDocument? = null
 )
 
 internal data class NutritionProduct(
@@ -225,8 +227,12 @@ internal fun List<NoteBlock>.withEditedPlainText(value: String): List<NoteBlock>
     }
 }
 
+internal fun Note.noteDocumentOrLegacy(): NoteDocument? =
+    if (type == RecordType.NOTE) document ?: NoteDocumentOperations.fromLegacy(blocks) else null
+
 internal fun Note.matchesSearch(query: String): Boolean =
-    blocks.any { it.text.contains(query, ignoreCase = true) } ||
+    (document?.let { NoteDocumentOperations.matchesSearch(it, query) } == true) ||
+        blocks.any { it.text.contains(query, ignoreCase = true) } ||
         titleText.contains(query, ignoreCase = true) ||
         descriptionText.contains(query, ignoreCase = true) ||
         nutritionItems.any { it.productName.contains(query, ignoreCase = true) } ||
@@ -237,6 +243,7 @@ internal fun Note.hasContent(): Boolean =
         (type == RecordType.NUTRITION && (titleText.isNotBlank() || nutritionItems.isNotEmpty() || nutritionGrams > 0.0 || nutritionCalories > 0.0 || nutritionProtein > 0.0 || nutritionFat > 0.0 || nutritionCarbs > 0.0)) ||
         (type == RecordType.PURCHASE && (purchaseQuantity != 1.0 || purchaseUnitPrice > 0.0)) ||
         (type == RecordType.WORKOUT && (workoutSets != 3 || workoutReps != 10 || workoutWeightKg > 0.0)) ||
+        (document?.let(NoteDocumentOperations::hasContent) == true) ||
         blocks.any { it.text.isNotBlank() } ||
         titleText.isNotBlank() ||
         descriptionText.isNotBlank() ||

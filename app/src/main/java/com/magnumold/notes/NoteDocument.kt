@@ -132,6 +132,37 @@ internal object NoteDocumentOperations {
         return document
     }
 
+    /** Rich-only blocks must keep an otherwise empty note alive in local storage and backups. */
+    fun hasContent(document: NoteDocument): Boolean = document.blocks.any(::blockHasContent)
+
+    private fun blockHasContent(block: DocumentBlock): Boolean = when (block) {
+        is TextDocumentBlock -> block.text.isNotBlank()
+        is HeadingDocumentBlock -> block.text.isNotBlank()
+        is ChecklistDocumentBlock -> block.text.isNotBlank()
+        is ListItemDocumentBlock -> block.text.isNotBlank()
+        is LinkDocumentBlock -> block.url.isNotBlank() || block.title.isNotBlank() || block.description.isNotBlank()
+        is ImageDocumentBlock -> block.assetId.isNotBlank() || block.caption.isNotBlank()
+        is DividerDocumentBlock -> true
+        is GroupDocumentBlock -> block.title.isNotBlank() || block.children.any(::blockHasContent)
+    }
+
+    fun matchesSearch(document: NoteDocument, query: String): Boolean {
+        if (query.isBlank()) return false
+        fun matches(block: DocumentBlock): Boolean = when (block) {
+            is TextDocumentBlock -> block.text.contains(query, ignoreCase = true)
+            is HeadingDocumentBlock -> block.text.contains(query, ignoreCase = true)
+            is ChecklistDocumentBlock -> block.text.contains(query, ignoreCase = true)
+            is ListItemDocumentBlock -> block.text.contains(query, ignoreCase = true)
+            is LinkDocumentBlock -> listOf(block.url, block.title, block.description)
+                .any { it.contains(query, ignoreCase = true) }
+            is ImageDocumentBlock -> block.caption.contains(query, ignoreCase = true)
+            is DividerDocumentBlock -> false
+            is GroupDocumentBlock -> block.title.contains(query, ignoreCase = true) ||
+                block.children.any(::matches)
+        }
+        return document.blocks.any(::matches)
+    }
+
     private fun validateStyles(text: String, styles: List<InlineTextStyle>, errors: MutableList<String>) {
         styles.forEach { style ->
             if (style.start < 0 || style.end <= style.start || style.end > text.length) {
