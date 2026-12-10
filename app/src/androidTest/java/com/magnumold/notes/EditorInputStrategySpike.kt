@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
  */
 @Composable
 internal fun SingleFieldInputSpike() {
-    var value by remember { mutableStateOf("Первый абзац\\n\\nВторой абзац") }
+    var value by remember { mutableStateOf("Первый абзац\n\nВторой абзац") }
     MaterialTheme {
         Column(Modifier.fillMaxSize().padding(16.dp)) {
             BasicTextField(
