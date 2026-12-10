@@ -225,11 +225,14 @@ class NoteParagraphFormattingTest {
             assertEquals("Ordinary edits must not create checklist rows", 1, rows.size)
             assertEquals("Привет ми!", rows.single().text)
 
+            // Some IMEs replace the active composing word with a newline on Enter.
+            // That edit has both removed and inserted characters and must still split the row.
+            connection.setComposingText("пункт", 1)
             connection.commitText("\n", 1)
             connection.commitText("Следующий", 1)
             rows = editor.documentSnapshot().blocks.filterIsInstance<ChecklistDocumentBlock>()
-            assertEquals("Enter must create exactly one new checklist row", 2, rows.size)
-            assertEquals("Привет ми!", rows[0].text)
+            assertEquals("Enter replacing composing text must create exactly one new row", 2, rows.size)
+            assertEquals("Привет ми!пункт", rows[0].text)
             assertEquals("Следующий", rows[1].text)
         }
     }
