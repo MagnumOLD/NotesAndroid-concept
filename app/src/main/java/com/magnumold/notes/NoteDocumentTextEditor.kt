@@ -557,7 +557,10 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         val snapshot = documentSnapshot()
         val marker = editable.getSpans(0, editable.length, DocumentTextBlockSpan::class.java)
             .firstOrNull { span -> caret in editable.getSpanStart(span)..editable.getSpanEnd(span) }
-        val emptyTextBlock = snapshot.blocks.firstOrNull { it is TextDocumentBlock && it.text.isEmpty() }
+        val currentBlock = marker?.let { NoteDocumentOperations.find(snapshot, it.original.id) }
+        val emptyTextBlock = (currentBlock as? TextDocumentBlock)
+            ?.takeIf { it.text.isEmpty() }
+            ?: (snapshot.blocks.singleOrNull() as? TextDocumentBlock)?.takeIf { it.text.isEmpty() }
         val checklistId = emptyTextBlock?.id ?: newDocumentBlockId()
         val checklist = ChecklistDocumentBlock(id = checklistId)
         val updated = when {
