@@ -11,9 +11,7 @@ import android.text.SpannableStringBuilder
 import android.text.TextPaint
 import android.text.TextWatcher
 import android.text.style.CharacterStyle
-import android.text.style.BulletSpan
 import android.text.style.LeadingMarginSpan
-import android.text.style.RelativeSizeSpan
 import android.text.Layout
 import android.text.style.ReplacementSpan
 import android.text.style.StrikethroughSpan
@@ -25,7 +23,11 @@ internal class DocumentTextBlockSpan(val original: DocumentBlock) : CharacterSty
     override fun updateDrawState(textPaint: TextPaint) = Unit
 }
 
-internal class NumberedListLeadingMarginSpan(private val number: Int, private val gap: Int) : LeadingMarginSpan {
+internal class DocumentListMarkerSpan(
+    private val style: DocumentListStyle,
+    private val number: Int,
+    private val gap: Int
+) : LeadingMarginSpan {
     override fun getLeadingMargin(first: Boolean): Int = gap * 2
 
     override fun drawLeadingMargin(
@@ -42,11 +44,28 @@ internal class NumberedListLeadingMarginSpan(private val number: Int, private va
         first: Boolean,
         layout: Layout?
     ) {
-        if (first) {
-            val oldAlign = paint.textAlign
+        if (!first) return
+        val oldAlign = paint.textAlign
+        val oldStyle = paint.style
+        if (style == DocumentListStyle.BULLET) {
+            paint.style = Paint.Style.FILL
+            canvas.drawCircle(x.toFloat() + dir * gap, baseline - paint.textSize * 0.35f, paint.textSize * 0.13f, paint)
+        } else {
             paint.textAlign = Paint.Align.LEFT
             canvas.drawText("$number.", x.toFloat() + dir * gap, baseline.toFloat(), paint)
-            paint.textAlign = oldAlign
+        }
+        paint.textAlign = oldAlign
+        paint.style = oldStyle
+    }
+}
+
+internal class HeadingPresentationSpan(private val level: Int) : CharacterStyle() {
+    override fun updateDrawState(textPaint: TextPaint) {
+        textPaint.isFakeBoldText = true
+        textPaint.textSize *= when (level) {
+            1 -> 1.25f
+            2 -> 1.15f
+            else -> 1.08f
         }
     }
 }
@@ -91,29 +110,43 @@ internal object NoteDocumentTextCodec {
                     previousTextEnd = end
                     when (block) {
                         is TextDocumentBlock -> applyStyles(this, start, block.styles)
-                        is HeadingDocumentBlock -> {
-                            applyStyles(this, start, block.styles)
-                            if (end > start) {
-                                setSpan(RelativeSizeSpan(1.25f), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                                setSpan(StyleSpan(Typeface.BOLD), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                            }
-                        }
-                        is ListItemDocumentBlock -> if (end > start) {
-                            when (block.style) {
-                                DocumentListStyle.BULLET -> setSpan(BulletSpan(18), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                                DocumentListStyle.NUMBERED -> {
-                                    val number = document.blocks.take(index + 1)
-                                        .takeLastWhile { it is ListItemDocumentBlock && it.style == DocumentListStyle.NUMBERED }
-                                        .size
-                                    setSpan(NumberedListLeadingMarginSpan(number.coerceAtLeast(1), 18), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                                }
-                            }
-                        }
+                        is HeadingDocumentBlock -> applyStyles(this, start, block.styles)
+                        is ListItemDocumentBlock -> Unit
                         else -> Unit
                     }
                 } else {
                     setSpan(DocumentObjectSpan(block), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
+            }
+            refreshParagraphPresentation(this)
+        }
+    }
+
+    fun refreshParagraphPresentation(editable: Editable) {
+        editable.getSpans(0, editable.length, HeadingPresentationSpan::class.java).forEach(editable::removeSpan)
+        editable.getSpans(0, editable.length, DocumentListMarkerSpan::class.java).forEach(editable::removeSpan)
+        val markers = editable.getSpans(0, editable.length, DocumentTextBlockSpan::class.java)
+            .sortedBy { editable.getSpanStart(it) }
+        var numberedIndex = 0
+        markers.forEach { marker ->
+            val start = editable.getSpanStart(marker)
+            val end = editable.getSpanEnd(marker)
+            if (start < 0 || end <= start) {
+                if (marker.original !is ListItemDocumentBlock || (marker.original as ListItemDocumentBlock).style != DocumentListStyle.NUMBERED) numberedIndex = 0
+                return@forEach
+            }
+            when (val block = marker.original) {
+                is HeadingDocumentBlock -> editable.setSpan(
+                    HeadingPresentationSpan(block.level), start, end, Spannable.SPAN_EXCLUSIVE_INCLUSIVE
+                )
+                is ListItemDocumentBlock -> {
+                    numberedIndex = if (block.style == DocumentListStyle.NUMBERED) numberedIndex + 1 else 0
+                    editable.setSpan(
+                        DocumentListMarkerSpan(block.style, numberedIndex.coerceAtLeast(1), 18),
+                        start, end, Spannable.SPAN_EXCLUSIVE_INCLUSIVE
+                    )
+                }
+                else -> numberedIndex = 0
             }
         }
     }
@@ -301,6 +334,7 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
             override fun afterTextChanged(editable: Editable?) {
                 if (suppressWatcher || editable == null) return
                 val updated = NoteDocumentTextCodec.fromEditable(editable, currentDocument)
+                NoteDocumentTextCodec.refreshParagraphPresentation(editable)
                 if (updated != currentDocument) {
                     currentDocument = updated
                     recordHistory(updated)
