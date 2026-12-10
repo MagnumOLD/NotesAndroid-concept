@@ -225,7 +225,7 @@ class NoteParagraphFormattingTest {
             assertEquals("Ordinary edits must not create checklist rows", 1, rows.size)
             assertEquals("Привет ми!", rows.single().text)
 
-            connection.commitText("\\n", 1)
+            connection.commitText("\n", 1)
             connection.commitText("Следующий", 1)
             rows = editor.documentSnapshot().blocks.filterIsInstance<ChecklistDocumentBlock>()
             assertEquals("Enter must create exactly one new checklist row", 2, rows.size)
