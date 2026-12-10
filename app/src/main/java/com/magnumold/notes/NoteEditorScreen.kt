@@ -958,7 +958,10 @@ internal fun NoteEditor(
                                         setHintTextColor(richEditorColors.mutedText.toArgb())
                                         hint = "Начните писать…"
                                         setLineSpacing(0f, 1.12f)
+                                        gravity = android.view.Gravity.TOP or android.view.Gravity.START
+                                        isFocusable = true
                                         isFocusableInTouchMode = true
+                                        isClickable = true
                                         onDocumentChanged = { document ->
                                             richCanUndo = canUndo()
                                             richCanRedo = canRedo()
@@ -982,8 +985,7 @@ internal fun NoteEditor(
                                     .heightIn(
                                         min = (noteViewportHeight - AppLayoutContract.pageVerticalInset)
                                             .coerceAtLeast(AppEditorDimensions.bodyMinHeight)
-                                    )
-                                    .wrapContentHeight(),
+                                    ),
                                 update = { view ->
                                     richEditorView.value = view
                                     view.setTextSize(editorTextStyle.fontSize.value)
