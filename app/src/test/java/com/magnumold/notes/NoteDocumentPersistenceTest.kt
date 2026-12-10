@@ -1,6 +1,7 @@
 package com.magnumold.notes
 
 import android.content.Context
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -71,10 +72,33 @@ class NoteDocumentPersistenceTest {
         val raw = createBackupJson(listOf(note, task), emptyList(), emptyList(), emptyList())
         val restored = parseBackupJson(raw)
 
-        assertEquals(19, org.json.JSONObject(raw).getInt("version"))
+        assertEquals(20, org.json.JSONObject(raw).getInt("version"))
         assertEquals(document, restored.notes.first { it.id == note.id }.document)
         assertNull(restored.notes.first { it.id == task.id }.document)
         assertFalse(org.json.JSONObject(raw).getJSONArray("notes").getJSONObject(1).has("document"))
+    }
+
+    @Test
+    fun backupRoundTripIncludesImageAttachmentBytesAlongsideRichDocument() {
+        val bytes = byteArrayOf(1, 2, 3, 4, 5, 6)
+        val note = Note(
+            id = 41L, title = "", blocks = listOf(NoteBlock("Фото")), updated = 41L,
+            document = NoteDocument(blocks = listOf(ImageDocumentBlock("image-block", "asset-41", "Подпись")))
+        )
+
+        val raw = createBackupJson(
+            items = listOf(note),
+            collections = emptyList(),
+            archived = emptyList(),
+            trash = emptyList(),
+            attachments = listOf(NoteAttachmentPayload("asset-41", "image/png", bytes))
+        )
+        val restored = parseBackupJson(raw)
+
+        assertEquals(20, org.json.JSONObject(raw).getInt("version"))
+        assertEquals("asset-41", (restored.notes.single().document!!.blocks.single() as ImageDocumentBlock).assetId)
+        assertEquals("image/png", restored.attachments.single().mimeType)
+        assertArrayEquals(bytes, restored.attachments.single().bytes)
     }
 
     @Test

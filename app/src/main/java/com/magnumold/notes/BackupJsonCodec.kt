@@ -1,5 +1,6 @@
 package com.magnumold.notes
 
+import android.util.Base64
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -262,7 +263,7 @@ internal fun createBackupJson(
         attachments.forEach { attachment ->
             require(attachment.bytes.size <= NoteAttachmentStore.MAX_ATTACHMENT_BYTES) { "Вложение слишком большое для резервной копии" }
             put(JSONObject().put("id", attachment.id).put("mimeType", attachment.mimeType)
-                .put("data", java.util.Base64.getEncoder().encodeToString(attachment.bytes)))
+                .put("data", Base64.encodeToString(attachment.bytes, Base64.NO_WRAP)))
         }
     }
     require(attachments.sumOf { it.bytes.size.toLong() } <= NoteAttachmentStore.MAX_BACKUP_ATTACHMENT_BYTES) {
@@ -340,7 +341,7 @@ internal fun parseBackupJson(raw: String): BackupData {
             require(NoteAttachmentStore.isValidId(id)) { "Некорректный идентификатор вложения" }
             val mimeType = item.getString("mimeType")
             require(mimeType.startsWith("image/")) { "Недопустимый тип вложения" }
-            val bytes = java.util.Base64.getDecoder().decode(item.getString("data"))
+            val bytes = Base64.decode(item.getString("data"), Base64.DEFAULT)
             require(bytes.isNotEmpty() && bytes.size <= NoteAttachmentStore.MAX_ATTACHMENT_BYTES) { "Некорректный размер вложения" }
             NoteAttachmentPayload(id, mimeType, bytes)
         }
