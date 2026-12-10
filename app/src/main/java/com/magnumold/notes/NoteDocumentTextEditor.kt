@@ -271,7 +271,17 @@ internal object NoteDocumentTextCodec {
             val localEnd = (editable.getSpanEnd(span) - start).coerceAtMost(end - start)
             if (localStart < localEnd) result += InlineTextStyle(localStart, localEnd, InlineTextStyleType.STRIKETHROUGH)
         }
-        return result.sortedWith(compareBy<InlineTextStyle> { it.start }.thenBy { it.end }.thenBy { it.type })
+        val sorted = result.sortedWith(compareBy<InlineTextStyle> { it.start }.thenBy { it.end }.thenBy { it.type })
+        val merged = mutableListOf<InlineTextStyle>()
+        sorted.forEach { style ->
+            val previous = merged.lastOrNull()
+            if (previous != null && previous.type == style.type && style.start <= previous.end) {
+                merged[merged.lastIndex] = previous.copy(end = maxOf(previous.end, style.end))
+            } else {
+                merged += style
+            }
+        }
+        return merged
     }
 }
 
