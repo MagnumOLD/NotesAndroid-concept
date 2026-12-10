@@ -252,6 +252,7 @@ internal fun NoteEditor(
     var homeDateMenuExpanded by remember(note.id) { mutableStateOf(false) }
     var homeDatePickerVisible by remember(note.id) { mutableStateOf(false) }
     val homeDatePickerState = rememberDatePickerState(initialSelectedDateMillis = note.scheduledAt)
+    val context = LocalContext.current
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             runCatching { attachmentStore.importImage(uri) }
@@ -304,7 +305,6 @@ internal fun NoteEditor(
     var linkDialogVisible by remember(note.id) { mutableStateOf(false) }
     var linkUrlInput by remember(note.id) { mutableStateOf("") }
     val parsedLink = remember(linkUrlInput) { NoteLinkFactory.create(linkUrlInput) }
-    val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val listState = remember(note.id) { LazyListState() }
     val latestTaskNote = rememberUpdatedState(note)
