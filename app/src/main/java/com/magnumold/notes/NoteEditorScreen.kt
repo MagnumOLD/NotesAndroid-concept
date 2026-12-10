@@ -33,6 +33,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Modifier
@@ -274,6 +275,11 @@ internal fun NoteEditor(
     val locallyPublishedBlocks = remember(note.id) { mutableListOf<List<NoteBlock>>() }
     val latestEditorBlocks = rememberUpdatedState(editorBlocks)
     val latestFieldValue = rememberUpdatedState(fieldValue)
+    val latestNote = rememberUpdatedState(note)
+    val latestOnChange = rememberUpdatedState(onChange)
+    val richEditorView = remember(note.id) { mutableStateOf<NoteDocumentEditText?>(null) }
+    var richCanUndo by remember(note.id) { mutableStateOf(false) }
+    var richCanRedo by remember(note.id) { mutableStateOf(false) }
     val keyboardController = LocalSoftwareKeyboardController.current
     val listState = remember(note.id) { LazyListState() }
     val latestTaskNote = rememberUpdatedState(note)
@@ -536,23 +542,31 @@ internal fun NoteEditor(
                         }
                         IconButton(
                             onClick = {
-                                if (historyIndex > 0) {
+                                if (note.type == RecordType.NOTE) {
+                                    richEditorView.value?.undo()
+                                    richCanUndo = richEditorView.value?.canUndo() == true
+                                    richCanRedo = richEditorView.value?.canRedo() == true
+                                } else if (historyIndex > 0) {
                                     undoGroupingState = UndoGroupingState()
                                     historyIndex--
                                     publish(history[historyIndex])
                                 }
                             },
-                            enabled = historyIndex > 0
+                            enabled = if (note.type == RecordType.NOTE) richCanUndo else historyIndex > 0
                         ) { AppIcon(NoteIcon.Undo, "Отменить") }
                         IconButton(
                             onClick = {
-                                if (historyIndex < history.lastIndex) {
+                                if (note.type == RecordType.NOTE) {
+                                    richEditorView.value?.redo()
+                                    richCanUndo = richEditorView.value?.canUndo() == true
+                                    richCanRedo = richEditorView.value?.canRedo() == true
+                                } else if (historyIndex < history.lastIndex) {
                                     undoGroupingState = UndoGroupingState()
                                     historyIndex++
                                     publish(history[historyIndex])
                                 }
                             },
-                            enabled = historyIndex < history.lastIndex
+                            enabled = if (note.type == RecordType.NOTE) richCanRedo else historyIndex < history.lastIndex
                         ) { AppIcon(NoteIcon.Redo, "Повторить") }
                         IconButton(onClick = { onDelete(false) }) { AppIcon(NoteIcon.Trash, "Удалить") }
                         if (!isTaskListItem) IconButton(onClick = onShare) { AppIcon(NoteIcon.Share, "Поделиться") }
@@ -913,48 +927,64 @@ internal fun NoteEditor(
                                 .verticalScroll(rememberScrollState())
                                 .testTag("note-editor-scroll")
                         ) {
-                            // This spacer is part of the scrollable document, not the fixed viewport.
                             Spacer(Modifier.height(AppLayoutContract.pageVerticalInset))
-                            BasicTextField(
-                                value = fieldValue,
-                                onValueChange = { value ->
-                                    val previous = fieldValue
-                                    fieldValue = value
-                                    updateText(previous, value)
+                            AndroidView(
+                                factory = { context ->
+                                    NoteDocumentEditText(context).apply {
+                                        richEditorView.value = this
+                                        setTextSize(editorTextStyle.fontSize.value)
+                                        setTextColor(LocalAppColors.current.primaryText.toArgb())
+                                        setHintTextColor(LocalAppColors.current.mutedText.toArgb())
+                                        hint = "Начните писать…"
+                                        setLineSpacing(0f, 1.12f)
+                                        isFocusableInTouchMode = true
+                                        onDocumentChanged = { document ->
+                                            richCanUndo = canUndo()
+                                            richCanRedo = canRedo()
+                                            val current = latestNote.value
+                                            latestOnChange.value(
+                                                current.copy(
+                                                    document = document,
+                                                    blocks = NoteDocumentOperations.toLegacyBlocks(document)
+                                                )
+                                            )
+                                        }
+                                        if (autoFocus) {
+                                            requestFocus()
+                                            post { requestFocus(); keyboardController?.show() }
+                                        }
+                                    }
                                 },
                                 modifier = Modifier.fillMaxWidth()
                                     .appPageHorizontalInsets()
-                                    .focusRequester(bodyFocusRequester)
                                     .testTag("note-editor-body")
                                     .heightIn(
                                         min = (noteViewportHeight - AppLayoutContract.pageVerticalInset)
                                             .coerceAtLeast(AppEditorDimensions.bodyMinHeight)
-                                    ),
-                                textStyle = editorTextStyle,
-                                cursorBrush = androidx.compose.ui.graphics.SolidColor(LocalAppColors.current.primaryText),
-                                decorationBox = { inner ->
-                                    Box(
-                                        modifier = Modifier.fillMaxWidth()
-                                            .heightIn(min = AppEditorDimensions.bodyMinHeight),
-                                        contentAlignment = Alignment.TopStart
-                                    ) {
-                                        if (fieldValue.text.isEmpty()) {
-                                            Text(
-                                                "Начните писать…",
-                                                style = editorTextStyle.copy(
-                                                    color = LocalAppColors.current.mutedText
-                                                )
+                                    )
+                                    .wrapContentHeight(),
+                                update = { view ->
+                                    richEditorView.value = view
+                                    view.setTextSize(editorTextStyle.fontSize.value)
+                                    view.setTextColor(LocalAppColors.current.primaryText.toArgb())
+                                    view.setHintTextColor(LocalAppColors.current.mutedText.toArgb())
+                                    view.onDocumentChanged = { document ->
+                                        richCanUndo = view.canUndo()
+                                        richCanRedo = view.canRedo()
+                                        val current = latestNote.value
+                                        latestOnChange.value(
+                                            current.copy(
+                                                document = document,
+                                                blocks = NoteDocumentOperations.toLegacyBlocks(document)
                                             )
-                                        }
-                                        inner()
+                                        )
                                     }
+                                    view.setDocument(note.noteDocumentOrLegacy() ?: NoteDocument())
+                                    richCanUndo = view.canUndo()
+                                    richCanRedo = view.canRedo()
                                 }
                             )
-                            // Keep the trailing inset inside the scrollable note document.
-                            Spacer(
-                                Modifier.height(AppLayoutContract.pageVerticalInset)
-                                    .testTag("note-editor-bottom-inset")
-                            )
+                            Spacer(Modifier.height(AppLayoutContract.pageVerticalInset).testTag("note-editor-bottom-inset"))
                         }
                     }
                 } else {

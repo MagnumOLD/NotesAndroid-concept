@@ -184,7 +184,48 @@ internal object NoteDocumentTextCodec {
 internal class NoteDocumentEditText(context: Context) : EditText(context) {
     private var currentDocument = NoteDocument(blocks = listOf(TextDocumentBlock()))
     private var suppressWatcher = false
+    private val documentHistory = mutableListOf(currentDocument)
+    private var documentHistoryIndex = 0
     var onDocumentChanged: ((NoteDocument) -> Unit)? = null
+
+    fun canUndo(): Boolean = documentHistoryIndex > 0
+    fun canRedo(): Boolean = documentHistoryIndex < documentHistory.lastIndex
+
+    fun undo(): Boolean {
+        if (!canUndo()) return false
+        documentHistoryIndex--
+        restoreHistoryEntry()
+        return true
+    }
+
+    fun redo(): Boolean {
+        if (!canRedo()) return false
+        documentHistoryIndex++
+        restoreHistoryEntry()
+        return true
+    }
+
+    private fun restoreHistoryEntry() {
+        val restored = documentHistory[documentHistoryIndex]
+        renderDocument(restored)
+        onDocumentChanged?.invoke(restored)
+    }
+
+    private fun renderDocument(document: NoteDocument) {
+        val oldStart = selectionStart.coerceIn(0, text.length)
+        val oldEnd = selectionEnd.coerceIn(0, text.length)
+        suppressWatcher = true
+        try {
+            setText(NoteDocumentTextCodec.toEditable(document), BufferType.EDITABLE)
+            currentDocument = document
+            setSelection(
+                oldStart.coerceIn(0, text.length).coerceAtMost(oldEnd.coerceIn(0, text.length)),
+                oldStart.coerceIn(0, text.length).coerceAtLeast(oldEnd.coerceIn(0, text.length))
+            )
+        } finally {
+            suppressWatcher = false
+        }
+    }
 
     init {
         setSingleLine(false)
@@ -204,8 +245,18 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
             override fun afterTextChanged(editable: Editable?) {
                 if (suppressWatcher || editable == null) return
                 val updated = NoteDocumentTextCodec.fromEditable(editable, currentDocument)
-                currentDocument = updated
-                onDocumentChanged?.invoke(updated)
+                if (updated != currentDocument) {
+                    currentDocument = updated
+                    if (documentHistory.getOrNull(documentHistoryIndex) != updated) {
+                        while (documentHistory.lastIndex > documentHistoryIndex) {
+                            documentHistory.removeAt(documentHistory.lastIndex)
+                        }
+                        documentHistory += updated
+                        if (documentHistory.size > 100) documentHistory.removeAt(0)
+                        documentHistoryIndex = documentHistory.lastIndex
+                    }
+                    onDocumentChanged?.invoke(updated)
+                }
             }
         })
     }
@@ -227,6 +278,9 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         } finally {
             suppressWatcher = false
         }
+        documentHistory.clear()
+        documentHistory += document
+        documentHistoryIndex = 0
     }
 
     fun documentSnapshot(): NoteDocument = NoteDocumentTextCodec.fromEditable(text, currentDocument)
@@ -236,6 +290,12 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         val end = maxOf(selectionStart, selectionEnd)
         if (!NoteDocumentTextCodec.toggleInlineStyle(text, start, end, type)) return false
         currentDocument = documentSnapshot()
+        if (documentHistory.getOrNull(documentHistoryIndex) != currentDocument) {
+            while (documentHistory.lastIndex > documentHistoryIndex) documentHistory.removeAt(documentHistory.lastIndex)
+            documentHistory += currentDocument
+            if (documentHistory.size > 100) documentHistory.removeAt(0)
+            documentHistoryIndex = documentHistory.lastIndex
+        }
         onDocumentChanged?.invoke(currentDocument)
         return true
     }
