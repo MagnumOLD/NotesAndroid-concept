@@ -162,14 +162,8 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: true
           script: |
-            set -e
-            if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/feature/rich-note-editor-input-spike" ]]; then
-              echo "Running only EditorInputStrategySpikeTest for fast development feedback."
-              gradle --no-daemon --stacktrace -Pandroid.testInstrumentationRunnerArguments.class=com.magnumold.notes.EditorInputStrategySpikeTest connectedDebugAndroidTest 2>&1 | tee gradle-instrumentation-tests.log
-            else
-              echo "Running the complete instrumentation suite for regression validation."
-              gradle --no-daemon --stacktrace connectedDebugAndroidTest 2>&1 | tee gradle-instrumentation-tests.log
-            fi
+            echo "Instrumentation mode: ${{ github.event_name == 'push' && github.ref == 'refs/heads/feature/rich-note-editor-input-spike' && 'editor spike only' || 'full regression suite' }}"
+            gradle --no-daemon --stacktrace ${{ github.event_name == 'push' && github.ref == 'refs/heads/feature/rich-note-editor-input-spike' && '-Pandroid.testInstrumentationRunnerArguments.class=com.magnumold.notes.EditorInputStrategySpikeTest' || '' }} connectedDebugAndroidTest
 
       - name: Verify instrumentation test results
         if: always()
