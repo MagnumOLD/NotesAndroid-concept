@@ -449,10 +449,15 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         val vertical = (y.toInt() - totalPaddingTop + scrollY).coerceIn(0, (textLayout.height - 1).coerceAtLeast(0))
         val line = textLayout.getLineForVertical(vertical)
         val lineStart = textLayout.getLineStart(line)
+        val lineEnd = textLayout.getLineEnd(line)
         val marker = text.getSpans(0, text.length, DocumentTextBlockSpan::class.java)
             .firstOrNull { span ->
-                span.original is ChecklistDocumentBlock &&
-                    lineStart in text.getSpanStart(span)..text.getSpanEnd(span)
+                if (span.original !is ChecklistDocumentBlock) return@firstOrNull false
+                val blockStart = text.getSpanStart(span)
+                val blockEnd = text.getSpanEnd(span)
+                blockStart >= 0 && blockEnd >= blockStart &&
+                    (lineStart in blockStart..blockEnd ||
+                        (blockStart in lineStart until lineEnd.coerceAtLeast(lineStart + 1)))
             } ?: return false
         val snapshot = documentSnapshot()
         val checklist = NoteDocumentOperations.find(snapshot, marker.original.id) as? ChecklistDocumentBlock
