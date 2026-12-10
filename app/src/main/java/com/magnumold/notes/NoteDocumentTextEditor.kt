@@ -380,6 +380,14 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
     }
 
     private fun splitChecklistRowsOnNewline(editable: Editable): Boolean {
+        // Only split when this exact edit inserted a newline. A checklist span can
+        // temporarily overlap structural paragraph separators due to Android span
+        // affinity; treating those separators as typed Enter duplicated checklist rows.
+        val insertedEnd = lastChangeStart + lastChangeAfter
+        if (lastChangeBefore != 0 || lastChangeAfter <= 0 ||
+            lastChangeStart < 0 || insertedEnd > editable.length ||
+            !editable.subSequence(lastChangeStart, insertedEnd).contains('\n')
+        ) return false
         val marker = editable.getSpans(0, editable.length, DocumentTextBlockSpan::class.java)
             .firstOrNull { span ->
                 span.original is ChecklistDocumentBlock &&
