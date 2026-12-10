@@ -2,6 +2,7 @@ package com.magnumold.notes
 
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.text.Editable
@@ -10,6 +11,10 @@ import android.text.SpannableStringBuilder
 import android.text.TextPaint
 import android.text.TextWatcher
 import android.text.style.CharacterStyle
+import android.text.style.BulletSpan
+import android.text.style.LeadingMarginSpan
+import android.text.style.RelativeSizeSpan
+import android.text.Layout
 import android.text.style.ReplacementSpan
 import android.text.style.StrikethroughSpan
 import android.text.style.StyleSpan
@@ -19,6 +24,34 @@ import android.widget.EditText
 internal class DocumentTextBlockSpan(val original: DocumentBlock) : CharacterStyle() {
     override fun updateDrawState(textPaint: TextPaint) = Unit
 }
+
+internal class NumberedListLeadingMarginSpan(private val number: Int, private val gap: Int) : LeadingMarginSpan {
+    override fun getLeadingMargin(first: Boolean): Int = gap * 2
+
+    override fun drawLeadingMargin(
+        canvas: Canvas,
+        paint: Paint,
+        x: Int,
+        dir: Int,
+        top: Int,
+        baseline: Int,
+        bottom: Int,
+        text: CharSequence,
+        start: Int,
+        end: Int,
+        first: Boolean,
+        layout: Layout?
+    ) {
+        if (first) {
+            val oldAlign = paint.textAlign
+            paint.textAlign = Paint.Align.LEFT
+            canvas.drawText("$number.", x.toFloat() + dir * gap, baseline.toFloat(), paint)
+            paint.textAlign = oldAlign
+        }
+    }
+}
+
+internal enum class NoteParagraphStyle { HEADING_1, HEADING_2, HEADING_3, BULLET, NUMBERED }
 
 /** One native Editable stream; non-text blocks occupy one atomic U+FFFC character. */
 internal object NoteDocumentTextCodec {
@@ -58,7 +91,24 @@ internal object NoteDocumentTextCodec {
                     previousTextEnd = end
                     when (block) {
                         is TextDocumentBlock -> applyStyles(this, start, block.styles)
-                        is HeadingDocumentBlock -> applyStyles(this, start, block.styles)
+                        is HeadingDocumentBlock -> {
+                            applyStyles(this, start, block.styles)
+                            if (end > start) {
+                                setSpan(RelativeSizeSpan(1.25f), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                                setSpan(StyleSpan(Typeface.BOLD), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                            }
+                        }
+                        is ListItemDocumentBlock -> if (end > start) {
+                            when (block.style) {
+                                DocumentListStyle.BULLET -> setSpan(BulletSpan(18), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                                DocumentListStyle.NUMBERED -> {
+                                    val number = document.blocks.take(index + 1)
+                                        .takeLastWhile { it is ListItemDocumentBlock && it.style == DocumentListStyle.NUMBERED }
+                                        .size
+                                    setSpan(NumberedListLeadingMarginSpan(number.coerceAtLeast(1), 18), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                                }
+                            }
+                        }
                         else -> Unit
                     }
                 } else {
@@ -145,7 +195,7 @@ internal object NoteDocumentTextCodec {
             InlineTextStyleType.ITALIC -> StyleSpan(Typeface.ITALIC)
             InlineTextStyleType.STRIKETHROUGH -> StrikethroughSpan()
         }
-        editable.setSpan(span, start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        editable.setSpan(span, start, end, Spannable.SPAN_EXCLUSIVE_INCLUSIVE)
     }
 
     private fun applyStyles(editable: SpannableStringBuilder, blockStart: Int, styles: List<InlineTextStyle>) {
@@ -253,14 +303,7 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
                 val updated = NoteDocumentTextCodec.fromEditable(editable, currentDocument)
                 if (updated != currentDocument) {
                     currentDocument = updated
-                    if (documentHistory.getOrNull(documentHistoryIndex) != updated) {
-                        while (documentHistory.lastIndex > documentHistoryIndex) {
-                            documentHistory.removeAt(documentHistory.lastIndex)
-                        }
-                        documentHistory += updated
-                        if (documentHistory.size > 100) documentHistory.removeAt(0)
-                        documentHistoryIndex = documentHistory.lastIndex
-                    }
+                    recordHistory(updated)
                     onDocumentChanged?.invoke(updated)
                 }
             }
@@ -291,17 +334,113 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
 
     fun documentSnapshot(): NoteDocument = NoteDocumentTextCodec.fromEditable(text, currentDocument)
 
+
+    fun setCurrentParagraphStyle(style: NoteParagraphStyle): Boolean {
+        val editable = text
+        val caret = minOf(selectionStart, selectionEnd).coerceIn(0, editable.length)
+        val marker = editable.getSpans(0, editable.length, DocumentTextBlockSpan::class.java)
+            .firstOrNull { span ->
+                val start = editable.getSpanStart(span)
+                val end = editable.getSpanEnd(span)
+                caret in start..end || (start == end && caret == start)
+            } ?: return false
+        val snapshot = documentSnapshot()
+        val blockId = marker.original.id
+        val existing = NoteDocumentOperations.find(snapshot, blockId) ?: return false
+        val replacement: DocumentBlock = when (style) {
+            NoteParagraphStyle.HEADING_1 -> when (existing) {
+                is TextDocumentBlock -> HeadingDocumentBlock(existing.id, existing.text, 1, existing.styles)
+                is HeadingDocumentBlock -> existing.copy(level = 1)
+                else -> return false
+            }
+            NoteParagraphStyle.HEADING_2 -> when (existing) {
+                is TextDocumentBlock -> HeadingDocumentBlock(existing.id, existing.text, 2, existing.styles)
+                is HeadingDocumentBlock -> existing.copy(level = 2)
+                else -> return false
+            }
+            NoteParagraphStyle.HEADING_3 -> when (existing) {
+                is TextDocumentBlock -> HeadingDocumentBlock(existing.id, existing.text, 3, existing.styles)
+                is HeadingDocumentBlock -> existing.copy(level = 3)
+                else -> return false
+            }
+            NoteParagraphStyle.BULLET -> when (existing) {
+                is TextDocumentBlock -> ListItemDocumentBlock(existing.id, existing.text, DocumentListStyle.BULLET)
+                is HeadingDocumentBlock -> ListItemDocumentBlock(existing.id, existing.text, DocumentListStyle.BULLET)
+                is ListItemDocumentBlock -> existing.copy(style = DocumentListStyle.BULLET)
+                else -> return false
+            }
+            NoteParagraphStyle.NUMBERED -> when (existing) {
+                is TextDocumentBlock -> ListItemDocumentBlock(existing.id, existing.text, DocumentListStyle.NUMBERED)
+                is HeadingDocumentBlock -> ListItemDocumentBlock(existing.id, existing.text, DocumentListStyle.NUMBERED)
+                is ListItemDocumentBlock -> existing.copy(style = DocumentListStyle.NUMBERED)
+                else -> return false
+            }
+        }
+        val updated = replaceBlockInDocument(snapshot, blockId, replacement)
+        applyDocumentEdit(updated, selectionStart.coerceIn(0, editable.length), selectionEnd.coerceIn(0, editable.length))
+        return true
+    }
+
+    fun insertDividerAfterCurrentBlock(): Boolean {
+        val editable = text
+        val caret = minOf(selectionStart, selectionEnd).coerceIn(0, editable.length)
+        val marker = editable.getSpans(0, editable.length, DocumentTextBlockSpan::class.java)
+            .firstOrNull { span -> caret in editable.getSpanStart(span)..editable.getSpanEnd(span) }
+            ?: return false
+        val snapshot = documentSnapshot()
+        val index = snapshot.blocks.indexOfFirst { it.id == marker.original.id }
+        if (index < 0) return false
+        val updated = NoteDocumentOperations.insert(snapshot, index + 1, DividerDocumentBlock())
+        applyDocumentEdit(updated, caret, caret)
+        return true
+    }
+
+    private fun replaceBlockInDocument(
+        document: NoteDocument,
+        blockId: String,
+        replacement: DocumentBlock
+    ): NoteDocument {
+        var found = false
+        fun replace(blocks: List<DocumentBlock>): List<DocumentBlock> = blocks.map { block ->
+            when {
+                block.id == blockId -> { found = true; replacement }
+                block is GroupDocumentBlock -> block.copy(children = replace(block.children))
+                else -> block
+            }
+        }
+        val updated = document.copy(blocks = replace(document.blocks))
+        check(found)
+        return NoteDocumentOperations.requireValid(updated)
+    }
+
+    private fun applyDocumentEdit(document: NoteDocument, start: Int, end: Int) {
+        val rendered = NoteDocumentTextCodec.toEditable(document)
+        suppressWatcher = true
+        try {
+            setText(rendered, BufferType.EDITABLE)
+            currentDocument = document
+            setSelection(start.coerceIn(0, text.length), end.coerceIn(0, text.length))
+        } finally {
+            suppressWatcher = false
+        }
+        recordHistory(document)
+        onDocumentChanged?.invoke(document)
+    }
+
+    private fun recordHistory(document: NoteDocument) {
+        if (documentHistory.getOrNull(documentHistoryIndex) == document) return
+        while (documentHistory.lastIndex > documentHistoryIndex) documentHistory.removeAt(documentHistory.lastIndex)
+        documentHistory += document
+        if (documentHistory.size > 100) documentHistory.removeAt(0)
+        documentHistoryIndex = documentHistory.lastIndex
+    }
+
     fun toggleInlineStyle(type: InlineTextStyleType): Boolean {
         val start = minOf(selectionStart, selectionEnd)
         val end = maxOf(selectionStart, selectionEnd)
         if (!NoteDocumentTextCodec.toggleInlineStyle(text, start, end, type)) return false
         currentDocument = documentSnapshot()
-        if (documentHistory.getOrNull(documentHistoryIndex) != currentDocument) {
-            while (documentHistory.lastIndex > documentHistoryIndex) documentHistory.removeAt(documentHistory.lastIndex)
-            documentHistory += currentDocument
-            if (documentHistory.size > 100) documentHistory.removeAt(0)
-            documentHistoryIndex = documentHistory.lastIndex
-        }
+        recordHistory(currentDocument)
         onDocumentChanged?.invoke(currentDocument)
         return true
     }
