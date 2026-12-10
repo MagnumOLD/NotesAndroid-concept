@@ -107,6 +107,16 @@ internal object NoteLinkFactory {
 
         val isYouTube = host == "youtu.be" || host == "youtube.com" || host.endsWith(".youtube.com")
         val isVimeo = host == "vimeo.com" || host.endsWith(".vimeo.com")
+        val youtubeId = if (isYouTube) {
+            when {
+                host == "youtu.be" -> uri.path.trim('/').substringBefore('/').takeIf { it.isNotBlank() }
+                uri.path == "/watch" -> uri.getQueryParameter("v")
+                uri.path.startsWith("/shorts/") -> uri.path.removePrefix("/shorts/").substringBefore('/')
+                uri.path.startsWith("/embed/") -> uri.path.removePrefix("/embed/").substringBefore('/')
+                uri.path.startsWith("/live/") -> uri.path.removePrefix("/live/").substringBefore('/')
+                else -> null
+            }?.takeIf { it.matches(Regex("[A-Za-z0-9_-]{6,20}")) }
+        } else null
         return LinkDocumentBlock(
             url = uri.toASCIIString(),
             title = when {
@@ -114,6 +124,7 @@ internal object NoteLinkFactory {
                 isVimeo -> "Видео"
                 else -> host
             },
+            thumbnailUrl = youtubeId?.let { "https://img.youtube.com/vi/$it/hqdefault.jpg" },
             resourceType = when {
                 isYouTube -> "youtube"
                 isVimeo -> "video"
