@@ -78,12 +78,10 @@ class NoteParagraphFormattingTest {
             )))
             editor.setSelection(1)
             assertTrue(editor.insertDividerAfterCurrentBlock())
-            assertEquals(
-                listOf("first", null, "second"),
-                editor.documentSnapshot().blocks.map { it.id.takeIf { _ -> it.isNotBlank() } }
-                    .mapIndexed { index, id -> if (index == 1) null else id }
-            )
-            assertTrue(editor.documentSnapshot().blocks[1] is DividerDocumentBlock)
+            val blocks = editor.documentSnapshot().blocks
+            assertEquals("first", blocks[0].id)
+            assertTrue(blocks[1] is DividerDocumentBlock)
+            assertEquals("second", blocks[2].id)
             assertTrue(editor.undo())
             assertEquals(listOf("first", "second"), editor.documentSnapshot().blocks.map { it.id })
         }
