@@ -181,7 +181,8 @@ class EditorInputStrategySpikeTest {
             val blockLine = textLayout.getLineForOffset(objectStart)
             val blockLineHeight = textLayout.getLineBottom(blockLine) - textLayout.getLineTop(blockLine)
             val beforeLine = textLayout.getLineForOffset(0)
-            val afterLine = textLayout.getLineForOffset(objectStart + 1)
+            val afterTextStart = blockText.indexOf("Текст после блока")
+            val afterLine = textLayout.getLineForOffset(afterTextStart)
 
             assertTrue("Block line should reserve the requested vertical space", blockLineHeight >= blockHeight)
             assertTrue("Block should occupy a separate line after preceding text", blockLine > beforeLine)
