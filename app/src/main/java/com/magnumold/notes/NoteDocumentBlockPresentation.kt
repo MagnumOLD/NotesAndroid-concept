@@ -97,6 +97,27 @@ internal class DocumentObjectSpan(
         return (paint.textSize * spec.widthEm).toInt()
     }
 
+    /** Hit area follows the visible video preview, not the larger replacement span. */
+    fun containsVideoPreviewPoint(
+        x: Float,
+        y: Float,
+        spanLeft: Float,
+        baseline: Float,
+        textSize: Float,
+        fontHeight: Float
+    ): Boolean {
+        if (spec.kind != DocumentBlockVisualKind.VIDEO || textSize <= 0f) return false
+        val spanWidth = (textSize * spec.widthEm).toInt()
+        val spanHeight = max((textSize * spec.heightEm).toInt(), fontHeight.toInt())
+        val preview = RectF(
+            spanLeft + 1f + textSize * 0.12f,
+            baseline - spanHeight + textSize * 0.12f,
+            spanLeft + spanWidth - 1f - textSize * 0.12f,
+            baseline - textSize * 0.12f
+        )
+        return preview.contains(x, y)
+    }
+
     override fun draw(
         canvas: Canvas,
         text: CharSequence,
