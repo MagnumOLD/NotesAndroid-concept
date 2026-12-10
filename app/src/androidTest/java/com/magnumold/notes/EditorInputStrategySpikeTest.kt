@@ -8,7 +8,6 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -36,7 +35,7 @@ class EditorInputStrategySpikeTest {
         }
 
         val field = composeRule.onNodeWithTag("spike-single-field")
-        val completeText = "Первый абзац\\n\\nВторой абзац"
+        val completeText = "Первый абзац\n\nВторой абзац"
         field.performTextInputSelection(TextRange(0, completeText.length))
         field.assert(
             SemanticsMatcher.expectValue(
@@ -55,7 +54,7 @@ class EditorInputStrategySpikeTest {
             MaterialTheme { MultipleFieldInputSpike() }
         }
 
-        composeRule.onNodeWithTag("spike-embedded-content").assertExists()
+        composeRule.onAllNodesWithTag("spike-embedded-content").assertCountEquals(1)
         val first = composeRule.onNodeWithTag("spike-block-0")
         val second = composeRule.onNodeWithTag("spike-block-1")
 
@@ -131,8 +130,8 @@ class EditorInputStrategySpikeTest {
 
         val first = composeRule.onNodeWithTag("spike-block-0")
         first.performTextInputSelection(TextRange(0))
-        first.performTextInput("Строка 1\\nСтрока 2")
+        first.performTextInput("Строка 1\nСтрока 2")
 
-        first.assertTextEquals("Строка 1\\nСтрока 2Первый текстовый блок")
+        first.assertTextEquals("Строка 1\nСтрока 2Первый текстовый блок")
     }
 }
