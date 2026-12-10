@@ -380,15 +380,15 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
                     editable.subSequence(
                         editable.getSpanStart(span).coerceAtLeast(0),
                         editable.getSpanEnd(span).coerceAtLeast(0)
-                    ).contains("\\n")
+                    ).contains("\n")
             } ?: return false
         val start = editable.getSpanStart(marker)
         val end = editable.getSpanEnd(marker)
         if (start < 0 || end < start) return false
         val raw = editable.subSequence(start, end).toString()
-            .removePrefix("\\u200B")
-        if ('\\n' !in raw) return false
-        val segments = raw.split('\\n')
+            .removePrefix("\u200B")
+        if ('\n' !in raw) return false
+        val segments = raw.split('\n')
         val snapshot = NoteDocumentTextCodec.fromEditable(editable, currentDocument)
         val original = snapshot.blocks.firstOrNull { it.id == marker.original.id } as? ChecklistDocumentBlock
             ?: return false
