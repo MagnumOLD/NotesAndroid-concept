@@ -138,10 +138,20 @@ internal object NoteDocumentTextCodec {
             var previousBlock: DocumentBlock? = null
             document.blocks.forEachIndexed { index, block ->
                 if (index > 0) {
-                    val separator = if (previousBlock != null && isTextBlock(previousBlock!!) && isTextBlock(block)) {
-                        TEXT_BLOCK_SEPARATOR
-                    } else {
-                        OBJECT_BLOCK_SEPARATOR
+                    val previousText = when (val previous = previousBlock) {
+                        is TextDocumentBlock -> previous.text
+                        is HeadingDocumentBlock -> previous.text
+                        is ChecklistDocumentBlock -> previous.text
+                        is ListItemDocumentBlock -> previous.text
+                        else -> null
+                    }
+                    val alreadyEndsWithLineBreak = previousText?.endsWith("\n") == true
+                    val separator = when {
+                        previousBlock != null && isTextBlock(previousBlock!!) && isTextBlock(block) ->
+                            TEXT_BLOCK_SEPARATOR
+                        previousBlock != null && isTextBlock(previousBlock!!) &&
+                            !isTextBlock(block) && alreadyEndsWithLineBreak -> ""
+                        else -> OBJECT_BLOCK_SEPARATOR
                     }
                     append(separator)
                     // Inclusive end affinity is needed when the user types at the
