@@ -925,6 +925,7 @@ internal fun NoteEditor(
                     lineHeight = AppTypography.cardPreviewLineHeight
                 )
                 if (note.type == RecordType.NOTE) {
+                    val richEditorColors = LocalAppColors.current
                     BoxWithConstraints(modifier = Modifier.fillParentMaxHeight()) {
                         val noteViewportHeight = maxHeight
                         Column(
@@ -938,8 +939,8 @@ internal fun NoteEditor(
                                     NoteDocumentEditText(context).apply {
                                         richEditorView.value = this
                                         setTextSize(editorTextStyle.fontSize.value)
-                                        setTextColor(LocalAppColors.current.primaryText.toArgb())
-                                        setHintTextColor(LocalAppColors.current.mutedText.toArgb())
+                                        setTextColor(richEditorColors.primaryText.toArgb())
+                                        setHintTextColor(richEditorColors.mutedText.toArgb())
                                         hint = "Начните писать…"
                                         setLineSpacing(0f, 1.12f)
                                         isFocusableInTouchMode = true
@@ -971,8 +972,8 @@ internal fun NoteEditor(
                                 update = { view ->
                                     richEditorView.value = view
                                     view.setTextSize(editorTextStyle.fontSize.value)
-                                    view.setTextColor(LocalAppColors.current.primaryText.toArgb())
-                                    view.setHintTextColor(LocalAppColors.current.mutedText.toArgb())
+                                    view.setTextColor(richEditorColors.primaryText.toArgb())
+                                    view.setHintTextColor(richEditorColors.mutedText.toArgb())
                                     view.onDocumentChanged = { document ->
                                         richCanUndo = view.canUndo()
                                         richCanRedo = view.canRedo()
