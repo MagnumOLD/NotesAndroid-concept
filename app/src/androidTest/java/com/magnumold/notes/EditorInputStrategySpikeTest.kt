@@ -1,5 +1,11 @@
 package com.magnumold.notes
 
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.text.Spannable
+import android.text.SpannableStringBuilder
+import android.text.style.ReplacementSpan
+import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import androidx.compose.material3.MaterialTheme
@@ -145,5 +151,94 @@ class EditorInputStrategySpikeTest {
             assertEquals(editor.text.length, editor.selectionEnd)
             assertEquals(1, editor.text.getSpans(0, editor.text.length, InlineObjectSpan::class.java).size)
         }
+    }
+    @Test
+    fun blockReplacementSpanOccupiesItsOwnTallDocumentLine() {
+        lateinit var editor: EditText
+        composeRule.setContent {
+            MaterialTheme { SpannableEditTextSpike { editor = it } }
+        }
+        composeRule.runOnIdle {
+            val width = (editor.width - editor.totalPaddingLeft - editor.totalPaddingRight).coerceAtLeast(1)
+            val blockHeight = (96f * editor.resources.displayMetrics.density).toInt()
+            val blockText = SpannableStringBuilder("Текст до блока\n\uFFFC\nТекст после блока")
+            val objectStart = blockText.indexOf("\uFFFC")
+            blockText.setSpan(
+                TestBlockPreviewSpan(width, blockHeight),
+                objectStart,
+                objectStart + 1,
+                Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+            editor.setText(blockText)
+            editor.requestLayout()
+            editor.measure(
+                View.MeasureSpec.makeMeasureSpec(editor.width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+            )
+            editor.layout(0, 0, editor.measuredWidth, editor.measuredHeight)
+
+            val textLayout = editor.layout
+            val blockLine = textLayout.getLineForOffset(objectStart)
+            val blockLineHeight = textLayout.getLineBottom(blockLine) - textLayout.getLineTop(blockLine)
+            val beforeLine = textLayout.getLineForOffset(0)
+            val afterLine = textLayout.getLineForOffset(objectStart + 1)
+
+            assertTrue("Block line should reserve the requested vertical space", blockLineHeight >= blockHeight)
+            assertTrue("Block should occupy a separate line after preceding text", blockLine > beforeLine)
+            assertTrue("Following text should start after the block line", afterLine > blockLine)
+            assertEquals(1, editor.text.getSpans(objectStart, objectStart + 1, TestBlockPreviewSpan::class.java).size)
+        }
+    }
+
+}
+
+
+private class TestBlockPreviewSpan(
+    private val widthPx: Int,
+    private val heightPx: Int
+) : ReplacementSpan() {
+    override fun getSize(
+        paint: Paint,
+        text: CharSequence,
+        start: Int,
+        end: Int,
+        fm: Paint.FontMetricsInt?
+    ): Int {
+        fm?.let {
+            it.top = -heightPx
+            it.ascent = -heightPx
+            it.descent = 0
+            it.bottom = 0
+            it.leading = 0
+        }
+        return widthPx
+    }
+
+    override fun draw(
+        canvas: Canvas,
+        text: CharSequence,
+        start: Int,
+        end: Int,
+        x: Float,
+        top: Int,
+        y: Int,
+        bottom: Int,
+        paint: Paint
+    ) {
+        val oldColor = paint.color
+        val oldStyle = paint.style
+        paint.color = 0xff777777.toInt()
+        paint.style = Paint.Style.FILL
+        canvas.drawRoundRect(
+            x,
+            y - heightPx,
+            x + widthPx,
+            y.toFloat(),
+            12f,
+            12f,
+            paint
+        )
+        paint.color = oldColor
+        paint.style = oldStyle
     }
 }
