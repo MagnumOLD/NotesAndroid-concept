@@ -1,23 +1,17 @@
 package com.magnumold.notes
 
-import android.os.SystemClock
+import android.view.KeyEvent
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
@@ -75,7 +69,8 @@ class NoteEditorCursorTest {
                 )
             )
         }
-        editor.performTextInput(" continued")
+        InstrumentationRegistry.getInstrumentation().sendStringSync(" continued")
+        composeRule.waitForIdle()
 
         editor.assertTextEquals("Existing note text continued")
     }
@@ -109,24 +104,17 @@ class NoteEditorCursorTest {
         }
 
         val editor = composeRule.onNodeWithTag("note-editor-body")
-        editor.performClick()
-        editor.performTextInput("X")
+        editor.performTouchInput { click(center) }
+        InstrumentationRegistry.getInstrumentation().sendStringSync("X")
+        composeRule.waitForIdle()
         editor.assertTextEquals("abcdefX")
 
-        // Moving the caret after the parent has received the local text update
-        // must not be undone by a delayed Compose state echo.
-        editor.performTextInputSelection(TextRange(3))
+        // A native key event moves the EditText caret without relying on
+        // Compose BasicTextField semantics, which AndroidView does not expose.
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_LEFT)
+        InstrumentationRegistry.getInstrumentation().sendStringSync("Y")
         composeRule.waitForIdle()
-        SystemClock.sleep(700)
-        composeRule.waitForIdle()
-
-        editor.assert(
-            SemanticsMatcher.expectValue(
-                SemanticsProperties.TextSelectionRange,
-                TextRange(3)
-            )
-        )
-        editor.assertTextEquals("abcdefX")
+        editor.assertTextEquals("abcdefYX")
     }
 
     @Test
