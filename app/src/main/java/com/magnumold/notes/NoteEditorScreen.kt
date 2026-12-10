@@ -987,6 +987,7 @@ internal fun NoteEditor(
                                             richEditorFocused = hasFocus
                                         }
                                         imagePreviewProvider = { assetId -> attachmentStore.loadPreviewBitmap(assetId) }
+                                        videoPreviewProvider = { url -> NoteVideoThumbnailStore.get(url) }
                                         setTextSize(editorTextStyle.fontSize.value)
                                         setTextColor(richEditorColors.primaryText.toArgb())
                                         setHintTextColor(richEditorColors.mutedText.toArgb())
@@ -1033,6 +1034,7 @@ internal fun NoteEditor(
                                         richEditorFocused = hasFocus
                                     }
                                     view.imagePreviewProvider = { assetId -> attachmentStore.loadPreviewBitmap(assetId) }
+                                    view.videoPreviewProvider = { url -> NoteVideoThumbnailStore.get(url) }
                                     view.setTextSize(editorTextStyle.fontSize.value)
                                     view.setTextColor(richEditorColors.primaryText.toArgb())
                                     view.setHintTextColor(richEditorColors.mutedText.toArgb())
