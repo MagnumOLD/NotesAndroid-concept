@@ -1,5 +1,7 @@
 package com.magnumold.notes
 
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
 import android.widget.EditText
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.text.TextRange
