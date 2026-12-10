@@ -21,6 +21,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.geometry.Offset
@@ -215,11 +216,14 @@ internal fun RecordEditor(
     note: Note, dark: Boolean, topBarColor: Color, addButtonColor: Color, selectionColor: Color, autoFocus: Boolean,
     onBack: () -> Unit, onChange: (Note) -> Unit, onDelete: (Boolean) -> Unit, onShare: () -> Unit
 ) {
+    val context = LocalContext.current
+    val attachmentStore = remember(context) { NoteAttachmentStore(context) }
     if (note.type == RecordType.PURCHASE) {
         PurchaseEditor(note, dark, topBarColor, addButtonColor, selectionColor, autoFocus,
             onBack = onBack, onChange = onChange, onDelete = onDelete, onShare = onShare)
     } else {
         NoteEditor(note, dark, topBarColor, addButtonColor, selectionColor, autoFocus,
+            attachmentStore = attachmentStore,
             onBack = onBack, onChange = onChange, onDelete = onDelete, onShare = onShare)
     }
 }
