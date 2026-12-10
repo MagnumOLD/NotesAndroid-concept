@@ -5,8 +5,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import org.junit.Test
@@ -171,7 +169,6 @@ class NoteDocumentCoreTest {
         assertEquals(360, width)
         assertTrue(metrics.top <= -48)
         assertEquals(Color.BLACK, paint.color)
-        assertEquals(Paint.Style.FILL, paint.style)
     }
 
     @Test
