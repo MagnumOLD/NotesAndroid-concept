@@ -134,10 +134,24 @@ class NoteParagraphFormattingTest {
 
             val start = editor.text.getSpanStart(span)
             val line = editor.layout.getLineForOffset(start)
-            val tapX = editor.totalPaddingLeft + editor.layout.getPrimaryHorizontal(start) +
-                editor.paint.textSize
-            val tapY = editor.layout.getLineBaseline(line) - editor.paint.textSize * 3f +
+            val spanLeft = editor.layout.getPrimaryHorizontal(start)
+            val baseline = editor.layout.getLineBaseline(line)
+            val textSize = editor.paint.textSize
+
+            // The outer padding belongs to the ReplacementSpan, not to the visible preview.
+            val paddingX = editor.totalPaddingLeft + spanLeft + textSize * 0.05f
+            val previewCenterY = baseline - textSize * 5.2f +
                 editor.totalPaddingTop - editor.scrollY
+            val paddingDown = MotionEvent.obtain(0L, 0L, MotionEvent.ACTION_DOWN, paddingX, previewCenterY, 0)
+            val paddingUp = MotionEvent.obtain(0L, 10L, MotionEvent.ACTION_UP, paddingX, previewCenterY, 0)
+            editor.dispatchTouchEvent(paddingDown)
+            editor.dispatchTouchEvent(paddingUp)
+            paddingDown.recycle()
+            paddingUp.recycle()
+            assertEquals("Tapping the invisible outer padding must not open the video", null, openedLink)
+
+            val tapX = editor.totalPaddingLeft + spanLeft + textSize
+            val tapY = baseline - textSize * 3f + editor.totalPaddingTop - editor.scrollY
             val down = MotionEvent.obtain(0L, 0L, MotionEvent.ACTION_DOWN, tapX, tapY, 0)
             val up = MotionEvent.obtain(0L, 10L, MotionEvent.ACTION_UP, tapX, tapY, 0)
             editor.dispatchTouchEvent(down)
