@@ -190,6 +190,7 @@ internal class DocumentObjectSpan(
         paint.textAlign = Paint.Align.LEFT
 
         when (spec.kind) {
+            DocumentBlockVisualKind.DIVIDER -> Unit
             DocumentBlockVisualKind.IMAGE -> if (imageBitmap != null) drawImageBitmap(canvas, paint, left, blockTop, right, y.toFloat(), oldTextSize) else drawImagePlaceholder(canvas, paint, left, blockTop, right, y.toFloat(), oldTextSize, secondary)
             DocumentBlockVisualKind.GROUP -> {
                 drawText(canvas, paint, spec.title, left + oldTextSize * 0.8f, blockTop + oldTextSize * 1.45f, width - oldTextSize * 2.5f)
