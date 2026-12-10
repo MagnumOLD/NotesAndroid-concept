@@ -7,9 +7,11 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.assertDoesNotExist
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performKeyInput
@@ -34,7 +36,7 @@ class EditorInputStrategySpikeTest {
         }
 
         val field = composeRule.onNodeWithTag("spike-single-field")
-        val completeText = "Первый абзац\n\nВторой абзац"
+        val completeText = "Первый абзац\\n\\nВторой абзац"
         field.performTextInputSelection(TextRange(0, completeText.length))
         field.assert(
             SemanticsMatcher.expectValue(
@@ -104,7 +106,7 @@ class EditorInputStrategySpikeTest {
 
         composeRule.onNodeWithTag("spike-block-0")
             .assertTextEquals("Первый текстовый блокВторой текстовый блок")
-        composeRule.onNodeWithTag("spike-block-1").assertDoesNotExist()
+        composeRule.onAllNodesWithTag("spike-block-1").assertCountEquals(0)
     }
 
     @Test
@@ -118,7 +120,7 @@ class EditorInputStrategySpikeTest {
         first.performKeyInput { pressKey(Key.Delete) }
 
         first.assertTextEquals("Первый текстовый блокВторой текстовый блок")
-        composeRule.onNodeWithTag("spike-block-1").assertDoesNotExist()
+        composeRule.onAllNodesWithTag("spike-block-1").assertCountEquals(0)
     }
 
     @Test
@@ -129,8 +131,8 @@ class EditorInputStrategySpikeTest {
 
         val first = composeRule.onNodeWithTag("spike-block-0")
         first.performTextInputSelection(TextRange(0))
-        first.performTextInput("Строка 1\nСтрока 2")
+        first.performTextInput("Строка 1\\nСтрока 2")
 
-        first.assertTextEquals("Строка 1\nСтрока 2Первый текстовый блок")
+        first.assertTextEquals("Строка 1\\nСтрока 2Первый текстовый блок")
     }
 }
