@@ -10,6 +10,7 @@ on:
       - feature/unified-reorder-card-rail
       - feature/rich-note-editor-input-spike
       - feature/rich-note-document-core
+      - feature/rich-note-text-foundation
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -121,7 +122,7 @@ jobs:
   # Keep push feedback fast: run only the editor spike tests while developing this branch.
   # Run the complete instrumentation suite for pull requests and manual dispatches.
   instrumentation-tests:
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/feature/rich-note-editor-input-spike' || github.ref == 'refs/heads/feature/rich-note-document-core')
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/feature/rich-note-editor-input-spike' || github.ref == 'refs/heads/feature/rich-note-document-core' || github.ref == 'refs/heads/feature/rich-note-text-foundation'))
     name: Run Compose UI tests on Android emulator
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -163,8 +164,22 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: true
           script: |
-            echo "Instrumentation mode: ${{ github.event_name == 'push' && github.ref == 'refs/heads/feature/rich-note-editor-input-spike' && 'editor spike only' || 'full regression suite' }}"
-            gradle --no-daemon --stacktrace ${{ github.event_name == 'push' && github.ref == 'refs/heads/feature/rich-note-editor-input-spike' && '-Pandroid.testInstrumentationRunnerArguments.class=com.magnumold.notes.EditorInputStrategySpikeTest' || '' }} connectedDebugAndroidTest
+            if [[ "$GITHUB_REF" == "refs/heads/feature/rich-note-editor-input-spike" ]]; then
+              TEST_CLASS="com.magnumold.notes.EditorInputStrategySpikeTest"
+            elif [[ "$GITHUB_REF" == "refs/heads/feature/rich-note-document-core" ]]; then
+              TEST_CLASS="com.magnumold.notes.EditorInputStrategySpikeTest"
+            elif [[ "$GITHUB_REF" == "refs/heads/feature/rich-note-text-foundation" ]]; then
+              TEST_CLASS="com.magnumold.notes.NoteTextEditorFoundationTest"
+            else
+              TEST_CLASS=""
+            fi
+            if [[ -n "$TEST_CLASS" && "$GITHUB_EVENT_NAME" == "push" ]]; then
+              echo "Instrumentation mode: $TEST_CLASS"
+              gradle --no-daemon --stacktrace "-Pandroid.testInstrumentationRunnerArguments.class=$TEST_CLASS" connectedDebugAndroidTest
+            else
+              echo "Instrumentation mode: full regression suite"
+              gradle --no-daemon --stacktrace connectedDebugAndroidTest
+            fi
 
       - name: Verify instrumentation test results
         if: always()
