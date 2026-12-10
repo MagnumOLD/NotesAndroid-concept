@@ -112,7 +112,7 @@ class NoteParagraphFormattingTest {
             editor.setDocument(NoteDocument())
             assertTrue(editor.insertChecklistAfterCurrentBlock())
             editor.onCreateInputConnection(android.view.inputmethod.EditorInfo())!!
-                .commitText("Первый пункт\\nВторой пункт", 1)
+                .commitText("Первый пункт\nВторой пункт", 1)
 
             val rows = editor.documentSnapshot().blocks.filterIsInstance<ChecklistDocumentBlock>()
             assertEquals(2, rows.size)
