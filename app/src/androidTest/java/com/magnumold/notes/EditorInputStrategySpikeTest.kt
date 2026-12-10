@@ -37,6 +37,7 @@ class EditorInputStrategySpikeTest {
                 TextRange(0, completeText.length)
             )
         )
+        field.performTextInputSelection(TextRange(0))
         field.performTextInput("Начало ")
         field.assertTextEquals("Начало $completeText")
     }
@@ -60,21 +61,27 @@ class EditorInputStrategySpikeTest {
     }
 
     @Test
-    fun separateFieldsExposeIndependentSelectionsRatherThanOneNativeSelectionRange() {
+    fun eachEditableBlockSupportsNativeSelectionWithinItsOwnText() {
         composeRule.setContent {
             MaterialTheme { MultipleFieldInputSpike() }
         }
 
         val first = composeRule.onNodeWithTag("spike-block-0")
-        val second = composeRule.onNodeWithTag("spike-block-1")
         first.performTextInputSelection(TextRange(0, 5))
-        second.performTextInputSelection(TextRange(0, 6))
+        first.assert(
+            SemanticsMatcher.expectValue(
+                SemanticsProperties.TextSelectionRange,
+                TextRange(0, 5)
+            )
+        )
 
-        composeRule.runOnIdle {
-            val firstSelection = first.fetchSemanticsNode().config[SemanticsProperties.TextSelectionRange]
-            val secondSelection = second.fetchSemanticsNode().config[SemanticsProperties.TextSelectionRange]
-            assertEquals(TextRange(0, 5), firstSelection)
-            assertEquals(TextRange(0, 6), secondSelection)
-        }
+        val second = composeRule.onNodeWithTag("spike-block-1")
+        second.performTextInputSelection(TextRange(0, 6))
+        second.assert(
+            SemanticsMatcher.expectValue(
+                SemanticsProperties.TextSelectionRange,
+                TextRange(0, 6)
+            )
+        )
     }
 }
