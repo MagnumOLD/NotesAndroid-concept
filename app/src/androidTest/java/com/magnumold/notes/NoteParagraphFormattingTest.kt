@@ -1,6 +1,7 @@
 package com.magnumold.notes
 
 import android.text.style.LeadingMarginSpan
+import android.view.MotionEvent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -100,6 +101,44 @@ class NoteParagraphFormattingTest {
             val block = editor.documentSnapshot().blocks.single() as TextDocumentBlock
             assertEquals("abcd", block.text)
             assertEquals(listOf(InlineTextStyle(0, 4, InlineTextStyleType.BOLD)), block.styles)
+        }
+    }
+
+    @Test
+    fun checklistCanBeInsertedAndToggledByTappingItsCheckbox() {
+        lateinit var editor: NoteDocumentEditText
+        mountEditor { editor = it }
+        composeRule.runOnIdle {
+            editor.setDocument(NoteDocument(blocks = listOf(TextDocumentBlock("body", "Заметка"))))
+            editor.setSelection(editor.text.length)
+            assertTrue(editor.insertChecklistAfterCurrentBlock())
+
+            val before = editor.documentSnapshot().blocks.last() as ChecklistDocumentBlock
+            assertEquals("", before.text)
+            assertTrue(!before.checked)
+            val marker = editor.text.getSpans(0, editor.text.length, DocumentTextBlockSpan::class.java)
+                .first { it.original.id == before.id }
+            assertTrue(editor.text.getSpans(
+                editor.text.getSpanStart(marker),
+                editor.text.getSpanEnd(marker),
+                ChecklistMarkerSpan::class.java
+            ).isNotEmpty())
+
+            val line = editor.layout.getLineForOffset(editor.text.getSpanStart(marker))
+            val tapY = (
+                (editor.layout.getLineTop(line) + editor.layout.getLineBottom(line)) / 2f +
+                    editor.totalPaddingTop - editor.scrollY
+                )
+            val down = MotionEvent.obtain(0L, 0L, MotionEvent.ACTION_DOWN, 8f, tapY, 0)
+            val up = MotionEvent.obtain(0L, 10L, MotionEvent.ACTION_UP, 8f, tapY, 0)
+            editor.dispatchTouchEvent(down)
+            editor.dispatchTouchEvent(up)
+            down.recycle()
+            up.recycle()
+
+            val after = editor.documentSnapshot().blocks.last() as ChecklistDocumentBlock
+            assertTrue("Tapping the checkbox must toggle its independent checked state", after.checked)
+            assertEquals("", after.text)
         }
     }
 
