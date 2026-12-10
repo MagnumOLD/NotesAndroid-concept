@@ -1,0 +1,224 @@
+package com.magnumold.notes
+
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Typeface
+import android.text.TextPaint
+import android.text.style.ReplacementSpan
+import kotlin.math.max
+
+internal enum class DocumentBlockVisualKind { LINK, VIDEO, IMAGE, DIVIDER, GROUP, OTHER }
+
+internal data class DocumentBlockPresentationSpec(
+    val kind: DocumentBlockVisualKind,
+    val title: String,
+    val subtitle: String,
+    val heightEm: Float,
+    val widthEm: Float
+)
+
+internal object DocumentBlockPresentation {
+    fun describe(block: DocumentBlock): DocumentBlockPresentationSpec = when (block) {
+        is LinkDocumentBlock -> {
+            val video = block.resourceType.equals("video", true) ||
+                block.resourceType.equals("youtube", true) ||
+                block.url.contains("youtube.com", true) ||
+                block.url.contains("youtu.be", true)
+            DocumentBlockPresentationSpec(
+                kind = if (video) DocumentBlockVisualKind.VIDEO else DocumentBlockVisualKind.LINK,
+                title = block.title.ifBlank { if (video) "Видео" else "Ссылка" },
+                subtitle = block.description.ifBlank { block.url },
+                heightEm = if (video) 6.2f else 4.8f,
+                widthEm = 18f
+            )
+        }
+        is ImageDocumentBlock -> DocumentBlockPresentationSpec(
+            DocumentBlockVisualKind.IMAGE,
+            block.caption.ifBlank { "Изображение" },
+            "Вложение",
+            7.4f,
+            18f
+        )
+        is DividerDocumentBlock -> DocumentBlockPresentationSpec(
+            DocumentBlockVisualKind.DIVIDER, "", "", 1.8f, 18f
+        )
+        is GroupDocumentBlock -> DocumentBlockPresentationSpec(
+            DocumentBlockVisualKind.GROUP,
+            block.title.ifBlank { "Группа" },
+            when {
+                block.collapsed -> "Содержимое свёрнуто"
+                block.children.isEmpty() -> "Пустая группа"
+                else -> "${block.children.size} элементов"
+            },
+            3.5f,
+            18f
+        )
+        else -> DocumentBlockPresentationSpec(
+            DocumentBlockVisualKind.OTHER, "Элемент", "", 3.5f, 18f
+        )
+    }
+}
+
+/**
+ * A semantic block renderer for the single native Editable stream.
+ *
+ * The span deliberately draws a compact preview instead of a generic grey
+ * placeholder. It does not fetch remote content or pretend an image asset has
+ * been loaded; attachment loading and block actions are handled by later host
+ * integration work.
+ */
+internal class DocumentObjectSpan(val block: DocumentBlock) : ReplacementSpan() {
+    private val spec = DocumentBlockPresentation.describe(block)
+
+    override fun getSize(
+        paint: Paint,
+        text: CharSequence,
+        start: Int,
+        end: Int,
+        fm: Paint.FontMetricsInt?
+    ): Int {
+        val height = max((paint.textSize * spec.heightEm).toInt(), paint.fontMetricsInt.bottom - paint.fontMetricsInt.top)
+        fm?.let {
+            it.top = -height
+            it.ascent = -height
+            it.descent = 0
+            it.bottom = 0
+            it.leading = 0
+        }
+        return (paint.textSize * spec.widthEm).toInt()
+    }
+
+    override fun draw(
+        canvas: Canvas,
+        text: CharSequence,
+        start: Int,
+        end: Int,
+        x: Float,
+        top: Int,
+        y: Int,
+        bottom: Int,
+        paint: Paint
+    ) {
+        val oldColor = paint.color
+        val oldStyle = paint.style
+        val oldTextSize = paint.textSize
+        val oldTypeface = paint.typeface
+        val oldStrokeWidth = paint.strokeWidth
+        val oldTextAlign = paint.textAlign
+        val oldAntiAlias = paint.isAntiAlias
+        val height = max((oldTextSize * spec.heightEm).toInt(), paint.fontMetricsInt.bottom - paint.fontMetricsInt.top)
+        val width = oldTextSize * spec.widthEm
+        val left = x + 1f
+        val right = x + width - 1f
+        val blockTop = y - height.toFloat()
+        val darkText = luminance(oldColor) < 0.45
+        val fill = if (darkText) Color.argb(13, 255, 255, 255) else Color.argb(10, 0, 0, 0)
+        val border = if (darkText) Color.argb(54, 255, 255, 255) else Color.argb(34, 0, 0, 0)
+        val secondary = if (darkText) Color.argb(190, 255, 255, 255) else Color.argb(175, 0, 0, 0)
+
+        paint.isAntiAlias = true
+        paint.style = Paint.Style.FILL
+        paint.color = fill
+        canvas.drawRoundRect(RectF(left, blockTop, right, y.toFloat()), oldTextSize * 0.42f, oldTextSize * 0.42f, paint)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = max(1f, oldTextSize / 16f)
+        paint.color = border
+        canvas.drawRoundRect(RectF(left, blockTop, right, y.toFloat()), oldTextSize * 0.42f, oldTextSize * 0.42f, paint)
+        paint.style = Paint.Style.FILL
+        paint.color = oldColor
+        paint.textSize = oldTextSize * 0.88f
+        paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        paint.textAlign = Paint.Align.LEFT
+
+        when (spec.kind) {
+            DocumentBlockVisualKind.DIVIDER -> {
+                paint.color = secondary
+                paint.strokeWidth = max(1.5f, oldTextSize / 10f)
+                canvas.drawLine(left + oldTextSize * 0.5f, y - height * 0.5f, right - oldTextSize * 0.5f, y - height * 0.5f, paint)
+            }
+            DocumentBlockVisualKind.IMAGE -> drawImagePlaceholder(canvas, paint, left, blockTop, right, y.toFloat(), oldTextSize, secondary)
+            DocumentBlockVisualKind.GROUP -> {
+                drawText(canvas, paint, spec.title, left + oldTextSize * 0.8f, blockTop + oldTextSize * 1.45f, width - oldTextSize * 2.5f)
+                paint.color = secondary
+                paint.textSize = oldTextSize * 0.7f
+                paint.typeface = Typeface.DEFAULT
+                drawText(canvas, paint, spec.subtitle, left + oldTextSize * 0.8f, blockTop + oldTextSize * 2.55f, width - oldTextSize * 2.5f)
+                paint.color = secondary
+                paint.strokeWidth = max(1.5f, oldTextSize / 10f)
+                val cx = right - oldTextSize * 1.05f
+                val cy = blockTop + oldTextSize * 1.55f
+                canvas.drawLine(cx - oldTextSize * 0.22f, cy - oldTextSize * 0.12f, cx, cy + oldTextSize * 0.1f, paint)
+                canvas.drawLine(cx, cy + oldTextSize * 0.1f, cx + oldTextSize * 0.22f, cy - oldTextSize * 0.12f, paint)
+            }
+            DocumentBlockVisualKind.LINK, DocumentBlockVisualKind.VIDEO, DocumentBlockVisualKind.OTHER -> {
+                val isVideo = spec.kind == DocumentBlockVisualKind.VIDEO
+                paint.textSize = oldTextSize * 0.62f
+                paint.typeface = Typeface.DEFAULT
+                paint.color = secondary
+                drawText(canvas, paint, if (isVideo) "ВИДЕО" else if (spec.kind == DocumentBlockVisualKind.LINK) "ССЫЛКА" else "БЛОК",
+                    left + oldTextSize * 0.8f, blockTop + oldTextSize * 1.15f, width - oldTextSize * 1.6f)
+                paint.textSize = oldTextSize * 0.88f
+                paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                paint.color = oldColor
+                drawText(canvas, paint, spec.title, left + oldTextSize * 0.8f, blockTop + oldTextSize * 2.35f, width - oldTextSize * 1.6f)
+                paint.textSize = oldTextSize * 0.68f
+                paint.typeface = Typeface.DEFAULT
+                paint.color = secondary
+                drawText(canvas, paint, spec.subtitle, left + oldTextSize * 0.8f, blockTop + oldTextSize * (if (isVideo) 4.8f else 3.65f), width - oldTextSize * 1.6f)
+            }
+        }
+
+        paint.color = oldColor
+        paint.style = oldStyle
+        paint.textSize = oldTextSize
+        paint.typeface = oldTypeface
+        paint.strokeWidth = oldStrokeWidth
+        paint.textAlign = oldTextAlign
+        paint.isAntiAlias = oldAntiAlias
+    }
+
+    private fun drawImagePlaceholder(
+        canvas: Canvas,
+        paint: Paint,
+        left: Float,
+        top: Float,
+        right: Float,
+        bottom: Float,
+        textSize: Float,
+        secondary: Int
+    ) {
+        val imageTop = top + textSize * 0.42f
+        val imageBottom = bottom - textSize * 1.65f
+        val imageRight = right - textSize * 0.55f
+        paint.color = secondary
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = max(1f, textSize / 14f)
+        canvas.drawRoundRect(RectF(left + textSize * 0.55f, imageTop, imageRight, imageBottom), textSize * 0.28f, textSize * 0.28f, paint)
+        paint.style = Paint.Style.FILL
+        val baseY = imageBottom - textSize * 0.45f
+        canvas.drawCircle(left + textSize * 2.1f, imageTop + textSize * 1.25f, textSize * 0.32f, paint)
+        canvas.drawLine(left + textSize * 0.9f, baseY, left + textSize * 3.1f, imageTop + textSize * 1.8f, paint)
+        canvas.drawLine(left + textSize * 3.1f, imageTop + textSize * 1.8f, left + textSize * 4.4f, baseY, paint)
+        paint.color = secondary
+        paint.textSize = textSize * 0.66f
+        paint.typeface = Typeface.DEFAULT
+        drawText(canvas, paint, spec.title, left + textSize * 0.65f, bottom - textSize * 0.55f, right - left - textSize * 1.3f)
+    }
+
+    private fun drawText(canvas: Canvas, paint: Paint, value: String, x: Float, baseline: Float, maxWidth: Float) {
+        if (value.isBlank() || maxWidth <= 0f) return
+        val count = paint.breakText(value, true, maxWidth, null)
+        if (count <= 0) return
+        val shown = if (count < value.length) value.substring(0, max(1, count - 1)).trimEnd() + "…" else value
+        canvas.drawText(shown, x, baseline, paint)
+    }
+
+    private fun luminance(color: Int): Double {
+        val r = Color.red(color) / 255.0
+        val g = Color.green(color) / 255.0
+        val b = Color.blue(color) / 255.0
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+}
