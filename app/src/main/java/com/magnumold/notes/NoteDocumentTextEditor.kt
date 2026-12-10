@@ -373,6 +373,41 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         onDocumentChanged?.invoke(restored)
     }
 
+    private fun splitChecklistRowsOnNewline(editable: Editable): Boolean {
+        val marker = editable.getSpans(0, editable.length, DocumentTextBlockSpan::class.java)
+            .firstOrNull { span ->
+                span.original is ChecklistDocumentBlock &&
+                    editable.subSequence(
+                        editable.getSpanStart(span).coerceAtLeast(0),
+                        editable.getSpanEnd(span).coerceAtLeast(0)
+                    ).contains("\\n")
+            } ?: return false
+        val start = editable.getSpanStart(marker)
+        val end = editable.getSpanEnd(marker)
+        if (start < 0 || end < start) return false
+        val raw = editable.subSequence(start, end).toString()
+            .removePrefix("\\u200B")
+        if ('\\n' !in raw) return false
+        val segments = raw.split('\\n')
+        val snapshot = NoteDocumentTextCodec.fromEditable(editable, currentDocument)
+        val original = snapshot.blocks.firstOrNull { it.id == marker.original.id } as? ChecklistDocumentBlock
+            ?: return false
+        val index = snapshot.blocks.indexOfFirst { it.id == original.id }
+        if (index < 0) return false
+        val updatedBlocks = snapshot.blocks.toMutableList().apply {
+            this[index] = original.copy(text = segments.first())
+            addAll(index + 1, segments.drop(1).map { ChecklistDocumentBlock(text = it) })
+        }
+        val updated = NoteDocumentOperations.requireValid(snapshot.copy(blocks = updatedBlocks))
+        val lastInserted = updated.blocks[index + segments.size - 1] as ChecklistDocumentBlock
+        val rendered = NoteDocumentTextCodec.toEditable(updated)
+        val lastMarker = rendered.getSpans(0, rendered.length, DocumentTextBlockSpan::class.java)
+            .firstOrNull { it.original.id == lastInserted.id } ?: return false
+        val caret = rendered.getSpanEnd(lastMarker)
+        applyDocumentEdit(updated, caret, caret)
+        return true
+    }
+
     private fun renderDocument(document: NoteDocument) {
         val oldStart = selectionStart.coerceIn(0, text.length)
         val oldEnd = selectionEnd.coerceIn(0, text.length)
@@ -459,6 +494,7 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(editable: Editable?) {
                 if (suppressWatcher || editable == null) return
+                if (splitChecklistRowsOnNewline(editable)) return
                 if (pendingTypingStyles.isNotEmpty() && lastChangeStart == pendingTypingStyleOffset &&
                     lastChangeBefore == 0 && lastChangeAfter > 0
                 ) {
