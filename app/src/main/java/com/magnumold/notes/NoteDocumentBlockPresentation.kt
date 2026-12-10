@@ -33,7 +33,7 @@ internal object DocumentBlockPresentation {
                 kind = if (video) DocumentBlockVisualKind.VIDEO else DocumentBlockVisualKind.LINK,
                 title = block.title.ifBlank { if (video) "Видео" else "Ссылка" },
                 subtitle = block.description.ifBlank { block.url },
-                heightEm = if (video) 6.2f else 4.8f,
+                heightEm = if (video) 10.5f else 4.8f,
                 widthEm = 18f
             )
         }
