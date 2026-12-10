@@ -611,6 +611,7 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         documentHistory.clear()
         documentHistory += document
         documentHistoryIndex = 0
+        requestVideoPreviews(document)
     }
 
     fun documentSnapshot(): NoteDocument = NoteDocumentTextCodec.fromEditable(text, currentDocument)
