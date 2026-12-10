@@ -73,11 +73,11 @@ internal object DocumentBlockPresentation {
  * integration work.
  */
 internal class DocumentObjectSpan(
-    val block: DocumentBlock,
+    var block: DocumentBlock,
     private val imageBitmap: Bitmap? = null,
     private val videoBitmap: Bitmap? = null
 ) : ReplacementSpan() {
-    private val spec = DocumentBlockPresentation.describe(block)
+    private val spec get() = DocumentBlockPresentation.describe(block)
 
     override fun getSize(
         paint: Paint,
