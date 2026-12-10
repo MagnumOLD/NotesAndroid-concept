@@ -9,6 +9,7 @@ on:
       - feature/unified-card-reorder-system
       - feature/unified-reorder-card-rail
       - feature/rich-note-editor-input-spike
+      - feature/rich-note-document-core
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -120,7 +121,7 @@ jobs:
   # Keep push feedback fast: run only the editor spike tests while developing this branch.
   # Run the complete instrumentation suite for pull requests and manual dispatches.
   instrumentation-tests:
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/feature/rich-note-editor-input-spike')
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/feature/rich-note-editor-input-spike' || github.ref == 'refs/heads/feature/rich-note-document-core')
     name: Run Compose UI tests on Android emulator
     runs-on: ubuntu-latest
     timeout-minutes: 25
