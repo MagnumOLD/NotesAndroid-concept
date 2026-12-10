@@ -140,32 +140,39 @@ class NoteParagraphFormattingTest {
     fun checklistCanBeInsertedAndToggledByTappingItsCheckbox() {
         lateinit var editor: NoteDocumentEditText
         var publishedDocument: NoteDocument? = null
+        var checklistId = ""
         mountEditor { editor = it }
         composeRule.waitForIdle()
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            editor.width > 0 && editor.height > 0 && editor.layout != null
-        }
         composeRule.runOnIdle {
             editor.setDocument(NoteDocument(blocks = listOf(TextDocumentBlock("body", "Заметка"))))
             editor.onDocumentChanged = { publishedDocument = it }
             editor.setSelection(editor.text.length)
             assertTrue(editor.insertChecklistAfterCurrentBlock())
+            checklistId = (editor.documentSnapshot().blocks.last() as ChecklistDocumentBlock).id
             assertEquals(
                 "",
                 (publishedDocument?.blocks?.lastOrNull() as? ChecklistDocumentBlock)?.text
             )
-
             val before = editor.documentSnapshot().blocks.last() as ChecklistDocumentBlock
             assertEquals("", before.text)
             assertTrue(!before.checked)
             val marker = editor.text.getSpans(0, editor.text.length, DocumentTextBlockSpan::class.java)
-                .first { it.original.id == before.id }
+                .first { it.original.id == checklistId }
             assertTrue(editor.text.getSpans(
                 editor.text.getSpanStart(marker),
                 editor.text.getSpanEnd(marker),
                 ChecklistMarkerSpan::class.java
             ).isNotEmpty())
+        }
 
+        // setText() invalidates the native Layout; wait for Android's next layout
+        // pass before calculating the checkbox's rendered touch coordinates.
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            editor.layout != null && editor.layout.height > 0
+        }
+        composeRule.runOnIdle {
+            val marker = editor.text.getSpans(0, editor.text.length, DocumentTextBlockSpan::class.java)
+                .first { it.original.id == checklistId }
             val line = editor.layout.getLineForOffset(editor.text.getSpanStart(marker))
             val markerSize = editor.paint.textSize * 0.72f
             val tapX = 24f * 0.35f + markerSize / 2f
