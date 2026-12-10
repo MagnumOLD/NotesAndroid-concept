@@ -156,33 +156,19 @@ class NoteDocumentCoreTest {
     }
 
     @Test
-    fun dividerUsesDedicatedVisiblePresentationMetrics() {
-        val span = DocumentObjectSpan(DividerDocumentBlock("divider"))
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            textSize = 20f
-            color = Color.BLACK
-        }
-        val metrics = Paint.FontMetricsInt()
+    fun dividerAddsSpacingOnlyToItsOwnParagraphAndKeepsCaretWidthMinimal() {
+        val span = DividerDocumentSpan(DividerDocumentBlock("divider"), 24, 16, 1f)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 20f; color = Color.BLACK }
+        val metrics = Paint.FontMetricsInt().apply { top = -22; ascent = -18; descent = 5; bottom = 7 }
+        val originalHeight = metrics.descent - metrics.ascent
 
-        val width = span.getSize(paint, "\uFFFC", 0, 1, metrics)
+        assertEquals(1, span.getSize(paint, "\uFFFC", 0, 1, metrics))
+        span.chooseHeight("\uFFFC", 0, 1, 0, 0, metrics)
 
-        assertEquals(360, width)
-        assertTrue(metrics.top <= -36)
-        assertEquals(Color.BLACK, paint.color)
-    }
-
-    @Test
-    fun dividerColorContrastsWithLightAndDarkEditorBackgrounds() {
-        val span = DocumentObjectSpan(DividerDocumentBlock("divider"))
-        val lightBackgroundLine = span.dividerColorForTextColor(Color.BLACK)
-        val darkBackgroundLine = span.dividerColorForTextColor(Color.WHITE)
-
-        assertEquals(0, Color.red(lightBackgroundLine))
-        assertEquals(0, Color.green(lightBackgroundLine))
-        assertEquals(0, Color.blue(lightBackgroundLine))
-        assertEquals(255, Color.red(darkBackgroundLine))
-        assertEquals(255, Color.green(darkBackgroundLine))
-        assertEquals(255, Color.blue(darkBackgroundLine))
+        assertEquals(originalHeight + 24, metrics.descent - metrics.ascent)
+        assertEquals(-30, metrics.ascent)
+        assertEquals(17, metrics.descent)
+        assertEquals("divider", span.block.id)
     }
 
     @Test

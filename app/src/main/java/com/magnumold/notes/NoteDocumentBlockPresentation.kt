@@ -9,6 +9,8 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.text.TextPaint
+import android.text.style.LineBackgroundSpan
+import android.text.style.LineHeightSpan
 import android.text.style.ReplacementSpan
 import kotlin.math.max
 
@@ -61,6 +63,71 @@ internal object DocumentBlockPresentation {
         else -> DocumentBlockPresentationSpec(
             DocumentBlockVisualKind.OTHER, "Элемент", "", 3.5f, 18f
         )
+    }
+}
+
+/**
+ * A divider has its own paragraph metrics and background drawing. It does not
+ * borrow the attachment preview renderer or enlarge neighboring text lines.
+ */
+internal class DividerDocumentSpan(
+    val block: DividerDocumentBlock,
+    private val extraVerticalSpacePx: Int,
+    private val horizontalInsetPx: Int,
+    private val strokeWidthPx: Float
+) : ReplacementSpan(), LineBackgroundSpan, LineHeightSpan {
+    override fun getSize(paint: Paint, text: CharSequence, start: Int, end: Int, fm: Paint.FontMetricsInt?): Int = 1
+
+    override fun draw(
+        canvas: Canvas, text: CharSequence, start: Int, end: Int,
+        x: Float, top: Int, y: Int, bottom: Int, paint: Paint
+    ) = Unit
+
+    override fun chooseHeight(
+        text: CharSequence, start: Int, end: Int, spanstartv: Int, v: Int,
+        fm: Paint.FontMetricsInt
+    ) {
+        val extra = extraVerticalSpacePx.coerceAtLeast(0)
+        val before = extra / 2
+        val after = extra - before
+        fm.top -= before
+        fm.ascent -= before
+        fm.descent += after
+        fm.bottom += after
+    }
+
+    override fun drawBackground(
+        canvas: Canvas, paint: Paint, left: Int, right: Int, top: Int,
+        baseline: Int, bottom: Int, text: CharSequence, start: Int, end: Int, lineNumber: Int
+    ) {
+        val oldColor = paint.color
+        val oldStyle = paint.style
+        val oldWidth = paint.strokeWidth
+        val oldCap = paint.strokeCap
+        val oldAntiAlias = paint.isAntiAlias
+        val darkText = luminance(oldColor) < 0.45
+        paint.color = if (darkText) Color.argb(76, 0, 0, 0) else Color.argb(92, 255, 255, 255)
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = strokeWidthPx.coerceAtLeast(1f)
+        paint.strokeCap = Paint.Cap.ROUND
+        paint.isAntiAlias = true
+        val lineLeft = (left + horizontalInsetPx).toFloat()
+        val lineRight = (right - horizontalInsetPx).toFloat()
+        if (lineRight > lineLeft) {
+            canvas.drawLine(lineLeft, (top + bottom) * 0.5f, lineRight, (top + bottom) * 0.5f, paint)
+        }
+        paint.color = oldColor
+        paint.style = oldStyle
+        paint.strokeWidth = oldWidth
+        paint.strokeCap = oldCap
+        paint.isAntiAlias = oldAntiAlias
+    }
+
+    private fun luminance(color: Int): Double {
+        val r = Color.red(color) / 255.0
+        val g = Color.green(color) / 255.0
+        val b = Color.blue(color) / 255.0
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
     }
 }
 
@@ -146,34 +213,6 @@ internal class DocumentObjectSpan(
         val fill = if (darkText) Color.argb(13, 255, 255, 255) else Color.argb(10, 0, 0, 0)
         val border = if (darkText) Color.argb(54, 255, 255, 255) else Color.argb(34, 0, 0, 0)
         val secondary = if (darkText) Color.argb(190, 255, 255, 255) else Color.argb(175, 0, 0, 0)
-
-        if (spec.kind == DocumentBlockVisualKind.DIVIDER) {
-            // A divider is a true document separator, not an attachment card.
-            // Keep generous vertical breathing room and draw a high-contrast
-            // line that remains visible in both app themes.
-            paint.isAntiAlias = true
-            paint.style = Paint.Style.STROKE
-            paint.strokeCap = Paint.Cap.ROUND
-            paint.strokeWidth = max(1.5f, oldTextSize / 12f)
-            paint.color = dividerColorForTextColor(oldColor)
-            val centerY = y - height * 0.5f
-            canvas.drawLine(
-                left + oldTextSize * 0.35f,
-                centerY,
-                right - oldTextSize * 0.35f,
-                centerY,
-                paint
-            )
-            paint.color = oldColor
-            paint.style = oldStyle
-            paint.textSize = oldTextSize
-            paint.typeface = oldTypeface
-            paint.strokeWidth = oldStrokeWidth
-            paint.strokeCap = oldStrokeCap
-            paint.textAlign = oldTextAlign
-            paint.isAntiAlias = oldAntiAlias
-            return
-        }
 
         paint.isAntiAlias = true
         paint.style = Paint.Style.FILL
@@ -381,10 +420,6 @@ internal class DocumentObjectSpan(
         val shown = if (count < value.length) value.substring(0, max(1, count - 1)).trimEnd() + "…" else value
         canvas.drawText(shown, x, baseline, paint)
     }
-
-    internal fun dividerColorForTextColor(textColor: Int): Int =
-        if (luminance(textColor) < 0.45) Color.argb(210, 0, 0, 0)
-        else Color.argb(220, 255, 255, 255)
 
     private fun luminance(color: Int): Double {
         val r = Color.red(color) / 255.0

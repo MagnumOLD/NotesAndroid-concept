@@ -129,7 +129,10 @@ internal object NoteDocumentTextCodec {
     fun toEditable(
         document: NoteDocument,
         imageProvider: ((String) -> Bitmap?)? = null,
-        videoProvider: ((String) -> Bitmap?)? = null
+        videoProvider: ((String) -> Bitmap?)? = null,
+        dividerExtraSpacePx: Int = 18,
+        dividerInsetPx: Int = 16,
+        dividerStrokeWidthPx: Float = 1f
     ): SpannableStringBuilder {
         NoteDocumentOperations.requireValid(document)
         return SpannableStringBuilder().apply {
@@ -183,6 +186,11 @@ internal object NoteDocumentTextCodec {
                         is ListItemDocumentBlock -> Unit
                         else -> Unit
                     }
+                } else if (block is DividerDocumentBlock) {
+                    setSpan(
+                        DividerDocumentSpan(block, dividerExtraSpacePx, dividerInsetPx, dividerStrokeWidthPx),
+                        start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+                    )
                 } else {
                     val imageBitmap = (block as? ImageDocumentBlock)?.let { imageProvider?.invoke(it.assetId) }
                     val videoBitmap = (block as? LinkDocumentBlock)
@@ -252,6 +260,11 @@ internal object NoteDocumentTextCodec {
             }
         }
         editable.getSpans(0, editable.length, DocumentObjectSpan::class.java).forEach { span ->
+            val start = editable.getSpanStart(span)
+            val end = editable.getSpanEnd(span)
+            if (start >= 0 && end >= start) located += LocatedBlock(start, end, span.block)
+        }
+        editable.getSpans(0, editable.length, DividerDocumentSpan::class.java).forEach { span ->
             val start = editable.getSpanStart(span)
             val end = editable.getSpanEnd(span)
             if (start >= 0 && end >= start) located += LocatedBlock(start, end, span.block)
@@ -384,7 +397,12 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
     var videoPreviewProvider: ((String) -> Bitmap?)? = null
 
     private fun renderEditable(document: NoteDocument) =
-        NoteDocumentTextCodec.toEditable(document, imagePreviewProvider, videoPreviewProvider)
+        NoteDocumentTextCodec.toEditable(
+            document, imagePreviewProvider, videoPreviewProvider,
+            dividerExtraSpacePx = (resources.displayMetrics.density * 18f).toInt(),
+            dividerInsetPx = (resources.displayMetrics.density * 16f).toInt(),
+            dividerStrokeWidthPx = resources.displayMetrics.density
+        )
     var selectionListener: ((Int, Int) -> Unit)? = null
 
     fun canUndo(): Boolean = documentHistoryIndex > 0

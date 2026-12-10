@@ -71,12 +71,11 @@ class NoteDocumentBlockPresentationTest {
         val blocks = listOf<DocumentBlock>(
             LinkDocumentBlock("link", "https://example.com", "Сайт", "Описание"),
             ImageDocumentBlock("image", "asset-1", "Фото"),
-            DividerDocumentBlock("divider"),
             GroupDocumentBlock("group", "Группа", true)
         )
         val editable = NoteDocumentTextCodec.toEditable(NoteDocument(blocks = blocks))
         val spans = editable.getSpans(0, editable.length, DocumentObjectSpan::class.java)
-        assertEquals(4, spans.size)
+        assertEquals(3, spans.size)
 
         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 16f; color = 0xff202020.toInt() }
         spans.forEach { span ->
@@ -89,5 +88,16 @@ class NoteDocumentBlockPresentationTest {
                 0f, 0, -metrics.ascent, metrics.descent, paint)
             bitmap.recycle()
         }
+
+        val dividerEditable = NoteDocumentTextCodec.toEditable(
+            NoteDocument(blocks = listOf(DividerDocumentBlock("divider")))
+        )
+        val divider = dividerEditable.getSpans(0, dividerEditable.length, DividerDocumentSpan::class.java).single()
+        val dividerPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 16f; color = 0xff202020.toInt() }
+        val dividerMetrics = Paint.FontMetricsInt().apply { top = -18; ascent = -16; descent = 4; bottom = 6 }
+        val originalHeight = dividerMetrics.descent - dividerMetrics.ascent
+        divider.chooseHeight(dividerEditable, 0, 1, 0, 0, dividerMetrics)
+        assertTrue(dividerMetrics.descent - dividerMetrics.ascent > originalHeight)
+        assertEquals(1, divider.getSize(dividerPaint, dividerEditable, 0, 1, null))
     }
 }
