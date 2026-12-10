@@ -2,7 +2,6 @@ package com.magnumold.notes
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.text.Editable
@@ -185,6 +184,10 @@ internal object NoteDocumentTextCodec {
         }
     }
 
+    fun applyInlineStyle(editable: Editable, start: Int, end: Int, type: InlineTextStyleType) {
+        addStyleSpan(editable, start, end, type)
+    }
+
     fun toggleInlineStyle(editable: Editable, start: Int, end: Int, type: InlineTextStyleType): Boolean {
         if (start < 0 || end > editable.length || start >= end) return false
         val spans = styleSpans(editable, start, end, type)
@@ -201,6 +204,15 @@ internal object NoteDocumentTextCodec {
             addStyleSpan(editable, start, end, type)
         }
         return true
+    }
+
+    fun isInlineStyleCovered(editable: Editable, start: Int, end: Int, type: InlineTextStyleType): Boolean {
+        if (start < 0 || end > editable.length || start >= end) return false
+        return isRangeCovered(
+            styleSpans(editable, start, end, type).map { editable.getSpanStart(it) to editable.getSpanEnd(it) },
+            start,
+            end
+        )
     }
 
     private fun isRangeCovered(ranges: List<Pair<Int, Int>>, start: Int, end: Int): Boolean {
@@ -228,7 +240,7 @@ internal object NoteDocumentTextCodec {
             InlineTextStyleType.ITALIC -> StyleSpan(Typeface.ITALIC)
             InlineTextStyleType.STRIKETHROUGH -> StrikethroughSpan()
         }
-        editable.setSpan(span, start, end, Spannable.SPAN_EXCLUSIVE_INCLUSIVE)
+        editable.setSpan(span, start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
 
     private fun applyStyles(editable: SpannableStringBuilder, blockStart: Int, styles: List<InlineTextStyle>) {
@@ -269,6 +281,11 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
     private var suppressWatcher = false
     private val documentHistory = mutableListOf(currentDocument)
     private var documentHistoryIndex = 0
+    private var pendingTypingStyles = mutableSetOf<InlineTextStyleType>()
+    private var pendingTypingStyleOffset = -1
+    private var lastChangeStart = -1
+    private var lastChangeBefore = 0
+    private var lastChangeAfter = 0
     var onDocumentChanged: ((NoteDocument) -> Unit)? = null
     var selectionListener: ((Int, Int) -> Unit)? = null
 
@@ -329,10 +346,28 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         // Install the initial empty block anchor before the first keystroke.
         setText(NoteDocumentTextCodec.toEditable(currentDocument), BufferType.EDITABLE)
         addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
+                lastChangeStart = start
+                lastChangeBefore = count
+                lastChangeAfter = after
+                if (pendingTypingStyles.isNotEmpty() &&
+                    (start != pendingTypingStyleOffset || count > 0)
+                ) {
+                    pendingTypingStyles.clear()
+                    pendingTypingStyleOffset = -1
+                }
+            }
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(editable: Editable?) {
                 if (suppressWatcher || editable == null) return
+                if (pendingTypingStyles.isNotEmpty() && lastChangeStart == pendingTypingStyleOffset &&
+                    lastChangeBefore == 0 && lastChangeAfter > 0
+                ) {
+                    pendingTypingStyles.forEach { type ->
+                        NoteDocumentTextCodec.applyInlineStyle(editable, lastChangeStart, lastChangeStart + lastChangeAfter, type)
+                    }
+                    pendingTypingStyleOffset = lastChangeStart + lastChangeAfter
+                }
                 val updated = NoteDocumentTextCodec.fromEditable(editable, currentDocument)
                 NoteDocumentTextCodec.refreshParagraphPresentation(editable)
                 if (updated != currentDocument) {
@@ -349,6 +384,8 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         if (document == currentDocument) return
         val oldStart = selectionStart ?: this.selectionStart.coerceIn(0, text.length)
         val oldEnd = selectionEnd ?: this.selectionEnd.coerceIn(0, text.length)
+        pendingTypingStyles.clear()
+        pendingTypingStyleOffset = -1
         val editable = NoteDocumentTextCodec.toEditable(document)
         suppressWatcher = true
         try {
@@ -448,6 +485,8 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
     }
 
     private fun applyDocumentEdit(document: NoteDocument, start: Int, end: Int) {
+        pendingTypingStyles.clear()
+        pendingTypingStyleOffset = -1
         val rendered = NoteDocumentTextCodec.toEditable(document)
         suppressWatcher = true
         try {
@@ -473,6 +512,14 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         val start = minOf(selectionStart, selectionEnd)
         val end = maxOf(selectionStart, selectionEnd)
         if (!NoteDocumentTextCodec.toggleInlineStyle(text, start, end, type)) return false
+        val nowCovered = NoteDocumentTextCodec.isInlineStyleCovered(text, start, end, type)
+        if (nowCovered && start != end) {
+            pendingTypingStyles += type
+            pendingTypingStyleOffset = end
+        } else {
+            pendingTypingStyles -= type
+            if (pendingTypingStyles.isEmpty()) pendingTypingStyleOffset = -1
+        }
         currentDocument = documentSnapshot()
         recordHistory(currentDocument)
         onDocumentChanged?.invoke(currentDocument)
