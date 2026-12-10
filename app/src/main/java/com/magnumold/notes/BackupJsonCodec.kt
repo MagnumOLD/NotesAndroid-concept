@@ -8,8 +8,7 @@ internal data class BackupImportResult(
     val importedRecoveryCount: Int,
     val moduleConfiguration: ModuleConfiguration? = null,
     val moduleTextSizeConfiguration: ModuleTextSizeConfiguration? = null,
-    val moduleTextBaseConfiguration: ModuleTextBaseConfiguration? = null,
-    val attachments: List<NoteAttachmentPayload> = emptyList()
+    val moduleTextBaseConfiguration: ModuleTextBaseConfiguration? = null
 )
 
 internal data class BackupData(
@@ -23,7 +22,8 @@ internal data class BackupData(
     val timerSettings: KitchenTimerSettings? = null,
     val moduleConfiguration: ModuleConfiguration? = null,
     val moduleTextSizeConfiguration: ModuleTextSizeConfiguration? = null,
-    val moduleTextBaseConfiguration: ModuleTextBaseConfiguration? = null
+    val moduleTextBaseConfiguration: ModuleTextBaseConfiguration? = null,
+    val attachments: List<NoteAttachmentPayload> = emptyList()
 )
 private fun noteToJson(note: Note): JSONObject {
     val blocks = JSONArray()

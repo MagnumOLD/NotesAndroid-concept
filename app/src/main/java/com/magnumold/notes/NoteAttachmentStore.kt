@@ -47,13 +47,13 @@ internal class NoteAttachmentStore(context: Context) {
         require(payload.bytes.isNotEmpty() && payload.bytes.size <= MAX_ATTACHMENT_BYTES) { "Некорректный размер вложения" }
         directory.mkdirs()
         writeAtomically(dataFile(payload.id), payload.bytes)
-        writeAtomically(File(directory, "\${payload.id}.mime"), payload.mimeType.toByteArray(Charsets.UTF_8))
+        writeAtomically(File(directory, "${payload.id}.mime"), payload.mimeType.toByteArray(Charsets.UTF_8))
     }
     fun readAll(ids: Collection<String>): List<NoteAttachmentPayload> =
         ids.distinct().map { id -> read(id) ?: throw IllegalStateException("Не найден файл вложения: $id") }
     private fun dataFile(id: String) = File(directory, "$id.bin")
     private fun writeAtomically(target: File, bytes: ByteArray) {
-        val temp = File(directory, "\${target.name}.tmp")
+        val temp = File(directory, "${target.name}.tmp")
         FileOutputStream(temp).use { it.write(bytes); it.fd.sync() }
         if (target.exists() && !target.delete()) throw IllegalStateException("Не удалось обновить вложение")
         if (!temp.renameTo(target)) {
