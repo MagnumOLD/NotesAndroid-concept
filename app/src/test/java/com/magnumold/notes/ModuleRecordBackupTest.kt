@@ -662,7 +662,7 @@ class ModuleRecordBackupTest {
     }
 
     @Test
-    fun version19BackupRoundTripsModuleConfiguration() {
+    fun version20BackupRoundTripsModuleConfiguration() {
         val configuration = ModuleConfiguration(
             enabled = setOf(AppModule.PURCHASES, AppModule.TASKS),
             order = listOf(AppModule.PURCHASES, AppModule.WORKOUTS, AppModule.TASKS)
@@ -678,7 +678,7 @@ class ModuleRecordBackupTest {
         val root = org.json.JSONObject(json)
         val decoded = parseBackupJson(json)
 
-        assertEquals(19, root.getInt("version"))
+        assertEquals(20, root.getInt("version"))
         assertEquals(configuration, decoded.moduleConfiguration)
     }
 
