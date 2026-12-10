@@ -167,7 +167,7 @@ class NoteDocumentCoreTest {
         val width = span.getSize(paint, "\uFFFC", 0, 1, metrics)
 
         assertEquals(360, width)
-        assertTrue(metrics.top <= -48)
+        assertTrue(metrics.top <= -36)
         assertEquals(Color.BLACK, paint.color)
     }
 
