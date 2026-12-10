@@ -172,6 +172,19 @@ class NoteDocumentCoreTest {
     }
 
     @Test
+    fun dividerColorContrastsWithLightAndDarkEditorBackgrounds() {
+        val lightBackgroundLine = DocumentObjectSpan.dividerColorForTextColor(Color.BLACK)
+        val darkBackgroundLine = DocumentObjectSpan.dividerColorForTextColor(Color.WHITE)
+
+        assertEquals(0, Color.red(lightBackgroundLine))
+        assertEquals(0, Color.green(lightBackgroundLine))
+        assertEquals(0, Color.blue(lightBackgroundLine))
+        assertEquals(255, Color.red(darkBackgroundLine))
+        assertEquals(255, Color.green(darkBackgroundLine))
+        assertEquals(255, Color.blue(darkBackgroundLine))
+    }
+
+    @Test
     fun dividerRemainsAnAtomicDocumentBlockAfterEditableRoundTrip() {
         val document = NoteDocument(blocks = listOf(
             TextDocumentBlock("before", "До разделителя"),
