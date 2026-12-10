@@ -8,6 +8,7 @@ on:
       - experimental
       - feature/unified-card-reorder-system
       - feature/unified-reorder-card-rail
+      - feature/rich-note-editor-input-spike
   pull_request:
     branches: [main]
   workflow_dispatch:
