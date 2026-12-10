@@ -430,6 +430,11 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        // AndroidView is hosted inside a scrolling Compose container. Explicitly
+        // acquire native focus on touch so blank-area taps can start text input too.
+        if (event.actionMasked == MotionEvent.ACTION_DOWN && isEnabled && !hasFocus()) {
+            requestFocus()
+        }
         if (event.action == MotionEvent.ACTION_UP && toggleChecklistAtTouch(event.x, event.y)) {
             performClick()
             return true
