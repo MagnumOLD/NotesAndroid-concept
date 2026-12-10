@@ -45,7 +45,7 @@ internal object DocumentBlockPresentation {
             18f
         )
         is DividerDocumentBlock -> DocumentBlockPresentationSpec(
-            DocumentBlockVisualKind.DIVIDER, "", "", 1.8f, 18f
+            DocumentBlockVisualKind.DIVIDER, "", "", 2.4f, 18f
         )
         is GroupDocumentBlock -> DocumentBlockPresentationSpec(
             DocumentBlockVisualKind.GROUP,
@@ -136,6 +136,7 @@ internal class DocumentObjectSpan(
         val oldStrokeWidth = paint.strokeWidth
         val oldTextAlign = paint.textAlign
         val oldAntiAlias = paint.isAntiAlias
+        val oldStrokeCap = paint.strokeCap
         val height = max((oldTextSize * spec.heightEm).toInt(), paint.fontMetricsInt.bottom - paint.fontMetricsInt.top)
         val width = oldTextSize * spec.widthEm
         val left = x + 1f
@@ -145,6 +146,34 @@ internal class DocumentObjectSpan(
         val fill = if (darkText) Color.argb(13, 255, 255, 255) else Color.argb(10, 0, 0, 0)
         val border = if (darkText) Color.argb(54, 255, 255, 255) else Color.argb(34, 0, 0, 0)
         val secondary = if (darkText) Color.argb(190, 255, 255, 255) else Color.argb(175, 0, 0, 0)
+
+        if (spec.kind == DocumentBlockVisualKind.DIVIDER) {
+            // A divider is a true document separator, not an attachment card.
+            // Keep generous vertical breathing room and draw a high-contrast
+            // line that remains visible in both app themes.
+            paint.isAntiAlias = true
+            paint.style = Paint.Style.STROKE
+            paint.strokeCap = Paint.Cap.ROUND
+            paint.strokeWidth = max(1.5f, oldTextSize / 12f)
+            paint.color = if (darkText) Color.argb(175, 255, 255, 255) else Color.argb(150, 0, 0, 0)
+            val centerY = y - height * 0.5f
+            canvas.drawLine(
+                left + oldTextSize * 0.35f,
+                centerY,
+                right - oldTextSize * 0.35f,
+                centerY,
+                paint
+            )
+            paint.color = oldColor
+            paint.style = oldStyle
+            paint.textSize = oldTextSize
+            paint.typeface = oldTypeface
+            paint.strokeWidth = oldStrokeWidth
+            paint.strokeCap = oldStrokeCap
+            paint.textAlign = oldTextAlign
+            paint.isAntiAlias = oldAntiAlias
+            return
+        }
 
         paint.isAntiAlias = true
         paint.style = Paint.Style.FILL
@@ -221,6 +250,7 @@ internal class DocumentObjectSpan(
         paint.textSize = oldTextSize
         paint.typeface = oldTypeface
         paint.strokeWidth = oldStrokeWidth
+        paint.strokeCap = oldStrokeCap
         paint.textAlign = oldTextAlign
         paint.isAntiAlias = oldAntiAlias
     }
