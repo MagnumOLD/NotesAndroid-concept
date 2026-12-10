@@ -160,12 +160,12 @@ class NoteParagraphFormattingTest {
             ).isNotEmpty())
 
             val line = editor.layout.getLineForOffset(editor.text.getSpanStart(marker))
-            val tapY = (
-                (editor.layout.getLineTop(line) + editor.layout.getLineBottom(line)) / 2f +
-                    editor.totalPaddingTop - editor.scrollY
-                )
-            val down = MotionEvent.obtain(0L, 0L, MotionEvent.ACTION_DOWN, 18f, tapY, 0)
-            val up = MotionEvent.obtain(0L, 10L, MotionEvent.ACTION_UP, 18f, tapY, 0)
+            val markerSize = editor.paint.textSize * 0.72f
+            val tapX = 24f * 0.35f + markerSize / 2f
+            val tapY = editor.layout.getLineBaseline(line) - markerSize * 0.28f +
+                editor.totalPaddingTop - editor.scrollY
+            val down = MotionEvent.obtain(0L, 0L, MotionEvent.ACTION_DOWN, tapX, tapY, 0)
+            val up = MotionEvent.obtain(0L, 10L, MotionEvent.ACTION_UP, tapX, tapY, 0)
             editor.dispatchTouchEvent(down)
             editor.dispatchTouchEvent(up)
             down.recycle()
