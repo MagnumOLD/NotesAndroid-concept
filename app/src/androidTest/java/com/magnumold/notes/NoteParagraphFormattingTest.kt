@@ -140,6 +140,9 @@ class NoteParagraphFormattingTest {
     fun checklistCanBeInsertedAndToggledByTappingItsCheckbox() {
         lateinit var editor: NoteDocumentEditText
         mountEditor { editor = it }
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            ::editor.isInitialized && editor.width > 0 && editor.height > 0 && editor.layout != null
+        }
         composeRule.runOnIdle {
             editor.setDocument(NoteDocument(blocks = listOf(TextDocumentBlock("body", "Заметка"))))
             editor.setSelection(editor.text.length)
