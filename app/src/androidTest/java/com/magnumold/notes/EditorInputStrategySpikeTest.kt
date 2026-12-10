@@ -29,7 +29,7 @@ class EditorInputStrategySpikeTest {
         composeRule.setContent { MaterialTheme { SingleFieldInputSpike() } }
 
         val field = composeRule.onNodeWithTag("spike-single-field")
-        val completeText = "Первый абзац\\n\\nВторой абзац"
+        val completeText = "Первый абзац\n\nВторой абзац"
         field.performTextInputSelection(TextRange(0, completeText.length))
         field.assert(
             SemanticsMatcher.expectValue(
@@ -51,7 +51,7 @@ class EditorInputStrategySpikeTest {
         composeRule.runOnIdle {
             val editable = editor.text
             val objectSpans = editable.getSpans(0, editable.length, InlineObjectSpan::class.java)
-            assertEquals("Текст до \\uFFFC и после", editable.toString())
+            assertEquals("Текст до \uFFFC и после", editable.toString())
             assertEquals(1, objectSpans.size)
             editor.setSelection(0, editable.length)
             assertEquals(0, editor.selectionStart)
