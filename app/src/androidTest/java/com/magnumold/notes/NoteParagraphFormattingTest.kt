@@ -169,6 +169,22 @@ class NoteParagraphFormattingTest {
     }
 
     @Test
+    fun ordinaryTypingInChecklistDoesNotCreateExtraRows() {
+        lateinit var editor: NoteDocumentEditText
+        mountEditor { editor = it }
+        composeRule.runOnIdle {
+            editor.setDocument(NoteDocument())
+            assertTrue(editor.insertChecklistAfterCurrentBlock())
+            editor.onCreateInputConnection(android.view.inputmethod.EditorInfo())!!
+                .commitText("Проверка обычного ввода", 1)
+
+            val rows = editor.documentSnapshot().blocks.filterIsInstance<ChecklistDocumentBlock>()
+            assertEquals(1, rows.size)
+            assertEquals("Проверка обычного ввода", rows.single().text)
+        }
+    }
+
+    @Test
     fun emptyNoteCanStartDirectlyWithAChecklist() {
         lateinit var editor: NoteDocumentEditText
         mountEditor { editor = it }
