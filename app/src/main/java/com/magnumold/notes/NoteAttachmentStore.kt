@@ -1,4 +1,6 @@
 package com.magnumold.notes
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
@@ -41,6 +43,21 @@ internal class NoteAttachmentStore(context: Context) {
         if (bytes.isEmpty() || bytes.size > MAX_ATTACHMENT_BYTES) return null
         return NoteAttachmentPayload(id, mime, bytes)
     }
+    fun loadPreviewBitmap(id: String): Bitmap? {
+        if (!isValidId(id)) return null
+        val file = dataFile(id)
+        if (!file.isFile) return null
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.absolutePath, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        var sample = 1
+        while (bounds.outWidth / sample > 1600 || bounds.outHeight / sample > 1200) sample *= 2
+        return BitmapFactory.decodeFile(file.absolutePath, BitmapFactory.Options().apply {
+            inSampleSize = sample
+            inPreferredConfig = Bitmap.Config.RGB_565
+        })
+    }
+
     fun write(payload: NoteAttachmentPayload) {
         require(isValidId(payload.id)) { "Некорректный идентификатор вложения" }
         require(payload.mimeType.startsWith("image/")) { "Недопустимый тип вложения" }

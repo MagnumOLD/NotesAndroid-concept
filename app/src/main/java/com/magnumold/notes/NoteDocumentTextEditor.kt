@@ -1,6 +1,7 @@
 package com.magnumold.notes
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Typeface
@@ -120,7 +121,7 @@ internal object NoteDocumentTextCodec {
     private const val CHECKLIST_ANCHOR = '\u200B'
     private const val BLOCK_SEPARATOR = "\n\n"
 
-    fun toEditable(document: NoteDocument): SpannableStringBuilder {
+    fun toEditable(document: NoteDocument, imageProvider: ((String) -> Bitmap?)? = null): SpannableStringBuilder {
         NoteDocumentOperations.requireValid(document)
         return SpannableStringBuilder().apply {
             var previousTextSpan: DocumentTextBlockSpan? = null
@@ -158,7 +159,7 @@ internal object NoteDocumentTextCodec {
                         else -> Unit
                     }
                 } else {
-                    setSpan(DocumentObjectSpan(block), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    setSpan(DocumentObjectSpan(block, (block as? ImageDocumentBlock)?.let { imageProvider?.invoke(it.assetId) }), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
             }
             refreshParagraphPresentation(this)
@@ -349,6 +350,10 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
     private var lastChangeAfter = 0
     var onDocumentChanged: ((NoteDocument) -> Unit)? = null
     var onLinkClicked: ((LinkDocumentBlock) -> Unit)? = null
+    var imagePreviewProvider: ((String) -> Bitmap?)? = null
+
+    private fun renderEditable(document: NoteDocument) =
+        NoteDocumentTextCodec.toEditable(document, imagePreviewProvider)
     var selectionListener: ((Int, Int) -> Unit)? = null
 
     fun canUndo(): Boolean = documentHistoryIndex > 0
@@ -401,7 +406,7 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         }
         val updated = NoteDocumentOperations.requireValid(snapshot.copy(blocks = updatedBlocks))
         val lastInserted = updated.blocks[index + segments.size - 1] as ChecklistDocumentBlock
-        val rendered = NoteDocumentTextCodec.toEditable(updated)
+        val rendered = renderEditable(updated)
         val lastMarker = rendered.getSpans(0, rendered.length, DocumentTextBlockSpan::class.java)
             .firstOrNull { it.original.id == lastInserted.id } ?: return false
         val caret = rendered.getSpanEnd(lastMarker)
@@ -414,7 +419,7 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         val oldEnd = selectionEnd.coerceIn(0, text.length)
         suppressWatcher = true
         try {
-            setText(NoteDocumentTextCodec.toEditable(document), BufferType.EDITABLE)
+            setText(renderEditable(document), BufferType.EDITABLE)
             currentDocument = document
             setSelection(
                 oldStart.coerceIn(0, text.length).coerceAtMost(oldEnd.coerceIn(0, text.length)),
@@ -509,7 +514,7 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         setPadding(0, 0, 0, 0)
         background = null
         // Install the initial empty block anchor before the first keystroke.
-        setText(NoteDocumentTextCodec.toEditable(currentDocument), BufferType.EDITABLE)
+        setText(renderEditable(currentDocument), BufferType.EDITABLE)
         addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
                 lastChangeStart = start
@@ -552,7 +557,7 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         val oldEnd = selectionEnd ?: this.selectionEnd.coerceIn(0, text.length)
         pendingTypingStyles.clear()
         pendingTypingStyleOffset = -1
-        val editable = NoteDocumentTextCodec.toEditable(document)
+        val editable = renderEditable(document)
         suppressWatcher = true
         try {
             setText(editable, BufferType.EDITABLE)
@@ -640,7 +645,7 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
             snapshot.blocks.isEmpty() -> NoteDocumentOperations.insert(snapshot, 0, checklist)
             else -> return false
         }
-        val rendered = NoteDocumentTextCodec.toEditable(updated)
+        val rendered = renderEditable(updated)
         val insertedMarker = rendered.getSpans(0, rendered.length, DocumentTextBlockSpan::class.java)
             .firstOrNull { it.original.id == checklist.id } ?: return false
         val start = rendered.getSpanStart(insertedMarker)
@@ -677,6 +682,20 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         return true
     }
 
+    fun insertImageAfterCurrentBlock(image: ImageDocumentBlock): Boolean {
+        val editable = text
+        val caret = minOf(selectionStart, selectionEnd).coerceIn(0, editable.length)
+        val marker = editable.getSpans(0, editable.length, DocumentTextBlockSpan::class.java)
+            .firstOrNull { span -> caret in editable.getSpanStart(span)..editable.getSpanEnd(span) }
+            ?: return false
+        val snapshot = documentSnapshot()
+        val index = snapshot.blocks.indexOfFirst { it.id == marker.original.id }
+        if (index < 0) return false
+        val updated = NoteDocumentOperations.insert(snapshot, index + 1, image)
+        applyDocumentEdit(updated, caret, caret)
+        return true
+    }
+
     private fun replaceBlockInDocument(
         document: NoteDocument,
         blockId: String,
@@ -698,7 +717,7 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
     private fun applyDocumentEdit(document: NoteDocument, start: Int, end: Int) {
         pendingTypingStyles.clear()
         pendingTypingStyleOffset = -1
-        val rendered = NoteDocumentTextCodec.toEditable(document)
+        val rendered = renderEditable(document)
         suppressWatcher = true
         try {
             setText(rendered, BufferType.EDITABLE)

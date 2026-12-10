@@ -1,6 +1,9 @@
 package com.magnumold.notes
 
+import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Path
+import android.graphics.Rect
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
@@ -69,7 +72,7 @@ internal object DocumentBlockPresentation {
  * been loaded; attachment loading and block actions are handled by later host
  * integration work.
  */
-internal class DocumentObjectSpan(val block: DocumentBlock) : ReplacementSpan() {
+internal class DocumentObjectSpan(val block: DocumentBlock, private val imageBitmap: Bitmap? = null) : ReplacementSpan() {
     private val spec = DocumentBlockPresentation.describe(block)
 
     override fun getSize(
@@ -138,7 +141,7 @@ internal class DocumentObjectSpan(val block: DocumentBlock) : ReplacementSpan() 
                 paint.strokeWidth = max(1.5f, oldTextSize / 10f)
                 canvas.drawLine(left + oldTextSize * 0.5f, y - height * 0.5f, right - oldTextSize * 0.5f, y - height * 0.5f, paint)
             }
-            DocumentBlockVisualKind.IMAGE -> drawImagePlaceholder(canvas, paint, left, blockTop, right, y.toFloat(), oldTextSize, secondary)
+            DocumentBlockVisualKind.IMAGE -> if (imageBitmap != null) drawImageBitmap(canvas, paint, left, blockTop, right, y.toFloat(), oldTextSize) else drawImagePlaceholder(canvas, paint, left, blockTop, right, y.toFloat(), oldTextSize, secondary)
             DocumentBlockVisualKind.GROUP -> {
                 drawText(canvas, paint, spec.title, left + oldTextSize * 0.8f, blockTop + oldTextSize * 1.45f, width - oldTextSize * 2.5f)
                 paint.color = secondary
@@ -192,6 +195,36 @@ internal class DocumentObjectSpan(val block: DocumentBlock) : ReplacementSpan() 
         paint.strokeWidth = oldStrokeWidth
         paint.textAlign = oldTextAlign
         paint.isAntiAlias = oldAntiAlias
+    }
+
+    private fun drawImageBitmap(
+        canvas: Canvas, paint: Paint, left: Float, top: Float, right: Float, bottom: Float, textSize: Float
+    ) {
+        val bitmap = imageBitmap ?: return
+        val imageTop = top + textSize * 0.42f
+        val imageBottom = bottom - textSize * 1.65f
+        val imageRight = right - textSize * 0.55f
+        val destination = RectF(left + textSize * 0.55f, imageTop, imageRight, imageBottom)
+        val destinationRatio = destination.width() / destination.height().coerceAtLeast(1f)
+        val sourceRatio = bitmap.width.toFloat() / bitmap.height.toFloat().coerceAtLeast(1f)
+        val source = if (sourceRatio > destinationRatio) {
+            val width = (bitmap.height * destinationRatio).toInt().coerceIn(1, bitmap.width)
+            val start = (bitmap.width - width) / 2
+            Rect(start, 0, start + width, bitmap.height)
+        } else {
+            val height = (bitmap.width / destinationRatio).toInt().coerceIn(1, bitmap.height)
+            val start = (bitmap.height - height) / 2
+            Rect(0, start, bitmap.width, start + height)
+        }
+        val clip = Path().apply { addRoundRect(destination, textSize * 0.28f, textSize * 0.28f, Path.Direction.CW) }
+        val save = canvas.save()
+        canvas.clipPath(clip)
+        canvas.drawBitmap(bitmap, source, destination, paint)
+        canvas.restoreToCount(save)
+        paint.style = Paint.Style.FILL
+        paint.textSize = textSize * 0.66f
+        paint.typeface = Typeface.DEFAULT
+        drawText(canvas, paint, spec.title, left + textSize * 0.65f, bottom - textSize * 0.55f, right - left - textSize * 1.3f)
     }
 
     private fun drawImagePlaceholder(

@@ -228,6 +228,7 @@ internal fun NoteEditor(
     isTaskListItem: Boolean = false,
     parentTaskId: Long? = null,
     parentTaskTitle: String? = null,
+    attachmentStore: NoteAttachmentStore,
     timeTrackingState: TimeTrackingState = TimeTrackingState(),
     onTimeTrackingStateChange: (TimeTrackingState) -> Unit = {},
     onBack: () -> Unit, onChange: (Note) -> Unit, onDelete: (Boolean) -> Unit, onShare: () -> Unit
@@ -251,6 +252,20 @@ internal fun NoteEditor(
     var homeDateMenuExpanded by remember(note.id) { mutableStateOf(false) }
     var homeDatePickerVisible by remember(note.id) { mutableStateOf(false) }
     val homeDatePickerState = rememberDatePickerState(initialSelectedDateMillis = note.scheduledAt)
+    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runCatching { attachmentStore.importImage(uri) }
+                .onSuccess { payload ->
+                    val inserted = richEditorView.value?.insertImageAfterCurrentBlock(
+                        ImageDocumentBlock(assetId = payload.id)
+                    ) == true
+                    if (!inserted) Toast.makeText(context, "Не удалось вставить изображение", Toast.LENGTH_SHORT).show()
+                }
+                .onFailure { error ->
+                    Toast.makeText(context, error.message ?: "Не удалось добавить изображение", Toast.LENGTH_LONG).show()
+                }
+        }
+    }
     val ringtonePicker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val pickedUri = result.data?.getParcelableExtra<Uri>(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
         val soundUri = pickedUri?.toString()
@@ -359,6 +374,7 @@ internal fun NoteEditor(
             addButtonColor = addButtonColor, selectionColor = selectionColor,
             autoFocus = selectedChild.id == autoFocusChildId, isTaskListItem = true,
             parentTaskId = note.id,
+            attachmentStore = attachmentStore,
             parentTaskTitle = note.titleText.takeIf { note.titleEnabled && it.isNotBlank() }
                 ?: note.blocks.toPlainText().lineSequence().firstOrNull()?.trim().orEmpty().ifBlank { "Задача" },
             timeTrackingState = timeTrackingState,
@@ -686,6 +702,7 @@ internal fun NoteEditor(
                         linkUrlInput = ""
                         linkDialogVisible = true
                     },
+                    onAddImage = { imagePicker.launch(arrayOf("image/*")) },
                     onEditorChanged = {
                         richCanUndo = richEditorView.value?.canUndo() == true
                         richCanRedo = richEditorView.value?.canRedo() == true
@@ -963,6 +980,7 @@ internal fun NoteEditor(
                                 factory = { context ->
                                     NoteDocumentEditText(context).apply {
                                         richEditorView.value = this
+                                        imagePreviewProvider = { assetId -> attachmentStore.loadPreviewBitmap(assetId) }
                                         setTextSize(editorTextStyle.fontSize.value)
                                         setTextColor(richEditorColors.primaryText.toArgb())
                                         setHintTextColor(richEditorColors.mutedText.toArgb())
@@ -1005,6 +1023,7 @@ internal fun NoteEditor(
                                     ),
                                 update = { view ->
                                     richEditorView.value = view
+                                    view.imagePreviewProvider = { assetId -> attachmentStore.loadPreviewBitmap(assetId) }
                                     view.setTextSize(editorTextStyle.fontSize.value)
                                     view.setTextColor(richEditorColors.primaryText.toArgb())
                                     view.setHintTextColor(richEditorColors.mutedText.toArgb())
@@ -1298,6 +1317,7 @@ internal fun NoteEditor(
 private fun NoteFormattingToolbar(
     editor: NoteDocumentEditText?,
     onAddLink: () -> Unit,
+    onAddImage: () -> Unit,
     onEditorChanged: () -> Unit
 ) {
     var paragraphMenuExpanded by remember { mutableStateOf(false) }
@@ -1398,6 +1418,10 @@ private fun NoteFormattingToolbar(
                     DropdownMenuItem(text = { Text("Ссылка или видео") }, onClick = {
                         extraMenuExpanded = false
                         onAddLink()
+                    })
+                    DropdownMenuItem(text = { Text("Изображение") }, onClick = {
+                        extraMenuExpanded = false
+                        onAddImage()
                     })
                 }
             }

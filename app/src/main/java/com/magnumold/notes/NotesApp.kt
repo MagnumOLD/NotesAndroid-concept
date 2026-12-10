@@ -754,6 +754,7 @@ internal fun NotesApp(
                         addButtonColor = activeThemeColors.addButton,
                         selectionColor = activeThemeColors.selection,
                         autoFocus = autoFocusNewNote,
+                        attachmentStore = noteAttachmentStore,
                         timeTrackingState = timeTrackingState,
                         onTimeTrackingStateChange = { updated ->
                             timeTrackingRepository.update { current ->
