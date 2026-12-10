@@ -502,7 +502,8 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
                     .coerceIn(0, text.length - 1)
                 val linkSpan = text.getSpans(offset, offset + 1, DocumentObjectSpan::class.java)
                     .firstOrNull { span ->
-                        if (span.block !is LinkDocumentBlock) return@firstOrNull false
+                        val spanBlock = span.block as? LinkDocumentBlock
+                            ?: return@firstOrNull false
                         val spanStart = text.getSpanStart(span)
                         val spanEnd = text.getSpanEnd(span)
                         if (spanStart < 0 || spanEnd <= spanStart) return@firstOrNull false
@@ -512,11 +513,10 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
                         val touchX = event.x - totalPaddingLeft
                         // The ReplacementSpan is larger than the visible YouTube preview.
                         // For videos, only the exact preview rectangle is an active target.
-                        if (span.block is LinkDocumentBlock &&
-                            (span.block.resourceType.equals("youtube", true) ||
-                                span.block.resourceType.equals("video", true) ||
-                                span.block.url.contains("youtube.com", true) ||
-                                span.block.url.contains("youtu.be", true))) {
+                        if (spanBlock.resourceType.equals("youtube", true) ||
+                            spanBlock.resourceType.equals("video", true) ||
+                            spanBlock.url.contains("youtube.com", true) ||
+                            spanBlock.url.contains("youtu.be", true)) {
                             span.containsVideoPreviewPoint(
                                 touchX,
                                 touchY.toFloat(),
@@ -762,7 +762,7 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         val updated = NoteDocumentOperations.insert(snapshot, index + 1, link)
         applyDocumentEdit(updated, caret, caret)
         if (link.resourceType.equals("youtube", true) && link.title == "YouTube") {
-            NoteYouTubeMetadataStore.requestTitle(link.url) { title ->
+            NoteVideoThumbnailStore.requestTitle(link.url) { title ->
                 if (!title.isNullOrBlank()) {
                     post { updateLinkTitle(link.id, title) }
                 }
