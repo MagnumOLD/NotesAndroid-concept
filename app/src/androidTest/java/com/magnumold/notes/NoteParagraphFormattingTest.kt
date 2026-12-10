@@ -200,6 +200,41 @@ class NoteParagraphFormattingTest {
     }
 
     @Test
+    fun checklistSurvivesImeCompositionIncrementalTypingDeletionAndEnter() {
+        lateinit var editor: NoteDocumentEditText
+        mountEditor { editor = it }
+        composeRule.runOnIdle {
+            editor.setDocument(NoteDocument())
+            assertTrue(editor.insertChecklistAfterCurrentBlock())
+            val connection = editor.onCreateInputConnection(android.view.inputmethod.EditorInfo())!!
+
+            // Model a composing IME that replaces its composing range as the user types.
+            connection.setComposingText("П", 1)
+            connection.setComposingText("При", 1)
+            connection.setComposingText("Привет", 1)
+            connection.finishComposingText()
+
+            var rows = editor.documentSnapshot().blocks.filterIsInstance<ChecklistDocumentBlock>()
+            assertEquals("Composing updates must remain inside one checklist row", 1, rows.size)
+            assertEquals("Привет", rows.single().text)
+
+            connection.commitText(" мир", 1)
+            connection.deleteSurroundingText(1, 0)
+            connection.commitText("!", 1)
+            rows = editor.documentSnapshot().blocks.filterIsInstance<ChecklistDocumentBlock>()
+            assertEquals("Ordinary edits must not create checklist rows", 1, rows.size)
+            assertEquals("Привет ми!", rows.single().text)
+
+            connection.commitText("\\n", 1)
+            connection.commitText("Следующий", 1)
+            rows = editor.documentSnapshot().blocks.filterIsInstance<ChecklistDocumentBlock>()
+            assertEquals("Enter must create exactly one new checklist row", 2, rows.size)
+            assertEquals("Привет ми!", rows[0].text)
+            assertEquals("Следующий", rows[1].text)
+        }
+    }
+
+    @Test
     fun emptyNoteCanStartDirectlyWithAChecklist() {
         lateinit var editor: NoteDocumentEditText
         mountEditor { editor = it }
