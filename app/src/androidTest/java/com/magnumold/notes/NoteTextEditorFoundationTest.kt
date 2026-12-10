@@ -152,4 +152,39 @@ class NoteTextEditorFoundationTest {
             assertEquals(2, editor.selectionEnd)
         }
     }
+
+    @Test
+    fun typingAtEndOfTextBlockDoesNotAbsorbTheParagraphSeparator() {
+        lateinit var editor: NoteDocumentEditText
+        val document = NoteDocument(blocks = listOf(
+            TextDocumentBlock("first", "A"),
+            TextDocumentBlock("second", "B")
+        ))
+        mountEditor { editor = it }
+        composeRule.runOnIdle {
+            editor.setDocument(document)
+            editor.setSelection(1)
+            editor.onCreateInputConnection(EditorInfo())!!.commitText("X", 1)
+
+            val snapshot = editor.documentSnapshot()
+            assertEquals(listOf("first", "second"), snapshot.blocks.map { it.id })
+            assertEquals(listOf("AX", "B"), snapshot.blocks.map { (it as TextDocumentBlock).text })
+        }
+    }
+
+    @Test
+    fun firstTypingInAnEmptyTextBlockKeepsItsStableId() {
+        lateinit var editor: NoteDocumentEditText
+        val document = NoteDocument(blocks = listOf(TextDocumentBlock("empty", "")))
+        mountEditor { editor = it }
+        composeRule.runOnIdle {
+            editor.setDocument(document)
+            editor.setSelection(0)
+            editor.onCreateInputConnection(EditorInfo())!!.commitText("Первый текст", 1)
+
+            val block = editor.documentSnapshot().blocks.single() as TextDocumentBlock
+            assertEquals("empty", block.id)
+            assertEquals("Первый текст", block.text)
+        }
+    }
 }
