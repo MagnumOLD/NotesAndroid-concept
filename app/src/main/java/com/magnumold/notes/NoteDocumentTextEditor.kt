@@ -121,7 +121,11 @@ internal object NoteDocumentTextCodec {
     private const val CHECKLIST_ANCHOR = '\u200B'
     private const val BLOCK_SEPARATOR = "\n\n"
 
-    fun toEditable(document: NoteDocument, imageProvider: ((String) -> Bitmap?)? = null): SpannableStringBuilder {
+    fun toEditable(
+        document: NoteDocument,
+        imageProvider: ((String) -> Bitmap?)? = null,
+        videoProvider: ((String) -> Bitmap?)? = null
+    ): SpannableStringBuilder {
         NoteDocumentOperations.requireValid(document)
         return SpannableStringBuilder().apply {
             var previousTextSpan: DocumentTextBlockSpan? = null
@@ -159,7 +163,11 @@ internal object NoteDocumentTextCodec {
                         else -> Unit
                     }
                 } else {
-                    setSpan(DocumentObjectSpan(block, (block as? ImageDocumentBlock)?.let { imageProvider?.invoke(it.assetId) }), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    val imageBitmap = (block as? ImageDocumentBlock)?.let { imageProvider?.invoke(it.assetId) }
+                    val videoBitmap = (block as? LinkDocumentBlock)
+                        ?.takeIf { it.resourceType.equals("youtube", true) }
+                        ?.thumbnailUrl?.let { videoProvider?.invoke(it) }
+                    setSpan(DocumentObjectSpan(block, imageBitmap, videoBitmap), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
             }
             refreshParagraphPresentation(this)
@@ -351,9 +359,10 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
     var onDocumentChanged: ((NoteDocument) -> Unit)? = null
     var onLinkClicked: ((LinkDocumentBlock) -> Unit)? = null
     var imagePreviewProvider: ((String) -> Bitmap?)? = null
+    var videoPreviewProvider: ((String) -> Bitmap?)? = null
 
     private fun renderEditable(document: NoteDocument) =
-        NoteDocumentTextCodec.toEditable(document, imagePreviewProvider)
+        NoteDocumentTextCodec.toEditable(document, imagePreviewProvider, videoPreviewProvider)
     var selectionListener: ((Int, Int) -> Unit)? = null
 
     fun canUndo(): Boolean = documentHistoryIndex > 0
@@ -422,6 +431,26 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         return true
     }
 
+    private fun requestVideoPreviews(document: NoteDocument) {
+        fun visit(blocks: List<DocumentBlock>) {
+            blocks.forEach { block ->
+                when (block) {
+                    is LinkDocumentBlock -> {
+                        val thumbnail = block.thumbnailUrl
+                        if (block.resourceType.equals("youtube", true) && !thumbnail.isNullOrBlank()) {
+                            NoteVideoThumbnailStore.request(thumbnail) {
+                                post { renderDocument(currentDocument) }
+                            }
+                        }
+                    }
+                    is GroupDocumentBlock -> visit(block.children)
+                    else -> Unit
+                }
+            }
+        }
+        visit(document.blocks)
+    }
+
     private fun renderDocument(document: NoteDocument) {
         val oldStart = selectionStart.coerceIn(0, text.length)
         val oldEnd = selectionEnd.coerceIn(0, text.length)
@@ -436,6 +465,7 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         } finally {
             suppressWatcher = false
         }
+        requestVideoPreviews(document)
     }
 
     override fun onSelectionChanged(selStart: Int, selEnd: Int) {
