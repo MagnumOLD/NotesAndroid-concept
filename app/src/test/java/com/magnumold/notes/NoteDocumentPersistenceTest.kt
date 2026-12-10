@@ -91,6 +91,24 @@ class NoteDocumentPersistenceTest {
     }
 
     @Test
+    fun richDocumentIsCanonicalOverLegacyProjectionAndIgnoredForOtherRecordTypes() {
+        val emptyRichNote = Note(
+            id = 30L, title = "", blocks = listOf(NoteBlock("stale legacy text")),
+            updated = 30L, document = NoteDocument()
+        )
+        val taskWithForeignDocument = Note(
+            id = 32L, title = "", blocks = emptyList(), updated = 32L,
+            type = RecordType.TASK,
+            document = NoteDocument(blocks = listOf(LinkDocumentBlock("task-link", "https://example.com", "Task link")))
+        )
+
+        assertFalse(emptyRichNote.hasContent())
+        assertFalse(emptyRichNote.matchesSearch("stale legacy text"))
+        assertFalse(taskWithForeignDocument.hasContent())
+        assertFalse(taskWithForeignDocument.matchesSearch("Task link"))
+    }
+
+    @Test
     fun richOnlyContentIsRetainedAndIncludedInSearch() {
         val note = Note(
             id = 31L, title = "", blocks = listOf(NoteBlock()), updated = 31L,
@@ -108,3 +126,4 @@ class NoteDocumentPersistenceTest {
         assertFalse(NoteDocumentOperations.hasContent(NoteDocument()))
     }
 }
+

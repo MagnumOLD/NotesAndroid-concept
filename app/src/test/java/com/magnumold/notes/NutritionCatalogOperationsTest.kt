@@ -56,7 +56,7 @@ class NutritionCatalogOperationsTest {
             items = listOf(meal), collections = emptyList(), archived = emptyList(), trash = emptyList(),
             nutritionProducts = listOf(buckwheat)
         )
-        assertEquals(18, org.json.JSONObject(raw).optInt("version"))
+        assertEquals(19, org.json.JSONObject(raw).optInt("version"))
         val parsed = parseBackupJson(raw)
         assertEquals(listOf(buckwheat), parsed.nutritionProducts)
         assertEquals(listOf(item, secondItem), parsed.notes.single().nutritionItems)

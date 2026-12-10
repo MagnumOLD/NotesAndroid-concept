@@ -26,7 +26,10 @@ internal data class BackupData(
 )
 private fun noteToJson(note: Note): JSONObject {
     val blocks = JSONArray()
-    note.blocks.forEach { block ->
+    val compatibilityBlocks = if (note.type == RecordType.NOTE) {
+        note.document?.let(NoteDocumentOperations::toLegacyBlocks) ?: note.blocks
+    } else note.blocks
+    compatibilityBlocks.forEach { block ->
         blocks.put(JSONObject().put("id", block.id).put("text", block.text)
             .put("checked", block.checked).put("checklist", block.isChecklist))
     }
@@ -109,8 +112,12 @@ private fun parseNoteObject(obj: JSONObject, index: Int): Note {
     val updated = obj.optLong("updated", System.currentTimeMillis())
     val created = obj.optLong("created",
         obj.optLong("id", updated).takeIf { it > 1_000_000_000_000L } ?: updated)
+    val document = if (type == RecordType.NOTE) {
+        obj.optJSONObject("document")?.let(NoteDocumentJsonCodec::fromJson)
+    } else null
+    val compatibleBlocks = document?.let(NoteDocumentOperations::toLegacyBlocks) ?: blocks
     return Note(
-        id = obj.optLong("id", index.toLong() + 1L), title = "", blocks = blocks, updated = updated,
+        id = obj.optLong("id", index.toLong() + 1L), title = "", blocks = compatibleBlocks, updated = updated,
         colorIndex = obj.optInt("colorIndex", 0).coerceIn(0, 6), pinned = obj.optBoolean("pinned", false),
         created = created, type = type, status = status,
         timeTrackingEnabled = obj.optBoolean("timeTrackingEnabled", false),
@@ -141,9 +148,7 @@ private fun parseNoteObject(obj: JSONObject, index: Int): Note {
         deadlineResumeOverride = obj.optBoolean("deadlineResumeOverride", false), children = children,
         statusBeforeAutoCompletion = obj.optString("statusBeforeAutoCompletion").takeIf { it.isNotBlank() && it != "null" }
             ?.let { runCatching { RecordStatus.valueOf(it) }.getOrNull() },
-        document = if (type == RecordType.NOTE) {
-            obj.optJSONObject("document")?.let(NoteDocumentJsonCodec::fromJson)
-        } else null
+        document = document
     )
 }
 internal fun parseNotesArray(array: JSONArray): List<Note> =
