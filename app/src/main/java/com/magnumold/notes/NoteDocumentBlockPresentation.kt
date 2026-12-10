@@ -45,7 +45,7 @@ internal object DocumentBlockPresentation {
             18f
         )
         is DividerDocumentBlock -> DocumentBlockPresentationSpec(
-            DocumentBlockVisualKind.DIVIDER, "", "", 2.4f, 18f
+            DocumentBlockVisualKind.DIVIDER, "", "", 1.8f, 18f
         )
         is GroupDocumentBlock -> DocumentBlockPresentationSpec(
             DocumentBlockVisualKind.GROUP,
@@ -155,7 +155,7 @@ internal class DocumentObjectSpan(
             paint.style = Paint.Style.STROKE
             paint.strokeCap = Paint.Cap.ROUND
             paint.strokeWidth = max(1.5f, oldTextSize / 12f)
-            paint.color = if (darkText) Color.argb(175, 255, 255, 255) else Color.argb(150, 0, 0, 0)
+            paint.color = dividerColorForTextColor(oldColor)
             val centerY = y - height * 0.5f
             canvas.drawLine(
                 left + oldTextSize * 0.35f,
@@ -190,11 +190,6 @@ internal class DocumentObjectSpan(
         paint.textAlign = Paint.Align.LEFT
 
         when (spec.kind) {
-            DocumentBlockVisualKind.DIVIDER -> {
-                paint.color = secondary
-                paint.strokeWidth = max(1.5f, oldTextSize / 10f)
-                canvas.drawLine(left + oldTextSize * 0.5f, y - height * 0.5f, right - oldTextSize * 0.5f, y - height * 0.5f, paint)
-            }
             DocumentBlockVisualKind.IMAGE -> if (imageBitmap != null) drawImageBitmap(canvas, paint, left, blockTop, right, y.toFloat(), oldTextSize) else drawImagePlaceholder(canvas, paint, left, blockTop, right, y.toFloat(), oldTextSize, secondary)
             DocumentBlockVisualKind.GROUP -> {
                 drawText(canvas, paint, spec.title, left + oldTextSize * 0.8f, blockTop + oldTextSize * 1.45f, width - oldTextSize * 2.5f)
@@ -385,6 +380,10 @@ internal class DocumentObjectSpan(
         val shown = if (count < value.length) value.substring(0, max(1, count - 1)).trimEnd() + "…" else value
         canvas.drawText(shown, x, baseline, paint)
     }
+
+    internal fun dividerColorForTextColor(textColor: Int): Int =
+        if (luminance(textColor) < 0.45) Color.argb(210, 0, 0, 0)
+        else Color.argb(220, 255, 255, 255)
 
     private fun luminance(color: Int): Double {
         val r = Color.red(color) / 255.0
