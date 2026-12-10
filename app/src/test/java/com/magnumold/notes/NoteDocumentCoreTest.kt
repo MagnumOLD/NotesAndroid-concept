@@ -129,13 +129,13 @@ class NoteDocumentCoreTest {
     @Test
     fun mediaDoesNotAddAnotherLineBreakWhenTextAlreadyEndsWithEnter() {
         val document = NoteDocument(blocks = listOf(
-            TextDocumentBlock("before", "До видео\\n"),
+            TextDocumentBlock("before", "До видео\n"),
             LinkDocumentBlock("video", "https://youtu.be/abc123", "YouTube", resourceType = "youtube")
         ))
 
         val editable = NoteDocumentTextCodec.toEditable(document)
 
-        assertEquals("До видео\\n\\uFFFC", editable.toString())
+        assertEquals("До видео\n\uFFFC", editable.toString())
     }
 
     @Test
