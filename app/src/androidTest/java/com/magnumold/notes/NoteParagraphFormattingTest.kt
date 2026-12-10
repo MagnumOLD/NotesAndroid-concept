@@ -1,0 +1,107 @@
+package com.magnumold.notes
+
+import android.text.style.LeadingMarginSpan
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class NoteParagraphFormattingTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private fun mountEditor(onReady: (NoteDocumentEditText) -> Unit) {
+        composeRule.setContent {
+            AndroidView(
+                modifier = Modifier.fillMaxSize(),
+                factory = { context -> NoteDocumentEditText(context).also(onReady) },
+                update = { onReady(it) }
+            )
+        }
+    }
+
+    @Test
+    fun selectedParagraphCanBecomeHeadingAndKeepsItsIdAndText() {
+        lateinit var editor: NoteDocumentEditText
+        mountEditor { editor = it }
+        composeRule.runOnIdle {
+            editor.setDocument(NoteDocument(blocks = listOf(TextDocumentBlock("p1", "Заголовок"))))
+            editor.setSelection(0, 9)
+            assertTrue(editor.setCurrentParagraphStyle(NoteParagraphStyle.HEADING_2))
+            val block = editor.documentSnapshot().blocks.single() as HeadingDocumentBlock
+            assertEquals("p1", block.id)
+            assertEquals("Заголовок", block.text)
+            assertEquals(2, block.level)
+            assertTrue(editor.text.getSpans(0, editor.text.length, HeadingPresentationSpan::class.java).isNotEmpty())
+            assertTrue(editor.canUndo())
+            assertTrue(editor.undo())
+            assertTrue(editor.documentSnapshot().blocks.single() is TextDocumentBlock)
+        }
+    }
+
+    @Test
+    fun bulletAndNumberedListsAreStoredAsSemanticBlocksAndRendered() {
+        lateinit var editor: NoteDocumentEditText
+        mountEditor { editor = it }
+        composeRule.runOnIdle {
+            editor.setDocument(NoteDocument(blocks = listOf(
+                TextDocumentBlock("one", "Первый"),
+                TextDocumentBlock("two", "Второй")
+            )))
+            editor.setSelection(0)
+            assertTrue(editor.setCurrentParagraphStyle(NoteParagraphStyle.BULLET))
+            editor.setSelection(editor.text.length)
+            assertTrue(editor.setCurrentParagraphStyle(NoteParagraphStyle.NUMBERED))
+            val snapshot = editor.documentSnapshot()
+            assertEquals(DocumentListStyle.BULLET, (snapshot.blocks[0] as ListItemDocumentBlock).style)
+            assertEquals(DocumentListStyle.NUMBERED, (snapshot.blocks[1] as ListItemDocumentBlock).style)
+            assertEquals(2, editor.text.getSpans(0, editor.text.length, DocumentListMarkerSpan::class.java).size)
+            assertTrue(editor.text.getSpans(0, editor.text.length, LeadingMarginSpan::class.java).isNotEmpty())
+        }
+    }
+
+    @Test
+    fun dividerIsInsertedAfterCurrentParagraphAndCanBeUndone() {
+        lateinit var editor: NoteDocumentEditText
+        mountEditor { editor = it }
+        composeRule.runOnIdle {
+            editor.setDocument(NoteDocument(blocks = listOf(
+                TextDocumentBlock("first", "До"),
+                TextDocumentBlock("second", "После")
+            )))
+            editor.setSelection(1)
+            assertTrue(editor.insertDividerAfterCurrentBlock())
+            assertEquals(
+                listOf("first", null, "second"),
+                editor.documentSnapshot().blocks.map { it.id.takeIf { _ -> it.isNotBlank() } }
+                    .mapIndexed { index, id -> if (index == 1) null else id }
+            )
+            assertTrue(editor.documentSnapshot().blocks[1] is DividerDocumentBlock)
+            assertTrue(editor.undo())
+            assertEquals(listOf("first", "second"), editor.documentSnapshot().blocks.map { it.id })
+        }
+    }
+
+    @Test
+    fun typingAtEndOfBoldSelectionKeepsFormattingOnNewText() {
+        lateinit var editor: NoteDocumentEditText
+        mountEditor { editor = it }
+        composeRule.runOnIdle {
+            editor.setDocument(NoteDocument(blocks = listOf(TextDocumentBlock("body", "abc"))))
+            editor.setSelection(0, 3)
+            assertTrue(editor.toggleInlineStyle(InlineTextStyleType.BOLD))
+            editor.setSelection(3)
+            editor.onCreateInputConnection(android.view.inputmethod.EditorInfo())!!.commitText("d", 1)
+            val block = editor.documentSnapshot().blocks.single() as TextDocumentBlock
+            assertEquals("abcd", block.text)
+            assertEquals(listOf(InlineTextStyle(0, 4, InlineTextStyleType.BOLD)), block.styles)
+        }
+    }
+}
