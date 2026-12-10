@@ -399,11 +399,12 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         ) return false
         val marker = editable.getSpans(0, editable.length, DocumentTextBlockSpan::class.java)
             .firstOrNull { span ->
+                val spanStart = editable.getSpanStart(span)
+                val spanEnd = editable.getSpanEnd(span)
                 span.original is ChecklistDocumentBlock &&
-                    editable.subSequence(
-                        editable.getSpanStart(span).coerceAtLeast(0),
-                        editable.getSpanEnd(span).coerceAtLeast(0)
-                    ).contains("\n")
+                    spanStart >= 0 && spanEnd >= spanStart &&
+                    lastChangeStart >= spanStart && insertedEnd <= spanEnd &&
+                    editable.subSequence(lastChangeStart, insertedEnd).contains("\n")
             } ?: return false
         val start = editable.getSpanStart(marker)
         val end = editable.getSpanEnd(marker)
