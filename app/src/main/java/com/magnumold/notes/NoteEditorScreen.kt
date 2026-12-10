@@ -286,6 +286,7 @@ internal fun NoteEditor(
     val latestNote = rememberUpdatedState(note)
     val latestOnChange = rememberUpdatedState(onChange)
     val richEditorView = remember(note.id) { mutableStateOf<NoteDocumentEditText?>(null) }
+    var richEditorFocused by remember(note.id) { mutableStateOf(false) }
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             runCatching { attachmentStore.importImage(uri) }
@@ -694,8 +695,10 @@ internal fun NoteEditor(
             }
         },
         bottomBar = {
-            val imeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
-            if (note.type == RecordType.NOTE && imeVisible) {
+            // Use the native editor focus state instead of IME insets here.
+            // imePadding() on the scaffold can make the consumed IME inset read as zero
+            // in this slot on some Android 10 / OEM implementations.
+            if (note.type == RecordType.NOTE && richEditorFocused) {
                 NoteFormattingToolbar(
                     editor = richEditorView.value,
                     onAddLink = {
@@ -980,6 +983,9 @@ internal fun NoteEditor(
                                 factory = { context ->
                                     NoteDocumentEditText(context).apply {
                                         richEditorView.value = this
+                                        onFocusChangeListener = android.view.View.OnFocusChangeListener { _, hasFocus ->
+                                            richEditorFocused = hasFocus
+                                        }
                                         imagePreviewProvider = { assetId -> attachmentStore.loadPreviewBitmap(assetId) }
                                         setTextSize(editorTextStyle.fontSize.value)
                                         setTextColor(richEditorColors.primaryText.toArgb())
@@ -1023,6 +1029,9 @@ internal fun NoteEditor(
                                     ),
                                 update = { view ->
                                     richEditorView.value = view
+                                    view.onFocusChangeListener = android.view.View.OnFocusChangeListener { _, hasFocus ->
+                                        richEditorFocused = hasFocus
+                                    }
                                     view.imagePreviewProvider = { assetId -> attachmentStore.loadPreviewBitmap(assetId) }
                                     view.setTextSize(editorTextStyle.fontSize.value)
                                     view.setTextColor(richEditorColors.primaryText.toArgb())
