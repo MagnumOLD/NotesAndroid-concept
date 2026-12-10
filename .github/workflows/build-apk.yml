@@ -119,10 +119,10 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-  # Keep push feedback fast: run only the editor spike tests while developing this branch.
-  # Run the complete instrumentation suite for pull requests and manual dispatches.
+  # Instrumentation tests are intentionally excluded from push builds to keep iteration fast.
+  # Run the full suite on pull requests or manually at major editor milestones.
   instrumentation-tests:
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/feature/rich-note-editor-input-spike' || github.ref == 'refs/heads/feature/rich-note-document-core' || github.ref == 'refs/heads/feature/rich-note-text-foundation'))
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     name: Run Compose UI tests on Android emulator
     runs-on: ubuntu-latest
     timeout-minutes: 25
