@@ -422,8 +422,12 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         val checklist = NoteDocumentOperations.find(snapshot, marker.original.id) as? ChecklistDocumentBlock
             ?: return false
         val updated = NoteDocumentOperations.replace(snapshot, checklist.id, checklist.copy(checked = !checklist.checked))
-        val caretStart = selectionStart.coerceIn(0, text.length)
-        val caretEnd = selectionEnd.coerceIn(0, text.length)
+        val blockStart = text.getSpanStart(marker)
+        val blockEnd = text.getSpanEnd(marker)
+        val currentStart = selectionStart.coerceIn(0, text.length)
+        val currentEnd = selectionEnd.coerceIn(0, text.length)
+        val caretStart = if (currentStart <= blockStart) blockEnd else currentStart
+        val caretEnd = if (currentEnd <= blockStart) blockEnd else currentEnd
         applyDocumentEdit(updated, caretStart, caretEnd)
         return true
     }
