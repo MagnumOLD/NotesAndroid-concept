@@ -233,6 +233,8 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         imeOptions = EditorInfo.IME_ACTION_NONE
         setPadding(0, 0, 0, 0)
         background = null
+        // Install the initial empty block anchor before the first keystroke.
+        setText(NoteDocumentTextCodec.toEditable(currentDocument), BufferType.EDITABLE)
         addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit

@@ -206,4 +206,18 @@ class NoteTextEditorFoundationTest {
             )
         }
     }
+
+    @Test
+    fun typingBeforeAnyExternalDocumentBindingKeepsTheInitialBlockId() {
+        lateinit var editor: NoteDocumentEditText
+        mountEditor { editor = it }
+        composeRule.runOnIdle {
+            val initialId = editor.documentSnapshot().blocks.single().id
+            editor.setSelection(0)
+            editor.onCreateInputConnection(EditorInfo())!!.commitText("Начало", 1)
+            val block = editor.documentSnapshot().blocks.single() as TextDocumentBlock
+            assertEquals(initialId, block.id)
+            assertEquals("Начало", block.text)
+        }
+    }
 }
