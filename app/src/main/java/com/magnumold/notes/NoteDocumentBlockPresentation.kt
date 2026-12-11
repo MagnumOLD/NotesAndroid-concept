@@ -38,7 +38,10 @@ internal object DocumentBlockPresentation {
                 kind = if (video) DocumentBlockVisualKind.VIDEO else DocumentBlockVisualKind.LINK,
                 title = block.title.takeUnless { it.isBlank() || it.equals("YouTube", true) }
                     ?: if (video) "Видео" else "Ссылка",
-                subtitle = if (video && block.resourceType.equals("youtube", true)) {
+                subtitle = if (
+                    video && (block.resourceType.equals("youtube", true) ||
+                        block.url.contains("youtube.com", true) || block.url.contains("youtu.be", true))
+                ) {
                     "YouTube · Видео"
                 } else if (video) {
                     "Видео"
