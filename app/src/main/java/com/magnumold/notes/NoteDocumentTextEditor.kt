@@ -132,7 +132,8 @@ internal object NoteDocumentTextCodec {
         videoProvider: ((String) -> Bitmap?)? = null,
         dividerExtraSpacePx: Int = 18,
         dividerInsetPx: Int = 16,
-        dividerStrokeWidthPx: Float = 1f
+        dividerStrokeWidthPx: Float = 1f,
+        videoPreviewWidthPx: Int = 0
     ): SpannableStringBuilder {
         NoteDocumentOperations.requireValid(document)
         return SpannableStringBuilder().apply {
@@ -196,7 +197,7 @@ internal object NoteDocumentTextCodec {
                     val videoBitmap = (block as? LinkDocumentBlock)
                         ?.takeIf { it.resourceType.equals("youtube", true) }
                         ?.thumbnailUrl?.let { videoProvider?.invoke(it) }
-                    setSpan(DocumentObjectSpan(block, imageBitmap, videoBitmap), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    setSpan(DocumentObjectSpan(block, imageBitmap, videoBitmap, videoPreviewWidthPx), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
                 previousBlock = block
             }
@@ -401,7 +402,8 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
             document, imagePreviewProvider, videoPreviewProvider,
             dividerExtraSpacePx = (resources.displayMetrics.density * 18f).toInt(),
             dividerInsetPx = (resources.displayMetrics.density * 16f).toInt(),
-            dividerStrokeWidthPx = resources.displayMetrics.density
+            dividerStrokeWidthPx = resources.displayMetrics.density,
+            videoPreviewWidthPx = (resources.displayMetrics.widthPixels - resources.displayMetrics.density * 40f).toInt().coerceAtLeast(1)
         )
     var selectionListener: ((Int, Int) -> Unit)? = null
 
