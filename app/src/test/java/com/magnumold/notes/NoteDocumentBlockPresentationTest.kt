@@ -26,12 +26,50 @@ class NoteDocumentBlockPresentationTest {
         assertEquals("Сайт", link.title)
         assertEquals(DocumentBlockVisualKind.VIDEO, video.kind)
         assertEquals("Видео", video.title)
+        assertEquals("YouTube · Видео", video.subtitle)
+        assertTrue(video.heightEm > video.widthEm * 9f / 16f + 2f)
         assertEquals(DocumentBlockVisualKind.IMAGE, image.kind)
         assertEquals("Фото", image.title)
         assertEquals(DocumentBlockVisualKind.DIVIDER, divider.kind)
         assertEquals(DocumentBlockVisualKind.GROUP, group.kind)
         assertEquals("Содержимое свёрнуто", group.subtitle)
         assertTrue(image.heightEm > link.heightEm)
+    }
+
+
+    @Test
+    fun videoClickTargetCoversThumbnailButNotMetadataRow() {
+        val video = LinkDocumentBlock(
+            id = "video",
+            url = "https://youtu.be/abc123",
+            title = "Пример видео",
+            resourceType = "youtube"
+        )
+        val editable = NoteDocumentTextCodec.toEditable(NoteDocument(blocks = listOf(video)))
+        val span = editable.getSpans(0, editable.length, DocumentObjectSpan::class.java).single()
+        val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 16f }
+        val metrics = Paint.FontMetricsInt()
+        span.getSize(paint, editable, 0, editable.length, metrics)
+        val baseline = 220f
+        val spanLeft = 0f
+        val previewWidth = paint.textSize * 18f - paint.textSize * 0.24f
+        val previewHeight = previewWidth * 9f / 16f
+        val previewTop = baseline + metrics.ascent + paint.textSize * 0.12f
+
+        assertTrue(
+            span.containsVideoPreviewPoint(
+                previewWidth / 2f, previewTop + previewHeight / 2f,
+                spanLeft, baseline, paint.textSize,
+                paint.fontMetricsInt.bottom - paint.fontMetricsInt.top.toFloat()
+            )
+        )
+        assertTrue(
+            !span.containsVideoPreviewPoint(
+                previewWidth / 2f, previewTop + previewHeight + paint.textSize,
+                spanLeft, baseline, paint.textSize,
+                paint.fontMetricsInt.bottom - paint.fontMetricsInt.top.toFloat()
+            )
+        )
     }
 
     @Test

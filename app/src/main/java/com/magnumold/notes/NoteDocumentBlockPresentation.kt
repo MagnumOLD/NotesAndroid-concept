@@ -9,6 +9,9 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.text.TextPaint
+import android.text.StaticLayout
+import android.text.TextUtils
+import android.text.Layout
 import android.text.style.LineBackgroundSpan
 import android.text.style.LineHeightSpan
 import android.text.style.ReplacementSpan
@@ -33,9 +36,16 @@ internal object DocumentBlockPresentation {
                 block.url.contains("youtu.be", true)
             DocumentBlockPresentationSpec(
                 kind = if (video) DocumentBlockVisualKind.VIDEO else DocumentBlockVisualKind.LINK,
-                title = block.title.ifBlank { if (video) "Видео" else "Ссылка" },
-                subtitle = block.description.ifBlank { block.url },
-                heightEm = if (video) 10.5f else 4.8f,
+                title = block.title.takeUnless { it.isBlank() || it.equals("YouTube", true) }
+                    ?: if (video) "Видео" else "Ссылка",
+                subtitle = if (video && block.resourceType.equals("youtube", true)) {
+                    "YouTube · Видео"
+                } else if (video) {
+                    "Видео"
+                } else {
+                    block.description.ifBlank { block.url }
+                },
+                heightEm = if (video) 13.2f else 4.8f,
                 widthEm = 18f
             )
         }
@@ -176,11 +186,15 @@ internal class DocumentObjectSpan(
         if (spec.kind != DocumentBlockVisualKind.VIDEO || textSize <= 0f) return false
         val spanWidth = (textSize * spec.widthEm).toInt()
         val spanHeight = max((textSize * spec.heightEm).toInt(), fontHeight.toInt())
+        val previewLeft = spanLeft + 1f + textSize * 0.12f
+        val previewTop = baseline - spanHeight + textSize * 0.12f
+        val previewRight = spanLeft + spanWidth - 1f - textSize * 0.12f
+        val previewHeight = (previewRight - previewLeft) * 9f / 16f
         val preview = RectF(
-            spanLeft + 1f + textSize * 0.12f,
-            baseline - spanHeight + textSize * 0.12f,
-            spanLeft + spanWidth - 1f - textSize * 0.12f,
-            baseline - textSize * 0.12f
+            previewLeft,
+            previewTop,
+            previewRight,
+            previewTop + previewHeight
         )
         return preview.contains(x, y)
     }
@@ -215,13 +229,15 @@ internal class DocumentObjectSpan(
         val secondary = if (darkText) Color.argb(190, 255, 255, 255) else Color.argb(175, 0, 0, 0)
 
         paint.isAntiAlias = true
-        paint.style = Paint.Style.FILL
-        paint.color = fill
-        canvas.drawRoundRect(RectF(left, blockTop, right, y.toFloat()), oldTextSize * 0.42f, oldTextSize * 0.42f, paint)
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = max(1f, oldTextSize / 16f)
-        paint.color = border
-        canvas.drawRoundRect(RectF(left, blockTop, right, y.toFloat()), oldTextSize * 0.42f, oldTextSize * 0.42f, paint)
+        if (spec.kind != DocumentBlockVisualKind.VIDEO) {
+            paint.style = Paint.Style.FILL
+            paint.color = fill
+            canvas.drawRoundRect(RectF(left, blockTop, right, y.toFloat()), oldTextSize * 0.42f, oldTextSize * 0.42f, paint)
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = max(1f, oldTextSize / 16f)
+            paint.color = border
+            canvas.drawRoundRect(RectF(left, blockTop, right, y.toFloat()), oldTextSize * 0.42f, oldTextSize * 0.42f, paint)
+        }
         paint.style = Paint.Style.FILL
         paint.color = oldColor
         paint.textSize = oldTextSize * 0.88f
@@ -245,7 +261,10 @@ internal class DocumentObjectSpan(
                 canvas.drawLine(cx, cy + oldTextSize * 0.1f, cx + oldTextSize * 0.22f, cy - oldTextSize * 0.12f, paint)
             }
             DocumentBlockVisualKind.VIDEO -> {
-                drawVideoPreview(canvas, paint, left, blockTop, right, y.toFloat(), oldTextSize, videoBitmap, fill, secondary, oldColor)
+                drawVideoPreview(
+                    canvas, paint, left, blockTop, right, oldTextSize,
+                    videoBitmap, spec.title, spec.subtitle, fill, secondary, oldColor
+                )
             }
             DocumentBlockVisualKind.LINK, DocumentBlockVisualKind.OTHER -> {
                 val isVideo = false
@@ -290,65 +309,110 @@ internal class DocumentObjectSpan(
         paint.isAntiAlias = oldAntiAlias
     }
 
+    /**
+     * Notion-like inline video treatment: clean 16:9 thumbnail, then a compact
+     * metadata row. The image is fitted in full; the source bitmap is never cropped.
+     */
     private fun drawVideoPreview(
         canvas: Canvas,
         paint: Paint,
         left: Float,
         top: Float,
         right: Float,
-        bottom: Float,
         textSize: Float,
         bitmap: Bitmap?,
+        title: String,
+        subtitle: String,
         fill: Int,
         secondary: Int,
         foreground: Int
     ) {
         val preview = RectF(
-            left + textSize * 0.12f, top + textSize * 0.12f,
-            right - textSize * 0.12f, bottom - textSize * 0.12f
+            left + textSize * 0.12f,
+            top + textSize * 0.12f,
+            right - textSize * 0.12f,
+            top + textSize * 0.12f + (right - left - textSize * 0.24f) * 9f / 16f
         )
+        val radius = textSize * 0.32f
         paint.style = Paint.Style.FILL
-        paint.color = if (bitmap == null) fill else Color.BLACK
-        canvas.drawRoundRect(preview, textSize * 0.32f, textSize * 0.32f, paint)
+        paint.color = fill
+        canvas.drawRoundRect(preview, radius, radius, paint)
+
         if (bitmap != null && bitmap.width > 0 && bitmap.height > 0) {
-            val sourceRatio = bitmap.width.toFloat() / bitmap.height.toFloat()
-            val targetRatio = preview.width() / preview.height().coerceAtLeast(1f)
-            val source = if (sourceRatio > targetRatio) {
-                val cropWidth = (bitmap.height * targetRatio).toInt().coerceIn(1, bitmap.width)
-                val cropLeft = (bitmap.width - cropWidth) / 2
-                Rect(cropLeft, 0, cropLeft + cropWidth, bitmap.height)
-            } else {
-                val cropHeight = (bitmap.width / targetRatio).toInt().coerceIn(1, bitmap.height)
-                val cropTop = (bitmap.height - cropHeight) / 2
-                Rect(0, cropTop, bitmap.width, cropTop + cropHeight)
-            }
+            val scale = minOf(
+                preview.width() / bitmap.width.toFloat(),
+                preview.height() / bitmap.height.toFloat()
+            )
+            val fittedWidth = bitmap.width * scale
+            val fittedHeight = bitmap.height * scale
+            val fitted = RectF(
+                preview.centerX() - fittedWidth / 2f,
+                preview.centerY() - fittedHeight / 2f,
+                preview.centerX() + fittedWidth / 2f,
+                preview.centerY() + fittedHeight / 2f
+            )
+            val clip = Path().apply { addRoundRect(preview, radius, radius, Path.Direction.CW) }
             val save = canvas.save()
-            val clip = Path().apply { addRoundRect(preview, textSize * 0.32f, textSize * 0.32f, Path.Direction.CW) }
             canvas.clipPath(clip)
-            canvas.drawBitmap(bitmap, source, preview, paint)
+            canvas.drawBitmap(bitmap, Rect(0, 0, bitmap.width, bitmap.height), fitted, paint)
             canvas.restoreToCount(save)
-            paint.color = Color.argb(74, 0, 0, 0)
-            canvas.drawRoundRect(preview, textSize * 0.32f, textSize * 0.32f, paint)
         } else {
             paint.color = secondary
-            paint.textSize = textSize * 0.7f
+            paint.textSize = textSize * 0.72f
             paint.typeface = Typeface.DEFAULT
             paint.textAlign = Paint.Align.CENTER
-            canvas.drawText("YouTube · видео", preview.centerX(), preview.centerY() + textSize * 0.25f, paint)
+            canvas.drawText("Превью недоступно", preview.centerX(), preview.centerY() + textSize * 0.25f, paint)
             paint.textAlign = Paint.Align.LEFT
         }
-        val cx = preview.centerX()
-        val cy = preview.centerY()
-        paint.color = Color.argb(220, 0, 0, 0)
-        canvas.drawCircle(cx, cy, textSize * 1.05f, paint)
+
+        // Separate, restrained play affordance below the thumbnail.
+        val rowTop = preview.bottom + textSize * 0.34f
+        val buttonSize = textSize * 1.9f
+        val button = RectF(left, rowTop, left + buttonSize, rowTop + buttonSize)
+        paint.color = if (luminance(foreground) < 0.45) {
+            Color.argb(28, 255, 255, 255)
+        } else {
+            Color.argb(20, 0, 0, 0)
+        }
+        canvas.drawRoundRect(button, textSize * 0.28f, textSize * 0.28f, paint)
+        val cx = button.centerX()
+        val cy = button.centerY()
         paint.color = foreground
         val play = Path().apply {
-            moveTo(cx - textSize * 0.24f, cy - textSize * 0.42f)
-            lineTo(cx + textSize * 0.48f, cy)
-            lineTo(cx - textSize * 0.24f, cy + textSize * 0.42f)
+            moveTo(cx - textSize * 0.19f, cy - textSize * 0.34f)
+            lineTo(cx + textSize * 0.34f, cy)
+            lineTo(cx - textSize * 0.19f, cy + textSize * 0.34f)
             close()
         }
         canvas.drawPath(play, paint)
+
+        val textLeft = button.right + textSize * 0.42f
+        val maxTextWidth = (right - textLeft).coerceAtLeast(textSize)
+        paint.color = foreground
+        paint.textAlign = Paint.Align.LEFT
+        paint.textSize = textSize * 0.88f
+        paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        val titleLayout = StaticLayout.Builder
+            .obtain(title, 0, title.length, android.text.TextPaint(paint), maxTextWidth.toInt().coerceAtLeast(1))
+            .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+            .setIncludePad(false)
+            .setMaxLines(2)
+            .setEllipsize(TextUtils.TruncateAt.END)
+            .build()
+        val titleSave = canvas.save()
+        canvas.translate(textLeft, rowTop + textSize * 0.02f)
+        titleLayout.draw(canvas)
+        canvas.restoreToCount(titleSave)
+
+        paint.color = secondary
+        paint.textSize = textSize * 0.66f
+        paint.typeface = Typeface.DEFAULT
+        canvas.drawText(
+            subtitle,
+            textLeft,
+            rowTop + textSize * 2.55f,
+            paint
+        )
     }
 
     private fun drawImageBitmap(
