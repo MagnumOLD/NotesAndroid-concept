@@ -97,6 +97,39 @@ class NoteTextEditorFoundationTest {
     }
 
     @Test
+    fun secondVideoCanBeInsertedWhenCaretIsOnTheFirstVideo() {
+        lateinit var editor: NoteDocumentEditText
+        val firstVideo = LinkDocumentBlock(
+            id = "first-video",
+            url = "https://www.youtube.com/watch?v=first",
+            title = "Первое видео",
+            resourceType = "youtube",
+            thumbnailUrl = "https://img.youtube.com/vi/first/hqdefault.jpg"
+        )
+        mountEditor { editor = it }
+        composeRule.runOnIdle {
+            editor.setDocument(NoteDocument(blocks = listOf(
+                TextDocumentBlock("body", "Текст"),
+                firstVideo
+            )))
+            val firstVideoSpan = editor.text.getSpans(
+                0, editor.text.length, DocumentObjectSpan::class.java
+            ).single()
+            editor.setSelection(editor.text.getSpanEnd(firstVideoSpan))
+
+            assertTrue(editor.insertLinkAfterCurrentBlock(LinkDocumentBlock(
+                id = "second-video",
+                url = "https://www.youtube.com/watch?v=second",
+                title = "Второе видео",
+                resourceType = "youtube",
+                thumbnailUrl = "https://img.youtube.com/vi/second/hqdefault.jpg"
+            )))
+            val videos = editor.documentSnapshot().blocks.filterIsInstance<LinkDocumentBlock>()
+            assertEquals(listOf("first-video", "second-video"), videos.map { it.id })
+        }
+    }
+
+    @Test
     fun typingInsideTextKeepsTheOriginalBlockIdAndExistingFormatting() {
         lateinit var editor: NoteDocumentEditText
         val document = NoteDocument(blocks = listOf(
