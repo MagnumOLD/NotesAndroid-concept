@@ -155,7 +155,8 @@ internal class DividerDocumentSpan(
 internal class DocumentObjectSpan(
     var block: DocumentBlock,
     private val imageBitmap: Bitmap? = null,
-    private val videoBitmap: Bitmap? = null
+    private val videoBitmap: Bitmap? = null,
+    private val videoPreviewWidthPx: Int = 0
 ) : ReplacementSpan() {
     private val spec get() = DocumentBlockPresentation.describe(block)
 
@@ -166,7 +167,8 @@ internal class DocumentObjectSpan(
         end: Int,
         fm: Paint.FontMetricsInt?
     ): Int {
-        val height = max((paint.textSize * spec.heightEm).toInt(), paint.fontMetricsInt.bottom - paint.fontMetricsInt.top)
+        val width = blockWidth(paint.textSize)
+        val height = max(blockHeight(paint.textSize).toInt(), paint.fontMetricsInt.bottom - paint.fontMetricsInt.top)
         fm?.let {
             it.top = -height
             it.ascent = -height
@@ -174,8 +176,16 @@ internal class DocumentObjectSpan(
             it.bottom = 0
             it.leading = 0
         }
-        return (paint.textSize * spec.widthEm).toInt()
+        return width
     }
+
+    private fun blockWidth(textSize: Float): Int =
+        if (spec.kind == DocumentBlockVisualKind.VIDEO && videoPreviewWidthPx > 0) videoPreviewWidthPx
+        else (textSize * spec.widthEm).toInt()
+
+    private fun blockHeight(textSize: Float): Float = if (spec.kind == DocumentBlockVisualKind.VIDEO) {
+        textSize * 0.24f + blockWidth(textSize) * 9f / 16f + textSize * 3.0f
+    } else textSize * spec.heightEm
 
     /** Hit area follows the visible video preview, not the larger replacement span. */
     fun containsVideoPreviewPoint(
@@ -187,8 +197,8 @@ internal class DocumentObjectSpan(
         fontHeight: Float
     ): Boolean {
         if (spec.kind != DocumentBlockVisualKind.VIDEO || textSize <= 0f) return false
-        val spanWidth = (textSize * spec.widthEm).toInt()
-        val spanHeight = max((textSize * spec.heightEm).toInt(), fontHeight.toInt())
+        val spanWidth = blockWidth(textSize)
+        val spanHeight = max(blockHeight(textSize).toInt(), fontHeight.toInt())
         val previewLeft = spanLeft + 1f + textSize * 0.12f
         val previewTop = baseline - spanHeight + textSize * 0.12f
         val previewRight = spanLeft + spanWidth - 1f - textSize * 0.12f
@@ -221,8 +231,8 @@ internal class DocumentObjectSpan(
         val oldTextAlign = paint.textAlign
         val oldAntiAlias = paint.isAntiAlias
         val oldStrokeCap = paint.strokeCap
-        val height = max((oldTextSize * spec.heightEm).toInt(), paint.fontMetricsInt.bottom - paint.fontMetricsInt.top)
-        val width = oldTextSize * spec.widthEm
+        val width = blockWidth(oldTextSize).toFloat()
+        val height = max(blockHeight(oldTextSize).toInt(), paint.fontMetricsInt.bottom - paint.fontMetricsInt.top).toFloat()
         val left = x + 1f
         val right = x + width - 1f
         val blockTop = y - height.toFloat()
@@ -331,10 +341,10 @@ internal class DocumentObjectSpan(
         foreground: Int
     ) {
         val preview = RectF(
-            left + textSize * 0.12f,
+            left,
             top + textSize * 0.12f,
-            right - textSize * 0.12f,
-            top + textSize * 0.12f + (right - left - textSize * 0.24f) * 9f / 16f
+            right,
+            top + textSize * 0.12f + (right - left) * 9f / 16f
         )
         val radius = textSize * 0.32f
         paint.style = Paint.Style.FILL
@@ -373,32 +383,25 @@ internal class DocumentObjectSpan(
         }
 
         // Separate, restrained play affordance below the thumbnail.
-        val rowTop = preview.bottom + textSize * 0.34f
-        val buttonSize = textSize * 1.9f
-        val button = RectF(left, rowTop, left + buttonSize, rowTop + buttonSize)
-        paint.color = if (luminance(foreground) < 0.45) {
-            Color.argb(28, 255, 255, 255)
-        } else {
-            Color.argb(20, 0, 0, 0)
-        }
-        canvas.drawRoundRect(button, textSize * 0.28f, textSize * 0.28f, paint)
-        val cx = button.centerX()
-        val cy = button.centerY()
+        val rowTop = preview.bottom + textSize * 0.22f
+        val buttonSize = textSize * 1.25f
+        val cx = left + buttonSize * 0.5f
+        val cy = rowTop + buttonSize * 0.55f
         paint.color = foreground
         val play = Path().apply {
-            moveTo(cx - textSize * 0.19f, cy - textSize * 0.34f)
-            lineTo(cx + textSize * 0.34f, cy)
-            lineTo(cx - textSize * 0.19f, cy + textSize * 0.34f)
+            moveTo(cx - textSize * 0.16f, cy - textSize * 0.25f)
+            lineTo(cx + textSize * 0.25f, cy)
+            lineTo(cx - textSize * 0.16f, cy + textSize * 0.25f)
             close()
         }
         canvas.drawPath(play, paint)
 
-        val textLeft = button.right + textSize * 0.42f
+        val textLeft = left + buttonSize + textSize * 0.28f
         val maxTextWidth = (right - textLeft).coerceAtLeast(textSize)
         paint.color = foreground
         paint.textAlign = Paint.Align.LEFT
-        paint.textSize = textSize * 0.88f
-        paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        paint.textSize = textSize * 0.72f
+        paint.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         val titleLayout = StaticLayout.Builder
             .obtain(title, 0, title.length, android.text.TextPaint(paint), maxTextWidth.toInt().coerceAtLeast(1))
             .setAlignment(Layout.Alignment.ALIGN_NORMAL)
@@ -412,12 +415,12 @@ internal class DocumentObjectSpan(
         canvas.restoreToCount(titleSave)
 
         paint.color = secondary
-        paint.textSize = textSize * 0.66f
+        paint.textSize = textSize * 0.56f
         paint.typeface = Typeface.DEFAULT
         canvas.drawText(
             subtitle,
             textLeft,
-            rowTop + textSize * 2.55f,
+            rowTop + textSize * 2.05f,
             paint
         )
     }
