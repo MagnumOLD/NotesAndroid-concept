@@ -424,7 +424,7 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
             ).coerceAtLeast(1)
         if (nextPreviewWidth == measuredVideoPreviewWidthPx) return
         measuredVideoPreviewWidthPx = nextPreviewWidth
-        if (oldw > 0 && currentDocument.blocks.any { it.containsVideoBlock() }) {
+        if (currentDocument.blocks.any { it.containsVideoBlock() }) {
             post { renderDocument(currentDocument) }
         }
     }
