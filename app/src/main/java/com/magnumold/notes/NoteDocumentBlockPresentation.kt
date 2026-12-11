@@ -357,6 +357,10 @@ internal class DocumentObjectSpan(
             val clip = Path().apply { addRoundRect(preview, radius, radius, Path.Direction.CW) }
             val save = canvas.save()
             canvas.clipPath(clip)
+            // The bitmap must be drawn with full opacity. The paint still holds
+            // the translucent placeholder fill color at this point.
+            paint.color = Color.WHITE
+            paint.alpha = 255
             canvas.drawBitmap(bitmap, Rect(0, 0, bitmap.width, bitmap.height), fitted, paint)
             canvas.restoreToCount(save)
         } else {
