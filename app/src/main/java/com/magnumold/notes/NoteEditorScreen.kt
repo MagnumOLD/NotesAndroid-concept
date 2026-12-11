@@ -1225,7 +1225,14 @@ internal fun NoteEditor(
                     enabled = parsedLink != null,
                     onClick = {
                         parsedLink?.let { link ->
-                            richEditorView.value?.insertLinkAfterCurrentBlock(link)
+                            val inserted = richEditorView.value?.insertLinkAfterCurrentBlock(link) == true
+                            if (!inserted) {
+                                Toast.makeText(
+                                    context,
+                                    "Не удалось вставить: установите курсор в текст или на видео",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
                             richCanUndo = richEditorView.value?.canUndo() == true
                             richCanRedo = richEditorView.value?.canRedo() == true
                         }
