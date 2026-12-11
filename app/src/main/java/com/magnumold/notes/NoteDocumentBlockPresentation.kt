@@ -236,10 +236,13 @@ internal class DocumentObjectSpan(
         val left = x + 1f
         val right = x + width - 1f
         val blockTop = y - height.toFloat()
-        val darkText = luminance(oldColor) < 0.45
-        val fill = if (darkText) Color.argb(13, 255, 255, 255) else Color.argb(10, 0, 0, 0)
-        val border = if (darkText) Color.argb(54, 255, 255, 255) else Color.argb(34, 0, 0, 0)
-        val secondary = if (darkText) Color.argb(190, 255, 255, 255) else Color.argb(175, 0, 0, 0)
+        // oldColor is the text foreground, not the editor background.
+        // Derive subdued colors from the foreground so subtitles remain visible
+        // in both light and dark themes.
+        val darkForeground = luminance(oldColor) < 0.45
+        val fill = if (darkForeground) Color.argb(10, 0, 0, 0) else Color.argb(13, 255, 255, 255)
+        val border = if (darkForeground) Color.argb(34, 0, 0, 0) else Color.argb(54, 255, 255, 255)
+        val secondary = if (darkForeground) Color.argb(175, 0, 0, 0) else Color.argb(190, 255, 255, 255)
 
         paint.isAntiAlias = true
         if (spec.kind != DocumentBlockVisualKind.VIDEO) {
