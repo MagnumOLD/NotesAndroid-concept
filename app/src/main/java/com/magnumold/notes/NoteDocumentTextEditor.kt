@@ -403,7 +403,13 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
             dividerExtraSpacePx = (resources.displayMetrics.density * 18f).toInt(),
             dividerInsetPx = (resources.displayMetrics.density * 16f).toInt(),
             dividerStrokeWidthPx = resources.displayMetrics.density,
-            videoPreviewWidthPx = (resources.displayMetrics.widthPixels - resources.displayMetrics.density * 40f).toInt().coerceAtLeast(1)
+            // Use the editor's measured content width, not a fixed screen-width
+            // estimate. The fallback is only for the initial pre-layout render.
+            videoPreviewWidthPx = (
+                (width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels) -
+                    paddingLeft - paddingRight -
+                    (resources.displayMetrics.density * 32f).toInt()
+                ).coerceAtLeast(1)
         )
     var selectionListener: ((Int, Int) -> Unit)? = null
 
