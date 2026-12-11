@@ -813,11 +813,33 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
     fun insertLinkAfterCurrentBlock(link: LinkDocumentBlock): Boolean {
         val editable = text
         val caret = minOf(selectionStart, selectionEnd).coerceIn(0, editable.length)
-        val marker = editable.getSpans(0, editable.length, DocumentTextBlockSpan::class.java)
-            .firstOrNull { span -> caret in editable.getSpanStart(span)..editable.getSpanEnd(span) }
-            ?: return false
+        val textMarker = editable.getSpans(0, editable.length, DocumentTextBlockSpan::class.java)
+            .firstOrNull { span ->
+                val start = editable.getSpanStart(span)
+                val end = editable.getSpanEnd(span)
+                start >= 0 && end >= start && caret in start..end
+            }
         val snapshot = documentSnapshot()
-        val index = snapshot.blocks.indexOfFirst { it.id == marker.original.id }
+        // The caret can remain on an atomic video/image span after the user taps
+        // its preview. In that case there is no text marker at the caret, but
+        // inserting after the selected object is still a valid operation.
+        val targetBlockId = textMarker?.original?.id ?: editable
+            .getSpans(0, editable.length, DocumentObjectSpan::class.java)
+            .mapNotNull { span ->
+                val start = editable.getSpanStart(span)
+                val end = editable.getSpanEnd(span)
+                if (start < 0 || end < start) return@mapNotNull null
+                val distance = when {
+                    caret in start..end -> 0
+                    caret == end + 1 || caret == start - 1 -> 1
+                    else -> Int.MAX_VALUE
+                }
+                span.block.id.takeIf { distance <= 1 }?.let { it to distance }
+            }
+            .minByOrNull { it.second }
+            ?.first
+            ?: return false
+        val index = snapshot.blocks.indexOfFirst { it.id == targetBlockId }
         if (index < 0) return false
         val updated = NoteDocumentOperations.insert(snapshot, index + 1, link)
         applyDocumentEdit(updated, caret, caret)
