@@ -184,7 +184,9 @@ internal class DocumentObjectSpan(
         else (textSize * spec.widthEm).toInt()
 
     private fun blockHeight(textSize: Float): Float = if (spec.kind == DocumentBlockVisualKind.VIDEO) {
-        textSize * 0.24f + blockWidth(textSize) * 9f / 16f + textSize * 3.0f
+        // Reserve only the thumbnail, metadata row (including its subtitle baseline),
+        // and a small gap before the next paragraph. The old 3em tail left a large void.
+        textSize * 0.24f + blockWidth(textSize) * 9f / 16f + textSize * 2.35f
     } else textSize * spec.heightEm
 
     /** Hit area follows the visible video preview, not the larger replacement span. */
