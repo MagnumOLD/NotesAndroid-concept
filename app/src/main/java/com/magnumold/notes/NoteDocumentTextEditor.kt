@@ -392,6 +392,10 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
     private var lastChangeStart = -1
     private var lastChangeBefore = 0
     private var lastChangeAfter = 0
+    // Keep the preview width tied to the editor's last completed layout pass.
+    // Re-rendering a document while Compose/IME is measuring must not capture a
+    // transient width and silently resize an already inserted YouTube preview.
+    private var measuredVideoPreviewWidthPx = 0
     var onDocumentChanged: ((NoteDocument) -> Unit)? = null
     var onLinkClicked: ((LinkDocumentBlock) -> Unit)? = null
     var imagePreviewProvider: ((String) -> Bitmap?)? = null
@@ -403,14 +407,36 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
             dividerExtraSpacePx = (resources.displayMetrics.density * 18f).toInt(),
             dividerInsetPx = (resources.displayMetrics.density * 16f).toInt(),
             dividerStrokeWidthPx = resources.displayMetrics.density,
-            // Use the editor's measured content width, not a fixed screen-width
-            // estimate. The fallback is only for the initial pre-layout render.
-            videoPreviewWidthPx = (
+            // Prefer the width captured after a completed editor layout. A
+            // transient width during a document/IME update must not resize media.
+            videoPreviewWidthPx = measuredVideoPreviewWidthPx.takeIf { it > 0 } ?: (
                 (width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels) -
                     paddingLeft - paddingRight -
                     (resources.displayMetrics.density * 32f).toInt()
                 ).coerceAtLeast(1)
         )
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        val nextPreviewWidth = (
+            w - paddingLeft - paddingRight -
+                (resources.displayMetrics.density * 32f).toInt()
+            ).coerceAtLeast(1)
+        if (nextPreviewWidth == measuredVideoPreviewWidthPx) return
+        measuredVideoPreviewWidthPx = nextPreviewWidth
+        if (oldw > 0 && currentDocument.blocks.any { it.containsVideoBlock() }) {
+            post { renderDocument(currentDocument) }
+        }
+    }
+
+    private fun DocumentBlock.containsVideoBlock(): Boolean = when (this) {
+        is LinkDocumentBlock -> resourceType.equals("video", true) ||
+            resourceType.equals("youtube", true) || url.contains("youtube.com", true) ||
+            url.contains("youtu.be", true)
+        is GroupDocumentBlock -> children.any { it.containsVideoBlock() }
+        else -> false
+    }
+
     var selectionListener: ((Int, Int) -> Unit)? = null
 
     fun canUndo(): Boolean = documentHistoryIndex > 0
