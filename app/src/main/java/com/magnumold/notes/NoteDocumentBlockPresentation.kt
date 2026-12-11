@@ -199,9 +199,11 @@ internal class DocumentObjectSpan(
         if (spec.kind != DocumentBlockVisualKind.VIDEO || textSize <= 0f) return false
         val spanWidth = blockWidth(textSize)
         val spanHeight = max(blockHeight(textSize).toInt(), fontHeight.toInt())
-        val previewLeft = spanLeft + 1f + textSize * 0.12f
+        // Match the exact thumbnail bounds used by drawVideoPreview().
+        // The image occupies the complete rounded block width without an inner side gutter.
+        val previewLeft = spanLeft + 1f
         val previewTop = baseline - spanHeight + textSize * 0.12f
-        val previewRight = spanLeft + spanWidth - 1f - textSize * 0.12f
+        val previewRight = spanLeft + spanWidth - 1f
         val previewHeight = (previewRight - previewLeft) * 9f / 16f
         val preview = RectF(
             previewLeft,
@@ -327,7 +329,8 @@ internal class DocumentObjectSpan(
 
     /**
      * Notion-like inline video treatment: clean 16:9 thumbnail, then a compact
-     * metadata row. The image is fitted in full; the source bitmap is never cropped.
+     * metadata row. The thumbnail fills the complete 16:9 viewport using center-crop,
+     * so source aspect-ratio differences cannot leave side gutters or letterbox bars.
      */
     private fun drawVideoPreview(
         canvas: Canvas,
@@ -355,17 +358,19 @@ internal class DocumentObjectSpan(
         canvas.drawRoundRect(preview, radius, radius, paint)
 
         if (bitmap != null && bitmap.width > 0 && bitmap.height > 0) {
-            val scale = minOf(
+            // Center-crop instead of fit-center: cover the whole rounded 16:9
+            // viewport, clipping only the excess source edges when aspect ratios differ.
+            val scale = maxOf(
                 preview.width() / bitmap.width.toFloat(),
                 preview.height() / bitmap.height.toFloat()
             )
-            val fittedWidth = bitmap.width * scale
-            val fittedHeight = bitmap.height * scale
+            val scaledWidth = bitmap.width * scale
+            val scaledHeight = bitmap.height * scale
             val fitted = RectF(
-                preview.centerX() - fittedWidth / 2f,
-                preview.centerY() - fittedHeight / 2f,
-                preview.centerX() + fittedWidth / 2f,
-                preview.centerY() + fittedHeight / 2f
+                preview.centerX() - scaledWidth / 2f,
+                preview.centerY() - scaledHeight / 2f,
+                preview.centerX() + scaledWidth / 2f,
+                preview.centerY() + scaledHeight / 2f
             )
             val clip = Path().apply { addRoundRect(preview, radius, radius, Path.Direction.CW) }
             val save = canvas.save()
