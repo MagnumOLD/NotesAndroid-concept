@@ -194,8 +194,15 @@ internal object NoteDocumentTextCodec {
                 } else {
                     val imageBitmap = (block as? ImageDocumentBlock)?.let { imageProvider?.invoke(it.assetId) }
                     val videoBitmap = (block as? LinkDocumentBlock)
-                        ?.takeIf { it.resourceType.equals("youtube", true) }
-                        ?.thumbnailUrl?.let { videoProvider?.invoke(it) }
+                        ?.takeIf {
+                            it.resourceType.equals("youtube", true) ||
+                                it.url.contains("youtube.com", true) ||
+                                it.url.contains("youtu.be", true)
+                        }
+                        ?.let { link ->
+                            (link.thumbnailUrl ?: NoteLinkFactory.create(link.url)?.thumbnailUrl)
+                                ?.let { videoProvider?.invoke(it) }
+                        }
                     setSpan(DocumentObjectSpan(block, imageBitmap, videoBitmap), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
                 previousBlock = block
@@ -477,8 +484,12 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
             blocks.forEach { block ->
                 when (block) {
                     is LinkDocumentBlock -> {
+                        val isYouTube = block.resourceType.equals("youtube", true) ||
+                            block.url.contains("youtube.com", true) ||
+                            block.url.contains("youtu.be", true)
                         val thumbnail = block.thumbnailUrl
-                        if (block.resourceType.equals("youtube", true) && !thumbnail.isNullOrBlank()) {
+                            ?: NoteLinkFactory.create(block.url)?.thumbnailUrl
+                        if (isYouTube && !thumbnail.isNullOrBlank()) {
                             NoteVideoThumbnailStore.request(thumbnail) {
                                 post { renderDocument(currentDocument) }
                             }
