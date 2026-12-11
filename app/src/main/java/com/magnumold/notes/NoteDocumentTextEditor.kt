@@ -411,16 +411,14 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
             // transient width during a document/IME update must not resize media.
             videoPreviewWidthPx = measuredVideoPreviewWidthPx.takeIf { it > 0 } ?: (
                 (width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels) -
-                    paddingLeft - paddingRight -
-                    (resources.displayMetrics.density * 32f).toInt()
+                    paddingLeft - paddingRight
                 ).coerceAtLeast(1)
         )
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         val nextPreviewWidth = (
-            w - paddingLeft - paddingRight -
-                (resources.displayMetrics.density * 32f).toInt()
+            w - paddingLeft - paddingRight
             ).coerceAtLeast(1)
         if (nextPreviewWidth == measuredVideoPreviewWidthPx) return
         measuredVideoPreviewWidthPx = nextPreviewWidth
