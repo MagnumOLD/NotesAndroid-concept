@@ -196,7 +196,6 @@ internal object NoteDocumentTextCodec {
                     val videoBitmap = (block as? LinkDocumentBlock)
                         ?.takeIf { it.resourceType.equals("youtube", true) }
                         ?.thumbnailUrl?.let { videoProvider?.invoke(it) }
-                        }
                     setSpan(DocumentObjectSpan(block, imageBitmap, videoBitmap), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
                 previousBlock = block
