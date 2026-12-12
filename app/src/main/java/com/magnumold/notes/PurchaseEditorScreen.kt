@@ -472,12 +472,20 @@ internal fun PurchaseEditor(
                             RecordCardLayout(
                                 minHeight = CardDimensions.nestedRowMinHeight
                             ) {
-                                Text(
-                                    "Группа",
-                                    modifier = Modifier.weight(1f),
-                                    color = LocalAppColors.current.primaryText,
-                                    style = AppTypography.cardPreviewStyle()
-                                )
+                                RecordCardContentSlot(
+                                    startInset = 0.dp,
+                                    endInset = 0.dp,
+                                    topInset = 0.dp,
+                                    bottomInset = 0.dp,
+                                    fillMaxHeight = false
+                                ) {
+                                    Text(
+                                        "Группа",
+                                        modifier = Modifier.fillMaxWidth(),
+                                        color = LocalAppColors.current.primaryText,
+                                        style = AppTypography.cardPreviewStyle()
+                                    )
+                                }
                                 ReorderableCardHandleSlot(
                                     visible = selectedChildIds.isNotEmpty(),
                                     showHandle = selectedChildIds.isNotEmpty(),
@@ -492,41 +500,54 @@ internal fun PurchaseEditor(
                             val childSelected = child.id in selectedChildIds
                             val childTextColor = if (childStatus == RecordStatus.COMPLETED) LocalAppColors.current.secondaryText else LocalAppColors.current.primaryText
                             NestedRecordRow {
-                                Text(
-                                    childText,
-                                    modifier = Modifier.weight(1f).pointerInput(child.id, selectedChildIds) {
-                                        detectTapGestures(
-                                            onTap = {
-                                                if (selectedChildIds.isNotEmpty()) {
-                                                    selectedChildIds = if (childSelected) selectedChildIds - child.id else selectedChildIds + child.id
-                                                } else {
-                                                    autoFocusChildId = null
-                                                    selectedChildId = child.id
-                                                }
+                                RecordCardContentSlot(
+                                    startInset = 0.dp,
+                                    endInset = 0.dp,
+                                    topInset = 0.dp,
+                                    bottomInset = 0.dp,
+                                    fillMaxHeight = false
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            childText,
+                                            modifier = Modifier.weight(1f).pointerInput(child.id, selectedChildIds) {
+                                                detectTapGestures(
+                                                    onTap = {
+                                                        if (selectedChildIds.isNotEmpty()) {
+                                                            selectedChildIds = if (childSelected) selectedChildIds - child.id else selectedChildIds + child.id
+                                                        } else {
+                                                            autoFocusChildId = null
+                                                            selectedChildId = child.id
+                                                        }
+                                                    },
+                                                    onLongPress = { selectedChildIds = selectedChildIds + child.id }
+                                                )
                                             },
-                                            onLongPress = { selectedChildIds = selectedChildIds + child.id }
+                                            color = childTextColor,
+                                            style = AppTypography.bodyStyle(),
+                                            textDecoration = if (childStatus == RecordStatus.COMPLETED)
+                                                TextDecoration.LineThrough else TextDecoration.None
                                         )
-                                    },
-                                    color = childTextColor,
-                                    style = AppTypography.bodyStyle(),
-                                    textDecoration = if (childStatus == RecordStatus.COMPLETED)
-                                        TextDecoration.LineThrough else TextDecoration.None
-                                )
-                                Spacer(Modifier.width(AppRowDimensions.purchaseTextToCheckboxGap))
-                                Checkbox(
-                                    checked = childStatus == RecordStatus.COMPLETED,
-                                    onCheckedChange = { checked ->
-                                        val changed = child.copy(
-                                            status = if (checked) RecordStatus.COMPLETED else RecordStatus.WAITING,
-                                            deadlineResumeOverride = false
+                                        Spacer(Modifier.width(AppRowDimensions.purchaseTextToCheckboxGap))
+                                        Checkbox(
+                                            checked = childStatus == RecordStatus.COMPLETED,
+                                            onCheckedChange = { checked ->
+                                                val changed = child.copy(
+                                                    status = if (checked) RecordStatus.COMPLETED else RecordStatus.WAITING,
+                                                    deadlineResumeOverride = false
+                                                )
+                                                latestPurchaseOnChange.value(
+                                                    withUpdatedRecordChildren(latestPurchaseNote.value,
+                                                        latestPurchaseChildren.value.map { if (it.id == child.id) changed else it })
+                                                )
+                                            },
+                                            modifier = Modifier.size(AppRowDimensions.purchaseCheckboxTouchTarget)
                                         )
-                                        latestPurchaseOnChange.value(
-                                            withUpdatedRecordChildren(latestPurchaseNote.value,
-                                                latestPurchaseChildren.value.map { if (it.id == child.id) changed else it })
-                                        )
-                                    },
-                                    modifier = Modifier.size(AppRowDimensions.purchaseCheckboxTouchTarget)
-                                )
+                                    }
+                                }
                                 ReorderableCardHandleSlot(
                                     visible = selectedChildIds.isNotEmpty(),
                                     showHandle = selectedChildIds.isNotEmpty(),
