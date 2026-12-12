@@ -52,42 +52,44 @@ internal fun ModuleManagementScreen(
                 RecordCardSurface(
                     background = LocalAppColors.current.background
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth()
-                            .heightIn(min = CardDimensions.contentHeight)
-                            .padding(
-                                horizontal = CardDimensions.horizontalInset,
-                                vertical = CardDimensions.verticalInset
-                            )
-                            .testTag("module-management-card-${module.name}"),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(
-                            modifier = Modifier.weight(1f)
+                    RecordCardLayout(minHeight = CardDimensions.contentHeight) {
+                        RecordCardContentSlot(
+                            startInset = CardDimensions.horizontalInset,
+                            endInset = CardDimensions.horizontalInset,
+                            topInset = CardDimensions.verticalInset,
+                            bottomInset = CardDimensions.verticalInset,
+                            modifier = Modifier.testTag("module-management-card-${module.name}")
                         ) {
-                            Text(
-                                module.title,
-                                style = AppTypography.unifiedCardTitleStyle()
-                            )
-                            Text(
-                                module.subtitle,
-                                style = AppTypography.unifiedCardSecondaryStyle(),
-                                color = LocalAppColors.current.secondaryText,
-                                modifier = Modifier.padding(top = AppSpacing.xs)
-                            )
-                        }
-                        Switch(
-                            modifier = Modifier.testTag("module-switch-${module.name}"),
-                            checked = enabled,
-                            onCheckedChange = { checked ->
-                                onConfigurationChange(
-                                    configuration.copy(
-                                        enabled = if (checked) configuration.enabled + module
-                                        else configuration.enabled - module
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        module.title,
+                                        style = AppTypography.unifiedCardTitleStyle()
                                     )
+                                    Text(
+                                        module.subtitle,
+                                        style = AppTypography.unifiedCardSecondaryStyle(),
+                                        color = LocalAppColors.current.secondaryText,
+                                        modifier = Modifier.padding(top = AppSpacing.xs)
+                                    )
+                                }
+                                Switch(
+                                    modifier = Modifier.testTag("module-switch-${module.name}"),
+                                    checked = enabled,
+                                    onCheckedChange = { checked ->
+                                        onConfigurationChange(
+                                            configuration.copy(
+                                                enabled = if (checked) configuration.enabled + module
+                                                else configuration.enabled - module
+                                            )
+                                        )
+                                    }
                                 )
                             }
-                        )
+                        }
                     }
                 }
             }
