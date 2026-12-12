@@ -318,6 +318,7 @@ internal fun RecordCardPinSlot(
         modifier = modifier
             .width(if (reserveTrailingInset) CardDimensions.reorderableIconSlotWidth else 24.dp)
             .fillMaxHeight()
+            .then(if (reserveTrailingInset) Modifier.padding(end = CardDimensions.horizontalInset) else Modifier)
             .then(if (testTag == null) Modifier else Modifier.testTag(testTag)),
         contentAlignment = Alignment.CenterEnd
     ) {
