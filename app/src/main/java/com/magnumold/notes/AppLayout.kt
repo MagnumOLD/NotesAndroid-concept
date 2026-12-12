@@ -114,6 +114,7 @@ internal object AppLayoutContract {
     // Main-card geometry.
     val mainCardDividerThickness = 1.dp
     val mainCardHeaderFirstLineHeight = 22.dp
+    val cardIconSlotStartInset = spaceMd
     val cardIconSlotWidth = 12.dp
     val cardIconSlotHeight = 24.dp
     val nestedGroupMinHeight = nestedRowMinHeight
