@@ -749,9 +749,13 @@ internal fun NoteRow(
                 showDragHandle = showDragHandle
             )
         } else {
+        var nutritionExpanded by remember(note.id, note.created) {
+            mutableStateOf(nutritionExpansionStore.load(note.id) ?: false)
+        }
         val hasQuickAction = interactiveCards &&
             note.type in setOf(RecordType.TASK, RecordType.TIMER, RecordType.WORKOUT)
-        val hasSideRail = showDragHandle || pinned || hasQuickAction
+        val hasNutritionExpansion = note.type == RecordType.NUTRITION
+        val hasSideRail = showDragHandle || pinned || hasQuickAction || hasNutritionExpansion
         val railMinimumHeight = if (hasQuickAction) {
             CardDimensions.sideRailTopInset + CardDimensions.sideRailControlSize
         } else {
@@ -761,7 +765,7 @@ internal fun NoteRow(
             modifier = Modifier.fillMaxWidth()
                 .heightIn(min = CardDimensions.contentHeight)
                 .height(IntrinsicSize.Min)
-                .padding(end = if (pinned || showDragHandle) CardDimensions.horizontalInset else 0.dp),
+                .padding(end = if (pinned || showDragHandle || hasNutritionExpansion) CardDimensions.horizontalInset else 0.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(
@@ -846,9 +850,6 @@ internal fun NoteRow(
                     }
                 } else {
                     if (note.type == RecordType.NUTRITION) {
-                        var nutritionExpanded by remember(note.id, note.created) {
-                            mutableStateOf(nutritionExpansionStore.load(note.id) ?: false)
-                        }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
@@ -867,31 +868,7 @@ internal fun NoteRow(
                                 softWrap = false,
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
-                            val expansionDescription = if (nutritionExpanded) "Свернуть рацион" else "Развернуть рацион"
-                            CardIconSlot {
-                                Icon(
-                                    imageVector = if (nutritionExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                                    contentDescription = null,
-                                    tint = rowTextColor,
-                                    modifier = Modifier.requiredSize(CardDimensions.handleDrawingSize)
-                                )
-                                Box(
-                                    modifier = Modifier
-                                        .requiredSize(40.dp)
-                                        .clickable(
-                                            onClick = {
-                                                val expanded = !nutritionExpanded
-                                                nutritionExpanded = expanded
-                                                nutritionExpansionStore.save(note.id, expanded)
-                                                onNutritionExpansionChanged()
-                                            },
-                                            role = androidx.compose.ui.semantics.Role.Button
-                                        )
-                                        .semantics {
-                                            contentDescription = expansionDescription
-                                        }
-                                )
-                            }
+                            
                         }
                         if (nutritionExpanded) {
                             if (note.nutritionItems.isNotEmpty()) {
@@ -941,6 +918,34 @@ internal fun NoteRow(
                             }
                         }
                     }
+                }
+            }
+
+            if (hasNutritionExpansion) {
+                val expansionDescription = if (nutritionExpanded) "Свернуть рацион" else "Развернуть рацион"
+                CardIconSlot {
+                    Icon(
+                        imageVector = if (nutritionExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                        contentDescription = null,
+                        tint = rowTextColor,
+                        modifier = Modifier.requiredSize(CardDimensions.handleDrawingSize)
+                    )
+                    Box(
+                        modifier = Modifier
+                            .requiredSize(40.dp)
+                            .clickable(
+                                onClick = {
+                                    val expanded = !nutritionExpanded
+                                    nutritionExpanded = expanded
+                                    nutritionExpansionStore.save(note.id, expanded)
+                                    onNutritionExpansionChanged()
+                                },
+                                role = androidx.compose.ui.semantics.Role.Button
+                            )
+                            .semantics {
+                                contentDescription = expansionDescription
+                            }
+                    )
                 }
             }
 
