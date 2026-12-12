@@ -114,7 +114,8 @@ internal object AppLayoutContract {
     // Main-card geometry.
     val mainCardDividerThickness = 1.dp
     val mainCardHeaderFirstLineHeight = 22.dp
-    val dragHandleVisualWidth = 24.dp
+    val cardIconSlotWidth = 12.dp
+    val cardIconSlotHeight = 24.dp
     val nestedGroupMinHeight = nestedRowMinHeight
 
     // Primary add control geometry.
@@ -467,15 +468,17 @@ internal object CardDimensions {
     val dividerThickness = AppLayoutContract.mainCardDividerThickness
     val rowHeight = contentHeight + dividerThickness
 
-    // Align the visible handle with the first title line.
-    // Keep a 40dp touch target centered on that visual position.
+    // Align the visible icon slot with the first title line.
+    // Keep a 40dp touch target centered on the icon's visual center.
     val headerFirstLineHeight = AppLayoutContract.mainCardHeaderFirstLineHeight
     val handleTouchTargetSize = AppLayoutContract.controlTouchTarget
     val handleHitTargetTopOffset =
         AppLayoutContract.mainCardVerticalInset + (headerFirstLineHeight - handleTouchTargetSize) / 2f
     // Keep the 40dp hit target centered on the handle, whose right edge now
     // aligns directly with the card metadata/date guide.
-    val handleVisualWidth = AppLayoutContract.dragHandleVisualWidth
+    val handleVisualWidth = AppLayoutContract.cardIconSlotWidth
+    val handleVisualHeight = AppLayoutContract.cardIconSlotHeight
+    val handleDrawingSize = 24.dp
     val handleHitTargetRightInset =
         horizontalInset - (handleTouchTargetSize - handleVisualWidth) / 2f
     // The side rail shares the drag target's visual center while keeping its
@@ -492,7 +495,7 @@ internal object CardDimensions {
     val sideRailEndInset =
         handleHitTargetRightInset + (handleTouchTargetSize - sideRailWidth) / 2f
     val sideRailReservedWidth = sideRailWidth + sideRailEndInset
-    // Visual icon slot only; the parent card row owns the shared 20dp trailing inset.
+    // A 12dp-wide visual slot only; the parent card row owns the shared 20dp trailing inset.
     // The 40dp drag target is independently hit-tested by cardReorderGesture.
     val reorderableIconSlotWidth = handleVisualWidth
     // Kept for the independent quick-action controls that still use a 48dp side column.
