@@ -263,7 +263,7 @@ internal fun DraggedNotesGroup(
 }
 
 /**
- * Common 24dp visual container for trailing card icons.
+ * Common 12×24dp visual slot for trailing card icons.
  * It controls only the visual slot; card insets and touch targets stay with the parent layout.
  */
 @Composable
@@ -272,7 +272,7 @@ internal fun CardIconSlot(
     content: @Composable BoxScope.() -> Unit
 ) {
     Box(
-        modifier = Modifier.size(CardDimensions.handleVisualWidth).then(modifier),
+        modifier = Modifier.size(width = CardDimensions.handleVisualWidth, height = CardDimensions.handleVisualHeight).then(modifier),
         contentAlignment = Alignment.Center,
         content = content
     )
@@ -281,7 +281,7 @@ internal fun CardIconSlot(
 /**
  * Shared trailing drag-handle slot for primary record cards.
  *
- * The slot contains only the 24dp visual icon.
+ * The slot is 12dp wide and 24dp high; the icon drawing stays on its 24dp canvas.
  * The shared 20dp trailing inset is applied by the parent card row.
  * The 40dp drag hit target is handled independently by cardReorderGesture.
  */
@@ -334,8 +334,8 @@ internal fun RecordCardPinSlot(
             NoteIcon.Pin,
             contentDescription = "Закреплено",
             tint = textColor.copy(alpha = 0.8f),
-            modifier = Modifier.size(CardDimensions.handleVisualWidth),
-            iconSize = CardDimensions.handleVisualWidth
+            modifier = Modifier.requiredSize(CardDimensions.handleDrawingSize),
+            iconSize = CardDimensions.handleDrawingSize
         )
     }
 }
@@ -396,11 +396,12 @@ internal fun DragHandleIcon(
     compressed: Boolean = false
 ) {
     Canvas(
-        modifier = modifier.size(CardDimensions.handleVisualWidth)
+        modifier = modifier.requiredSize(CardDimensions.handleDrawingSize)
             .semantics { contentDescription = "Переместить" }
     ) {
         val radius = 1.25.dp.toPx()
-        val xPositions = listOf(size.width * 0.34f, size.width * 0.66f)
+        // Dot centers are spread so the outer painted bounds are exactly 12dp wide.
+        val xPositions = listOf(size.width * 0.30208334f, size.width * 0.6979167f)
         val yPositions = listOf(size.height * 0.25f, size.height * 0.5f, size.height * 0.75f)
         yPositions.forEach { y ->
             xPositions.forEach { x ->
@@ -870,7 +871,7 @@ internal fun NoteRow(
                                     imageVector = if (nutritionExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
                                     contentDescription = null,
                                     tint = rowTextColor,
-                                    modifier = Modifier.size(CardDimensions.handleVisualWidth)
+                                    modifier = Modifier.requiredSize(CardDimensions.handleDrawingSize)
                                 )
                                 Box(
                                     modifier = Modifier
@@ -1110,15 +1111,18 @@ internal fun AppIcon(
             val sx = size.width / 24f
             val sy = size.height / 24f
             val pinPath = Path().apply {
-                moveTo(8.2f * sx, 3.5f * sy)
-                lineTo(15.8f * sx, 3.5f * sy)
-                lineTo(15.1f * sx, 8.4f * sy)
-                lineTo(17.5f * sx, 10.8f * sy)
-                lineTo(13.2f * sx, 12.8f * sy)
-                lineTo(12f * sx, 20.5f * sy)
-                lineTo(10.8f * sx, 12.8f * sy)
-                lineTo(6.5f * sx, 10.8f * sy)
-                lineTo(8.9f * sx, 8.4f * sy)
+                // Narrow the horizontal path bounds to 10.5dp; the 1.5dp stroke
+                // brings the painted width to 12dp while preserving the height.
+                fun pinX(value: Float) = (12f + (value - 12f) * 0.95454544f) * sx
+                moveTo(pinX(8.2f), 3.5f * sy)
+                lineTo(pinX(15.8f), 3.5f * sy)
+                lineTo(pinX(15.1f), 8.4f * sy)
+                lineTo(pinX(17.5f), 10.8f * sy)
+                lineTo(pinX(13.2f), 12.8f * sy)
+                lineTo(pinX(12f), 20.5f * sy)
+                lineTo(pinX(10.8f), 12.8f * sy)
+                lineTo(pinX(6.5f), 10.8f * sy)
+                lineTo(pinX(8.9f), 8.4f * sy)
                 close()
             }
             drawPath(
