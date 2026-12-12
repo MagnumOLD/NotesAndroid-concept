@@ -622,7 +622,7 @@ internal fun NotesHome(
                                                 } else homeTimelineDayLabel(rowDay, todayDay),
                                                 modifier = if (isFavoritesView) Modifier else Modifier
                                                     .background(timelineDateColors.background, RoundedCornerShape(7.dp))
-                                                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                                                    .padding(start = 10.dp, end = 0.dp, vertical = 4.dp),
                                                 style = MaterialTheme.typography.labelLarge.copy(
                                                     fontSize = dateHeaderTextSize.sp,
                                                     textAlign = if (isFavoritesView) androidx.compose.ui.text.style.TextAlign.Start
