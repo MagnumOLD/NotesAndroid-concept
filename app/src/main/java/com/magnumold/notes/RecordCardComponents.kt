@@ -263,8 +263,8 @@ internal fun DraggedNotesGroup(
 }
 
 /**
- * Common 12×24dp visual slot for trailing card icons.
- * It controls only the visual slot; card insets and touch targets stay with the parent layout.
+ * Each card icon slot has its own 16dp start inset followed by a 12×24dp visual area.
+ * Card insets and touch targets remain owned by the parent layout.
  */
 @Composable
 internal fun CardIconSlot(
@@ -272,7 +272,9 @@ internal fun CardIconSlot(
     content: @Composable BoxScope.() -> Unit
 ) {
     Box(
-        modifier = Modifier.size(width = CardDimensions.handleVisualWidth, height = CardDimensions.handleVisualHeight).then(modifier),
+        modifier = modifier
+            .padding(start = CardDimensions.iconSlotStartInset)
+            .size(width = CardDimensions.handleVisualWidth, height = CardDimensions.handleVisualHeight),
         contentAlignment = Alignment.Center,
         content = content
     )
@@ -295,7 +297,7 @@ internal fun ReorderableCardHandleSlot(
     slotTestTag: String? = null,
     content: @Composable BoxScope.() -> Unit = {}
 ) {
-    val slotWidth = if (visible) CardDimensions.handleVisualWidth else 0.dp
+    val slotWidth = if (visible) CardDimensions.reorderableIconSlotWidth else 0.dp
 
     Box(
         modifier = Modifier
