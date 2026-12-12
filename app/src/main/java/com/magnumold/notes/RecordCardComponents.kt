@@ -160,6 +160,54 @@ internal fun RecordCardSurface(
     }
 }
 
+/**
+ * Canonical row shell shared by main cards, purchase rows and task subcards.
+ * Callers provide only feature content; the row sizing and trailing rail are
+ * owned here so nested cards cannot grow a parallel layout implementation.
+ */
+@Composable
+internal fun RecordCardLayout(
+    modifier: Modifier = Modifier,
+    minHeight: androidx.compose.ui.unit.Dp,
+    trailingInset: androidx.compose.ui.unit.Dp = 0.dp,
+    topInset: androidx.compose.ui.unit.Dp = 0.dp,
+    bottomInset: androidx.compose.ui.unit.Dp = 0.dp,
+    intrinsicHeight: Boolean = false,
+    content: @Composable RowScope.() -> Unit
+) {
+    var rowModifier = Modifier.fillMaxWidth()
+        .padding(top = topInset, bottom = bottomInset, end = trailingInset)
+        .heightIn(min = minHeight)
+    if (intrinsicHeight) rowModifier = rowModifier.height(IntrinsicSize.Min)
+    Row(
+        modifier = modifier.then(rowModifier),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content
+    )
+}
+
+/**
+ * Canonical weighted content column. The caller supplies only the feature's
+ * content and any existing interaction modifier; edge and vertical insets
+ * remain controlled by the shared card layout system.
+ */
+@Composable
+internal fun RecordCardContentSlot(
+    modifier: Modifier = Modifier,
+    startInset: androidx.compose.ui.unit.Dp = CardDimensions.horizontalInset,
+    endInset: androidx.compose.ui.unit.Dp = CardDimensions.horizontalInset,
+    topInset: androidx.compose.ui.unit.Dp = CardDimensions.verticalInset,
+    bottomInset: androidx.compose.ui.unit.Dp = CardDimensions.verticalInset,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Column(
+        modifier = Modifier.weight(1f).fillMaxHeight()
+            .then(modifier)
+            .padding(start = startInset, top = topInset, end = endInset, bottom = bottomInset),
+        content = content
+    )
+}
+
 @Composable
 internal fun NestedRecordCard(
     selected: Boolean,
@@ -196,11 +244,11 @@ internal fun NestedRecordRow(
     topInset: androidx.compose.ui.unit.Dp = CardDimensions.nestedRowVerticalInset,
     content: @Composable RowScope.() -> Unit
 ) {
-    Row(
-        modifier = modifier.fillMaxWidth()
-            .padding(top = topInset, bottom = CardDimensions.nestedRowVerticalInset)
-            .heightIn(min = CardDimensions.nestedRowContentMinHeight),
-        verticalAlignment = Alignment.CenterVertically,
+    RecordCardLayout(
+        modifier = modifier,
+        minHeight = CardDimensions.nestedRowContentMinHeight,
+        topInset = topInset,
+        bottomInset = CardDimensions.nestedRowVerticalInset,
         content = content
     )
 }
@@ -757,30 +805,20 @@ internal fun NoteRow(
         } else {
             CardDimensions.handleTouchTargetSize
         }
-        Row(
-            modifier = Modifier.fillMaxWidth()
-                .heightIn(min = CardDimensions.contentHeight)
-                .height(IntrinsicSize.Min)
-                .padding(end = if (pinned || showDragHandle) CardDimensions.horizontalInset else 0.dp),
-            verticalAlignment = Alignment.CenterVertically
+        RecordCardLayout(
+            minHeight = CardDimensions.contentHeight,
+            trailingInset = if (pinned || showDragHandle) CardDimensions.horizontalInset else 0.dp,
+            intrinsicHeight = true
         ) {
-            Column(
-                modifier = Modifier.weight(1f).fillMaxHeight()
-                    .then(
-                        if (note.type == RecordType.NUTRITION) Modifier
-                        else Modifier.pointerInput(note.id, selected) {
-                            detectTapGestures(
-                                onTap = { onClick() },
-                                onLongPress = { onLongPress() }
-                            )
-                        }
+            RecordCardContentSlot(
+                endInset = if (hasSideRail) 0.dp else CardDimensions.horizontalInset,
+                modifier = if (note.type == RecordType.NUTRITION) Modifier
+                else Modifier.pointerInput(note.id, selected) {
+                    detectTapGestures(
+                        onTap = { onClick() },
+                        onLongPress = { onLongPress() }
                     )
-                    .padding(
-                        start = CardDimensions.horizontalInset,
-                        top = CardDimensions.verticalInset,
-                        end = if (hasSideRail) 0.dp else CardDimensions.horizontalInset,
-                        bottom = CardDimensions.verticalInset
-                    )
+                }
             ) {
                 val purchasedPurchase = note.type == RecordType.PURCHASE && note.status == RecordStatus.COMPLETED
                 if (note.type == RecordType.PURCHASE && showSecondaryPreview) {
