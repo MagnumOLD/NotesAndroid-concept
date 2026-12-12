@@ -280,36 +280,31 @@ internal fun ModulesScreen(
                         background = cardBackground,
                         modifier = Modifier.testTag("module-card-${row.key}")
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth()
-                                .heightIn(min = CardDimensions.contentHeight)
-                                .height(IntrinsicSize.Min)
-                                .padding(end = if (showDragHandle) CardDimensions.horizontalInset else 0.dp),
-                            verticalAlignment = Alignment.Top
+                        RecordCardLayout(
+                            minHeight = CardDimensions.contentHeight,
+                            trailingInset = if (showDragHandle) CardDimensions.horizontalInset else 0.dp,
+                            intrinsicHeight = true
                         ) {
-                            Column(
-                                modifier = Modifier.weight(1f).fillMaxHeight()
-                                    .combinedClickable(
-                                        interactionSource = remember { MutableInteractionSource() },
-                                        indication = null,
-                                        enabled = !row.isGroup,
-                                        onClick = {
-                                            if (selectedModules.isNotEmpty()) {
-                                                selectedModules = if (module in selectedModules) selectedModules - module else selectedModules + module
-                                            } else if (enabled && !isDragging) {
-                                                onOpenModule(module)
-                                            }
-                                        },
-                                        onLongClick = {
-                                            if (!isDragging) selectedModules = selectedModules + module
+                            RecordCardContentSlot(
+                                startInset = CardDimensions.horizontalInset,
+                                endInset = if (showDragHandle) 0.dp else CardDimensions.horizontalInset,
+                                topInset = CardDimensions.verticalInset,
+                                bottomInset = CardDimensions.verticalInset,
+                                modifier = Modifier.combinedClickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null,
+                                    enabled = !row.isGroup,
+                                    onClick = {
+                                        if (selectedModules.isNotEmpty()) {
+                                            selectedModules = if (module in selectedModules) selectedModules - module else selectedModules + module
+                                        } else if (enabled && !isDragging) {
+                                            onOpenModule(module)
                                         }
-                                    )
-                                    .padding(
-                                        start = CardDimensions.horizontalInset,
-                                        top = CardDimensions.verticalInset,
-                                        end = if (showDragHandle) 0.dp else CardDimensions.horizontalInset,
-                                        bottom = CardDimensions.verticalInset
-                                    )
+                                    },
+                                    onLongClick = {
+                                        if (!isDragging) selectedModules = selectedModules + module
+                                    }
+                                )
                             ) {
                                 MainCardHeader(
                                     text = if (row.isGroup) "Группа" else module.title,
