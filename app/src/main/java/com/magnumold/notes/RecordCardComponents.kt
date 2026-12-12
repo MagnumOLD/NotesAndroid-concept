@@ -35,7 +35,6 @@ import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material.icons.outlined.PauseCircleOutline
-import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Share
@@ -46,6 +45,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.StrokeCap
+import androidx.compose.ui.graphics.drawscope.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -1100,6 +1102,38 @@ internal fun AppIcon(
     tint: Color = LocalContentColor.current,
     iconSize: androidx.compose.ui.unit.Dp = 24.dp
 ) {
+    if (icon == NoteIcon.Pin) {
+        Canvas(
+            modifier = modifier.size(iconSize)
+                .semantics { this.contentDescription = contentDescription ?: "" }
+        ) {
+            val sx = size.width / 24f
+            val sy = size.height / 24f
+            val pinPath = Path().apply {
+                moveTo(8.2f * sx, 3.5f * sy)
+                lineTo(15.8f * sx, 3.5f * sy)
+                lineTo(15.1f * sx, 8.4f * sy)
+                lineTo(17.5f * sx, 10.8f * sy)
+                lineTo(13.2f * sx, 12.8f * sy)
+                lineTo(12f * sx, 20.5f * sy)
+                lineTo(10.8f * sx, 12.8f * sy)
+                lineTo(6.5f * sx, 10.8f * sy)
+                lineTo(8.9f * sx, 8.4f * sy)
+                close()
+            }
+            drawPath(
+                path = pinPath,
+                color = tint,
+                style = Stroke(
+                    width = 1.5.dp.toPx(),
+                    cap = StrokeCap.Round,
+                    join = StrokeJoin.Round
+                )
+            )
+        }
+        return
+    }
+
     val imageVector = when (icon) {
         NoteIcon.Back -> Icons.AutoMirrored.Outlined.ArrowBack
         NoteIcon.Add -> Icons.Outlined.Add
@@ -1112,7 +1146,7 @@ internal fun AppIcon(
         NoteIcon.Trash -> Icons.Outlined.Delete
         NoteIcon.Upload -> Icons.Outlined.FileUpload
         NoteIcon.Download -> Icons.Outlined.FileDownload
-        NoteIcon.Pin -> Icons.Outlined.PushPin
+        NoteIcon.Pin -> error("Pin is rendered above")
         NoteIcon.Folder -> Icons.Outlined.Folder
         NoteIcon.Undo -> Icons.AutoMirrored.Outlined.Undo
         NoteIcon.Redo -> Icons.AutoMirrored.Outlined.Redo
