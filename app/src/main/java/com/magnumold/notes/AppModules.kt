@@ -324,7 +324,7 @@ internal fun ModulesScreen(
                                 )
                             }
 
-                            ReorderableCardRail(
+                            ReorderableCardHandleSlot(
                                 visible = showDragHandle,
                                 showHandle = showDragHandle,
                                 handleColor = cardTextColor,
