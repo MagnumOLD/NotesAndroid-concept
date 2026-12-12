@@ -28,6 +28,7 @@ import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.animation.core.tween
@@ -306,9 +307,6 @@ internal fun NoteEditor(
     }
     var richCanUndo by remember(note.id) { mutableStateOf(false) }
     var richCanRedo by remember(note.id) { mutableStateOf(false) }
-    var linkDialogVisible by remember(note.id) { mutableStateOf(false) }
-    var linkUrlInput by remember(note.id) { mutableStateOf("") }
-    val parsedLink = remember(linkUrlInput) { NoteLinkFactory.create(linkUrlInput) }
     val keyboardController = LocalSoftwareKeyboardController.current
     val listState = remember(note.id) { LazyListState() }
     val latestTaskNote = rememberUpdatedState(note)
@@ -715,10 +713,6 @@ internal fun NoteEditor(
                         }
                         richCanUndo = richEditorView.value?.canUndo() == true
                         richCanRedo = richEditorView.value?.canRedo() == true
-                    },
-                    onAddLink = {
-                        linkUrlInput = ""
-                        linkDialogVisible = true
                     },
                     onAddImage = { imagePicker.launch(arrayOf("image/*")) },
                     onEditorChanged = {
@@ -1221,45 +1215,6 @@ internal fun NoteEditor(
             }
         }
     }
-    if (linkDialogVisible) {
-        AlertDialog(
-            onDismissRequest = { linkDialogVisible = false },
-            title = { Text("Добавить ссылку") },
-            text = {
-                OutlinedTextField(
-                    value = linkUrlInput,
-                    onValueChange = { linkUrlInput = it },
-                    singleLine = true,
-                    label = { Text("Адрес ссылки или видео") },
-                    placeholder = { Text("https://…") },
-                    isError = linkUrlInput.isNotBlank() && parsedLink == null
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    enabled = parsedLink != null,
-                    onClick = {
-                        parsedLink?.let { link ->
-                            val inserted = richEditorView.value?.insertLinkAfterCurrentBlock(link) == true
-                            if (!inserted) {
-                                Toast.makeText(
-                                    context,
-                                    "Не удалось вставить: установите курсор в текст или на видео",
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            }
-                            richCanUndo = richEditorView.value?.canUndo() == true
-                            richCanRedo = richEditorView.value?.canRedo() == true
-                        }
-                        linkDialogVisible = false
-                    }
-                ) { Text("Добавить") }
-            },
-            dismissButton = {
-                TextButton(onClick = { linkDialogVisible = false }) { Text("Отмена") }
-            }
-        )
-    }
     if (showDeleteSelectedChildrenConfirmation && selectedChildIds.isNotEmpty()) {
         AlertDialog(
             onDismissRequest = { showDeleteSelectedChildrenConfirmation = false },
@@ -1350,12 +1305,10 @@ internal fun NoteEditor(
 private fun NoteFormattingToolbar(
     editor: NoteDocumentEditText?,
     onPasteLink: (LinkDocumentBlock) -> Unit,
-    onAddLink: () -> Unit,
     onAddImage: () -> Unit,
     onEditorChanged: () -> Unit
 ) {
     var paragraphMenuExpanded by remember { mutableStateOf(false) }
-    var extraMenuExpanded by remember { mutableStateOf(false) }
     var revision by remember { mutableIntStateOf(0) }
     val colors = LocalAppColors.current
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -1465,23 +1418,15 @@ private fun NoteFormattingToolbar(
                 )
             }
 
-            Box {
-                IconButton(onClick = { extraMenuExpanded = true }, enabled = editor != null) {
-                    Text("+", color = colors.primaryText, fontSize = MaterialTheme.typography.titleLarge.fontSize)
-                }
-                DropdownMenu(
-                    expanded = extraMenuExpanded,
-                    onDismissRequest = { extraMenuExpanded = false }
-                ) {
-                    DropdownMenuItem(text = { Text("Ссылка или видео") }, onClick = {
-                        extraMenuExpanded = false
-                        onAddLink()
-                    })
-                    DropdownMenuItem(text = { Text("Изображение") }, onClick = {
-                        extraMenuExpanded = false
-                        onAddImage()
-                    })
-                }
+            IconButton(
+                onClick = onAddImage,
+                enabled = editor != null
+            ) {
+                Icon(
+                    Icons.Outlined.Image,
+                    contentDescription = "Добавить изображение",
+                    tint = colors.primaryText
+                )
             }
         }
     }
