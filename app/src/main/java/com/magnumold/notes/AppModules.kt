@@ -328,7 +328,7 @@ internal fun ModulesScreen(
                             ReorderableCardHandleSlot(
                                 visible = showDragHandle,
                                 showHandle = showDragHandle,
-                                handleColor = cardTextColor,
+                                handleColor = LocalAppColors.current.secondaryText,
                                 handleTestTag = "module-drag-handle-${row.key}"
                             )
                         }
