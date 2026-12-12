@@ -473,8 +473,8 @@ internal fun PurchaseEditor(
                                 minHeight = CardDimensions.nestedRowMinHeight
                             ) {
                                 RecordCardContentSlot(
-                                    startInset = 0.dp,
-                                    endInset = 0.dp,
+                                    startInset = CardDimensions.horizontalInset,
+                                    endInset = CardDimensions.horizontalInset,
                                     topInset = 0.dp,
                                     bottomInset = 0.dp,
                                     fillMaxHeight = false
@@ -490,7 +490,6 @@ internal fun PurchaseEditor(
                                     visible = selectedChildIds.isNotEmpty(),
                                     showHandle = selectedChildIds.isNotEmpty(),
                                     handleColor = LocalAppColors.current.secondaryText,
-                                    modifier = Modifier.offset(x = AppSpacing.screenHorizontal)
                                 )
                             }
                         } else {
@@ -501,8 +500,8 @@ internal fun PurchaseEditor(
                             val childTextColor = if (childStatus == RecordStatus.COMPLETED) LocalAppColors.current.secondaryText else LocalAppColors.current.primaryText
                             NestedRecordRow {
                                 RecordCardContentSlot(
-                                    startInset = 0.dp,
-                                    endInset = 0.dp,
+                                    startInset = CardDimensions.horizontalInset,
+                                    endInset = CardDimensions.horizontalInset,
                                     topInset = 0.dp,
                                     bottomInset = 0.dp,
                                     fillMaxHeight = false
@@ -552,7 +551,6 @@ internal fun PurchaseEditor(
                                     visible = selectedChildIds.isNotEmpty(),
                                     showHandle = selectedChildIds.isNotEmpty(),
                                     handleColor = childTextColor,
-                                    modifier = Modifier.offset(x = AppSpacing.screenHorizontal)
                                 )
                             }
                         }
