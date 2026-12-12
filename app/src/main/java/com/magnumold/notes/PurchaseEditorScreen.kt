@@ -480,7 +480,7 @@ internal fun PurchaseEditor(
                                     color = LocalAppColors.current.primaryText,
                                     style = AppTypography.cardPreviewStyle()
                                 )
-                                ReorderableCardRail(
+                                ReorderableCardHandleSlot(
                                     visible = selectedChildIds.isNotEmpty(),
                                     showHandle = selectedChildIds.isNotEmpty(),
                                     handleColor = LocalAppColors.current.secondaryText,
@@ -529,7 +529,7 @@ internal fun PurchaseEditor(
                                     },
                                     modifier = Modifier.size(AppRowDimensions.purchaseCheckboxTouchTarget)
                                 )
-                                ReorderableCardRail(
+                                ReorderableCardHandleSlot(
                                     visible = selectedChildIds.isNotEmpty(),
                                     showHandle = selectedChildIds.isNotEmpty(),
                                     handleColor = childTextColor,
