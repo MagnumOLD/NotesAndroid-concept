@@ -57,6 +57,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 
@@ -891,19 +893,32 @@ internal fun NoteRow(
                                 softWrap = false,
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
-                            IconButton(
-                                onClick = {
-                                    val expanded = !nutritionExpanded
-                                    nutritionExpanded = expanded
-                                    nutritionExpansionStore.save(note.id, expanded)
-                                    onNutritionExpansionChanged()
-                                },
-                                modifier = Modifier.size(40.dp)
+                            val expansionDescription = if (nutritionExpanded) "Свернуть рацион" else "Развернуть рацион"
+                            Box(
+                                modifier = Modifier.size(24.dp),
+                                contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = if (nutritionExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                                    contentDescription = if (nutritionExpanded) "Свернуть рацион" else "Развернуть рацион",
-                                    tint = rowTextColor
+                                    contentDescription = null,
+                                    tint = rowTextColor,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .requiredSize(40.dp)
+                                        .clickable(
+                                            onClick = {
+                                                val expanded = !nutritionExpanded
+                                                nutritionExpanded = expanded
+                                                nutritionExpansionStore.save(note.id, expanded)
+                                                onNutritionExpansionChanged()
+                                            },
+                                            role = androidx.compose.ui.semantics.Role.Button
+                                        )
+                                        .semantics {
+                                            contentDescription = expansionDescription
+                                        }
                                 )
                             }
                         }
