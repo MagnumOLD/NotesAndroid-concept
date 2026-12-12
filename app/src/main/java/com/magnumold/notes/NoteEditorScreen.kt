@@ -1145,34 +1145,29 @@ internal fun NoteEditor(
                         modifier = Modifier.fillMaxWidth()
                             .animateItemPlacement(animationSpec = tween(durationMillis = CARD_REORDER_ANIMATION_DURATION_MILLIS))
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth()
-                                .heightIn(min = CardDimensions.contentHeight)
-                                .padding(end = if (showDragHandle) CardDimensions.horizontalInset else 0.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                        RecordCardLayout(
+                            minHeight = CardDimensions.contentHeight,
+                            trailingInset = if (showDragHandle) CardDimensions.horizontalInset else 0.dp
                         ) {
                             if (group) {
-                                Text(
-                                    "Группа",
-                                    modifier = Modifier.weight(1f).padding(
-                                        start = AppSpacing.screenHorizontal,
-                                        top = AppLayoutContract.mainCardVerticalInset,
-                                        end = if (showDragHandle) 0.dp else AppSpacing.screenHorizontal,
-                                        bottom = AppLayoutContract.mainCardVerticalInset
-                                    ),
-                                    color = LocalAppColors.current.primaryText,
-                                    style = AppTypography.cardPreviewStyle()
-                                )
-                            } else {
-                                Row(
-                                    modifier = Modifier.weight(1f).padding(
-                                        start = AppSpacing.screenHorizontal,
-                                        top = AppLayoutContract.mainCardVerticalInset,
-                                        end = if (showDragHandle) 0.dp else AppSpacing.screenHorizontal,
-                                        bottom = AppLayoutContract.mainCardVerticalInset
-                                    ),
-                                    verticalAlignment = Alignment.CenterVertically
+                                RecordCardContentSlot(
+                                    endInset = if (showDragHandle) 0.dp else CardDimensions.horizontalInset
                                 ) {
+                                    Text(
+                                        "Группа",
+                                        modifier = Modifier.fillMaxWidth(),
+                                        color = LocalAppColors.current.primaryText,
+                                        style = AppTypography.cardPreviewStyle()
+                                    )
+                                }
+                            } else {
+                                RecordCardContentSlot(
+                                    endInset = if (showDragHandle) 0.dp else CardDimensions.horizontalInset
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
                                     TaskStatusMarker(status = childStatus)
                                     Spacer(Modifier.width(AppRowDimensions.taskStatusToTextGap))
                                     Text(
