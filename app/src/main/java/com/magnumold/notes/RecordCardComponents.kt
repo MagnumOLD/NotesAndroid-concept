@@ -310,15 +310,16 @@ internal fun RecordCardPinSlot(
     visible: Boolean,
     textColor: Color,
     modifier: Modifier = Modifier,
-    testTag: String? = null
+    testTag: String? = null,
+    reserveTrailingInset: Boolean = false
 ) {
     if (!visible) return
     Box(
         modifier = modifier
-            .width(24.dp)
+            .width(if (reserveTrailingInset) CardDimensions.reorderableIconSlotWidth else 24.dp)
             .fillMaxHeight()
             .then(if (testTag == null) Modifier else Modifier.testTag(testTag)),
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.CenterEnd
     ) {
         AppIcon(
             NoteIcon.Pin,
@@ -943,11 +944,7 @@ internal fun NoteRow(
             RecordCardPinSlot(
                 visible = pinned,
                 textColor = rowTextColor,
-                modifier = if (pinned && !showDragHandle) {
-                    Modifier.padding(end = CardDimensions.horizontalInset)
-                } else {
-                    Modifier
-                }
+                reserveTrailingInset = pinned && !showDragHandle
             )
             ReorderableCardHandleSlot(
                 visible = showDragHandle,
@@ -1071,11 +1068,7 @@ internal fun TimerRecordCardContent(
         RecordCardPinSlot(
             visible = pinned,
             textColor = textColor,
-            modifier = if (pinned && !showDragHandle) {
-                Modifier.padding(end = CardDimensions.horizontalInset)
-            } else {
-                Modifier
-            }
+            reserveTrailingInset = pinned && !showDragHandle
         )
         ReorderableCardHandleSlot(
             visible = showDragHandle,
