@@ -263,6 +263,22 @@ internal fun DraggedNotesGroup(
 }
 
 /**
+ * Common 24dp visual container for trailing card icons.
+ * It controls only the visual slot; card insets and touch targets stay with the parent layout.
+ */
+@Composable
+internal fun CardIconSlot(
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit
+) {
+    Box(
+        modifier = Modifier.size(CardDimensions.handleVisualWidth).then(modifier),
+        contentAlignment = Alignment.Center,
+        content = content
+    )
+}
+
+/**
  * Shared trailing drag-handle slot for primary record cards.
  *
  * The slot contains only the 24dp visual icon.
@@ -294,12 +310,8 @@ internal fun ReorderableCardHandleSlot(
             } else {
                 Modifier.testTag(handleTestTag)
             }
-            Box(
-                modifier = Modifier
-                    .size(CardDimensions.handleVisualWidth)
-                    .align(Alignment.Center)
-                    .then(handleModifier),
-                contentAlignment = Alignment.Center
+            CardIconSlot(
+                modifier = Modifier.align(Alignment.Center).then(handleModifier)
             ) {
                 DragHandleIcon(color = handleColor)
             }
@@ -315,17 +327,15 @@ internal fun RecordCardPinSlot(
     testTag: String? = null
 ) {
     if (!visible) return
-    Box(
-        modifier = modifier
-            .size(CardDimensions.handleVisualWidth)
-            .then(if (testTag == null) Modifier else Modifier.testTag(testTag)),
-        contentAlignment = Alignment.Center
+    CardIconSlot(
+        modifier = modifier.then(if (testTag == null) Modifier else Modifier.testTag(testTag))
     ) {
         AppIcon(
             NoteIcon.Pin,
             contentDescription = "Закреплено",
             tint = textColor.copy(alpha = 0.8f),
-            modifier = Modifier.size(CardDimensions.handleVisualWidth)
+            modifier = Modifier.size(20.dp),
+            iconSize = 20.dp
         )
     }
 }
@@ -855,10 +865,7 @@ internal fun NoteRow(
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
                             val expansionDescription = if (nutritionExpanded) "Свернуть рацион" else "Развернуть рацион"
-                            Box(
-                                modifier = Modifier.size(24.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
+                            CardIconSlot {
                                 Icon(
                                     imageVector = if (nutritionExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
                                     contentDescription = null,
