@@ -114,7 +114,7 @@ internal object AppLayoutContract {
     // Main-card geometry.
     val mainCardDividerThickness = 1.dp
     val mainCardHeaderFirstLineHeight = 22.dp
-    val dragHandleVisualWidth = 16.dp
+    val dragHandleVisualWidth = 24.dp
     val nestedGroupMinHeight = nestedRowMinHeight
 
     // Primary add control geometry.
@@ -492,8 +492,11 @@ internal object CardDimensions {
     val sideRailEndInset =
         handleHitTargetRightInset + (handleTouchTargetSize - sideRailWidth) / 2f
     val sideRailReservedWidth = sideRailWidth + sideRailEndInset
-    // The animated rail contains the 40dp drag target plus its 8dp right inset.
-    val reorderableRailWidth = handleTouchTargetSize + handleHitTargetRightInset
+    // The visible slot reserves only the 24dp icon and its 20dp right inset.
+    // The 40dp drag target is independently hit-tested by cardReorderGesture.
+    val reorderableIconSlotWidth = handleVisualWidth + horizontalInset
+    // Kept for the independent quick-action controls that still use a 48dp side column.
+    val reorderableRailWidth = handleTouchTargetSize + 8.dp
     // The nested hit target is centered on the same visible glyph at the row's right edge.
     val nestedHandleHitTargetRightOverhang =
         (handleTouchTargetSize - handleVisualWidth) / 2f
