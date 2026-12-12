@@ -37,17 +37,15 @@ class NoteTextEditorFoundationTest {
                 InlineTextStyle(7, 10, InlineTextStyleType.ITALIC)
             )),
             HeadingDocumentBlock("heading", "Заголовок", 2),
-            ChecklistDocumentBlock("check", "Проверить", true),
             ListItemDocumentBlock("list", "Пункт", DocumentListStyle.BULLET, 0),
             LinkDocumentBlock("link", "https://example.com", "Сайт"),
             ImageDocumentBlock("image", "image-asset", "Фото"),
-            DividerDocumentBlock("divider")
         ))
         mountEditor { editor = it }
         composeRule.runOnIdle {
             editor.setDocument(document)
             assertEquals(document, editor.documentSnapshot())
-            assertEquals(3, editor.text.getSpans(0, editor.text.length, DocumentObjectSpan::class.java).size)
+            assertEquals(2, editor.text.getSpans(0, editor.text.length, DocumentObjectSpan::class.java).size)
             assertEquals(1, editor.text.getSpans(0, editor.text.length, android.text.style.StyleSpan::class.java)
                 .count { it.style == Typeface.BOLD })
         }

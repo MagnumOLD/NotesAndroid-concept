@@ -36,12 +36,6 @@ internal data class HeadingDocumentBlock(
     val styles: List<InlineTextStyle> = emptyList()
 ) : DocumentBlock
 
-internal data class ChecklistDocumentBlock(
-    override val id: String = newDocumentBlockId(),
-    val text: String = "",
-    val checked: Boolean = false
-) : DocumentBlock
-
 internal enum class DocumentListStyle { BULLET, NUMBERED }
 
 internal data class ListItemDocumentBlock(
@@ -64,10 +58,6 @@ internal data class ImageDocumentBlock(
     override val id: String = newDocumentBlockId(),
     val assetId: String,
     val caption: String = ""
-) : DocumentBlock
-
-internal data class DividerDocumentBlock(
-    override val id: String = newDocumentBlockId()
 ) : DocumentBlock
 
 internal data class GroupDocumentBlock(
@@ -154,13 +144,11 @@ internal object NoteDocumentOperations {
                         if (block.level !in 1..3) errors += "Heading level must be between 1 and 3"
                         validateStyles(block.text, block.styles, errors)
                     }
-                    is ChecklistDocumentBlock -> Unit
                     is ListItemDocumentBlock -> if (block.level !in 0..8) {
                         errors += "List level must be between 0 and 8"
                     }
                     is LinkDocumentBlock -> if (block.url.isBlank()) errors += "Link URL must not be blank"
                     is ImageDocumentBlock -> if (block.assetId.isBlank()) errors += "Image asset ID must not be blank"
-                    is DividerDocumentBlock -> Unit
                     is GroupDocumentBlock -> visit(block.children, depth + 1)
                 }
             }
@@ -181,11 +169,9 @@ internal object NoteDocumentOperations {
     private fun blockHasContent(block: DocumentBlock): Boolean = when (block) {
         is TextDocumentBlock -> block.text.isNotBlank()
         is HeadingDocumentBlock -> block.text.isNotBlank()
-        is ChecklistDocumentBlock -> block.text.isNotBlank()
         is ListItemDocumentBlock -> block.text.isNotBlank()
         is LinkDocumentBlock -> block.url.isNotBlank() || block.title.isNotBlank() || block.description.isNotBlank()
         is ImageDocumentBlock -> block.assetId.isNotBlank() || block.caption.isNotBlank()
-        is DividerDocumentBlock -> true
         is GroupDocumentBlock -> block.title.isNotBlank() || block.children.any(::blockHasContent)
     }
 
@@ -194,12 +180,10 @@ internal object NoteDocumentOperations {
         fun matches(block: DocumentBlock): Boolean = when (block) {
             is TextDocumentBlock -> block.text.contains(query, ignoreCase = true)
             is HeadingDocumentBlock -> block.text.contains(query, ignoreCase = true)
-            is ChecklistDocumentBlock -> block.text.contains(query, ignoreCase = true)
             is ListItemDocumentBlock -> block.text.contains(query, ignoreCase = true)
             is LinkDocumentBlock -> listOf(block.url, block.title, block.description)
                 .any { it.contains(query, ignoreCase = true) }
             is ImageDocumentBlock -> block.caption.contains(query, ignoreCase = true)
-            is DividerDocumentBlock -> false
             is GroupDocumentBlock -> block.title.contains(query, ignoreCase = true) ||
                 block.children.any(::matches)
         }
@@ -260,12 +244,6 @@ internal object NoteDocumentOperations {
         return document.copy(blocks = reordered).also(::requireValid)
     }
 
-    fun setChecklistChecked(document: NoteDocument, blockId: String, checked: Boolean): NoteDocument {
-        val block = find(document, blockId) as? ChecklistDocumentBlock
-            ?: throw IllegalArgumentException("Not a checklist block: $blockId")
-        return replace(document, blockId, block.copy(checked = checked))
-    }
-
     fun find(document: NoteDocument, blockId: String): DocumentBlock? {
         fun search(blocks: List<DocumentBlock>): DocumentBlock? {
             blocks.forEach { block ->
@@ -278,13 +256,8 @@ internal object NoteDocumentOperations {
     }
 
     fun fromLegacy(blocks: List<NoteBlock>): NoteDocument = NoteDocument(
-        blocks = blocks.map { legacy ->
-            if (legacy.isChecklist) ChecklistDocumentBlock(
-                id = legacy.id,
-                text = legacy.text,
-                checked = legacy.checked
-            ) else TextDocumentBlock(id = legacy.id, text = legacy.text)
-        }.ifEmpty { listOf(TextDocumentBlock()) }
+        blocks = blocks.map { legacy -> TextDocumentBlock(id = legacy.id, text = legacy.text) }
+            .ifEmpty { listOf(TextDocumentBlock()) }
     )
 
     /**
@@ -299,9 +272,6 @@ internal object NoteDocumentOperations {
                 when (block) {
                     is TextDocumentBlock -> result += NoteBlock(text = block.text, id = block.id)
                     is HeadingDocumentBlock -> result += NoteBlock(text = block.text, id = block.id)
-                    is ChecklistDocumentBlock -> result += NoteBlock(
-                        text = block.text, checked = block.checked, isChecklist = true, id = block.id
-                    )
                     is ListItemDocumentBlock -> result += NoteBlock(text = block.text, id = block.id)
                     is GroupDocumentBlock -> append(block.children)
                     is LinkDocumentBlock -> if (block.title.isNotBlank() || block.url.isNotBlank()) {
@@ -310,7 +280,6 @@ internal object NoteDocumentOperations {
                     is ImageDocumentBlock -> if (block.caption.isNotBlank()) {
                         result += NoteBlock(text = block.caption, id = block.id)
                     }
-                    is DividerDocumentBlock -> Unit
                 }
             }
         }
@@ -344,8 +313,6 @@ internal object NoteDocumentJsonCodec {
                 is HeadingDocumentBlock -> json.put("type", "heading")
                     .put("text", block.text).put("level", block.level)
                     .put("styles", stylesToJson(block.styles))
-                is ChecklistDocumentBlock -> json.put("type", "checklist")
-                    .put("text", block.text).put("checked", block.checked)
                 is ListItemDocumentBlock -> json.put("type", "list_item")
                     .put("text", block.text).put("style", block.style.name).put("level", block.level)
                 is LinkDocumentBlock -> json.put("type", "link").put("url", block.url)
@@ -354,7 +321,6 @@ internal object NoteDocumentJsonCodec {
                     .put("resourceType", block.resourceType)
                 is ImageDocumentBlock -> json.put("type", "image")
                     .put("assetId", block.assetId).put("caption", block.caption)
-                is DividerDocumentBlock -> json.put("type", "divider")
                 is GroupDocumentBlock -> json.put("type", "group").put("title", block.title)
                     .put("collapsed", block.collapsed).put("children", blocksToJson(block.children))
             }
@@ -369,7 +335,7 @@ internal object NoteDocumentJsonCodec {
     }
 
     private fun parseBlocks(array: JSONArray): List<DocumentBlock> =
-        (0 until array.length()).map { index ->
+        (0 until array.length()).mapNotNull { index ->
             val json = array.getJSONObject(index)
             val id = json.optString("id").ifBlank { newDocumentBlockId() }
             when (json.getString("type")) {
@@ -378,7 +344,7 @@ internal object NoteDocumentJsonCodec {
                     id, json.optString("text"), json.optInt("level", 1),
                     parseStyles(json.optJSONArray("styles"))
                 )
-                "checklist" -> ChecklistDocumentBlock(id, json.optString("text"), json.optBoolean("checked"))
+                "checklist" -> TextDocumentBlock(id, json.optString("text"))
                 "list_item" -> ListItemDocumentBlock(
                     id, json.optString("text"),
                     runCatching { DocumentListStyle.valueOf(json.optString("style")) }
@@ -391,7 +357,7 @@ internal object NoteDocumentJsonCodec {
                     json.optString("resourceType", "web")
                 )
                 "image" -> ImageDocumentBlock(id, json.getString("assetId"), json.optString("caption"))
-                "divider" -> DividerDocumentBlock(id)
+                "divider" -> null
                 "group" -> GroupDocumentBlock(
                     id, json.optString("title"), json.optBoolean("collapsed"),
                     parseBlocks(json.optJSONArray("children") ?: JSONArray())

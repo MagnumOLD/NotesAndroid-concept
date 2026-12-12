@@ -5,8 +5,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import android.graphics.Color
-import android.graphics.Paint
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -20,11 +18,9 @@ class NoteDocumentCoreTest {
         val document = NoteDocument(blocks = listOf(
             TextDocumentBlock("text", "Привет 😀", listOf(InlineTextStyle(0, 6, InlineTextStyleType.BOLD))),
             HeadingDocumentBlock("heading", "Заголовок", 2),
-            ChecklistDocumentBlock("check", "Купить молоко", true),
             ListItemDocumentBlock("list", "Пункт", DocumentListStyle.NUMBERED, 1),
             LinkDocumentBlock("link", "https://example.com", "Example", "Description", null, "web"),
             ImageDocumentBlock("image", "asset-1", "Подпись"),
-            DividerDocumentBlock("divider"),
             GroupDocumentBlock("group", "Группа", true, listOf(
                 TextDocumentBlock("nested", "Внутри")
             ))
@@ -37,7 +33,7 @@ class NoteDocumentCoreTest {
     }
 
     @Test
-    fun legacyChecklistAndTextKeepTheirIdsAndMeaning() {
+    fun legacyChecklistBecomesPlainTextAndKeepsItsId() {
         val legacy = listOf(
             NoteBlock("Обычный текст", id = "text-id"),
             NoteBlock("Готово", checked = true, isChecklist = true, id = "check-id")
@@ -45,10 +41,35 @@ class NoteDocumentCoreTest {
 
         val document = NoteDocumentOperations.fromLegacy(legacy)
 
-        assertEquals("text-id", document.blocks[0].id)
         assertEquals(TextDocumentBlock("text-id", "Обычный текст"), document.blocks[0])
-        assertEquals(ChecklistDocumentBlock("check-id", "Готово", true), document.blocks[1])
-        assertEquals(legacy, NoteDocumentOperations.toLegacyBlocks(document))
+        assertEquals(TextDocumentBlock("check-id", "Готово"), document.blocks[1])
+        assertEquals(
+            listOf(NoteBlock("Обычный текст", id = "text-id"), NoteBlock("Готово", id = "check-id")),
+            NoteDocumentOperations.toLegacyBlocks(document)
+        )
+    }
+
+    @Test
+    fun oldRichChecklistBecomesTextAndOldDividerIsDroppedIncludingInsideGroups() {
+        val json = org.json.JSONObject()
+            .put("schemaVersion", 1)
+            .put("blocks", org.json.JSONArray()
+                .put(org.json.JSONObject().put("id", "check").put("type", "checklist")
+                    .put("text", "Сохранённый пункт").put("checked", true))
+                .put(org.json.JSONObject().put("id", "divider").put("type", "divider"))
+                .put(org.json.JSONObject().put("id", "group").put("type", "group")
+                    .put("children", org.json.JSONArray()
+                        .put(org.json.JSONObject().put("id", "nested-check").put("type", "checklist")
+                            .put("text", "Вложенный пункт").put("checked", false))
+                        .put(org.json.JSONObject().put("id", "nested-divider").put("type", "divider"))))
+            )
+
+        val migrated = NoteDocumentJsonCodec.fromJson(json)
+
+        assertEquals("check", migrated.blocks[0].id)
+        assertEquals(TextDocumentBlock("check", "Сохранённый пункт"), migrated.blocks[0])
+        val group = migrated.blocks[1] as GroupDocumentBlock
+        assertEquals(listOf(TextDocumentBlock("nested-check", "Вложенный пункт")), group.children)
     }
 
     @Test
@@ -78,19 +99,6 @@ class NoteDocumentCoreTest {
 
         document = NoteDocumentOperations.remove(document, "first")
         assertEquals(listOf("second", "third"), document.blocks.map { it.id })
-    }
-
-    @Test
-    fun nestedBlockCanBeFoundAndChecklistStateChangedIndependently() {
-        val checklist = ChecklistDocumentBlock("task", "Проверить", false)
-        val document = NoteDocument(blocks = listOf(
-            GroupDocumentBlock("group", "Список", children = listOf(checklist))
-        ))
-
-        assertNotNull(NoteDocumentOperations.find(document, "task"))
-        val changed = NoteDocumentOperations.setChecklistChecked(document, "task", true)
-        assertEquals(true, (NoteDocumentOperations.find(changed, "task") as ChecklistDocumentBlock).checked)
-        assertEquals(false, checklist.checked)
     }
 
     @Test
@@ -156,36 +164,6 @@ class NoteDocumentCoreTest {
     }
 
     @Test
-    fun dividerAddsSpacingOnlyToItsOwnParagraphAndKeepsCaretWidthMinimal() {
-        val span = DividerDocumentSpan(DividerDocumentBlock("divider"), 24, 16, 1f)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 20f; color = Color.BLACK }
-        val metrics = Paint.FontMetricsInt().apply { top = -22; ascent = -18; descent = 5; bottom = 7 }
-        val originalHeight = metrics.descent - metrics.ascent
-
-        assertEquals(1, span.getSize(paint, "\uFFFC", 0, 1, metrics))
-        span.chooseHeight("\uFFFC", 0, 1, 0, 0, metrics)
-
-        assertEquals(originalHeight + 24, metrics.descent - metrics.ascent)
-        assertEquals(-30, metrics.ascent)
-        assertEquals(17, metrics.descent)
-        assertEquals("divider", span.block.id)
-    }
-
-    @Test
-    fun dividerRemainsAnAtomicDocumentBlockAfterEditableRoundTrip() {
-        val document = NoteDocument(blocks = listOf(
-            TextDocumentBlock("before", "До разделителя"),
-            DividerDocumentBlock("divider"),
-            TextDocumentBlock("after", "После разделителя")
-        ))
-
-        val editable = NoteDocumentTextCodec.toEditable(document)
-        val restored = NoteDocumentTextCodec.fromEditable(editable, document)
-
-        assertEquals(document, restored)
-    }
-
-    @Test
     fun unknownBlockTypeIsRejectedInsteadOfSilentlyDropped() {
         val json = org.json.JSONObject()
             .put("schemaVersion", 1)
@@ -203,18 +181,17 @@ class NoteDocumentCoreTest {
     fun compatibilityProjectionKeepsTextAndOmitsNonTextualStructure() {
         val document = NoteDocument(blocks = listOf(
             TextDocumentBlock("a", "Текст"),
-            DividerDocumentBlock("divider"),
             LinkDocumentBlock("link", "https://example.com", "Сайт"),
             ImageDocumentBlock("image", "asset", "Фото"),
             GroupDocumentBlock("group", "Группа", children = listOf(
-                ChecklistDocumentBlock("check", "Пункт", true)
+                TextDocumentBlock("check", "Пункт")
             ))
         ))
 
         val projection = NoteDocumentOperations.toLegacyBlocks(document)
 
         assertEquals(listOf("Текст", "Сайт", "Фото", "Пункт"), projection.map { it.text })
-        assertTrue(projection.last().isChecklist)
-        assertTrue(projection.last().checked)
+        assertFalse(projection.last().isChecklist)
+        assertFalse(projection.last().checked)
     }
 }

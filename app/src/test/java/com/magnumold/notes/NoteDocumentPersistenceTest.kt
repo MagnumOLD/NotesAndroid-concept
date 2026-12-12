@@ -26,10 +26,9 @@ class NoteDocumentPersistenceTest {
             TextDocumentBlock("text", "Текст", listOf(InlineTextStyle(0, 5, InlineTextStyleType.BOLD))),
             LinkDocumentBlock("link", "https://example.com", "Example", "Описание"),
             GroupDocumentBlock("group", "Список", true, listOf(
-                ChecklistDocumentBlock("check", "Пункт", true)
+                TextDocumentBlock("check", "Пункт")
             )),
             ImageDocumentBlock("image", "asset-42", "Фото"),
-            DividerDocumentBlock("divider")
         ))
         fun note(id: Long) = Note(
             id = id, title = "", blocks = NoteDocumentOperations.toLegacyBlocks(document),
@@ -57,7 +56,7 @@ class NoteDocumentPersistenceTest {
             HeadingDocumentBlock("heading", "Заголовок", 2),
             LinkDocumentBlock("link", "https://example.com", "Example"),
             GroupDocumentBlock("group", "Группа", children = listOf(
-                ChecklistDocumentBlock("check", "Сделать", true)
+                TextDocumentBlock("check", "Сделать")
             ))
         ))
         val note = Note(

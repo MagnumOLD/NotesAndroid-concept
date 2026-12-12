@@ -6,13 +6,13 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.text.Editable
+import android.text.Layout
 import android.text.Spannable
 import android.text.SpannableStringBuilder
 import android.text.TextPaint
 import android.text.TextWatcher
 import android.text.style.CharacterStyle
 import android.text.style.LeadingMarginSpan
-import android.text.Layout
 import android.text.style.ReplacementSpan
 import android.text.style.StrikethroughSpan
 import android.text.style.StyleSpan
@@ -71,68 +71,22 @@ internal class HeadingPresentationSpan(private val level: Int) : CharacterStyle(
     }
 }
 
-internal class ChecklistMarkerSpan(
-    private val checked: Boolean,
-    private val gap: Int
-) : LeadingMarginSpan {
-    override fun getLeadingMargin(first: Boolean): Int = gap * 2
-
-    override fun drawLeadingMargin(
-        canvas: Canvas,
-        paint: Paint,
-        x: Int,
-        dir: Int,
-        top: Int,
-        baseline: Int,
-        bottom: Int,
-        text: CharSequence,
-        start: Int,
-        end: Int,
-        first: Boolean,
-        layout: Layout?
-    ) {
-        if (!first) return
-        val oldColor = paint.color
-        val oldStyle = paint.style
-        val oldStroke = paint.strokeWidth
-        val size = paint.textSize * 0.72f
-        val left = x.toFloat() + dir * (gap * 0.35f)
-        val topY = baseline - size * 0.78f
-        paint.color = oldColor
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = maxOf(1.5f, paint.textSize / 14f)
-        canvas.drawRoundRect(left, topY, left + size, topY + size, size * 0.12f, size * 0.12f, paint)
-        if (checked) {
-            paint.style = Paint.Style.STROKE
-            canvas.drawLine(left + size * 0.2f, topY + size * 0.52f, left + size * 0.43f, topY + size * 0.75f, paint)
-            canvas.drawLine(left + size * 0.43f, topY + size * 0.75f, left + size * 0.82f, topY + size * 0.25f, paint)
-        }
-        paint.color = oldColor
-        paint.style = oldStyle
-        paint.strokeWidth = oldStroke
-    }
-}
-
 internal enum class NoteParagraphStyle { HEADING_1, HEADING_2, HEADING_3, BULLET, NUMBERED }
 
 /** One native Editable stream; non-text blocks occupy one atomic U+FFFC character. */
 internal object NoteDocumentTextCodec {
     private const val OBJECT_REPLACEMENT = '\uFFFC'
-    private const val CHECKLIST_ANCHOR = '\u200B'
     private const val TEXT_BLOCK_SEPARATOR = "\n\n"
     private const val OBJECT_BLOCK_SEPARATOR = "\n"
 
     private fun isTextBlock(block: DocumentBlock): Boolean =
         block is TextDocumentBlock || block is HeadingDocumentBlock ||
-            block is ChecklistDocumentBlock || block is ListItemDocumentBlock
+            block is ListItemDocumentBlock
 
     fun toEditable(
         document: NoteDocument,
         imageProvider: ((String) -> Bitmap?)? = null,
         videoProvider: ((String) -> Bitmap?)? = null,
-        dividerExtraSpacePx: Int = 18,
-        dividerInsetPx: Int = 16,
-        dividerStrokeWidthPx: Float = 1f,
         videoPreviewWidthPx: Int = 0
     ): SpannableStringBuilder {
         NoteDocumentOperations.requireValid(document)
@@ -145,7 +99,6 @@ internal object NoteDocumentTextCodec {
                     val previousText = when (val previous = previousBlock) {
                         is TextDocumentBlock -> previous.text
                         is HeadingDocumentBlock -> previous.text
-                        is ChecklistDocumentBlock -> previous.text
                         is ListItemDocumentBlock -> previous.text
                         else -> null
                     }
@@ -170,13 +123,12 @@ internal object NoteDocumentTextCodec {
                 when (block) {
                     is TextDocumentBlock -> append(block.text)
                     is HeadingDocumentBlock -> append(block.text)
-                    is ChecklistDocumentBlock -> append(block.text.ifEmpty { CHECKLIST_ANCHOR.toString() })
                     is ListItemDocumentBlock -> append(block.text)
                     else -> append(OBJECT_REPLACEMENT)
                 }
                 val end = length
                 if (block is TextDocumentBlock || block is HeadingDocumentBlock ||
-                    block is ChecklistDocumentBlock || block is ListItemDocumentBlock) {
+                    block is ListItemDocumentBlock) {
                     val marker = DocumentTextBlockSpan(block)
                     setSpan(marker, start, end, Spannable.SPAN_INCLUSIVE_INCLUSIVE)
                     previousTextSpan = marker
@@ -187,11 +139,6 @@ internal object NoteDocumentTextCodec {
                         is ListItemDocumentBlock -> Unit
                         else -> Unit
                     }
-                } else if (block is DividerDocumentBlock) {
-                    setSpan(
-                        DividerDocumentSpan(block, dividerExtraSpacePx, dividerInsetPx, dividerStrokeWidthPx),
-                        start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
-                    )
                 } else {
                     val imageBitmap = (block as? ImageDocumentBlock)?.let { imageProvider?.invoke(it.assetId) }
                     val videoBitmap = (block as? LinkDocumentBlock)
@@ -229,13 +176,6 @@ internal object NoteDocumentTextCodec {
                         start, end, Spannable.SPAN_EXCLUSIVE_INCLUSIVE
                     )
                 }
-                is ChecklistDocumentBlock -> {
-                    numberedIndex = 0
-                    editable.setSpan(
-                        ChecklistMarkerSpan(block.checked, 24),
-                        start, end, Spannable.SPAN_EXCLUSIVE_INCLUSIVE
-                    )
-                }
                 else -> numberedIndex = 0
             }
         }
@@ -253,7 +193,6 @@ internal object NoteDocumentTextCodec {
                 val updated = when (val original = span.original) {
                     is TextDocumentBlock -> original.copy(text = value, styles = styles)
                     is HeadingDocumentBlock -> original.copy(text = value, styles = styles)
-                    is ChecklistDocumentBlock -> original.copy(text = value.removePrefix(CHECKLIST_ANCHOR.toString()))
                     is ListItemDocumentBlock -> original.copy(text = value)
                     else -> null
                 }
@@ -261,11 +200,6 @@ internal object NoteDocumentTextCodec {
             }
         }
         editable.getSpans(0, editable.length, DocumentObjectSpan::class.java).forEach { span ->
-            val start = editable.getSpanStart(span)
-            val end = editable.getSpanEnd(span)
-            if (start >= 0 && end >= start) located += LocatedBlock(start, end, span.block)
-        }
-        editable.getSpans(0, editable.length, DividerDocumentSpan::class.java).forEach { span ->
             val start = editable.getSpanStart(span)
             val end = editable.getSpanEnd(span)
             if (start >= 0 && end >= start) located += LocatedBlock(start, end, span.block)
@@ -404,9 +338,6 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
     private fun renderEditable(document: NoteDocument) =
         NoteDocumentTextCodec.toEditable(
             document, imagePreviewProvider, videoPreviewProvider,
-            dividerExtraSpacePx = (resources.displayMetrics.density * 18f).toInt(),
-            dividerInsetPx = (resources.displayMetrics.density * 16f).toInt(),
-            dividerStrokeWidthPx = resources.displayMetrics.density,
             // Prefer the width captured after a completed editor layout. A
             // transient width during a document/IME update must not resize media.
             videoPreviewWidthPx = measuredVideoPreviewWidthPx.takeIf { it > 0 } ?: (
@@ -458,50 +389,6 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         val restored = documentHistory[documentHistoryIndex]
         renderDocument(restored)
         onDocumentChanged?.invoke(restored)
-    }
-
-    private fun splitChecklistRowsOnNewline(editable: Editable): Boolean {
-        // Only split when this exact edit inserted a newline. A checklist span can
-        // temporarily overlap structural paragraph separators due to Android span
-        // affinity; treating those separators as typed Enter duplicated checklist rows.
-        val insertedEnd = lastChangeStart + lastChangeAfter
-        if (lastChangeAfter <= 0 ||
-            lastChangeStart < 0 || insertedEnd > editable.length ||
-            !editable.subSequence(lastChangeStart, insertedEnd).contains('\n')
-        ) return false
-        val marker = editable.getSpans(0, editable.length, DocumentTextBlockSpan::class.java)
-            .firstOrNull { span ->
-                val spanStart = editable.getSpanStart(span)
-                val spanEnd = editable.getSpanEnd(span)
-                span.original is ChecklistDocumentBlock &&
-                    spanStart >= 0 && spanEnd >= spanStart &&
-                    lastChangeStart >= spanStart && insertedEnd <= spanEnd &&
-                    editable.subSequence(lastChangeStart, insertedEnd).contains("\n")
-            } ?: return false
-        val start = editable.getSpanStart(marker)
-        val end = editable.getSpanEnd(marker)
-        if (start < 0 || end < start) return false
-        val raw = editable.subSequence(start, end).toString()
-            .removePrefix("\u200B")
-        if ('\n' !in raw) return false
-        val segments = raw.split('\n')
-        val snapshot = NoteDocumentTextCodec.fromEditable(editable, currentDocument)
-        val original = snapshot.blocks.firstOrNull { it.id == marker.original.id } as? ChecklistDocumentBlock
-            ?: return false
-        val index = snapshot.blocks.indexOfFirst { it.id == original.id }
-        if (index < 0) return false
-        val updatedBlocks = snapshot.blocks.toMutableList().apply {
-            this[index] = original.copy(text = segments.first())
-            addAll(index + 1, segments.drop(1).map { ChecklistDocumentBlock(text = it) })
-        }
-        val updated = NoteDocumentOperations.requireValid(snapshot.copy(blocks = updatedBlocks))
-        val lastInserted = updated.blocks[index + segments.size - 1] as ChecklistDocumentBlock
-        val rendered = renderEditable(updated)
-        val lastMarker = rendered.getSpans(0, rendered.length, DocumentTextBlockSpan::class.java)
-            .firstOrNull { it.original.id == lastInserted.id } ?: return false
-        val caret = rendered.getSpanEnd(lastMarker)
-        applyDocumentEdit(updated, caret, caret)
-        return true
     }
 
     private fun requestVideoPreviews(document: NoteDocument) {
@@ -600,47 +487,12 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
                     return true
                 }
             }
-            if (toggleChecklistAtTouch(event.x, event.y)) {
-                performClick()
-                return true
-            }
         }
         return super.onTouchEvent(event)
     }
 
     override fun performClick(): Boolean {
         super.performClick()
-        return true
-    }
-
-    private fun toggleChecklistAtTouch(x: Float, y: Float): Boolean {
-        val textLayout = layout ?: return false
-        // The checkbox is drawn inside the fixed 48 px leading gutter; keep text taps editable.
-        if (x > paddingLeft + 48f) return false
-        val vertical = (y.toInt() - totalPaddingTop + scrollY).coerceIn(0, (textLayout.height - 1).coerceAtLeast(0))
-        val line = textLayout.getLineForVertical(vertical)
-        val lineStart = textLayout.getLineStart(line)
-        val lineEnd = textLayout.getLineEnd(line)
-        val marker = text.getSpans(0, text.length, DocumentTextBlockSpan::class.java)
-            .firstOrNull { span ->
-                if (span.original !is ChecklistDocumentBlock) return@firstOrNull false
-                val blockStart = text.getSpanStart(span)
-                val blockEnd = text.getSpanEnd(span)
-                blockStart >= 0 && blockEnd >= blockStart &&
-                    (lineStart in blockStart..blockEnd ||
-                        (blockStart in lineStart until lineEnd.coerceAtLeast(lineStart + 1)))
-            } ?: return false
-        val snapshot = documentSnapshot()
-        val checklist = NoteDocumentOperations.find(snapshot, marker.original.id) as? ChecklistDocumentBlock
-            ?: return false
-        val updated = NoteDocumentOperations.replace(snapshot, checklist.id, checklist.copy(checked = !checklist.checked))
-        val blockStart = text.getSpanStart(marker)
-        val blockEnd = text.getSpanEnd(marker)
-        val currentStart = selectionStart.coerceIn(0, text.length)
-        val currentEnd = selectionEnd.coerceIn(0, text.length)
-        val caretStart = if (currentStart <= blockStart) blockEnd else currentStart
-        val caretEnd = if (currentEnd <= blockStart) blockEnd else currentEnd
-        applyDocumentEdit(updated, caretStart, caretEnd)
         return true
     }
 
@@ -671,7 +523,6 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(editable: Editable?) {
                 if (suppressWatcher || editable == null) return
-                if (splitChecklistRowsOnNewline(editable)) return
                 if (pendingTypingStyles.isNotEmpty() && lastChangeStart == pendingTypingStyleOffset &&
                     lastChangeBefore == 0 && lastChangeAfter > 0
                 ) {
@@ -762,51 +613,6 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         }
         val updated = replaceBlockInDocument(snapshot, blockId, replacement)
         applyDocumentEdit(updated, selectionStart.coerceIn(0, editable.length), selectionEnd.coerceIn(0, editable.length))
-        return true
-    }
-
-    fun insertChecklistAfterCurrentBlock(): Boolean {
-        val editable = text
-        val caret = minOf(selectionStart, selectionEnd).coerceIn(0, editable.length)
-        val snapshot = documentSnapshot()
-        val marker = editable.getSpans(0, editable.length, DocumentTextBlockSpan::class.java)
-            .firstOrNull { span -> caret in editable.getSpanStart(span)..editable.getSpanEnd(span) }
-        val currentBlock = marker?.let { NoteDocumentOperations.find(snapshot, it.original.id) }
-        val emptyTextBlock = (currentBlock as? TextDocumentBlock)
-            ?.takeIf { it.text.isEmpty() }
-            ?: (snapshot.blocks.singleOrNull() as? TextDocumentBlock)?.takeIf { it.text.isEmpty() }
-        val checklistId = emptyTextBlock?.id ?: newDocumentBlockId()
-        val checklist = ChecklistDocumentBlock(id = checklistId)
-        val updated = when {
-            emptyTextBlock != null -> NoteDocumentOperations.replace(snapshot, emptyTextBlock.id, checklist)
-            marker != null -> {
-                val index = snapshot.blocks.indexOfFirst { it.id == marker.original.id }
-                if (index < 0) return false
-                NoteDocumentOperations.insert(snapshot, index + 1, checklist)
-            }
-            snapshot.blocks.isEmpty() -> NoteDocumentOperations.insert(snapshot, 0, checklist)
-            else -> return false
-        }
-        val rendered = renderEditable(updated)
-        val insertedMarker = rendered.getSpans(0, rendered.length, DocumentTextBlockSpan::class.java)
-            .firstOrNull { it.original.id == checklist.id } ?: return false
-        val start = rendered.getSpanStart(insertedMarker)
-        val end = rendered.getSpanEnd(insertedMarker)
-        applyDocumentEdit(updated, end.coerceAtLeast(start), end.coerceAtLeast(start))
-        return true
-    }
-
-    fun insertDividerAfterCurrentBlock(): Boolean {
-        val editable = text
-        val caret = minOf(selectionStart, selectionEnd).coerceIn(0, editable.length)
-        val marker = editable.getSpans(0, editable.length, DocumentTextBlockSpan::class.java)
-            .firstOrNull { span -> caret in editable.getSpanStart(span)..editable.getSpanEnd(span) }
-            ?: return false
-        val snapshot = documentSnapshot()
-        val index = snapshot.blocks.indexOfFirst { it.id == marker.original.id }
-        if (index < 0) return false
-        val updated = NoteDocumentOperations.insert(snapshot, index + 1, DividerDocumentBlock())
-        applyDocumentEdit(updated, caret, caret)
         return true
     }
 

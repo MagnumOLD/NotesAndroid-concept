@@ -19,7 +19,6 @@ class NoteDocumentBlockPresentationTest {
         val link = DocumentBlockPresentation.describe(LinkDocumentBlock("link", "https://example.com", "Сайт"))
         val video = DocumentBlockPresentation.describe(LinkDocumentBlock("video", "https://youtu.be/abc", ""))
         val image = DocumentBlockPresentation.describe(ImageDocumentBlock("image", "asset-1", "Фото"))
-        val divider = DocumentBlockPresentation.describe(DividerDocumentBlock("divider"))
         val group = DocumentBlockPresentation.describe(GroupDocumentBlock("group", "Планы", true, listOf(TextDocumentBlock("child", "x"))))
 
         assertEquals(DocumentBlockVisualKind.LINK, link.kind)
@@ -30,7 +29,6 @@ class NoteDocumentBlockPresentationTest {
         assertTrue(video.heightEm > video.widthEm * 9f / 16f + 2f)
         assertEquals(DocumentBlockVisualKind.IMAGE, image.kind)
         assertEquals("Фото", image.title)
-        assertEquals(DocumentBlockVisualKind.DIVIDER, divider.kind)
         assertEquals(DocumentBlockVisualKind.GROUP, group.kind)
         assertEquals("Содержимое свёрнуто", group.subtitle)
         assertTrue(image.heightEm > link.heightEm)
@@ -127,15 +125,5 @@ class NoteDocumentBlockPresentationTest {
             bitmap.recycle()
         }
 
-        val dividerEditable = NoteDocumentTextCodec.toEditable(
-            NoteDocument(blocks = listOf(DividerDocumentBlock("divider")))
-        )
-        val divider = dividerEditable.getSpans(0, dividerEditable.length, DividerDocumentSpan::class.java).single()
-        val dividerPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 16f; color = 0xff202020.toInt() }
-        val dividerMetrics = Paint.FontMetricsInt().apply { top = -18; ascent = -16; descent = 4; bottom = 6 }
-        val originalHeight = dividerMetrics.descent - dividerMetrics.ascent
-        divider.chooseHeight(dividerEditable, 0, 1, 0, 0, dividerMetrics)
-        assertTrue(dividerMetrics.descent - dividerMetrics.ascent > originalHeight)
-        assertEquals(1, divider.getSize(dividerPaint, dividerEditable, 0, 1, null))
     }
 }

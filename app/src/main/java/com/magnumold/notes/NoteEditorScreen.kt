@@ -1473,19 +1473,6 @@ private fun NoteFormattingToolbar(
                     expanded = extraMenuExpanded,
                     onDismissRequest = { extraMenuExpanded = false }
                 ) {
-                    DropdownMenuItem(text = { Text("Чек-лист") }, onClick = {
-                        extraMenuExpanded = false
-                        editor?.insertChecklistAfterCurrentBlock()
-                        revision++
-                        onEditorChanged()
-                    })
-                    DropdownMenuItem(text = { Text("Разделитель") }, onClick = {
-                        extraMenuExpanded = false
-                        editor?.insertDividerAfterCurrentBlock()
-                        revision++
-                        onEditorChanged()
-                    })
-                    HorizontalDivider()
                     DropdownMenuItem(text = { Text("Ссылка или видео") }, onClick = {
                         extraMenuExpanded = false
                         onAddLink()

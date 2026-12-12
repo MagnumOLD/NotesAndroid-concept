@@ -12,12 +12,10 @@ import android.text.TextPaint
 import android.text.StaticLayout
 import android.text.TextUtils
 import android.text.Layout
-import android.text.style.LineBackgroundSpan
-import android.text.style.LineHeightSpan
 import android.text.style.ReplacementSpan
 import kotlin.math.max
 
-internal enum class DocumentBlockVisualKind { LINK, VIDEO, IMAGE, DIVIDER, GROUP, OTHER }
+internal enum class DocumentBlockVisualKind { LINK, VIDEO, IMAGE, GROUP, OTHER }
 
 internal data class DocumentBlockPresentationSpec(
     val kind: DocumentBlockVisualKind,
@@ -59,9 +57,6 @@ internal object DocumentBlockPresentation {
             7.4f,
             18f
         )
-        is DividerDocumentBlock -> DocumentBlockPresentationSpec(
-            DocumentBlockVisualKind.DIVIDER, "", "", 1.8f, 18f
-        )
         is GroupDocumentBlock -> DocumentBlockPresentationSpec(
             DocumentBlockVisualKind.GROUP,
             block.title.ifBlank { "Группа" },
@@ -79,70 +74,6 @@ internal object DocumentBlockPresentation {
     }
 }
 
-/**
- * A divider has its own paragraph metrics and background drawing. It does not
- * borrow the attachment preview renderer or enlarge neighboring text lines.
- */
-internal class DividerDocumentSpan(
-    val block: DividerDocumentBlock,
-    private val extraVerticalSpacePx: Int,
-    private val horizontalInsetPx: Int,
-    private val strokeWidthPx: Float
-) : ReplacementSpan(), LineBackgroundSpan, LineHeightSpan {
-    override fun getSize(paint: Paint, text: CharSequence, start: Int, end: Int, fm: Paint.FontMetricsInt?): Int = 1
-
-    override fun draw(
-        canvas: Canvas, text: CharSequence, start: Int, end: Int,
-        x: Float, top: Int, y: Int, bottom: Int, paint: Paint
-    ) = Unit
-
-    override fun chooseHeight(
-        text: CharSequence, start: Int, end: Int, spanstartv: Int, v: Int,
-        fm: Paint.FontMetricsInt
-    ) {
-        val extra = extraVerticalSpacePx.coerceAtLeast(0)
-        val before = extra / 2
-        val after = extra - before
-        fm.top -= before
-        fm.ascent -= before
-        fm.descent += after
-        fm.bottom += after
-    }
-
-    override fun drawBackground(
-        canvas: Canvas, paint: Paint, left: Int, right: Int, top: Int,
-        baseline: Int, bottom: Int, text: CharSequence, start: Int, end: Int, lineNumber: Int
-    ) {
-        val oldColor = paint.color
-        val oldStyle = paint.style
-        val oldWidth = paint.strokeWidth
-        val oldCap = paint.strokeCap
-        val oldAntiAlias = paint.isAntiAlias
-        val darkText = luminance(oldColor) < 0.45
-        paint.color = if (darkText) Color.argb(76, 0, 0, 0) else Color.argb(92, 255, 255, 255)
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = strokeWidthPx.coerceAtLeast(1f)
-        paint.strokeCap = Paint.Cap.ROUND
-        paint.isAntiAlias = true
-        val lineLeft = (left + horizontalInsetPx).toFloat()
-        val lineRight = (right - horizontalInsetPx).toFloat()
-        if (lineRight > lineLeft) {
-            canvas.drawLine(lineLeft, (top + bottom) * 0.5f, lineRight, (top + bottom) * 0.5f, paint)
-        }
-        paint.color = oldColor
-        paint.style = oldStyle
-        paint.strokeWidth = oldWidth
-        paint.strokeCap = oldCap
-        paint.isAntiAlias = oldAntiAlias
-    }
-
-    private fun luminance(color: Int): Double {
-        val r = Color.red(color) / 255.0
-        val g = Color.green(color) / 255.0
-        val b = Color.blue(color) / 255.0
-        return 0.2126 * r + 0.7152 * g + 0.0722 * b
-    }
-}
 
 /**
  * A semantic block renderer for the single native Editable stream.
@@ -265,7 +196,6 @@ internal class DocumentObjectSpan(
         paint.textAlign = Paint.Align.LEFT
 
         when (spec.kind) {
-            DocumentBlockVisualKind.DIVIDER -> Unit
             DocumentBlockVisualKind.IMAGE -> if (imageBitmap != null) drawImageBitmap(canvas, paint, left, blockTop, right, y.toFloat(), oldTextSize) else drawImagePlaceholder(canvas, paint, left, blockTop, right, y.toFloat(), oldTextSize, secondary)
             DocumentBlockVisualKind.GROUP -> {
                 drawText(canvas, paint, spec.title, left + oldTextSize * 0.8f, blockTop + oldTextSize * 1.45f, width - oldTextSize * 2.5f)
