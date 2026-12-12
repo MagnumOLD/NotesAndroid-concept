@@ -236,11 +236,18 @@ internal fun NutritionRecordEditor(
                         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
                             itemsIndexed(filtered, key = { _, p -> p.id }) { _, product ->
                                 RecordCardSurface(background = LocalAppColors.current.background) {
-                                    Row(
-                                        Modifier.fillMaxWidth().heightIn(min = CardDimensions.contentHeight)
-                                            .padding(horizontal = AppSpacing.screenHorizontal, vertical = AppSpacing.sm),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
+                                    RecordCardLayout(minHeight = CardDimensions.contentHeight) {
+                                        RecordCardContentSlot(
+                                            startInset = CardDimensions.horizontalInset,
+                                            endInset = CardDimensions.horizontalInset,
+                                            topInset = AppSpacing.sm,
+                                            bottomInset = AppSpacing.sm,
+                                            fillMaxHeight = false
+                                        ) {
+                                            Row(
+                                                Modifier.fillMaxWidth(),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
                                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppSpacing.xxs)) {
                                             Text(product.name, style = AppTypography.emphasisBodyStyle())
                                             Text(
@@ -257,6 +264,8 @@ internal fun NutritionRecordEditor(
                                         }
                                         IconButton(onClick = { onProductsChange(products.filterNot { it.id == product.id }) }) {
                                             Icon(Icons.Outlined.Delete, contentDescription = "Удалить продукт")
+                                        }
+                                            }
                                         }
                                     }
                                 }
@@ -551,27 +560,34 @@ internal fun NutritionRecordEditor(
                                     ),
                                     modifier = Modifier.animateItemPlacement(tween(CARD_REORDER_ANIMATION_DURATION_MILLIS))
                                 ) {
-                                    Row(
-                                        Modifier.fillMaxWidth().heightIn(min = CardDimensions.contentHeight)
-                                            .padding(end = CardDimensions.horizontalInset)
-                                            .padding(
-                                                start = CardDimensions.horizontalInset,
-                                                top = AppLayoutContract.mainCardVerticalInset,
-                                                bottom = AppLayoutContract.mainCardVerticalInset
-                                            ),
-                                        verticalAlignment = Alignment.CenterVertically
+                                    RecordCardLayout(
+                                        minHeight = CardDimensions.contentHeight,
+                                        trailingInset = CardDimensions.horizontalInset
                                     ) {
-                                        Text(
-                                            "Группа (${dragRow.items.size})",
-                                            modifier = Modifier.weight(1f),
-                                            color = LocalAppColors.current.primaryText,
-                                            style = AppTypography.cardPreviewStyle()
-                                        )
-                                        ReorderableCardHandleSlot(
-                                            visible = true,
-                                            showHandle = true,
-                                            handleColor = LocalAppColors.current.secondaryText
-                                        )
+                                        RecordCardContentSlot(
+                                            startInset = CardDimensions.horizontalInset,
+                                            endInset = 0.dp,
+                                            topInset = CardDimensions.verticalInset,
+                                            bottomInset = CardDimensions.verticalInset,
+                                            fillMaxHeight = false
+                                        ) {
+                                            Row(
+                                                Modifier.fillMaxWidth(),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Text(
+                                                    "Группа (${dragRow.items.size})",
+                                                    modifier = Modifier.weight(1f),
+                                                    color = LocalAppColors.current.primaryText,
+                                                    style = AppTypography.cardPreviewStyle()
+                                                )
+                                                ReorderableCardHandleSlot(
+                                                    visible = true,
+                                                    showHandle = true,
+                                                    handleColor = LocalAppColors.current.secondaryText
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             } else {
@@ -587,17 +603,21 @@ internal fun NutritionRecordEditor(
                                     ),
                                     modifier = Modifier.animateItemPlacement(tween(CARD_REORDER_ANIMATION_DURATION_MILLIS))
                                 ) {
-                                    Row(
-                                        Modifier.fillMaxWidth().heightIn(min = CardDimensions.contentHeight)
-                                            .padding(end = if (selectedNutritionItemIds.isNotEmpty()) CardDimensions.horizontalInset else 0.dp)
-                                            .padding(
-                                                start = CardDimensions.horizontalInset,
-                                                top = AppLayoutContract.mainCardVerticalInset,
-                                                end = if (selectedNutritionItemIds.isNotEmpty()) 0.dp else CardDimensions.horizontalInset,
-                                                bottom = AppLayoutContract.mainCardVerticalInset
-                                            ),
-                                        verticalAlignment = Alignment.CenterVertically
+                                    RecordCardLayout(
+                                        minHeight = CardDimensions.contentHeight,
+                                        trailingInset = if (selectedNutritionItemIds.isNotEmpty()) CardDimensions.horizontalInset else 0.dp
                                     ) {
+                                        RecordCardContentSlot(
+                                            startInset = CardDimensions.horizontalInset,
+                                            endInset = if (selectedNutritionItemIds.isNotEmpty()) 0.dp else CardDimensions.horizontalInset,
+                                            topInset = CardDimensions.verticalInset,
+                                            bottomInset = CardDimensions.verticalInset,
+                                            fillMaxHeight = false
+                                        ) {
+                                            Row(
+                                                Modifier.fillMaxWidth(),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
                                         var grams by remember(item.id, item.grams) {
                                             mutableStateOf(DecimalInputOperations.format(item.grams))
                                         }
@@ -632,6 +652,8 @@ internal fun NutritionRecordEditor(
                                             showHandle = selectedNutritionItemIds.isNotEmpty(),
                                             handleColor = LocalAppColors.current.secondaryText
                                         )
+                                            }
+                                        }
                                     }
                                 }
                             }
