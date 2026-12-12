@@ -1203,7 +1203,7 @@ internal fun NoteEditor(
                                     )
                                 }
                             }
-                            ReorderableCardRail(
+                            ReorderableCardHandleSlot(
                                 visible = showDragHandle,
                                 showHandle = showDragHandle,
                                 handleColor = childTextColor
