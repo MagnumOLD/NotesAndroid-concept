@@ -1147,7 +1147,8 @@ internal fun NoteEditor(
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth()
-                                .heightIn(min = CardDimensions.contentHeight),
+                                .heightIn(min = CardDimensions.contentHeight)
+                                .padding(end = if (showDragHandle) CardDimensions.horizontalInset else 0.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             if (group) {
