@@ -492,9 +492,9 @@ internal object CardDimensions {
     val sideRailEndInset =
         handleHitTargetRightInset + (handleTouchTargetSize - sideRailWidth) / 2f
     val sideRailReservedWidth = sideRailWidth + sideRailEndInset
-    // The visible slot reserves only the 24dp icon and its 20dp right inset.
+    // Visual icon slot only; the parent card row owns the shared 20dp trailing inset.
     // The 40dp drag target is independently hit-tested by cardReorderGesture.
-    val reorderableIconSlotWidth = handleVisualWidth + horizontalInset
+    val reorderableIconSlotWidth = handleVisualWidth
     // Kept for the independent quick-action controls that still use a 48dp side column.
     val reorderableRailWidth = handleTouchTargetSize + 8.dp
     // The nested hit target is centered on the same visible glyph at the row's right edge.

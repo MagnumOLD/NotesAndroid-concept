@@ -235,7 +235,8 @@ internal fun DraggedNotesGroup(
         modifier = modifier.height(rowHeight)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().weight(1f),
+            modifier = Modifier.fillMaxWidth().weight(1f)
+                .padding(end = if (showDragHandle) CardDimensions.horizontalInset else 0.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(
@@ -264,7 +265,8 @@ internal fun DraggedNotesGroup(
 /**
  * Shared trailing drag-handle slot for primary record cards.
  *
- * The slot reserves only the 24dp visual icon and its 20dp right inset.
+ * The slot contains only the 24dp visual icon.
+ * The shared 20dp trailing inset is applied by the parent card row.
  * The 40dp drag hit target is handled independently by cardReorderGesture.
  */
 @Composable
@@ -277,7 +279,7 @@ internal fun ReorderableCardHandleSlot(
     slotTestTag: String? = null,
     content: @Composable BoxScope.() -> Unit = {}
 ) {
-    val slotWidth = if (visible) CardDimensions.reorderableIconSlotWidth else 0.dp
+    val slotWidth = if (visible) CardDimensions.handleVisualWidth else 0.dp
 
     Box(
         modifier = Modifier
@@ -295,7 +297,7 @@ internal fun ReorderableCardHandleSlot(
             Box(
                 modifier = Modifier
                     .size(CardDimensions.handleVisualWidth)
-                    .align(Alignment.CenterStart)
+                    .align(Alignment.Center)
                     .then(handleModifier),
                 contentAlignment = Alignment.Center
             ) {
@@ -311,22 +313,20 @@ internal fun RecordCardPinSlot(
     textColor: Color,
     modifier: Modifier = Modifier,
     testTag: String? = null,
-    reserveTrailingInset: Boolean = false
+    testTag: String? = null
 ) {
     if (!visible) return
     Box(
         modifier = modifier
-            .width(if (reserveTrailingInset) CardDimensions.reorderableIconSlotWidth else 24.dp)
-            .fillMaxHeight()
-            .then(if (reserveTrailingInset) Modifier.padding(end = CardDimensions.horizontalInset) else Modifier)
+            .size(CardDimensions.handleVisualWidth)
             .then(if (testTag == null) Modifier else Modifier.testTag(testTag)),
-        contentAlignment = Alignment.CenterEnd
+        contentAlignment = Alignment.Center
     ) {
         AppIcon(
             NoteIcon.Pin,
             contentDescription = "Закреплено",
             tint = textColor.copy(alpha = 0.8f),
-            modifier = Modifier.size(20.dp)
+            modifier = Modifier.size(CardDimensions.handleVisualWidth)
         )
     }
 }
@@ -749,6 +749,7 @@ internal fun NoteRow(
             Modifier.fillMaxWidth()
                 .heightIn(min = CardDimensions.contentHeight)
                 .height(IntrinsicSize.Min)
+                .padding(end = if (pinned || showDragHandle) CardDimensions.horizontalInset else 0.dp)
         ) {
             Column(
                 modifier = Modifier.weight(1f).fillMaxHeight()
@@ -862,7 +863,7 @@ internal fun NoteRow(
                                     imageVector = if (nutritionExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
                                     contentDescription = null,
                                     tint = rowTextColor,
-                                    modifier = Modifier.size(24.dp).offset(x = 5.dp)
+                                    modifier = Modifier.size(CardDimensions.handleVisualWidth)
                                 )
                                 Box(
                                     modifier = Modifier
@@ -944,8 +945,7 @@ internal fun NoteRow(
             }
             RecordCardPinSlot(
                 visible = pinned,
-                textColor = rowTextColor,
-                reserveTrailingInset = pinned && !showDragHandle
+                textColor = rowTextColor
             )
             ReorderableCardHandleSlot(
                 visible = showDragHandle,
@@ -991,7 +991,7 @@ internal fun TimerRecordCardContent(
             .heightIn(min = CardDimensions.contentHeight)
             .padding(
                 start = CardDimensions.horizontalInset,
-                end = if (showDragHandle || pinned) 0.dp else CardDimensions.horizontalInset,
+                end = CardDimensions.horizontalInset,
                 top = CardDimensions.verticalInset,
                 bottom = CardDimensions.verticalInset
             ),
@@ -1068,8 +1068,7 @@ internal fun TimerRecordCardContent(
         }
         RecordCardPinSlot(
             visible = pinned,
-            textColor = textColor,
-            reserveTrailingInset = pinned && !showDragHandle
+            textColor = textColor
         )
         ReorderableCardHandleSlot(
             visible = showDragHandle,
