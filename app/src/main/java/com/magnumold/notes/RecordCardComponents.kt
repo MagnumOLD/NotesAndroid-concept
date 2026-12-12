@@ -231,12 +231,7 @@ internal fun NestedRecordCard(
         modifier = modifier,
         showDivider = showDivider
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth()
-                .padding(horizontal = CardDimensions.horizontalInset)
-        ) {
-            content()
-        }
+        content()
     }
 }
 
@@ -284,17 +279,16 @@ internal fun DraggedNotesGroup(
         background = selectedBackground,
         modifier = modifier.height(rowHeight)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().weight(1f)
-                .padding(end = if (showDragHandle) CardDimensions.horizontalInset else 0.dp),
-            verticalAlignment = Alignment.CenterVertically
+        RecordCardLayout(
+            modifier = Modifier.fillMaxHeight(),
+            minHeight = rowHeight - CardDimensions.dividerThickness,
+            trailingInset = if (showDragHandle) CardDimensions.horizontalInset else 0.dp
         ) {
-            Column(
-                modifier = Modifier.weight(1f).fillMaxHeight().padding(
-                    start = CardDimensions.horizontalInset,
-                    end = if (showDragHandle) 0.dp else CardDimensions.horizontalInset,
-                    top = AppSpacing.md
-                )
+            RecordCardContentSlot(
+                startInset = CardDimensions.horizontalInset,
+                endInset = if (showDragHandle) 0.dp else CardDimensions.horizontalInset,
+                topInset = AppSpacing.md,
+                bottomInset = 0.dp
             ) {
                 MainCardHeader(
                     text = "Группа",
@@ -1036,18 +1030,23 @@ internal fun TimerRecordCardContent(
         note.status == RecordStatus.COMPLETED -> "Время вышло"
         else -> "Готов к запуску"
     }
-    Row(
-        modifier = Modifier.fillMaxWidth()
-            .heightIn(min = CardDimensions.contentHeight)
-            .padding(
-                start = CardDimensions.horizontalInset,
-                end = CardDimensions.horizontalInset,
-                top = CardDimensions.verticalInset,
-                bottom = CardDimensions.verticalInset
-            ),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(2.dp)
+    RecordCardLayout(
+        minHeight = CardDimensions.contentHeight,
+        trailingInset = CardDimensions.horizontalInset,
+        intrinsicHeight = true
     ) {
+        RecordCardContentSlot(
+            startInset = CardDimensions.horizontalInset,
+            endInset = 0.dp,
+            topInset = CardDimensions.verticalInset,
+            bottomInset = CardDimensions.verticalInset,
+            fillMaxHeight = false
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
         Column(
             modifier = Modifier.weight(1f)
                 .pointerInput(note.id) {
@@ -1125,6 +1124,8 @@ internal fun TimerRecordCardContent(
             showHandle = showDragHandle,
             handleColor = LocalAppColors.current.secondaryText
         )
+            }
+        }
     }
 }
 
