@@ -861,7 +861,7 @@ internal fun NoteRow(
                                     imageVector = if (nutritionExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
                                     contentDescription = null,
                                     tint = rowTextColor,
-                                    modifier = Modifier.size(24.dp)
+                                    modifier = Modifier.size(24.dp).offset(x = 5.dp)
                                 )
                                 Box(
                                     modifier = Modifier
