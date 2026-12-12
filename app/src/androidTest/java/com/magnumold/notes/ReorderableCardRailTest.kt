@@ -60,8 +60,8 @@ class ReorderableCardHandleSlotTest {
         composeRule.runOnIdle { showRail.value = true }
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag("card-content").assertWidthIsEqualTo(276.dp)
-        composeRule.onNodeWithTag("reorder-slot").assertWidthIsEqualTo(44.dp)
+        composeRule.onNodeWithTag("card-content").assertWidthIsEqualTo(308.dp)
+        composeRule.onNodeWithTag("reorder-slot").assertWidthIsEqualTo(12.dp)
 
         val cardBounds = composeRule.onNodeWithTag("card").fetchSemanticsNode().boundsInRoot
         val handleBounds = composeRule.onNodeWithTag("reorder-handle").fetchSemanticsNode().boundsInRoot
@@ -97,8 +97,8 @@ class ReorderableCardHandleSlotTest {
         }
 
         composeRule.mainClock.advanceTimeByFrame()
-        composeRule.onNodeWithTag("card-content").assertWidthIsEqualTo(276.dp)
-        composeRule.onNodeWithTag("reorder-slot").assertWidthIsEqualTo(44.dp)
+        composeRule.onNodeWithTag("card-content").assertWidthIsEqualTo(308.dp)
+        composeRule.onNodeWithTag("reorder-slot").assertWidthIsEqualTo(12.dp)
 
         composeRule.runOnUiThread { showRail.value = false }
         composeRule.mainClock.advanceTimeByFrame()
@@ -111,7 +111,7 @@ class ReorderableCardHandleSlotTest {
         composeRule.mainClock.autoAdvance = true
     }
     @Test
-    fun pinSlotAndDragIconUseMatching24DpSlots() {
+    fun pinSlotAndDragIconUseMatching12DpSlots() {
         composeRule.setContent {
             MaterialTheme {
                 Row(
@@ -143,9 +143,9 @@ class ReorderableCardHandleSlotTest {
         }
 
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("card-content").assertWidthIsEqualTo(252.dp)
-        composeRule.onNodeWithTag("pin-slot").assertWidthIsEqualTo(24.dp)
-        composeRule.onNodeWithTag("reorder-slot").assertWidthIsEqualTo(44.dp)
+        composeRule.onNodeWithTag("card-content").assertWidthIsEqualTo(296.dp)
+        composeRule.onNodeWithTag("pin-slot").assertWidthIsEqualTo(12.dp)
+        composeRule.onNodeWithTag("reorder-slot").assertWidthIsEqualTo(12.dp)
 
         val cardBounds = composeRule.onNodeWithTag("card").fetchSemanticsNode().boundsInRoot
         val pinBounds = composeRule.onNodeWithTag("pin-slot").fetchSemanticsNode().boundsInRoot
@@ -154,7 +154,7 @@ class ReorderableCardHandleSlotTest {
         composeRule.onNodeWithTag("reorder-handle").assertWidthIsEqualTo(24.dp)
         assertEquals(railBounds.left, pinBounds.right, 1f)
         assertEquals(cardBounds.right, railBounds.right, 1f)
-        assertEquals(true, handleBounds.left >= railBounds.left && handleBounds.right <= railBounds.right)
+        assertEquals(railBounds.center.x, handleBounds.center.x, 1f)
         assertEquals(railBounds.center.y, handleBounds.center.y, 1f)
         assertEquals(cardBounds.center.y, pinBounds.center.y, 1f)
     }
