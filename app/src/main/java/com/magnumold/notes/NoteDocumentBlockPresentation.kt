@@ -138,10 +138,9 @@ internal class DocumentObjectSpan(
 
         fun containsText(value: String, size: Float, typeface: Typeface, textBaseline: Float): Boolean {
             if (value.isBlank() || maxTextWidth <= 0f) return false
-            val textPaint = Paint().apply {
-                textSize = size
-                this.typeface = typeface
-            }
+            val textPaint = Paint()
+            textPaint.textSize = size
+            textPaint.setTypeface(typeface)
             val count = textPaint.breakText(value, true, maxTextWidth, null)
             if (count <= 0) return false
             val shown = if (count < value.length) {
