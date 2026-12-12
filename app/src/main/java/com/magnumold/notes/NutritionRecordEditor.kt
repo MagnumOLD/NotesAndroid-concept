@@ -553,10 +553,10 @@ internal fun NutritionRecordEditor(
                                 ) {
                                     Row(
                                         Modifier.fillMaxWidth().heightIn(min = CardDimensions.contentHeight)
+                                            .padding(end = CardDimensions.horizontalInset)
                                             .padding(
-                                                start = AppSpacing.screenHorizontal,
+                                                start = CardDimensions.horizontalInset,
                                                 top = AppLayoutContract.mainCardVerticalInset,
-                                                end = 0.dp,
                                                 bottom = AppLayoutContract.mainCardVerticalInset
                                             ),
                                         verticalAlignment = Alignment.CenterVertically
@@ -589,10 +589,11 @@ internal fun NutritionRecordEditor(
                                 ) {
                                     Row(
                                         Modifier.fillMaxWidth().heightIn(min = CardDimensions.contentHeight)
+                                            .padding(end = if (selectedNutritionItemIds.isNotEmpty()) CardDimensions.horizontalInset else 0.dp)
                                             .padding(
-                                                start = AppSpacing.screenHorizontal,
+                                                start = CardDimensions.horizontalInset,
                                                 top = AppLayoutContract.mainCardVerticalInset,
-                                                end = if (selectedNutritionItemIds.isNotEmpty()) 0.dp else AppSpacing.screenHorizontal,
+                                                end = if (selectedNutritionItemIds.isNotEmpty()) 0.dp else CardDimensions.horizontalInset,
                                                 bottom = AppLayoutContract.mainCardVerticalInset
                                             ),
                                         verticalAlignment = Alignment.CenterVertically
