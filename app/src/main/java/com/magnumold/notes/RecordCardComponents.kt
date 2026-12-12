@@ -387,7 +387,6 @@ internal fun DragHandleIcon(
             .semantics { contentDescription = "Переместить" }
     ) {
         val radius = 1.25.dp.toPx()
-        val strokeWidth = 0.5.dp.toPx()
         val xPositions = listOf(size.width * 0.34f, size.width * 0.66f)
         val yPositions = listOf(size.height * 0.25f, size.height * 0.5f, size.height * 0.75f)
         yPositions.forEach { y ->
@@ -395,8 +394,7 @@ internal fun DragHandleIcon(
                 drawCircle(
                     color = color,
                     radius = radius,
-                    center = Offset(x, y),
-                    style = Stroke(width = strokeWidth)
+                    center = Offset(x, y)
                 )
             }
         }
