@@ -314,10 +314,18 @@ internal fun NutritionRecordEditor(
                                 .filter { line.selectedProductId == null || it.id != line.selectedProductId }
                                 .take(6)
                             RecordCardSurface(background = LocalAppColors.current.background) {
-                                Column(
-                                    Modifier.fillMaxWidth().padding(horizontal = AppSpacing.screenHorizontal, vertical = AppSpacing.xs),
-                                    verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)
-                                ) {
+                                RecordCardLayout(minHeight = 0.dp, intrinsicHeight = true) {
+                                    RecordCardContentSlot(
+                                        startInset = CardDimensions.horizontalInset,
+                                        endInset = CardDimensions.horizontalInset,
+                                        topInset = AppSpacing.xs,
+                                        bottomInset = AppSpacing.xs,
+                                        fillMaxHeight = false
+                                    ) {
+                                        Column(
+                                            Modifier.fillMaxWidth(),
+                                            verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)
+                                        ) {
                                     Row(
                                         Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
@@ -421,6 +429,8 @@ internal fun NutritionRecordEditor(
                                             )
                                         ) {
                                             Text("Убрать строку", style = AppTypography.smallBodyStyle())
+                                        }
+                                    }
                                         }
                                     }
                                 }
