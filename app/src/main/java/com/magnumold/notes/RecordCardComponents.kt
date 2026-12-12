@@ -745,10 +745,11 @@ internal fun NoteRow(
             CardDimensions.handleTouchTargetSize
         }
         Row(
-            Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth()
                 .heightIn(min = CardDimensions.contentHeight)
                 .height(IntrinsicSize.Min)
-                .padding(end = if (pinned || showDragHandle) CardDimensions.horizontalInset else 0.dp)
+                .padding(end = if (pinned || showDragHandle) CardDimensions.horizontalInset else 0.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Column(
                 modifier = Modifier.weight(1f).fillMaxHeight()
