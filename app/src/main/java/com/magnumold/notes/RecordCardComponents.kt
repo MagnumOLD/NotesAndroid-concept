@@ -261,11 +261,10 @@ internal fun DraggedNotesGroup(
 }
 
 /**
- * Shared trailing rail for primary record cards.
+ * Shared trailing drag-handle slot for primary record cards.
  *
- * The rail is absent from the layout when idle. When reordering is enabled,
- * it expands from the right and reduces the content slot by the same amount.
- * Its 40dp inner target is vertically centered against the complete card.
+ * The slot reserves only the 24dp visual icon and its 20dp right inset.
+ * The 40dp drag hit target is handled independently by cardReorderGesture.
  */
 @Composable
 internal fun ReorderableCardRail(
@@ -278,40 +277,32 @@ internal fun ReorderableCardRail(
     railTestTag: String? = null,
     content: @Composable BoxScope.() -> Unit = {}
 ) {
-    val railWidth = if (visible) CardDimensions.reorderableRailWidth else 0.dp
+    val slotWidth = if (visible) CardDimensions.reorderableIconSlotWidth else 0.dp
 
     Box(
         modifier = Modifier
-            .width(railWidth)
+            .width(slotWidth)
             .fillMaxHeight()
-            .clipToBounds()
             .then(modifier)
             .then(if (railTestTag == null) Modifier else Modifier.testTag(railTestTag))
     ) {
-        Box(
-            modifier = Modifier
-                .width(CardDimensions.handleTouchTargetSize)
-                .heightIn(min = minimumHeight)
-                .fillMaxHeight()
-        ) {
-            if (showHandle) {
-                val handleModifier = if (handleTestTag == null) {
-                    Modifier
-                } else {
-                    Modifier.testTag(handleTestTag)
-                }
-                Box(
-                    modifier = Modifier
-                        .size(CardDimensions.handleTouchTargetSize)
-                        .align(Alignment.Center)
-                        .then(handleModifier),
-                    contentAlignment = Alignment.Center
-                ) {
-                    DragHandleIcon(color = handleColor)
-                }
+        if (showHandle) {
+            val handleModifier = if (handleTestTag == null) {
+                Modifier
+            } else {
+                Modifier.testTag(handleTestTag)
             }
-            content()
+            Box(
+                modifier = Modifier
+                    .size(CardDimensions.handleVisualWidth)
+                    .align(Alignment.CenterStart)
+                    .then(handleModifier),
+                contentAlignment = Alignment.Center
+            ) {
+                DragHandleIcon(color = handleColor)
+            }
         }
+        content()
     }
 }
 @Composable
@@ -324,7 +315,7 @@ internal fun RecordCardPinSlot(
     if (!visible) return
     Box(
         modifier = modifier
-            .width(16.dp)
+            .width(24.dp)
             .fillMaxHeight()
             .then(if (testTag == null) Modifier else Modifier.testTag(testTag)),
         contentAlignment = Alignment.Center
@@ -333,7 +324,7 @@ internal fun RecordCardPinSlot(
             NoteIcon.Pin,
             contentDescription = "Закреплено",
             tint = textColor.copy(alpha = 0.8f),
-            modifier = Modifier.size(16.dp)
+            modifier = Modifier.size(24.dp)
         )
     }
 }
@@ -401,7 +392,7 @@ internal fun DragHandleIcon(
     )
     Canvas(
         modifier = modifier
-            .size(width = CardDimensions.handleVisualWidth, height = (spacing + 0.8f).dp)
+            .size(CardDimensions.handleVisualWidth)
             .pointerInput(compressed) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
