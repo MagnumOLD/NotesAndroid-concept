@@ -324,7 +324,7 @@ internal fun RecordCardPinSlot(
     if (!visible) return
     Box(
         modifier = modifier
-            .width(24.dp)
+            .width(16.dp)
             .fillMaxHeight()
             .then(if (testTag == null) Modifier else Modifier.testTag(testTag)),
         contentAlignment = Alignment.Center
