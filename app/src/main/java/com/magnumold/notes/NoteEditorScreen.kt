@@ -1199,6 +1199,7 @@ internal fun NoteEditor(
                                             TextDecoration.None
                                         }
                                     )
+                                    }
                                 }
                             }
                             ReorderableCardHandleSlot(
