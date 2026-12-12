@@ -842,7 +842,11 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
         val index = snapshot.blocks.indexOfFirst { it.id == targetBlockId }
         if (index < 0) return false
         val updated = NoteDocumentOperations.insert(snapshot, index + 1, link)
-        applyDocumentEdit(updated, caret, caret)
+        val rendered = renderEditable(updated)
+        val insertedLinkSpan = rendered.getSpans(0, rendered.length, DocumentObjectSpan::class.java)
+            .firstOrNull { it.block.id == link.id } ?: return false
+        val cursorAfterLink = rendered.getSpanEnd(insertedLinkSpan).coerceIn(0, rendered.length)
+        applyDocumentEdit(updated, cursorAfterLink, cursorAfterLink)
         if (link.resourceType.equals("youtube", true) && link.title == "YouTube") {
             NoteVideoThumbnailStore.requestTitle(link.url) { title ->
                 if (!title.isNullOrBlank()) {
