@@ -469,10 +469,8 @@ internal fun PurchaseEditor(
                             )
                     ) {
                         if (group) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth()
-                                    .heightIn(min = CardDimensions.nestedRowMinHeight),
-                                verticalAlignment = Alignment.CenterVertically
+                            RecordCardLayout(
+                                minHeight = CardDimensions.nestedRowMinHeight
                             ) {
                                 Text(
                                     "Группа",
