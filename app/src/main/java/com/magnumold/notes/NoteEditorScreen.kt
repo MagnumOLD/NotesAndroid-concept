@@ -1207,7 +1207,7 @@ internal fun NoteEditor(
                             ReorderableCardHandleSlot(
                                 visible = showDragHandle,
                                 showHandle = showDragHandle,
-                                handleColor = childTextColor
+                                handleColor = LocalAppColors.current.secondaryText
                             )
                         }
                     }
