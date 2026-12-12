@@ -312,7 +312,6 @@ internal fun RecordCardPinSlot(
     visible: Boolean,
     textColor: Color,
     modifier: Modifier = Modifier,
-    testTag: String? = null,
     testTag: String? = null
 ) {
     if (!visible) return
