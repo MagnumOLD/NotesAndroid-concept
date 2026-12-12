@@ -21,7 +21,7 @@ import org.junit.runner.RunWith
 import androidx.test.ext.junit.runners.AndroidJUnit4
 
 @RunWith(AndroidJUnit4::class)
-class ReorderableCardRailTest {
+class ReorderableCardHandleSlotTest {
     @get:Rule
     val composeRule = createComposeRule()
 
@@ -43,12 +43,12 @@ class ReorderableCardRailTest {
                             .fillMaxHeight()
                             .testTag("card-content")
                     )
-                    ReorderableCardRail(
+                    ReorderableCardHandleSlot(
                         visible = showRail.value,
                         showHandle = showRail.value,
                         handleColor = Color.Black,
                         handleTestTag = "reorder-handle",
-                        railTestTag = "reorder-rail"
+                        slotTestTag = "reorder-slot"
                     )
                 }
             }
@@ -61,7 +61,7 @@ class ReorderableCardRailTest {
         composeRule.waitForIdle()
 
         composeRule.onNodeWithTag("card-content").assertWidthIsEqualTo(276.dp)
-        composeRule.onNodeWithTag("reorder-rail").assertWidthIsEqualTo(44.dp)
+        composeRule.onNodeWithTag("reorder-slot").assertWidthIsEqualTo(44.dp)
 
         val cardBounds = composeRule.onNodeWithTag("card").fetchSemanticsNode().boundsInRoot
         val handleBounds = composeRule.onNodeWithTag("reorder-handle").fetchSemanticsNode().boundsInRoot
@@ -86,11 +86,11 @@ class ReorderableCardRailTest {
                             .fillMaxHeight()
                             .testTag("card-content")
                     )
-                    ReorderableCardRail(
+                    ReorderableCardHandleSlot(
                         visible = showRail.value,
                         showHandle = showRail.value,
                         handleColor = Color.Black,
-                        railTestTag = "reorder-rail"
+                        slotTestTag = "reorder-slot"
                     )
                 }
             }
@@ -98,16 +98,16 @@ class ReorderableCardRailTest {
 
         composeRule.mainClock.advanceTimeByFrame()
         composeRule.onNodeWithTag("card-content").assertWidthIsEqualTo(276.dp)
-        composeRule.onNodeWithTag("reorder-rail").assertWidthIsEqualTo(44.dp)
+        composeRule.onNodeWithTag("reorder-slot").assertWidthIsEqualTo(44.dp)
 
         composeRule.runOnUiThread { showRail.value = false }
         composeRule.mainClock.advanceTimeByFrame()
         composeRule.onNodeWithTag("card-content").assertWidthIsEqualTo(320.dp)
-        composeRule.onNodeWithTag("reorder-rail").assertWidthIsEqualTo(0.dp)
+        composeRule.onNodeWithTag("reorder-slot").assertWidthIsEqualTo(0.dp)
 
         composeRule.mainClock.advanceTimeBy(250)
         composeRule.onNodeWithTag("card-content").assertWidthIsEqualTo(320.dp)
-        composeRule.onNodeWithTag("reorder-rail").assertWidthIsEqualTo(0.dp)
+        composeRule.onNodeWithTag("reorder-slot").assertWidthIsEqualTo(0.dp)
         composeRule.mainClock.autoAdvance = true
     }
     @Test
@@ -131,12 +131,12 @@ class ReorderableCardRailTest {
                         textColor = Color.Black,
                         testTag = "pin-slot"
                     )
-                    ReorderableCardRail(
+                    ReorderableCardHandleSlot(
                         visible = true,
                         showHandle = true,
                         handleColor = Color.Black,
                         handleTestTag = "reorder-handle",
-                        railTestTag = "reorder-rail"
+                        slotTestTag = "reorder-slot"
                     )
                 }
             }
@@ -145,11 +145,11 @@ class ReorderableCardRailTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("card-content").assertWidthIsEqualTo(252.dp)
         composeRule.onNodeWithTag("pin-slot").assertWidthIsEqualTo(24.dp)
-        composeRule.onNodeWithTag("reorder-rail").assertWidthIsEqualTo(44.dp)
+        composeRule.onNodeWithTag("reorder-slot").assertWidthIsEqualTo(44.dp)
 
         val cardBounds = composeRule.onNodeWithTag("card").fetchSemanticsNode().boundsInRoot
         val pinBounds = composeRule.onNodeWithTag("pin-slot").fetchSemanticsNode().boundsInRoot
-        val railBounds = composeRule.onNodeWithTag("reorder-rail").fetchSemanticsNode().boundsInRoot
+        val railBounds = composeRule.onNodeWithTag("reorder-slot").fetchSemanticsNode().boundsInRoot
         val handleBounds = composeRule.onNodeWithTag("reorder-handle").fetchSemanticsNode().boundsInRoot
         composeRule.onNodeWithTag("reorder-handle").assertWidthIsEqualTo(24.dp)
         assertEquals(railBounds.left, pinBounds.right, 1f)
