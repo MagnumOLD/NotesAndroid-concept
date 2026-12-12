@@ -5,7 +5,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -251,7 +250,7 @@ internal fun DraggedNotesGroup(
                     showDragHandle = false
                 )
             }
-            ReorderableCardRail(
+            ReorderableCardHandleSlot(
                 visible = showDragHandle,
                 showHandle = showDragHandle,
                 handleColor = groupTextColor
@@ -267,14 +266,13 @@ internal fun DraggedNotesGroup(
  * The 40dp drag hit target is handled independently by cardReorderGesture.
  */
 @Composable
-internal fun ReorderableCardRail(
+internal fun ReorderableCardHandleSlot(
     visible: Boolean,
     showHandle: Boolean,
     handleColor: Color,
     modifier: Modifier = Modifier,
-    minimumHeight: androidx.compose.ui.unit.Dp = CardDimensions.handleTouchTargetSize,
     handleTestTag: String? = null,
-    railTestTag: String? = null,
+    slotTestTag: String? = null,
     content: @Composable BoxScope.() -> Unit = {}
 ) {
     val slotWidth = if (visible) CardDimensions.reorderableIconSlotWidth else 0.dp
@@ -284,7 +282,7 @@ internal fun ReorderableCardRail(
             .width(slotWidth)
             .fillMaxHeight()
             .then(modifier)
-            .then(if (railTestTag == null) Modifier else Modifier.testTag(railTestTag))
+            .then(if (slotTestTag == null) Modifier else Modifier.testTag(slotTestTag))
     ) {
         if (showHandle) {
             val handleModifier = if (handleTestTag == null) {
@@ -982,7 +980,7 @@ internal fun NoteRow(
                     Modifier
                 }
             )
-            ReorderableCardRail(
+            ReorderableCardHandleSlot(
                 visible = showDragHandle,
                 showHandle = showDragHandle,
                 handleColor = rowTextColor
@@ -1110,7 +1108,7 @@ internal fun TimerRecordCardContent(
                 Modifier
             }
         )
-        ReorderableCardRail(
+        ReorderableCardHandleSlot(
             visible = showDragHandle,
             showHandle = showDragHandle,
             handleColor = textColor
