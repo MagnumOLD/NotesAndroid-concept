@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.viewinterop.AndroidView
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -92,6 +93,46 @@ class NoteTextEditorFoundationTest {
             assertEquals("До", (snapshot.blocks[0] as TextDocumentBlock).text)
             assertEquals("После", (snapshot.blocks[1] as TextDocumentBlock).text)
         }
+    }
+
+    @Test
+    fun ordinaryLinkOpensOnlyWhenItsVisibleTitleOrUrlTextIsTouched() {
+        val link = LinkDocumentBlock(
+            id = "link",
+            url = "https://example.com",
+            title = "Открыть сайт",
+            description = "example.com"
+        )
+        val span = DocumentObjectSpan(link)
+        val textSize = 48f
+        val spanLeft = 20f
+        val baseline = 500f
+        val titlePaint = android.graphics.Paint().apply {
+            this.textSize = textSize * 0.88f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        }
+        val titleX = spanLeft + 1f + textSize * 0.8f + titlePaint.measureText("Открыть сайт") / 2f
+        val blockTop = baseline - textSize * 4.8f
+        val titleBaseline = blockTop + textSize * 2.35f
+        val titleY = titleBaseline + (titlePaint.fontMetrics.top + titlePaint.fontMetrics.bottom) / 2f
+
+        assertTrue(
+            span.containsLinkTextPoint(
+                titleX, titleY, spanLeft, baseline, textSize,
+                (titlePaint.fontMetrics.bottom - titlePaint.fontMetrics.top)
+            )
+        )
+        // This point is still inside the large link card, but not on its title or URL.
+        assertFalse(
+            span.containsLinkTextPoint(
+                spanLeft + textSize * 10f,
+                blockTop + textSize * 2f,
+                spanLeft,
+                baseline,
+                textSize,
+                (titlePaint.fontMetrics.bottom - titlePaint.fontMetrics.top)
+            )
+        )
     }
 
     @Test

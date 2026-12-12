@@ -473,11 +473,17 @@ internal class NoteDocumentEditText(context: Context) : EditText(context) {
                                 paint.fontMetricsInt.bottom - paint.fontMetricsInt.top.toFloat()
                             )
                         } else {
-                            val top = textLayout.getLineTop(spanLine)
-                            val bottom = textLayout.getLineBottom(spanLine)
-                            val right = textLayout.getPrimaryHorizontal(spanEnd)
-                            touchX >= minOf(left, right) && touchX <= maxOf(left, right) &&
-                                touchY >= top && touchY <= bottom
+                            // Ordinary links are drawn as large replacement cards.
+                            // Only their visible title/URL text should launch a browser;
+                            // tapping the empty card area must remain a normal editor tap.
+                            span.containsLinkTextPoint(
+                                touchX,
+                                touchY.toFloat(),
+                                left,
+                                baseline,
+                                paint.textSize,
+                                paint.fontMetricsInt.bottom - paint.fontMetricsInt.top.toFloat()
+                            )
                         }
                     }
                 val link = linkSpan?.block as? LinkDocumentBlock

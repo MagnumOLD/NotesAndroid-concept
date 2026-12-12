@@ -120,6 +120,59 @@ internal class DocumentObjectSpan(
         textSize * 0.24f + blockWidth(textSize) * 9f / 16f + textSize * 2.35f
     } else textSize * spec.heightEm
 
+    /** Hit area for ordinary links follows only the visible title or URL text. */
+    fun containsLinkTextPoint(
+        x: Float,
+        y: Float,
+        spanLeft: Float,
+        baseline: Float,
+        textSize: Float,
+        fontHeight: Float
+    ): Boolean {
+        if (spec.kind != DocumentBlockVisualKind.LINK || textSize <= 0f) return false
+        val width = blockWidth(textSize).toFloat()
+        val height = max(blockHeight(textSize).toInt(), fontHeight.toInt()).toFloat()
+        val blockTop = baseline - height
+        val contentLeft = spanLeft + 1f + textSize * 0.8f
+        val maxTextWidth = width - textSize * 1.6f
+
+        fun containsText(value: String, size: Float, typeface: Typeface, textBaseline: Float): Boolean {
+            if (value.isBlank() || maxTextWidth <= 0f) return false
+            val textPaint = Paint().apply {
+                textSize = size
+                this.typeface = typeface
+            }
+            val count = textPaint.breakText(value, true, maxTextWidth, null)
+            if (count <= 0) return false
+            val shown = if (count < value.length) {
+                value.substring(0, max(1, count - 1)).trimEnd() + "…"
+            } else {
+                value
+            }
+            val metrics = textPaint.fontMetrics
+            val textRight = contentLeft + textPaint.measureText(shown)
+            return x >= contentLeft && x <= textRight &&
+                y >= textBaseline + metrics.top && y <= textBaseline + metrics.bottom
+        }
+
+        val titleBaseline = blockTop + textSize * 2.35f
+        if (containsText(
+                spec.title,
+                textSize * 0.88f,
+                Typeface.create(Typeface.DEFAULT, Typeface.BOLD),
+                titleBaseline
+            )
+        ) return true
+
+        val subtitleBaseline = blockTop + textSize * 3.65f
+        return containsText(
+            spec.subtitle,
+            textSize * 0.68f,
+            Typeface.DEFAULT,
+            subtitleBaseline
+        )
+    }
+
     /** Hit area follows the visible video preview, not the larger replacement span. */
     fun containsVideoPreviewPoint(
         x: Float,
