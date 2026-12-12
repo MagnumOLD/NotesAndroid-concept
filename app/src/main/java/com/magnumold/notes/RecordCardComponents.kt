@@ -3,6 +3,7 @@ package com.magnumold.notes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -24,7 +25,6 @@ import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.DragIndicator
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.FileDownload
@@ -46,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -381,12 +382,25 @@ internal fun DragHandleIcon(
     color: Color = LocalAppColors.current.secondaryText.copy(alpha = 0.65f),
     compressed: Boolean = false
 ) {
-    Icon(
-        imageVector = Icons.Outlined.DragIndicator,
-        contentDescription = "Переместить",
-        tint = color,
+    Canvas(
         modifier = modifier.size(CardDimensions.handleVisualWidth)
-    )
+            .semantics { contentDescription = "Переместить" }
+    ) {
+        val radius = 1.25.dp.toPx()
+        val strokeWidth = 0.85.dp.toPx()
+        val xPositions = listOf(size.width * 0.34f, size.width * 0.66f)
+        val yPositions = listOf(size.height * 0.25f, size.height * 0.5f, size.height * 0.75f)
+        yPositions.forEach { y ->
+            xPositions.forEach { x ->
+                drawCircle(
+                    color = color,
+                    radius = radius,
+                    center = Offset(x, y),
+                    style = Stroke(width = strokeWidth)
+                )
+            }
+        }
+    }
 }
 
 internal fun recordCardPrimaryText(note: Note): String {
