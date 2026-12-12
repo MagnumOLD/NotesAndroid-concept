@@ -1,6 +1,8 @@
 package com.magnumold.notes
 
 import android.content.Intent
+import android.content.ClipboardManager
+import android.content.Context
 import android.media.RingtoneManager
 import android.net.Uri
 import android.widget.Toast
@@ -25,6 +27,7 @@ import androidx.compose.material.icons.outlined.Redo
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.animation.core.tween
@@ -701,6 +704,18 @@ internal fun NoteEditor(
             if (note.type == RecordType.NOTE && richEditorFocused) {
                 NoteFormattingToolbar(
                     editor = richEditorView.value,
+                    onPasteLink = { link ->
+                        val inserted = richEditorView.value?.insertLinkAfterCurrentBlock(link) == true
+                        if (!inserted) {
+                            Toast.makeText(
+                                context,
+                                "Не удалось вставить: установите курсор в текст или на видео",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                        richCanUndo = richEditorView.value?.canUndo() == true
+                        richCanRedo = richEditorView.value?.canRedo() == true
+                    },
                     onAddLink = {
                         linkUrlInput = ""
                         linkDialogVisible = true
@@ -1334,6 +1349,7 @@ internal fun NoteEditor(
 @Composable
 private fun NoteFormattingToolbar(
     editor: NoteDocumentEditText?,
+    onPasteLink: (LinkDocumentBlock) -> Unit,
     onAddLink: () -> Unit,
     onAddImage: () -> Unit,
     onEditorChanged: () -> Unit
@@ -1342,6 +1358,28 @@ private fun NoteFormattingToolbar(
     var extraMenuExpanded by remember { mutableStateOf(false) }
     var revision by remember { mutableIntStateOf(0) }
     val colors = LocalAppColors.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val clipboardManager = remember(context) {
+        context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+    }
+    fun readClipboardLink(): LinkDocumentBlock? {
+        val clip = clipboardManager.primaryClip ?: return null
+        for (index in 0 until clip.itemCount) {
+            val text = clip.getItemAt(index).coerceToText(context)?.toString() ?: continue
+            NoteLinkFactory.create(text)?.let { return it }
+        }
+        return null
+    }
+    var clipboardLink by remember(clipboardManager) {
+        mutableStateOf(readClipboardLink())
+    }
+    DisposableEffect(clipboardManager, context) {
+        val listener = ClipboardManager.OnPrimaryClipChangedListener {
+            clipboardLink = readClipboardLink()
+        }
+        clipboardManager.addPrimaryClipChangedListener(listener)
+        onDispose { clipboardManager.removePrimaryClipChangedListener(listener) }
+    }
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -1410,6 +1448,21 @@ private fun NoteFormattingToolbar(
                         onEditorChanged()
                     })
                 }
+            }
+
+            IconButton(
+                onClick = {
+                    clipboardLink?.let(onPasteLink)
+                    revision++
+                    onEditorChanged()
+                },
+                enabled = editor != null && clipboardLink != null
+            ) {
+                Icon(
+                    Icons.Outlined.Link,
+                    contentDescription = "Вставить ссылку из буфера обмена",
+                    tint = if (clipboardLink != null) colors.primaryText else colors.mutedText
+                )
             }
 
             Box {
