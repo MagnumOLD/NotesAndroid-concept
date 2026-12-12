@@ -151,7 +151,7 @@ class ReorderableCardHandleSlotTest {
         val pinBounds = composeRule.onNodeWithTag("pin-slot").fetchSemanticsNode().boundsInRoot
         val railBounds = composeRule.onNodeWithTag("reorder-slot").fetchSemanticsNode().boundsInRoot
         val handleBounds = composeRule.onNodeWithTag("reorder-handle").fetchSemanticsNode().boundsInRoot
-        composeRule.onNodeWithTag("reorder-handle").assertWidthIsEqualTo(24.dp)
+        composeRule.onNodeWithTag("reorder-handle").assertWidthIsEqualTo(12.dp)
         assertEquals(railBounds.left, pinBounds.right, 1f)
         assertEquals(cardBounds.right, railBounds.right, 1f)
         assertEquals(railBounds.center.x, handleBounds.center.x, 1f)
