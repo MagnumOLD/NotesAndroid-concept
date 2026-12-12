@@ -334,8 +334,8 @@ internal fun RecordCardPinSlot(
             NoteIcon.Pin,
             contentDescription = "Закреплено",
             tint = textColor.copy(alpha = 0.8f),
-            modifier = Modifier.size(20.dp),
-            iconSize = 20.dp
+            modifier = Modifier.size(CardDimensions.handleVisualWidth),
+            iconSize = CardDimensions.handleVisualWidth
         )
     }
 }
