@@ -198,10 +198,12 @@ internal fun RowScope.RecordCardContentSlot(
     endInset: androidx.compose.ui.unit.Dp = CardDimensions.horizontalInset,
     topInset: androidx.compose.ui.unit.Dp = CardDimensions.verticalInset,
     bottomInset: androidx.compose.ui.unit.Dp = CardDimensions.verticalInset,
+    fillMaxHeight: Boolean = true,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Column(
-        modifier = Modifier.weight(1f).fillMaxHeight()
+        modifier = Modifier.weight(1f, fill = fillMaxHeight)
+            .then(if (fillMaxHeight) Modifier.fillMaxHeight() else Modifier)
             .then(modifier)
             .padding(start = startInset, top = topInset, end = endInset, bottom = bottomInset),
         content = content
