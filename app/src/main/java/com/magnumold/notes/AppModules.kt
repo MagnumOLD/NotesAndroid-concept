@@ -283,7 +283,8 @@ internal fun ModulesScreen(
                         Row(
                             modifier = Modifier.fillMaxWidth()
                                 .heightIn(min = CardDimensions.contentHeight)
-                                .height(IntrinsicSize.Min),
+                                .height(IntrinsicSize.Min)
+                                .padding(end = if (showDragHandle) CardDimensions.horizontalInset else 0.dp),
                             verticalAlignment = Alignment.Top
                         ) {
                             Column(
