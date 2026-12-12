@@ -102,7 +102,7 @@ internal fun MainCardHeader(
             AppIcon(
                 NoteIcon.Pin,
                 contentDescription = "Закреплено",
-                tint = textColor.copy(alpha = 0.8f),
+                tint = LocalAppColors.current.secondaryText,
                 modifier = Modifier.padding(top = 5.dp).size(16.dp)
             )
         }
@@ -110,7 +110,7 @@ internal fun MainCardHeader(
             Spacer(Modifier.width(AppSpacing.lg))
             DragHandleIcon(
                 modifier = Modifier.padding(top = 6.6.dp),
-                color = textColor,
+                color = LocalAppColors.current.secondaryText,
                 compressed = compressed
             )
         }
@@ -256,7 +256,7 @@ internal fun DraggedNotesGroup(
             ReorderableCardHandleSlot(
                 visible = showDragHandle,
                 showHandle = showDragHandle,
-                handleColor = groupTextColor
+                handleColor = LocalAppColors.current.secondaryText
             )
         }
     }
@@ -335,7 +335,7 @@ internal fun RecordCardPinSlot(
         AppIcon(
             NoteIcon.Pin,
             contentDescription = "Закреплено",
-            tint = textColor.copy(alpha = 0.8f),
+            tint = LocalAppColors.current.secondaryText,
             modifier = Modifier.requiredSize(CardDimensions.handleDrawingSize),
             iconSize = CardDimensions.handleDrawingSize
         )
@@ -394,7 +394,7 @@ private fun RecordCardSideControls(
 @Composable
 internal fun DragHandleIcon(
     modifier: Modifier = Modifier,
-    color: Color = LocalAppColors.current.secondaryText.copy(alpha = 0.65f),
+    color: Color = LocalAppColors.current.secondaryText,
     compressed: Boolean = false
 ) {
     Canvas(
@@ -872,7 +872,7 @@ internal fun NoteRow(
                                 Icon(
                                     imageVector = if (nutritionExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
                                     contentDescription = null,
-                                    tint = rowTextColor,
+                                    tint = LocalAppColors.current.secondaryText,
                                     modifier = Modifier.requiredSize(CardDimensions.handleDrawingSize)
                                 )
                                 Box(
@@ -960,7 +960,7 @@ internal fun NoteRow(
             ReorderableCardHandleSlot(
                 visible = showDragHandle,
                 showHandle = showDragHandle,
-                handleColor = rowTextColor
+                handleColor = LocalAppColors.current.secondaryText
             )
         }
         }
@@ -1083,7 +1083,7 @@ internal fun TimerRecordCardContent(
         ReorderableCardHandleSlot(
             visible = showDragHandle,
             showHandle = showDragHandle,
-            handleColor = textColor
+            handleColor = LocalAppColors.current.secondaryText
         )
     }
 }
