@@ -192,7 +192,7 @@ internal fun RecordCardLayout(
  * remain controlled by the shared card layout system.
  */
 @Composable
-internal fun RecordCardContentSlot(
+internal fun RowScope.RecordCardContentSlot(
     modifier: Modifier = Modifier,
     startInset: androidx.compose.ui.unit.Dp = CardDimensions.horizontalInset,
     endInset: androidx.compose.ui.unit.Dp = CardDimensions.horizontalInset,
