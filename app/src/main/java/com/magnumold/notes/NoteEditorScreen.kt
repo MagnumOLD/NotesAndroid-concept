@@ -1151,7 +1151,8 @@ internal fun NoteEditor(
                         ) {
                             if (group) {
                                 RecordCardContentSlot(
-                                    endInset = if (showDragHandle) 0.dp else CardDimensions.horizontalInset
+                                    endInset = if (showDragHandle) 0.dp else CardDimensions.horizontalInset,
+                                    fillMaxHeight = false
                                 ) {
                                     Text(
                                         "Группа",
@@ -1162,7 +1163,8 @@ internal fun NoteEditor(
                                 }
                             } else {
                                 RecordCardContentSlot(
-                                    endInset = if (showDragHandle) 0.dp else CardDimensions.horizontalInset
+                                    endInset = if (showDragHandle) 0.dp else CardDimensions.horizontalInset,
+                                    fillMaxHeight = false
                                 ) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
