@@ -3,7 +3,6 @@ package com.magnumold.notes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -25,6 +24,7 @@ import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.DragIndicator
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.FileDownload
@@ -46,7 +46,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -322,7 +321,7 @@ internal fun RecordCardPinSlot(
             NoteIcon.Pin,
             contentDescription = "Закреплено",
             tint = textColor.copy(alpha = 0.8f),
-            modifier = Modifier.size(24.dp)
+            modifier = Modifier.size(20.dp)
         )
     }
 }
@@ -382,57 +381,13 @@ internal fun DragHandleIcon(
     color: Color = LocalAppColors.current.secondaryText.copy(alpha = 0.65f),
     compressed: Boolean = false
 ) {
-    var pressed by remember { mutableStateOf(false) }
-    val spacing by animateFloatAsState(
-        targetValue = if (pressed || compressed) 4f else 8f,
-        animationSpec = tween(durationMillis = 150),
-        label = "dragHandleSpacing"
+    Icon(
+        imageVector = Icons.Outlined.DragIndicator,
+        contentDescription = "Переместить",
+        tint = color,
+        modifier = modifier.size(CardDimensions.handleVisualWidth)
     )
-    Canvas(
-        modifier = modifier
-            .size(CardDimensions.handleVisualWidth)
-            .pointerInput(compressed) {
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    pressed = true
-                    try {
-                        var tracking = true
-                        while (tracking) {
-                            val event = awaitPointerEvent(PointerEventPass.Initial)
-                            val change = event.changes.firstOrNull { it.id == down.id }
-                            if (change == null || !change.pressed) tracking = false
-                        }
-                    } finally {
-                        pressed = false
-                    }
-                }
-            }
-    ) {
-        val stroke = 0.8.dp.toPx()
-        val lineWidth = size.width - stroke
-        // Keep the handle in the same color family as the row text.
-        // It is slightly quieter at rest and becomes clearer while pressed.
-        val visibleColor = color.copy(alpha = color.alpha * if (pressed) 0.96f else 0.50f)
-        val startX = stroke / 2f
-        val centerY = size.height / 2f
-        val halfSpacing = spacing.dp.toPx() / 2f
-        drawLine(
-            color = visibleColor,
-            start = Offset(startX, centerY - halfSpacing),
-            end = Offset(startX + lineWidth, centerY - halfSpacing),
-            strokeWidth = stroke,
-            cap = androidx.compose.ui.graphics.StrokeCap.Round
-        )
-        drawLine(
-            color = visibleColor,
-            start = Offset(startX, centerY + halfSpacing),
-            end = Offset(startX + lineWidth, centerY + halfSpacing),
-            strokeWidth = stroke,
-            cap = androidx.compose.ui.graphics.StrokeCap.Round
-        )
-    }
 }
-
 
 internal fun recordCardPrimaryText(note: Note): String {
     val text = note.titleText.trim()
