@@ -28,7 +28,7 @@ class AppLayoutContractTest {
         assertEquals(24f, CardDimensions.handleVisualWidth.value, 0f)
         assertEquals(40f, CardDimensions.handleTouchTargetSize.value, 0f)
         assertEquals(12f, CardDimensions.handleHitTargetRightInset.value, 0f)
-        assertEquals(44f, CardDimensions.reorderableIconSlotWidth.value, 0f)
+        assertEquals(24f, CardDimensions.reorderableIconSlotWidth.value, 0f)
         assertEquals(32f, CardDimensions.sideRailWidth.value, 0f)
         assertEquals(28f, CardDimensions.sideRailControlSize.value, 0f)
         assertEquals(AppLayoutContract.mainCardMinHeight, CardDimensions.contentHeight)
