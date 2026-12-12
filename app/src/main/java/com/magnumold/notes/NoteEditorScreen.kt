@@ -1452,7 +1452,7 @@ private fun NoteFormattingToolbar(
 
             IconButton(
                 onClick = {
-                    clipboardLink?.let(onPasteLink)
+                    clipboardLink?.let { link -> onPasteLink(link.copy(id = newDocumentBlockId())) }
                     revision++
                     onEditorChanged()
                 },
