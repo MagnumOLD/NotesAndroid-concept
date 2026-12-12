@@ -567,7 +567,7 @@ internal fun NutritionRecordEditor(
                                             color = LocalAppColors.current.primaryText,
                                             style = AppTypography.cardPreviewStyle()
                                         )
-                                        ReorderableCardRail(
+                                        ReorderableCardHandleSlot(
                                             visible = true,
                                             showHandle = true,
                                             handleColor = LocalAppColors.current.secondaryText
@@ -626,7 +626,7 @@ internal fun NutritionRecordEditor(
                                                 }
                                             }
                                         )
-                                        ReorderableCardRail(
+                                        ReorderableCardHandleSlot(
                                             visible = selectedNutritionItemIds.isNotEmpty(),
                                             showHandle = selectedNutritionItemIds.isNotEmpty(),
                                             handleColor = LocalAppColors.current.secondaryText
