@@ -67,11 +67,8 @@ import kotlinx.coroutines.delay
 internal fun MainCardHeader(
     text: String,
     textColor: Color,
-    pinned: Boolean = false,
     onClick: (() -> Unit)? = null,
     onLongPress: (() -> Unit)? = null,
-    compressed: Boolean = false,
-    showDragHandle: Boolean = false,
     unifiedCardTitle: Boolean = false
 ) {
     val latestOnClick by rememberUpdatedState(onClick)
@@ -97,23 +94,6 @@ internal fun MainCardHeader(
             style = if (unifiedCardTitle) AppTypography.unifiedCardTitleStyle() else AppTypography.cardPreviewStyle(),
             color = textColor
         )
-        if (pinned) {
-            Spacer(Modifier.width(AppSpacing.xs))
-            AppIcon(
-                NoteIcon.Pin,
-                contentDescription = "Закреплено",
-                tint = LocalAppColors.current.secondaryText,
-                modifier = Modifier.padding(top = 5.dp).size(16.dp)
-            )
-        }
-        if (showDragHandle) {
-            Spacer(Modifier.width(AppSpacing.lg))
-            DragHandleIcon(
-                modifier = Modifier.padding(top = 6.6.dp),
-                color = LocalAppColors.current.secondaryText,
-                compressed = compressed
-            )
-        }
     }
 }
 
@@ -293,8 +273,6 @@ internal fun DraggedNotesGroup(
                 MainCardHeader(
                     text = "Группа",
                     textColor = groupTextColor,
-                    compressed = true,
-                    showDragHandle = false
                 )
             }
             ReorderableCardHandleSlot(
@@ -939,10 +917,8 @@ internal fun NoteRow(
                                 MainCardHeader(
                                     text = firstLine,
                                     textColor = rowTextColor,
-                                    pinned = false,
                                     onClick = onClick,
-                                    onLongPress = onLongPress,
-                                    showDragHandle = false
+                                    onLongPress = onLongPress
                                 )
                             }
                             if (showSecondaryPreview) {
@@ -960,8 +936,6 @@ internal fun NoteRow(
                         MainCardHeader(
                             text = firstLine,
                             textColor = rowTextColor,
-                            pinned = false,
-                            showDragHandle = false,
                             unifiedCardTitle = true
                         )
                         if (showSecondaryPreview) {
