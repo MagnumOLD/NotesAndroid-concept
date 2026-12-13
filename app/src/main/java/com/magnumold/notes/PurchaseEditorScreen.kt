@@ -550,7 +550,7 @@ internal fun PurchaseEditor(
                                 ReorderableCardHandleSlot(
                                     visible = selectedChildIds.isNotEmpty(),
                                     showHandle = selectedChildIds.isNotEmpty(),
-                                    handleColor = childTextColor,
+                                    handleColor = LocalAppColors.current.secondaryText,
                                 )
                             }
                         }
