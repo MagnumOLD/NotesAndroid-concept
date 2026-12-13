@@ -626,11 +626,35 @@ private fun NutritionMealGroupsContent(
     ) {
         mealGroups.values.forEachIndexed { index, mealItems ->
             Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
-                Text(
-                    "Приём ${index + 1}",
-                    style = AppTypography.cardPreviewStyle(),
-                    color = textColor
-                )
+                val mealCalories = mealItems.sumOf { it.calories }
+                val mealProtein = mealItems.sumOf { it.protein }
+                val mealFat = mealItems.sumOf { it.fat }
+                val mealCarbs = mealItems.sumOf { it.carbs }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.xs)
+                ) {
+                    Text(
+                        "Приём ${index + 1}",
+                        modifier = Modifier.weight(1f, fill = false),
+                        style = AppTypography.cardPreviewStyle(),
+                        color = textColor,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    )
+                    Text(
+                        "${NutritionOperations.formatCalories(mealCalories)} ккал · Б ${NutritionOperations.formatAmount(mealProtein)} г · Ж ${NutritionOperations.formatAmount(mealFat)} г · У ${NutritionOperations.formatAmount(mealCarbs)} г",
+                        modifier = Modifier.weight(1f),
+                        style = AppTypography.secondaryStyle(),
+                        color = LocalAppColors.current.secondaryText,
+                        maxLines = 1,
+                        softWrap = false,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    )
+                }
                 mealItems.forEach { item ->
                     Text(
                         item.productName,
