@@ -1123,7 +1123,7 @@ internal fun NoteEditor(
                 itemsIndexed(displayedChildRows, key = { _, row -> row.key }) { index, row ->
                     val group = row.notes.size > 1
                     val rowSelected = group || row.notes.any { it.id in selectedChildIds }
-                    val showDragHandle = selectedChildIds.isNotEmpty() && rowSelected
+                    val showDragHandle = selectedChildIds.isNotEmpty()
                     val cardBackground = mainCardBackground(
                         color = LocalAppColors.current.background,
                         selected = rowSelected,
