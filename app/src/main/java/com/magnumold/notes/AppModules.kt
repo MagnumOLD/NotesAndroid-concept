@@ -34,7 +34,7 @@ internal enum class AppModule(
     NOTES("Заметки", "Текст, списки и быстрые записи", RecordType.NOTE, "✎"),
     TASKS("Задачи", "Планы, сроки и выполнение", RecordType.TASK, "✓"),
     TIMERS("Таймеры", "Обратный отсчёт и интервалы", RecordType.TIMER, "◷"),
-    NUTRITION("КБЖУ", "Учёт калорий и макронутриентов", RecordType.NUTRITION, "◉"),
+    NUTRITION("Питание", "Учёт калорий и макронутриентов", RecordType.NUTRITION, "◉"),
     WORKOUTS("Тренировки", "Планы и история занятий", RecordType.WORKOUT, "⌁"),
     PURCHASES("Покупки", "Списки и приобретённые товары", RecordType.PURCHASE, "▤")
 }
