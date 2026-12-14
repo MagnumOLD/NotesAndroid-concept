@@ -619,7 +619,7 @@ private fun NutritionMealGroupsContent(
 ) {
     val mealGroups = note.nutritionItems.groupBy { it.mealId }
     Column(
-        modifier = Modifier.fillMaxWidth().padding(top = AppSpacing.sm).pointerInput(note.id) {
+        modifier = Modifier.fillMaxWidth().padding(top = AppSpacing.lg).pointerInput(note.id) {
             detectTapGestures(onTap = { onClick() }, onLongPress = { onLongPress() })
         },
         verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)
