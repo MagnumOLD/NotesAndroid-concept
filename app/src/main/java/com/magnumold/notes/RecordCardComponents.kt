@@ -622,7 +622,7 @@ private fun NutritionMealGroupsContent(
         modifier = Modifier.fillMaxWidth().padding(top = AppSpacing.lg).pointerInput(note.id) {
             detectTapGestures(onTap = { onClick() }, onLongPress = { onLongPress() })
         },
-        verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)
+        verticalArrangement = Arrangement.spacedBy(AppSpacing.lg)
     ) {
         mealGroups.values.forEachIndexed { index, mealItems ->
             Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
