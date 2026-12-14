@@ -626,11 +626,27 @@ private fun NutritionMealGroupsContent(
     ) {
         mealGroups.values.forEachIndexed { index, mealItems ->
             Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
-                Text(
-                    "Приём ${index + 1}",
-                    style = AppTypography.cardPreviewStyle(),
-                    color = textColor
-                )
+                val mealCalories = NutritionOperations.sumAmounts(mealItems.map { it.calories })
+                val mealProtein = NutritionOperations.sumAmounts(mealItems.map { it.protein })
+                val mealFat = NutritionOperations.sumAmounts(mealItems.map { it.fat })
+                val mealCarbs = NutritionOperations.sumAmounts(mealItems.map { it.carbs })
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Text(
+                        "№${index + 1}",
+                        style = AppTypography.cardPreviewStyle(),
+                        color = textColor
+                    )
+                    Text(
+                        "${NutritionOperations.formatCalories(mealCalories)} ккал · Б ${NutritionOperations.formatAmount(mealProtein)} · Ж ${NutritionOperations.formatAmount(mealFat)} · У ${NutritionOperations.formatAmount(mealCarbs)}",
+                        modifier = Modifier.weight(1f),
+                        style = AppTypography.secondaryStyle(),
+                        color = LocalAppColors.current.secondaryText
+                    )
+                }
                 mealItems.forEach { item ->
                     Text(
                         item.productName,
