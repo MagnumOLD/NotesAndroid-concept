@@ -643,7 +643,7 @@ private fun NutritionMealGroupsContent(
                     Text(
                         "${NutritionOperations.formatCalories(mealCalories)} ккал · Б ${NutritionOperations.formatAmount(mealProtein)} · Ж ${NutritionOperations.formatAmount(mealFat)} · У ${NutritionOperations.formatAmount(mealCarbs)}",
                         modifier = Modifier.weight(1f),
-                        style = AppTypography.secondaryStyle(),
+                        style = AppTypography.cardSecondaryStyle(),
                         color = LocalAppColors.current.secondaryText
                     )
                 }
