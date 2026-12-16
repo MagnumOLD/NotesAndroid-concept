@@ -920,6 +920,16 @@ internal fun NoteRow(
                                 )
                             }
                         }
+                        if (!nutritionExpanded && showSecondaryPreview) {
+                            recordCardSecondaryText(note, enabledFields = previewFields)?.let { preview ->
+                                Text(
+                                    preview,
+                                    style = AppTypography.cardSecondaryStyle(),
+                                    color = rowTextColor.copy(alpha = 0.76f),
+                                    modifier = Modifier.padding(top = AppSpacing.xs)
+                                )
+                            }
+                        }
                         if (nutritionExpanded) {
                             if (note.nutritionItems.isNotEmpty()) {
                                 NutritionMealGroupsContent(
