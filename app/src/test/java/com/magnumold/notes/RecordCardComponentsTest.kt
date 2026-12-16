@@ -137,7 +137,7 @@ class RecordCardComponentsTest {
                 nutritionCalories = 125.9,
                 nutritionProtein = 12.5
             )
-            assertEquals("125 ккал · Б 12.5 · Ж 0 · У 0", recordCardSecondaryText(nutrition))
+            assertEquals("125 ккал · б 12.5 · ж 0 · у 0", recordCardSecondaryText(nutrition))
         } finally {
             java.util.Locale.setDefault(previousLocale)
         }
