@@ -632,12 +632,11 @@ private fun NutritionMealGroupsContent(
                 val mealCarbs = NutritionOperations.sumAmounts(mealItems.map { it.carbs })
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
-                    verticalAlignment = Alignment.Bottom
+                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)
                 ) {
                     Text(
                         "№${index + 1}",
-                        style = AppTypography.cardPreviewStyle(),
+                        style = AppTypography.cardSecondaryStyle(),
                         color = textColor
                     )
                     Text(
