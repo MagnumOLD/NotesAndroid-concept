@@ -647,9 +647,13 @@ private fun DeveloperCardTypographySettingsContent(settings:AppCardTypographySet
  Column(Modifier.fillMaxWidth().padding(horizontal=AppSpacing.screenHorizontal)){
   ListItem(headlineContent={Text("Основной текст карточки")},supportingContent={Text("${settings.primaryFontSizeSp} sp  (стандарт: 16 sp)")},trailingContent={TextButton(onClick={onSettingsChange(settings.copy(primaryFontSizeSp=16).normalized())}){Text("Сбросить")}})
   Slider(value=settings.primaryFontSizeSp.toFloat(),onValueChange={onSettingsChange(settings.copy(primaryFontSizeSp=it.roundToInt()).normalized())},valueRange=12f..24f,steps=11)
+  ListItem(headlineContent={Text("Высота строки")},supportingContent={Text("${settings.primaryLineHeightSp} sp  (стандарт: 22 sp)")},trailingContent={TextButton(onClick={onSettingsChange(settings.copy(primaryLineHeightSp=22).normalized())}){Text("Сбросить")}})
+  Slider(value=settings.primaryLineHeightSp.toFloat(),onValueChange={onSettingsChange(settings.copy(primaryLineHeightSp=it.roundToInt()).normalized())},valueRange=18f..36f,steps=17)
   HorizontalDivider(color=LocalAppColors.current.divider)
   ListItem(headlineContent={Text("Второстепенный текст карточки")},supportingContent={Text("${settings.secondaryFontSizeSp} sp  (стандарт: 14 sp)")},trailingContent={TextButton(onClick={onSettingsChange(settings.copy(secondaryFontSizeSp=14).normalized())}){Text("Сбросить")}})
   Slider(value=settings.secondaryFontSizeSp.toFloat(),onValueChange={onSettingsChange(settings.copy(secondaryFontSizeSp=it.roundToInt()).normalized())},valueRange=10f..20f,steps=9)
+  ListItem(headlineContent={Text("Высота строки")},supportingContent={Text("${settings.secondaryLineHeightSp} sp  (стандарт: 20 sp)")},trailingContent={TextButton(onClick={onSettingsChange(settings.copy(secondaryLineHeightSp=20).normalized())}){Text("Сбросить")}})
+  Slider(value=settings.secondaryLineHeightSp.toFloat(),onValueChange={onSettingsChange(settings.copy(secondaryLineHeightSp=it.roundToInt()).normalized())},valueRange=18f..36f,steps=17)
  }
 }
 
