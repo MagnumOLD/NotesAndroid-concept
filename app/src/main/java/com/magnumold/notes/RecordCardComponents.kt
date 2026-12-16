@@ -499,9 +499,9 @@ internal fun recordCardSecondaryText(note: Note, nowMillis: Long = System.curren
             note.nutritionFat == 0.0 && note.nutritionCarbs == 0.0 && note.nutritionGrams == 0.0
         ) emptyList() else buildList {
             if (on(CardPreviewField.NUTRITION_CALORIES)) add("${NutritionOperations.formatCalories(note.nutritionCalories)} ккал")
-            if (on(CardPreviewField.NUTRITION_PROTEIN)) add("Б ${amount(note.nutritionProtein)}")
-            if (on(CardPreviewField.NUTRITION_FAT)) add("Ж ${amount(note.nutritionFat)}")
-            if (on(CardPreviewField.NUTRITION_CARBS)) add("У ${amount(note.nutritionCarbs)}")
+            if (on(CardPreviewField.NUTRITION_PROTEIN)) add("б ${amount(note.nutritionProtein)}")
+            if (on(CardPreviewField.NUTRITION_FAT)) add("ж ${amount(note.nutritionFat)}")
+            if (on(CardPreviewField.NUTRITION_CARBS)) add("у ${amount(note.nutritionCarbs)}")
             if (on(CardPreviewField.NUTRITION_GRAMS) && note.nutritionGrams > 0) add("${amount(note.nutritionGrams)} г")
         }
         RecordType.PURCHASE -> purchaseCardPreview(note, enabledFields)?.let { preview ->
@@ -640,7 +640,7 @@ private fun NutritionMealGroupsContent(
                         color = textColor
                     )
                     Text(
-                        "${NutritionOperations.formatCalories(mealCalories)} ккал · Б ${NutritionOperations.formatAmount(mealProtein)} · Ж ${NutritionOperations.formatAmount(mealFat)} · У ${NutritionOperations.formatAmount(mealCarbs)}",
+                        "${NutritionOperations.formatCalories(mealCalories)} ккал · б ${NutritionOperations.formatAmount(mealProtein)} · ж ${NutritionOperations.formatAmount(mealFat)} · у ${NutritionOperations.formatAmount(mealCarbs)}",
                         modifier = Modifier.weight(1f),
                         style = AppTypography.cardSecondaryStyle(),
                         color = textColor.copy(alpha = 0.76f)
