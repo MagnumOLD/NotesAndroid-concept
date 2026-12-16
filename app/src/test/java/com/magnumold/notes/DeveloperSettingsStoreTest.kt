@@ -8,6 +8,16 @@ class DeveloperSettingsStoreTest{
   val settings=AppCardTypographySettings(primaryFontSizeSp=99,secondaryFontSizeSp=1).normalized()
   assertEquals(24,settings.primaryFontSizeSp);assertEquals(10,settings.secondaryFontSizeSp)
  }
+ @Test fun cardTypographyLineHeightDefaultsKeepApprovedValues(){
+  val settings=AppCardTypographySettings().normalized()
+  assertEquals(22,settings.primaryLineHeightSp);assertEquals(20,settings.secondaryLineHeightSp)
+ }
+ @Test fun cardTypographyLineHeightsAreClampedIndependently(){
+  val settings=AppCardTypographySettings(primaryLineHeightSp=99,secondaryLineHeightSp=1).normalized()
+  assertEquals(36,settings.primaryLineHeightSp);assertEquals(18,settings.secondaryLineHeightSp)
+  val changedPrimary=AppCardTypographySettings(primaryLineHeightSp=30).normalized()
+  assertEquals(30,changedPrimary.primaryLineHeightSp);assertEquals(20,changedPrimary.secondaryLineHeightSp)
+ }
  @Test fun topBarLineHeightDefaultsTo24Sp(){assertEquals(24,AppChromeSettings().topBarLineHeightSp)}
  @Test fun topBarLineHeightIsClampedTo18Through32Sp(){assertEquals(32,AppChromeSettings(topBarLineHeightSp=99).normalized().topBarLineHeightSp);assertEquals(18,AppChromeSettings(topBarLineHeightSp=1).normalized().topBarLineHeightSp)}
  @Test fun secondaryBarLineHeightDefaultsTo24Sp(){assertEquals(24,AppChromeSettings().secondaryBarLineHeightSp)}
