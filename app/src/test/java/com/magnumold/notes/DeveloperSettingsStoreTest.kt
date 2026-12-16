@@ -8,6 +8,8 @@ class DeveloperSettingsStoreTest{
   val settings=AppCardTypographySettings(primaryFontSizeSp=99,secondaryFontSizeSp=1).normalized()
   assertEquals(24,settings.primaryFontSizeSp);assertEquals(10,settings.secondaryFontSizeSp)
  }
+ @Test fun topBarLineHeightDefaultsTo24Sp(){assertEquals(24,AppChromeSettings().topBarLineHeightSp)}
+ @Test fun topBarLineHeightIsClampedTo18Through32Sp(){assertEquals(32,AppChromeSettings(topBarLineHeightSp=99).normalized().topBarLineHeightSp);assertEquals(18,AppChromeSettings(topBarLineHeightSp=1).normalized().topBarLineHeightSp)}
  @Test fun fontOffsetsAreClampedToFourSp(){val s=AppChromeSettings(topBarFontOffsetSp=9,secondaryBarFontOffsetSp=-9).normalized();assertEquals(4,s.topBarFontOffsetSp);assertEquals(-4,s.secondaryBarFontOffsetSp)}
  @Test fun heightOffsetsAreClampedAndRoundedToTwoDpSteps(){val s=AppChromeSettings(topBarHeightOffsetDp=99,secondaryBarHeightOffsetDp=-99).normalized();assertEquals(12,s.topBarHeightOffsetDp);assertEquals(-8,s.secondaryBarHeightOffsetDp);assertEquals(2,AppChromeSettings(topBarHeightOffsetDp=3).normalized().topBarHeightOffsetDp);assertEquals(10,AppChromeSettings(secondaryBarHeightOffsetDp=11).normalized().secondaryBarHeightOffsetDp)}
 }
