@@ -8,13 +8,15 @@ internal data class AppCardTypographySettings(
  val primaryFontSizeSp:Int=16,
  val secondaryFontSizeSp:Int=14,
  val primaryLineHeightSp:Int=22,
- val secondaryLineHeightSp:Int=20
+ val secondaryLineHeightSp:Int=20,
+ val secondaryTextTopSpacingDp:Int=AppSpacing.xs.value.toInt()
 ){
  fun normalized()=copy(
   primaryFontSizeSp=primaryFontSizeSp.coerceIn(12,24),
   secondaryFontSizeSp=secondaryFontSizeSp.coerceIn(10,20),
   primaryLineHeightSp=primaryLineHeightSp.coerceIn(18,36),
-  secondaryLineHeightSp=secondaryLineHeightSp.coerceIn(18,36)
+  secondaryLineHeightSp=secondaryLineHeightSp.coerceIn(18,36),
+  secondaryTextTopSpacingDp=secondaryTextTopSpacingDp.coerceIn(0,24)
  )
 }
 internal class DeveloperSettingsStore(private val preferences:SharedPreferences){
@@ -26,7 +28,8 @@ internal class DeveloperSettingsStore(private val preferences:SharedPreferences)
   primaryFontSizeSp=preferences.getInt(KEY_CARD_PRIMARY_FONT,16),
   secondaryFontSizeSp=preferences.getInt(KEY_CARD_SECONDARY_FONT,14),
   primaryLineHeightSp=preferences.getInt(KEY_CARD_PRIMARY_LINE_HEIGHT,22),
-  secondaryLineHeightSp=preferences.getInt(KEY_CARD_SECONDARY_LINE_HEIGHT,20)
+  secondaryLineHeightSp=preferences.getInt(KEY_CARD_SECONDARY_LINE_HEIGHT,20),
+  secondaryTextTopSpacingDp=preferences.getInt(KEY_CARD_SECONDARY_TEXT_TOP_SPACING,AppSpacing.xs.value.toInt())
  ).normalized()
  fun saveCardTypographySettings(settings:AppCardTypographySettings){
   val s=settings.normalized()
@@ -35,11 +38,13 @@ internal class DeveloperSettingsStore(private val preferences:SharedPreferences)
    .putInt(KEY_CARD_SECONDARY_FONT,s.secondaryFontSizeSp)
    .putInt(KEY_CARD_PRIMARY_LINE_HEIGHT,s.primaryLineHeightSp)
    .putInt(KEY_CARD_SECONDARY_LINE_HEIGHT,s.secondaryLineHeightSp)
+   .putInt(KEY_CARD_SECONDARY_TEXT_TOP_SPACING,s.secondaryTextTopSpacingDp)
    .apply()
  }
  private companion object{
   const val KEY_ENABLED="developer_mode_enabled";const val KEY_TOP_FONT="chrome_top_font_offset_sp";const val KEY_TOP_HEIGHT="chrome_top_height_offset_dp";const val KEY_SECONDARY_FONT="chrome_secondary_font_offset_sp";const val KEY_SECONDARY_HEIGHT="chrome_secondary_height_offset_dp";const val KEY_TOP_LINE_HEIGHT="chrome_top_line_height_sp";const val KEY_SECONDARY_LINE_HEIGHT="chrome_secondary_line_height_sp"
   const val KEY_CARD_PRIMARY_FONT="unified_card_primary_font_size_sp";const val KEY_CARD_SECONDARY_FONT="unified_card_secondary_font_size_sp"
   const val KEY_CARD_PRIMARY_LINE_HEIGHT="unified_card_primary_line_height_sp";const val KEY_CARD_SECONDARY_LINE_HEIGHT="unified_card_secondary_line_height_sp"
+  const val KEY_CARD_SECONDARY_TEXT_TOP_SPACING="unified_card_secondary_text_top_spacing_dp"
  }
 }
