@@ -924,8 +924,8 @@ internal fun NoteRow(
                             recordCardSecondaryText(note, enabledFields = previewFields)?.let { preview ->
                                 Text(
                                     preview,
-                                    style = AppTypography.cardSecondaryStyle(),
-                                    color = rowTextColor.copy(alpha = 0.76f),
+                                    style = AppTypography.unifiedCardSecondaryStyle(),
+                                    color = cardSecondaryTextColor(rowTextColor, note.colorIndex == 0),
                                     modifier = Modifier.padding(top = AppSpacing.xs)
                                 )
                             }
