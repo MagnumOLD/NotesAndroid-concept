@@ -1,7 +1,7 @@
 package com.magnumold.notes
 import android.content.SharedPreferences
-internal data class AppChromeSettings(val topBarFontOffsetSp:Int=0,val topBarHeightOffsetDp:Int=0,val secondaryBarFontOffsetSp:Int=0,val secondaryBarHeightOffsetDp:Int=0,val topBarLineHeightSp:Int=24){
- fun normalized()=copy(topBarFontOffsetSp=topBarFontOffsetSp.coerceIn(-4,4),topBarHeightOffsetDp=height(topBarHeightOffsetDp),secondaryBarFontOffsetSp=secondaryBarFontOffsetSp.coerceIn(-4,4),secondaryBarHeightOffsetDp=height(secondaryBarHeightOffsetDp),topBarLineHeightSp=topBarLineHeightSp.coerceIn(18,32))
+internal data class AppChromeSettings(val topBarFontOffsetSp:Int=0,val topBarHeightOffsetDp:Int=0,val secondaryBarFontOffsetSp:Int=0,val secondaryBarHeightOffsetDp:Int=0,val topBarLineHeightSp:Int=24,val secondaryBarLineHeightSp:Int=24){
+ fun normalized()=copy(topBarFontOffsetSp=topBarFontOffsetSp.coerceIn(-4,4),topBarHeightOffsetDp=height(topBarHeightOffsetDp),secondaryBarFontOffsetSp=secondaryBarFontOffsetSp.coerceIn(-4,4),secondaryBarHeightOffsetDp=height(secondaryBarHeightOffsetDp),topBarLineHeightSp=topBarLineHeightSp.coerceIn(18,32),secondaryBarLineHeightSp=secondaryBarLineHeightSp.coerceIn(18,32))
  private fun height(value:Int):Int{val v=value.coerceIn(-8,12);return v-(v+8)%2}
 }
 internal data class AppCardTypographySettings(val primaryFontSizeSp:Int=16,val secondaryFontSizeSp:Int=14){
@@ -10,12 +10,12 @@ internal data class AppCardTypographySettings(val primaryFontSizeSp:Int=16,val s
 internal class DeveloperSettingsStore(private val preferences:SharedPreferences){
  fun loadEnabled()=preferences.getBoolean(KEY_ENABLED,false)
  fun saveEnabled(enabled:Boolean){preferences.edit().putBoolean(KEY_ENABLED,enabled).apply()}
- fun loadChromeSettings()=AppChromeSettings(topBarFontOffsetSp=preferences.getInt(KEY_TOP_FONT,0),topBarHeightOffsetDp=preferences.getInt(KEY_TOP_HEIGHT,0),secondaryBarFontOffsetSp=preferences.getInt(KEY_SECONDARY_FONT,0),secondaryBarHeightOffsetDp=preferences.getInt(KEY_SECONDARY_HEIGHT,0),topBarLineHeightSp=preferences.getInt(KEY_TOP_LINE_HEIGHT,24)).normalized()
- fun saveChromeSettings(settings:AppChromeSettings){val s=settings.normalized();preferences.edit().putInt(KEY_TOP_FONT,s.topBarFontOffsetSp).putInt(KEY_TOP_HEIGHT,s.topBarHeightOffsetDp).putInt(KEY_SECONDARY_FONT,s.secondaryBarFontOffsetSp).putInt(KEY_SECONDARY_HEIGHT,s.secondaryBarHeightOffsetDp).putInt(KEY_TOP_LINE_HEIGHT,s.topBarLineHeightSp).apply()}
+ fun loadChromeSettings()=AppChromeSettings(topBarFontOffsetSp=preferences.getInt(KEY_TOP_FONT,0),topBarHeightOffsetDp=preferences.getInt(KEY_TOP_HEIGHT,0),secondaryBarFontOffsetSp=preferences.getInt(KEY_SECONDARY_FONT,0),secondaryBarHeightOffsetDp=preferences.getInt(KEY_SECONDARY_HEIGHT,0),topBarLineHeightSp=preferences.getInt(KEY_TOP_LINE_HEIGHT,24),secondaryBarLineHeightSp=preferences.getInt(KEY_SECONDARY_LINE_HEIGHT,24)).normalized()
+ fun saveChromeSettings(settings:AppChromeSettings){val s=settings.normalized();preferences.edit().putInt(KEY_TOP_FONT,s.topBarFontOffsetSp).putInt(KEY_TOP_HEIGHT,s.topBarHeightOffsetDp).putInt(KEY_SECONDARY_FONT,s.secondaryBarFontOffsetSp).putInt(KEY_SECONDARY_HEIGHT,s.secondaryBarHeightOffsetDp).putInt(KEY_TOP_LINE_HEIGHT,s.topBarLineHeightSp).putInt(KEY_SECONDARY_LINE_HEIGHT,s.secondaryBarLineHeightSp).apply()}
  fun loadCardTypographySettings()=AppCardTypographySettings(preferences.getInt(KEY_CARD_PRIMARY_FONT,16),preferences.getInt(KEY_CARD_SECONDARY_FONT,14)).normalized()
  fun saveCardTypographySettings(settings:AppCardTypographySettings){val s=settings.normalized();preferences.edit().putInt(KEY_CARD_PRIMARY_FONT,s.primaryFontSizeSp).putInt(KEY_CARD_SECONDARY_FONT,s.secondaryFontSizeSp).apply()}
  private companion object{
-  const val KEY_ENABLED="developer_mode_enabled";const val KEY_TOP_FONT="chrome_top_font_offset_sp";const val KEY_TOP_HEIGHT="chrome_top_height_offset_dp";const val KEY_SECONDARY_FONT="chrome_secondary_font_offset_sp";const val KEY_SECONDARY_HEIGHT="chrome_secondary_height_offset_dp";const val KEY_TOP_LINE_HEIGHT="chrome_top_line_height_sp"
+  const val KEY_ENABLED="developer_mode_enabled";const val KEY_TOP_FONT="chrome_top_font_offset_sp";const val KEY_TOP_HEIGHT="chrome_top_height_offset_dp";const val KEY_SECONDARY_FONT="chrome_secondary_font_offset_sp";const val KEY_SECONDARY_HEIGHT="chrome_secondary_height_offset_dp";const val KEY_TOP_LINE_HEIGHT="chrome_top_line_height_sp";const val KEY_SECONDARY_LINE_HEIGHT="chrome_secondary_line_height_sp"
   const val KEY_CARD_PRIMARY_FONT="unified_card_primary_font_size_sp";const val KEY_CARD_SECONDARY_FONT="unified_card_secondary_font_size_sp"
  }
 }
