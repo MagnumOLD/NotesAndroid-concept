@@ -36,6 +36,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.abs
 
+/**
+ * Fixed visual slot for icons in the main page top bar.
+ * The surrounding Material IconButton retains its own touch target.
+ */
+@Composable
+private fun TopBarIconSlot(content: @Composable () -> Unit) {
+    Box(
+        modifier = Modifier.size(24.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        content()
+    }
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun NotesHome(
@@ -198,7 +212,9 @@ internal fun NotesHome(
                         val allSelectedShownOnHome = selectedRecords.isNotEmpty() && selectedRecords.all { it.showOnHome }
                         Box {
                             IconButton(onClick = { showSelectionActionsMenu = true }) {
-                                AppIcon(NoteIcon.More, contentDescription = "Дополнительные действия")
+                                TopBarIconSlot {
+                                    AppIcon(NoteIcon.More, contentDescription = "Дополнительные действия")
+                                }
                             }
                             DropdownMenu(
                                 expanded = showSelectionActionsMenu,
@@ -230,8 +246,12 @@ internal fun NotesHome(
                                 )
                             }
                         }
-                        IconButton(onClick = { onArchiveSelected(selectedNoteIds); selectedNoteIds = emptySet() }) { AppIcon(NoteIcon.Archive, contentDescription = "В архив") }
-                        IconButton(onClick = { showMoveMenu = true }, enabled = collectionsAvailable) { AppIcon(NoteIcon.Folder, contentDescription = "Переместить заметки") }
+                        IconButton(onClick = { onArchiveSelected(selectedNoteIds); selectedNoteIds = emptySet() }) {
+                            TopBarIconSlot { AppIcon(NoteIcon.Archive, contentDescription = "В архив") }
+                        }
+                        IconButton(onClick = { showMoveMenu = true }, enabled = collectionsAvailable) {
+                            TopBarIconSlot { AppIcon(NoteIcon.Folder, contentDescription = "Переместить заметки") }
+                        }
                         DropdownMenu(expanded = showMoveMenu, onDismissRequest = { showMoveMenu = false }) {
                             if (activeCollectionId != null) DropdownMenuItem(text = { Text("В основной блокнот") }, onClick = {
                                 onTransferSelected(selectedNoteIds, null); selectedNoteIds = emptySet(); showMoveMenu = false
@@ -246,22 +266,32 @@ internal fun NotesHome(
                             }
                         }
                         IconButton(onClick = { selectedNoteIds = emptySet() }) {
-                            AppIcon(NoteIcon.Close, contentDescription = "Отменить выделение")
+                            TopBarIconSlot {
+                                AppIcon(NoteIcon.Close, contentDescription = "Отменить выделение")
+                            }
                         }
-                        IconButton(onClick = { showDeleteConfirmation = true }) { AppIcon(NoteIcon.Trash, contentDescription = "Удалить выбранные заметки") }
+                        IconButton(onClick = { showDeleteConfirmation = true }) {
+                            TopBarIconSlot { AppIcon(NoteIcon.Trash, contentDescription = "Удалить выбранные заметки") }
+                        }
                     } else {
                         Text(screenTitle, style = AppTypography.screenTitleStyle())
                         Spacer(Modifier.weight(1f))
                         if (activeButtonLayout == HomeButtonLayout.SEPARATE) {
                             IconButton(onClick = onOpenModules) {
-                                AppIcon(NoteIcon.Modules, contentDescription = "Модули")
+                                TopBarIconSlot {
+                                    AppIcon(NoteIcon.Modules, contentDescription = "Модули")
+                                }
                             }
                         }
                         IconButton(onClick = onToggleSearch) {
-                            AppIcon(if (searchVisible) NoteIcon.Close else NoteIcon.Search, contentDescription = "Поиск")
+                            TopBarIconSlot {
+                                AppIcon(if (searchVisible) NoteIcon.Close else NoteIcon.Search, contentDescription = "Поиск")
+                            }
                         }
                         IconButton(onClick = onOpenSettings) {
-                            AppIcon(NoteIcon.More, contentDescription = "Настройки")
+                            TopBarIconSlot {
+                                AppIcon(NoteIcon.More, contentDescription = "Настройки")
+                            }
                         }
                     }
             }
