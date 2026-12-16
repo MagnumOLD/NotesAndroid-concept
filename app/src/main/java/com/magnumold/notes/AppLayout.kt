@@ -204,7 +204,7 @@ internal object AppTypography {
     @Composable
     fun unifiedCardTitleStyle(): TextStyle = AppMaterialTypography.bodyLarge.copy(
         fontSize = LocalUnifiedCardTypographySettings.current.primaryFontSizeSp.sp,
-        lineHeight = 22.sp,
+        lineHeight = LocalUnifiedCardTypographySettings.current.primaryLineHeightSp.sp,
         fontWeight = FontWeight.Normal
     )
 
@@ -215,7 +215,7 @@ internal object AppTypography {
     @Composable
     fun unifiedCardSecondaryStyle(): TextStyle = AppMaterialTypography.bodyMedium.copy(
         fontSize = LocalUnifiedCardTypographySettings.current.secondaryFontSizeSp.sp,
-        lineHeight = 20.sp,
+        lineHeight = LocalUnifiedCardTypographySettings.current.secondaryLineHeightSp.sp,
         fontWeight = FontWeight.Normal
     )
 
