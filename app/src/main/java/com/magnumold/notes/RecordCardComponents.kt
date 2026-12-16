@@ -842,7 +842,7 @@ internal fun NoteRow(
                     val details = listOfNotNull(preview?.quantity, preview?.unitPrice).joinToString(" · ")
                     if (details.isNotBlank() || preview?.status != null) {
                         Row(
-                            modifier = Modifier.fillMaxWidth().padding(top = AppSpacing.xs),
+                            modifier = Modifier.fillMaxWidth().padding(top = LocalUnifiedCardTypographySettings.current.secondaryTextTopSpacingDp.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             if (details.isNotBlank()) {
@@ -926,7 +926,7 @@ internal fun NoteRow(
                                     preview,
                                     style = AppTypography.unifiedCardSecondaryStyle(),
                                     color = cardSecondaryTextColor(rowTextColor, note.colorIndex == 0),
-                                    modifier = Modifier.padding(top = AppSpacing.xs)
+                                    modifier = Modifier.padding(top = LocalUnifiedCardTypographySettings.current.secondaryTextTopSpacingDp.dp)
                                 )
                             }
                         }
@@ -973,7 +973,7 @@ internal fun NoteRow(
                                     } else {
                                         rowTextColor.copy(alpha = 0.76f)
                                     },
-                                    modifier = Modifier.padding(top = AppSpacing.xs)
+                                    modifier = Modifier.padding(top = LocalUnifiedCardTypographySettings.current.secondaryTextTopSpacingDp.dp)
                                 )
                             }
                         }
