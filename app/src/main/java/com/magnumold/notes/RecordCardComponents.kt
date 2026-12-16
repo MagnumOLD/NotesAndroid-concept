@@ -968,7 +968,11 @@ internal fun NoteRow(
                                 Text(
                                     preview,
                                     style = AppTypography.unifiedCardSecondaryStyle(),
-                                    color = rowTextColor.copy(alpha = 0.76f),
+                                    color = if (note.type == RecordType.TASK) {
+                                        cardSecondaryTextColor(rowTextColor, note.colorIndex == 0)
+                                    } else {
+                                        rowTextColor.copy(alpha = 0.76f)
+                                    },
                                     modifier = Modifier.padding(top = AppSpacing.xs)
                                 )
                             }
