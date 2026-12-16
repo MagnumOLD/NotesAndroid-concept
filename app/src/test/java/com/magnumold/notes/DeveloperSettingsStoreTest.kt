@@ -8,6 +8,14 @@ class DeveloperSettingsStoreTest{
   val settings=AppCardTypographySettings(primaryFontSizeSp=99,secondaryFontSizeSp=1).normalized()
   assertEquals(24,settings.primaryFontSizeSp);assertEquals(10,settings.secondaryFontSizeSp)
  }
+ @Test fun cardTypographySecondaryTextSpacingDefaultsToAppSpacingXs(){
+  assertEquals(AppSpacing.xs.value.toInt(),AppCardTypographySettings().normalized().secondaryTextTopSpacingDp)
+ }
+ @Test fun cardTypographySecondaryTextSpacingIsClampedToZeroThroughTwentyFourDp(){
+  assertEquals(24,AppCardTypographySettings(secondaryTextTopSpacingDp=99).normalized().secondaryTextTopSpacingDp)
+  assertEquals(0,AppCardTypographySettings(secondaryTextTopSpacingDp=-1).normalized().secondaryTextTopSpacingDp)
+  assertEquals(12,AppCardTypographySettings(secondaryTextTopSpacingDp=12).normalized().secondaryTextTopSpacingDp)
+ }
  @Test fun cardTypographyLineHeightDefaultsKeepApprovedValues(){
   val settings=AppCardTypographySettings().normalized()
   assertEquals(22,settings.primaryLineHeightSp);assertEquals(20,settings.secondaryLineHeightSp)
