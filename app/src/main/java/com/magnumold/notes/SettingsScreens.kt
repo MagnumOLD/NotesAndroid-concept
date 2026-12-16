@@ -289,6 +289,8 @@ internal fun SettingsScreen(
             if (developerTopBarVisible) {
                 DeveloperChromeSettingsContent(
                     fontOffset = chromeSettings.topBarFontOffsetSp,
+                    lineHeightSp = chromeSettings.topBarLineHeightSp,
+                    onLineHeightChange = { onChromeSettingsChange(chromeSettings.copy(topBarLineHeightSp = it).normalized()) },
                     heightOffset = chromeSettings.topBarHeightOffsetDp,
                     baseFontSize = AppLayoutContract.pageTitleSize.value.toInt(),
                     baseHeight = AppLayoutContract.toolbarHeight.value.toInt(),
@@ -650,10 +652,15 @@ private fun DeveloperCardTypographySettingsContent(settings:AppCardTypographySet
 }
 
 @Composable
-private fun DeveloperChromeSettingsContent(fontOffset:Int,heightOffset:Int,baseFontSize:Int,baseHeight:Int,onFontOffsetChange:(Int)->Unit,onHeightOffsetChange:(Int)->Unit){
+private fun DeveloperChromeSettingsContent(fontOffset:Int,heightOffset:Int,baseFontSize:Int,baseHeight:Int,onFontOffsetChange:(Int)->Unit,onHeightOffsetChange:(Int)->Unit,lineHeightSp:Int?=null,onLineHeightChange:((Int)->Unit)?=null){
  Column(Modifier.fillMaxWidth().padding(horizontal=AppSpacing.screenHorizontal)){
   ListItem(headlineContent={Text("Размер шрифта")},supportingContent={Text("${baseFontSize+fontOffset} sp  (стандарт: ${baseFontSize} sp)")},trailingContent={TextButton(onClick={onFontOffsetChange(0)}){Text("Сбросить")}})
   Slider(value=fontOffset.toFloat(),onValueChange={onFontOffsetChange(it.roundToInt())},valueRange=-4f..4f,steps=7)
+  if (lineHeightSp != null && onLineHeightChange != null) {
+   HorizontalDivider(color=LocalAppColors.current.divider)
+   ListItem(headlineContent={Text("Высота строки")},supportingContent={Text("$lineHeightSp sp  (стандарт: 24 sp)")},trailingContent={TextButton(onClick={onLineHeightChange(24)}){Text("Сбросить")}})
+   Slider(value=lineHeightSp.toFloat(),onValueChange={onLineHeightChange(it.roundToInt())},valueRange=18f..32f,steps=13)
+  }
   HorizontalDivider(color=LocalAppColors.current.divider)
   ListItem(headlineContent={Text("Высота панели")},supportingContent={Text("${baseHeight+heightOffset} dp  (стандарт: ${baseHeight} dp)")},trailingContent={TextButton(onClick={onHeightOffsetChange(0)}){Text("Сбросить")}})
   Slider(value=heightOffset.toFloat(),onValueChange={onHeightOffsetChange(it.roundToInt())},valueRange=-8f..12f,steps=9)
