@@ -177,7 +177,7 @@ internal object AppTypography {
     @Composable
     fun screenTitleStyle(): TextStyle {
         val size = (AppLayoutContract.pageTitleSize.value + LocalAppChromeSettings.current.topBarFontOffsetSp).sp
-        return MaterialTheme.typography.titleLarge.copy(fontSize = size, lineHeight = 24.sp)
+        return MaterialTheme.typography.titleLarge.copy(fontSize = size, lineHeight = LocalAppChromeSettings.current.topBarLineHeightSp.sp)
     }
 
     @Composable
