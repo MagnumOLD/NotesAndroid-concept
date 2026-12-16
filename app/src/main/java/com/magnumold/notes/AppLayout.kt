@@ -235,7 +235,7 @@ internal object AppTypography {
     fun collectionLabelStyle(selected: Boolean): TextStyle =
         MaterialTheme.typography.bodyLarge.copy(
             fontSize = (sectionLabel.value + LocalAppChromeSettings.current.secondaryBarFontOffsetSp).sp,
-            lineHeight = sectionLabelLineHeight,
+            lineHeight = LocalAppChromeSettings.current.secondaryBarLineHeightSp.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
         )
 
