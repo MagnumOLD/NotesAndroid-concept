@@ -300,6 +300,8 @@ internal fun SettingsScreen(
             } else if (developerSecondaryBarVisible) {
                 DeveloperChromeSettingsContent(
                     fontOffset = chromeSettings.secondaryBarFontOffsetSp,
+                    lineHeightSp = chromeSettings.secondaryBarLineHeightSp,
+                    onLineHeightChange = { onChromeSettingsChange(chromeSettings.copy(secondaryBarLineHeightSp = it).normalized()) },
                     heightOffset = chromeSettings.secondaryBarHeightOffsetDp,
                     baseFontSize = AppLayoutContract.collectionLabelSize.value.toInt(),
                     baseHeight = AppLayoutContract.secondaryBarHeight.value.toInt(),
