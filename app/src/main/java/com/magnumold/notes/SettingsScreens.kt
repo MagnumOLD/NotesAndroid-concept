@@ -645,6 +645,8 @@ internal fun SettingsScreen(
 @Composable
 private fun DeveloperCardTypographySettingsContent(settings:AppCardTypographySettings,onSettingsChange:(AppCardTypographySettings)->Unit){
  Column(Modifier.fillMaxWidth().padding(horizontal=AppSpacing.screenHorizontal)){
+  ListItem(headlineContent={Text("Отступ между основным и второстепенным текстом")},supportingContent={Text("${settings.secondaryTextTopSpacingDp} dp  (стандарт: ${AppSpacing.xs.value.toInt()} dp)")},trailingContent={TextButton(onClick={onSettingsChange(settings.copy(secondaryTextTopSpacingDp=AppSpacing.xs.value.toInt()).normalized())}){Text("Сбросить")}})
+  Slider(value=settings.secondaryTextTopSpacingDp.toFloat(),onValueChange={onSettingsChange(settings.copy(secondaryTextTopSpacingDp=it.roundToInt()).normalized())},valueRange=0f..24f,steps=23)
   ListItem(headlineContent={Text("Основной текст карточки")},supportingContent={Text("${settings.primaryFontSizeSp} sp  (стандарт: 16 sp)")},trailingContent={TextButton(onClick={onSettingsChange(settings.copy(primaryFontSizeSp=16).normalized())}){Text("Сбросить")}})
   Slider(value=settings.primaryFontSizeSp.toFloat(),onValueChange={onSettingsChange(settings.copy(primaryFontSizeSp=it.roundToInt()).normalized())},valueRange=12f..24f,steps=11)
   ListItem(headlineContent={Text("Высота строки")},supportingContent={Text("${settings.primaryLineHeightSp} sp  (стандарт: 22 sp)")},trailingContent={TextButton(onClick={onSettingsChange(settings.copy(primaryLineHeightSp=22).normalized())}){Text("Сбросить")}})
