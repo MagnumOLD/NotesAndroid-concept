@@ -36,7 +36,7 @@ internal object AppIcons {
 
                 // Ручка заканчивается на (15, 15); круглый торец даёт границу 16 dp.
                 moveTo(10.5f, 10.5f)
-                lineTo(14.5f, 14.5f)
+                lineTo(14.75f, 14.75f)
             }
         }.build()
     }
@@ -57,19 +57,19 @@ internal object AppIcons {
                 strokeLineWidth = strokeWidthDp,
                 strokeLineCap = StrokeCap.Round
             ) {
-                moveTo(1.5f, 1.5f)
-                lineTo(8.5f, 1.5f)
-                moveTo(13.5f, 1.5f)
-                lineTo(14.5f, 1.5f)
+                moveTo(1.25f, 1.25f)
+                lineTo(8.5f, 1.25f)
+                moveTo(13.5f, 1.25f)
+                lineTo(14.75f, 1.25f)
 
-                moveTo(1.5f, 8f)
+                moveTo(1.25f, 8f)
                 lineTo(3.2f, 8f)
                 moveTo(8.2f, 8f)
-                lineTo(14.5f, 8f)
+                lineTo(14.75f, 8f)
 
-                moveTo(1.5f, 14.5f)
-                lineTo(8.5f, 14.5f)
-                moveTo(13.5f, 14.5f)
+                moveTo(1.25f, 14.75f)
+                lineTo(8.5f, 14.75f)
+                moveTo(13.5f, 14.75f)
                 lineTo(14.5f, 14.5f)
             }
         }.build()
