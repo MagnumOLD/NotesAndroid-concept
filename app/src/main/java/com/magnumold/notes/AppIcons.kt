@@ -111,10 +111,12 @@ internal object AppIcons {
                 strokeLineWidth = strokeWidthDp,
                 strokeLineCap = StrokeCap.Round
             ) {
-                moveTo(4f, 4f)
-                lineTo(12f, 12f)
-                moveTo(12f, 4f)
-                lineTo(4f, 12f)
+                // Видимый габарит 16×16 dp: круглый торец радиусом 1 dp
+                // выходит от осевой линии на 1 dp до каждой границы.
+                moveTo(1f, 1f)
+                lineTo(15f, 15f)
+                moveTo(15f, 1f)
+                lineTo(1f, 15f)
             }
         }.build()
     }
