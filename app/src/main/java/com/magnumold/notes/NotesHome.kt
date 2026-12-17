@@ -39,9 +39,7 @@ import androidx.compose.ui.unit.sp
 import kotlin.math.abs
 
 /**
- * A 24.dp visual slot participates in Row layout. A centered 40.dp clickable
- * target extends beyond it without changing the slot's measured size.
- * The first slot has no leading gap; each following slot has 24.dp spacing.
+ * The visual slot, drawing canvas and clickable target are independently tunable.
  */
 @Composable
 private fun TopBarIconSlot(
@@ -50,14 +48,15 @@ private fun TopBarIconSlot(
     leadingGap: Boolean = true,
     content: @Composable () -> Unit
 ) {
+    val iconSettings = LocalTopBarIconSettings.current
     Box(
         modifier = Modifier
-            .padding(start = if (leadingGap) 24.dp else 0.dp)
-            .size(16.dp),
+            .padding(start = if (leadingGap) iconSettings.spacingDp.dp else 0.dp)
+            .size(iconSettings.slotSizeDp.dp),
         contentAlignment = Alignment.Center
     ) {
         Box(
-            modifier = Modifier.requiredSize(40.dp)
+            modifier = Modifier.requiredSize(iconSettings.touchTargetSizeDp.dp)
                 .clip(CircleShape)
                 .clickable(
                     enabled = enabled,
@@ -66,7 +65,9 @@ private fun TopBarIconSlot(
                 ),
             contentAlignment = Alignment.Center
         ) {
-            content()
+            Box(Modifier.size(iconSettings.canvasSizeDp.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.graphicsLayer(scaleX = iconSettings.drawingSizeDp / 16f, scaleY = iconSettings.drawingSizeDp / 16f), contentAlignment = Alignment.Center) { content() }
+            }
         }
     }
 }
@@ -106,6 +107,7 @@ internal fun NotesHome(
     moduleTextSizes: ModuleTextSizeConfiguration = ModuleTextSizeConfiguration(),
     moduleTextBases: ModuleTextBaseConfiguration = ModuleTextBaseConfiguration()
 ) {
+    val topBarIconSettings = LocalTopBarIconSettings.current
     var selectedNoteIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var showDeleteConfirmation by remember { mutableStateOf(false) }
     var showMoveMenu by remember { mutableStateOf(false) }
@@ -302,11 +304,11 @@ internal fun NotesHome(
                             if (searchVisible) {
                                 AppIcon(NoteIcon.Close, contentDescription = "Поиск")
                             } else {
-                                Icon(imageVector = AppIcons.Search, contentDescription = "Поиск")
+                                Icon(imageVector = AppIcons.search(topBarIconSettings.strokeWidthDp), contentDescription = "Поиск")
                             }
                         }
                         TopBarIconSlot(onClick = onOpenSettings) {
-                            Icon(imageVector = AppIcons.Settings, contentDescription = "Настройки")
+                            Icon(imageVector = AppIcons.settings(topBarIconSettings.strokeWidthDp), contentDescription = "Настройки")
                         }
                     }
             }
