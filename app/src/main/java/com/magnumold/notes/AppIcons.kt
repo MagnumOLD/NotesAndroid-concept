@@ -22,25 +22,25 @@ internal object AppIcons {
             viewportHeight = 24f
         ).apply {
             // Видимая геометрия ровно 16×16 dp: границы 4..20 на холсте 24×24.
-            // Толщина полосок — ровно 2 dp. Точки удалены.
+            // Толщина полосок — ровно 2 dp. Разрывы между концами линий — ровно 5 dp.
             path(
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round
             ) {
                 moveTo(5f, 5f)
-                lineTo(12.21875f, 5f)
-                moveTo(17.03125f, 5f)
+                lineTo(12.125f, 5f)
+                moveTo(17.125f, 5f)
                 lineTo(19f, 5f)
 
                 moveTo(5f, 12f)
-                lineTo(7.14375f, 12f)
-                moveTo(11.25625f, 12f)
+                lineTo(6.7f, 12f)
+                moveTo(11.7f, 12f)
                 lineTo(19f, 12f)
 
                 moveTo(5f, 19f)
-                lineTo(12.21875f, 19f)
-                moveTo(17.03125f, 19f)
+                lineTo(12.125f, 19f)
+                moveTo(17.125f, 19f)
                 lineTo(19f, 19f)
             }
         }.build()
