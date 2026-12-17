@@ -41,6 +41,79 @@ internal object AppIcons {
         }.build()
     }
 
+
+    /**
+     * Временные заглушки действий режима выделения.
+     * Все пять используют одну сетку 16×16 dp, одинаковую рамку и толщину линий.
+     */
+    private fun selectionPlaceholder(
+        name: String,
+        glyph: androidx.compose.ui.graphics.vector.PathBuilder.() -> Unit
+    ): ImageVector {
+        return ImageVector.Builder(
+            name = name,
+            defaultWidth = 16.dp,
+            defaultHeight = 16.dp,
+            viewportWidth = 16f,
+            viewportHeight = 16f
+        ).apply {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.25f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = androidx.compose.ui.graphics.StrokeJoin.Round
+            ) {
+                // Единая квадратная рамка для всех временных обозначений.
+                moveTo(4f, 0.75f)
+                lineTo(12f, 0.75f)
+                arcTo(3.25f, 3.25f, 0f, false, true, 15.25f, 4f)
+                lineTo(15.25f, 12f)
+                arcTo(3.25f, 3.25f, 0f, false, true, 12f, 15.25f)
+                lineTo(4f, 15.25f)
+                arcTo(3.25f, 3.25f, 0f, false, true, 0.75f, 12f)
+                lineTo(0.75f, 4f)
+                arcTo(3.25f, 3.25f, 0f, false, true, 4f, 0.75f)
+                glyph()
+            }
+        }.build()
+    }
+
+    fun selectionMore(): ImageVector = selectionPlaceholder("SelectionMore") {
+        moveTo(8f, 4f); lineTo(8.01f, 4f)
+        moveTo(8f, 8f); lineTo(8.01f, 8f)
+        moveTo(8f, 12f); lineTo(8.01f, 12f)
+    }
+
+    fun selectionArchive(): ImageVector = selectionPlaceholder("SelectionArchive") {
+        moveTo(4.25f, 5.25f); lineTo(11.75f, 5.25f)
+        moveTo(4.75f, 6.25f); lineTo(4.75f, 11.5f)
+        lineTo(11.25f, 11.5f); lineTo(11.25f, 6.25f)
+        moveTo(4.75f, 7.5f); lineTo(7f, 7.5f)
+        lineTo(7.5f, 8.5f); lineTo(8.5f, 8.5f)
+        lineTo(9f, 7.5f); lineTo(11.25f, 7.5f)
+    }
+
+    fun selectionFolder(): ImageVector = selectionPlaceholder("SelectionFolder") {
+        moveTo(3.75f, 6f); lineTo(6.6f, 6f)
+        lineTo(7.7f, 7.25f); lineTo(12.25f, 7.25f)
+        lineTo(11.5f, 11.25f); lineTo(4.5f, 11.25f)
+        lineTo(3.75f, 6f)
+    }
+
+    fun selectionClose(): ImageVector = selectionPlaceholder("SelectionClose") {
+        moveTo(5.25f, 5.25f); lineTo(10.75f, 10.75f)
+        moveTo(10.75f, 5.25f); lineTo(5.25f, 10.75f)
+    }
+
+    fun selectionTrash(): ImageVector = selectionPlaceholder("SelectionTrash") {
+        moveTo(4.5f, 5f); lineTo(11.5f, 5f)
+        moveTo(6f, 3.75f); lineTo(10f, 3.75f)
+        moveTo(5.25f, 6.25f); lineTo(5.75f, 11.75f)
+        lineTo(10.25f, 11.75f); lineTo(10.75f, 6.25f)
+        moveTo(7f, 7.25f); lineTo(7f, 10.5f)
+        moveTo(9f, 7.25f); lineTo(9f, 10.5f)
+    }
+
     @Suppress("UNUSED_PARAMETER")
     fun settings(strokeWidthDp: Float = 2f): ImageVector {
         return ImageVector.Builder(
