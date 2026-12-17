@@ -76,10 +76,26 @@ internal object AppIcons {
         }.build()
     }
 
-    fun selectionMore(strokeWidthDp: Float = 1.25f): ImageVector = selectionPlaceholder("SelectionMore", strokeWidthDp) {
-        moveTo(8f, 4f); lineTo(8.01f, 4f)
-        moveTo(8f, 8f); lineTo(8.01f, 8f)
-        moveTo(8f, 12f); lineTo(8.01f, 12f)
+    fun selectionMore(strokeWidthDp: Float = 2f): ImageVector {
+        return ImageVector.Builder(
+            name = "SelectionMore",
+            defaultWidth = 16.dp,
+            defaultHeight = 16.dp,
+            viewportWidth = 16f,
+            viewportHeight = 16f
+        ).apply {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = strokeWidthDp,
+                strokeLineCap = StrokeCap.Round
+            ) {
+                // Три одинаковые горизонтальные линии; круглый торец радиусом 1 dp.
+                // Видимый габарит с учётом обводки — 16×16 dp.
+                moveTo(1f, 1f); lineTo(15f, 1f)
+                moveTo(1f, 8f); lineTo(15f, 8f)
+                moveTo(1f, 15f); lineTo(15f, 15f)
+            }
+        }.build()
     }
 
     fun selectionPin(strokeWidthDp: Float = 1.25f): ImageVector = selectionPlaceholder("SelectionPin", strokeWidthDp) {
