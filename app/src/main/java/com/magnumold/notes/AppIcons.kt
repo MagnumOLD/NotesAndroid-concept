@@ -16,10 +16,10 @@ internal object AppIcons {
     val Search: ImageVector by lazy {
         ImageVector.Builder(
             name = "Search",
-            defaultWidth = 24.dp,
-            defaultHeight = 24.dp,
-            viewportWidth = 24f,
-            viewportHeight = 24f
+            defaultWidth = 16.dp,
+            defaultHeight = 16.dp,
+            viewportWidth = 16f,
+            viewportHeight = 16f
         ).apply {
             // Полный видимый габарит — 16×16 dp с учётом обводки 2 dp.
             path(
@@ -28,15 +28,15 @@ internal object AppIcons {
                 strokeLineCap = StrokeCap.Round
             ) {
                 // Четыре точные четверти окружности радиусом 5.5 dp.
-                moveTo(16f, 10.5f)
-                arcTo(5.5f, 5.5f, 0f, false, true, 10.5f, 16f)
-                arcTo(5.5f, 5.5f, 0f, false, true, 5f, 10.5f)
-                arcTo(5.5f, 5.5f, 0f, false, true, 10.5f, 5f)
-                arcTo(5.5f, 5.5f, 0f, false, true, 16f, 10.5f)
+                moveTo(12f, 6.5f)
+                arcTo(5.5f, 5.5f, 0f, false, true, 6.5f, 12f)
+                arcTo(5.5f, 5.5f, 0f, false, true, 1f, 6.5f)
+                arcTo(5.5f, 5.5f, 0f, false, true, 6.5f, 1f)
+                arcTo(5.5f, 5.5f, 0f, false, true, 12f, 6.5f)
 
-                // Ручка заканчивается на (19, 19); круглый торец даёт границу 20 dp.
-                moveTo(14.5f, 14.5f)
-                lineTo(19f, 19f)
+                // Ручка заканчивается на (15, 15); круглый торец даёт границу 16 dp.
+                moveTo(10.5f, 10.5f)
+                lineTo(15f, 15f)
             }
         }.build()
     }
@@ -44,32 +44,32 @@ internal object AppIcons {
     val Settings: ImageVector by lazy {
         ImageVector.Builder(
             name = "Settings",
-            defaultWidth = 24.dp,
-            defaultHeight = 24.dp,
-            viewportWidth = 24f,
-            viewportHeight = 24f
+            defaultWidth = 16.dp,
+            defaultHeight = 16.dp,
+            viewportWidth = 16f,
+            viewportHeight = 16f
         ).apply {
-            // Видимая геометрия ровно 16×16 dp: границы 4..20 на холсте 24×24.
+            // Видимая геометрия ровно 16×16 dp: границы 0..16 на холсте 16×16.
             // Толщина полосок — ровно 2 dp. Разрывы между концами линий — ровно 5 dp.
             path(
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round
             ) {
-                moveTo(5f, 5f)
-                lineTo(12.125f, 5f)
-                moveTo(17.125f, 5f)
-                lineTo(19f, 5f)
+                moveTo(1f, 1f)
+                lineTo(8.125f, 1f)
+                moveTo(13.125f, 1f)
+                lineTo(15f, 1f)
 
-                moveTo(5f, 12f)
-                lineTo(6.7f, 12f)
-                moveTo(11.7f, 12f)
-                lineTo(19f, 12f)
+                moveTo(1f, 8f)
+                lineTo(2.7f, 8f)
+                moveTo(7.7f, 8f)
+                lineTo(15f, 8f)
 
-                moveTo(5f, 19f)
-                lineTo(12.125f, 19f)
-                moveTo(17.125f, 19f)
-                lineTo(19f, 19f)
+                moveTo(1f, 15f)
+                lineTo(8.125f, 15f)
+                moveTo(13.125f, 15f)
+                lineTo(15f, 15f)
             }
         }.build()
     }
