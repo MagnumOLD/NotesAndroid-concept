@@ -298,7 +298,7 @@ internal fun NotesHome(
                             Icon(imageVector = AppIcons.selectionTrash(selectionIconStrokeWidth), contentDescription = "Удалить выбранные заметки")
                         }
                         TopBarIconSlot(onClick = { selectedNoteIds = emptySet() }) {
-                            Icon(imageVector = AppIcons.selectionClose(selectionIconStrokeWidth), contentDescription = "Отменить выделение")
+                            Icon(imageVector = AppIcons.selectionClose(2f * 16f / topBarIconSettings.drawingSizeDp), contentDescription = "Отменить выделение")
                         }
                     } else {
                         Text(screenTitle, style = AppTypography.screenTitleStyle())
