@@ -13,6 +13,32 @@ import androidx.compose.ui.unit.dp
  * Единая сетка: 24×24 dp. Цвет задаётся через tint в Icon.
  */
 internal object AppIcons {
+    val Search: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Search",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).apply {
+            // Собственная лупа: круглая линза и короткая диагональная ручка.
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round
+            ) {
+                moveTo(10f, 3.5f)
+                cubicTo(13.5899f, 3.5f, 16.5f, 6.4101f, 16.5f, 10f)
+                cubicTo(16.5f, 13.5899f, 13.5899f, 16.5f, 10f, 16.5f)
+                cubicTo(6.4101f, 16.5f, 3.5f, 13.5899f, 3.5f, 10f)
+                cubicTo(3.5f, 6.4101f, 6.4101f, 3.5f, 10f, 3.5f)
+
+                moveTo(14.8f, 14.8f)
+                lineTo(20.2f, 20.2f)
+            }
+        }.build()
+    }
+
     val Settings: ImageVector by lazy {
         ImageVector.Builder(
             name = "Settings",
