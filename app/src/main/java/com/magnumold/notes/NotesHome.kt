@@ -233,11 +233,32 @@ internal fun NotesHome(
                         Text("${selectedNoteIds.size} выбрано", style = AppTypography.screenTitleStyle())
                         Spacer(Modifier.weight(1f))
                         val selectedRecords = notes.filter { it.id in selectedNoteIds }
-                        val allSelectedPinned = selectedRecords.isNotEmpty() && selectedRecords.all { it.pinned }
                         val allSelectedFavorite = selectedRecords.isNotEmpty() && selectedRecords.all { it.favorite }
                         val allSelectedShownOnHome = selectedRecords.isNotEmpty() && selectedRecords.all { it.showOnHome }
+
+                        TopBarIconSlot(onClick = { showMoveMenu = true }, enabled = collectionsAvailable, leadingGap = false) {
+                            Icon(imageVector = AppIcons.selectionFolder(selectionIconStrokeWidth), contentDescription = "Переместить заметки")
+                        }
+                        DropdownMenu(expanded = showMoveMenu, onDismissRequest = { showMoveMenu = false }) {
+                            if (activeCollectionId != null) DropdownMenuItem(text = { Text("В основной блокнот") }, onClick = {
+                                onTransferSelected(selectedNoteIds, null); selectedNoteIds = emptySet(); showMoveMenu = false
+                            })
+                            collections.filter { it.id != activeCollectionId }.forEach { collection ->
+                                DropdownMenuItem(text = { Text(collection.name) }, onClick = {
+                                    onTransferSelected(selectedNoteIds, collection.id); selectedNoteIds = emptySet(); showMoveMenu = false
+                                })
+                            }
+                            if (collections.isEmpty() || (collections.size == 1 && activeCollectionId != null)) {
+                                DropdownMenuItem(text = { Text("Нет других подборок") }, enabled = false, onClick = {})
+                            }
+                        }
+
+                        TopBarIconSlot(onClick = { onTogglePinned(selectedNoteIds) }) {
+                            Icon(imageVector = AppIcons.selectionPin(selectionIconStrokeWidth), contentDescription = "Закрепить")
+                        }
+
                         Box {
-                            TopBarIconSlot(onClick = { showSelectionActionsMenu = true }, leadingGap = false) {
+                            TopBarIconSlot(onClick = { showSelectionActionsMenu = true }) {
                                 Icon(imageVector = AppIcons.selectionMore(selectionIconStrokeWidth), contentDescription = "Дополнительные действия")
                             }
                             DropdownMenu(
@@ -245,9 +266,10 @@ internal fun NotesHome(
                                 onDismissRequest = { showSelectionActionsMenu = false }
                             ) {
                                 DropdownMenuItem(
-                                    text = { Text(if (allSelectedPinned) "Открепить" else "Закрепить") },
+                                    text = { Text("В архив") },
                                     onClick = {
-                                        onTogglePinned(selectedNoteIds)
+                                        onArchiveSelected(selectedNoteIds)
+                                        selectedNoteIds = emptySet()
                                         showSelectionActionsMenu = false
                                     }
                                 )
@@ -270,30 +292,12 @@ internal fun NotesHome(
                                 )
                             }
                         }
-                        TopBarIconSlot(onClick = { onArchiveSelected(selectedNoteIds); selectedNoteIds = emptySet() }) {
-                            Icon(imageVector = AppIcons.selectionArchive(selectionIconStrokeWidth), contentDescription = "В архив")
-                        }
-                        TopBarIconSlot(onClick = { showMoveMenu = true }, enabled = collectionsAvailable) {
-                            Icon(imageVector = AppIcons.selectionFolder(selectionIconStrokeWidth), contentDescription = "Переместить заметки")
-                        }
-                        DropdownMenu(expanded = showMoveMenu, onDismissRequest = { showMoveMenu = false }) {
-                            if (activeCollectionId != null) DropdownMenuItem(text = { Text("В основной блокнот") }, onClick = {
-                                onTransferSelected(selectedNoteIds, null); selectedNoteIds = emptySet(); showMoveMenu = false
-                            })
-                            collections.filter { it.id != activeCollectionId }.forEach { collection ->
-                                DropdownMenuItem(text = { Text(collection.name) }, onClick = {
-                                    onTransferSelected(selectedNoteIds, collection.id); selectedNoteIds = emptySet(); showMoveMenu = false
-                                })
-                            }
-                            if (collections.isEmpty() || (collections.size == 1 && activeCollectionId != null)) {
-                                DropdownMenuItem(text = { Text("Нет других подборок") }, enabled = false, onClick = {})
-                            }
+
+                        TopBarIconSlot(onClick = { showDeleteConfirmation = true }) {
+                            Icon(imageVector = AppIcons.selectionTrash(selectionIconStrokeWidth), contentDescription = "Удалить выбранные заметки")
                         }
                         TopBarIconSlot(onClick = { selectedNoteIds = emptySet() }) {
                             Icon(imageVector = AppIcons.selectionClose(selectionIconStrokeWidth), contentDescription = "Отменить выделение")
-                        }
-                        TopBarIconSlot(onClick = { showDeleteConfirmation = true }) {
-                            Icon(imageVector = AppIcons.selectionTrash(selectionIconStrokeWidth), contentDescription = "Удалить выбранные заметки")
                         }
                     } else {
                         Text(screenTitle, style = AppTypography.screenTitleStyle())
