@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
  * Единая сетка: 24×24 dp. Цвет задаётся через tint в Icon.
  */
 internal object AppIcons {
-    val Search: ImageVector by lazy {
+    fun search(strokeWidthDp: Float = 2f): ImageVector {
         ImageVector.Builder(
             name = "Search",
             defaultWidth = 16.dp,
@@ -24,7 +24,7 @@ internal object AppIcons {
             // Полный видимый габарит — 16×16 dp с учётом обводки 2 dp.
             path(
                 stroke = SolidColor(Color.Black),
-                strokeLineWidth = 2f,
+                strokeLineWidth = strokeWidthDp,
                 strokeLineCap = StrokeCap.Round
             ) {
                 // Четыре точные четверти окружности радиусом 5.5 dp.
@@ -41,7 +41,7 @@ internal object AppIcons {
         }.build()
     }
 
-    val Settings: ImageVector by lazy {
+    fun settings(strokeWidthDp: Float = 2f): ImageVector {
         ImageVector.Builder(
             name = "Settings",
             defaultWidth = 16.dp,
