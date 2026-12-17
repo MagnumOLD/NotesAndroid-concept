@@ -111,6 +111,7 @@ internal fun NotesHome(
 ) {
     val topBarIconSettings = LocalTopBarIconSettings.current
     val selectionIconStrokeWidth = 1.25f * 16f / topBarIconSettings.drawingSizeDp
+    val selectionMoreStrokeWidth = 2f * 16f / topBarIconSettings.drawingSizeDp
     var selectedNoteIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var showDeleteConfirmation by remember { mutableStateOf(false) }
     var showMoveMenu by remember { mutableStateOf(false) }
@@ -260,7 +261,7 @@ internal fun NotesHome(
 
                         Box {
                             TopBarIconSlot(onClick = { showSelectionActionsMenu = true }) {
-                                Icon(imageVector = AppIcons.selectionMore(selectionIconStrokeWidth), contentDescription = "Дополнительные действия")
+                                Icon(imageVector = AppIcons.selectionMore(selectionMoreStrokeWidth), contentDescription = "Дополнительные действия")
                             }
                             DropdownMenu(
                                 expanded = showSelectionActionsMenu,
