@@ -85,8 +85,8 @@ internal object AppIcons {
             path(fill = SolidColor(Color.Black)) {
                 // Девять заполненных квадратов 3×3 dp, радиус скругления 1 dp.
                 // Координаты 0.5, 6.5 и 12.5 дают одинаковые промежутки по 3 dp.
-                for (y in listOf(0.5f, 6.5f, 12.5f)) {
-                    for (x in listOf(0.5f, 6.5f, 12.5f)) {
+                for (y in listOf(0f, 6.5f, 13f)) {
+                    for (x in listOf(0f, 6.5f, 13f)) {
                         moveTo(x + 1f, y)
                         lineTo(x + 2f, y)
                         arcTo(1f, 1f, 0f, false, true, x + 3f, y + 1f)
