@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -198,7 +197,7 @@ internal fun ModulesScreen(
                     }
                 } else {
                     IconButton(onClick = onOpenManagement) {
-                        Icon(Icons.Outlined.Tune, contentDescription = "Управление модулями")
+                        Icon(AppIcons.modules(), contentDescription = "Управление модулями")
                     }
                 }
             }
