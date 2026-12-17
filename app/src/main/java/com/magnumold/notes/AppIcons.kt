@@ -41,6 +41,7 @@ internal object AppIcons {
         }.build()
     }
 
+    @Suppress("UNUSED_PARAMETER")
     fun settings(strokeWidthDp: Float = 2f): ImageVector {
         return ImageVector.Builder(
             name = "Settings",
@@ -49,39 +50,35 @@ internal object AppIcons {
             viewportWidth = 16f,
             viewportHeight = 16f
         ).apply {
-            // Толщина полос — 2,5 dp, радиус всех четырёх углов каждой полосы — 1 dp.
-            // Координаты скорректированы так, чтобы сохранить прежние внешние границы 16×16 dp
-            // и прежние видимые промежутки между сегментами.
             path(fill = SolidColor(Color.Black)) {
-                fun roundedBar(left: Float, centerY: Float, right: Float) {
-                    val half = strokeWidthDp / 2f
-                    val radius = 1f
-                    val top = centerY - half
-                    val bottom = centerY + half
-
-                    moveTo(left + radius, top)
-                    lineTo(right - radius, top)
-                    arcTo(radius, radius, 0f, false, true, right, top + radius)
-                    lineTo(right, bottom - radius)
-                    arcTo(radius, radius, 0f, false, true, right - radius, bottom)
-                    lineTo(left + radius, bottom)
-                    arcTo(radius, radius, 0f, false, true, left, bottom - radius)
-                    lineTo(left, top + radius)
-                    arcTo(radius, radius, 0f, false, true, left + radius, top)
+                // Та же геометрия, что у квадратов иконки Modules:
+                // радиус 1 dp, высота 3 dp, исходные координаты сетки.
+                // Три выбранных промежутка закрыты объединением соседних квадратов.
+                fun roundedCell(left: Float, top: Float, right: Float) {
+                    val bottom = top + 3f
+                    moveTo(left + 1f, top)
+                    lineTo(right - 1f, top)
+                    arcTo(1f, 1f, 0f, false, true, right, top + 1f)
+                    lineTo(right, bottom - 1f)
+                    arcTo(1f, 1f, 0f, false, true, right - 1f, bottom)
+                    lineTo(left + 1f, bottom)
+                    arcTo(1f, 1f, 0f, false, true, left, bottom - 1f)
+                    lineTo(left, top + 1f)
+                    arcTo(1f, 1f, 0f, false, true, left + 1f, top)
                     close()
                 }
 
-                // Первая строка
-                roundedBar(0f, 1.25f, 9.75f)
-                roundedBar(12.25f, 1.25f, 16f)
+                // Верхний ряд: закрыт промежуток между первым и вторым квадратами.
+                roundedCell(0f, 0f, 9.5f)
+                roundedCell(13f, 0f, 16f)
 
-                // Вторая строка
-                roundedBar(0f, 8f, 4.45f)
-                roundedBar(6.95f, 8f, 16f)
+                // Средний ряд: закрыт промежуток между вторым и третьим квадратами.
+                roundedCell(0f, 6.5f, 3f)
+                roundedCell(6.5f, 6.5f, 16f)
 
-                // Третья строка
-                roundedBar(0f, 14.75f, 9.75f)
-                roundedBar(12.25f, 14.75f, 16f)
+                // Нижний ряд: закрыт промежуток между первым и вторым квадратами.
+                roundedCell(0f, 13f, 9.5f)
+                roundedCell(13f, 13f, 16f)
             }
         }.build()
     }
