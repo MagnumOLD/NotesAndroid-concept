@@ -53,7 +53,7 @@ private fun TopBarIconSlot(
     Box(
         modifier = Modifier
             .padding(start = if (leadingGap) 24.dp else 0.dp)
-            .size(24.dp),
+            .size(16.dp),
         contentAlignment = Alignment.Center
     ) {
         Box(
