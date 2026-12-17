@@ -98,9 +98,25 @@ internal object AppIcons {
         lineTo(3.75f, 6f)
     }
 
-    fun selectionClose(strokeWidthDp: Float = 1.25f): ImageVector = selectionPlaceholder("SelectionClose", strokeWidthDp) {
-        moveTo(5.25f, 5.25f); lineTo(10.75f, 10.75f)
-        moveTo(10.75f, 5.25f); lineTo(5.25f, 10.75f)
+    fun selectionClose(strokeWidthDp: Float = 2f): ImageVector {
+        return ImageVector.Builder(
+            name = "SelectionClose",
+            defaultWidth = 16.dp,
+            defaultHeight = 16.dp,
+            viewportWidth = 16f,
+            viewportHeight = 16f
+        ).apply {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = strokeWidthDp,
+                strokeLineCap = StrokeCap.Round
+            ) {
+                moveTo(4f, 4f)
+                lineTo(12f, 12f)
+                moveTo(12f, 4f)
+                lineTo(4f, 12f)
+            }
+        }.build()
     }
 
     fun selectionTrash(strokeWidthDp: Float = 1.25f): ImageVector = selectionPlaceholder("SelectionTrash", strokeWidthDp) {
