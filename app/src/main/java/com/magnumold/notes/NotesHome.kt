@@ -237,7 +237,7 @@ internal fun NotesHome(
                         val allSelectedShownOnHome = selectedRecords.isNotEmpty() && selectedRecords.all { it.showOnHome }
                         Box {
                             TopBarIconSlot(onClick = { showSelectionActionsMenu = true }, leadingGap = false) {
-                                AppIcon(NoteIcon.More, contentDescription = "Дополнительные действия")
+                                Icon(imageVector = AppIcons.selectionMore(), contentDescription = "Дополнительные действия")
                             }
                             DropdownMenu(
                                 expanded = showSelectionActionsMenu,
@@ -270,10 +270,10 @@ internal fun NotesHome(
                             }
                         }
                         TopBarIconSlot(onClick = { onArchiveSelected(selectedNoteIds); selectedNoteIds = emptySet() }) {
-                            AppIcon(NoteIcon.Archive, contentDescription = "В архив")
+                            Icon(imageVector = AppIcons.selectionArchive(), contentDescription = "В архив")
                         }
                         TopBarIconSlot(onClick = { showMoveMenu = true }, enabled = collectionsAvailable) {
-                            AppIcon(NoteIcon.Folder, contentDescription = "Переместить заметки")
+                            Icon(imageVector = AppIcons.selectionFolder(), contentDescription = "Переместить заметки")
                         }
                         DropdownMenu(expanded = showMoveMenu, onDismissRequest = { showMoveMenu = false }) {
                             if (activeCollectionId != null) DropdownMenuItem(text = { Text("В основной блокнот") }, onClick = {
@@ -289,10 +289,10 @@ internal fun NotesHome(
                             }
                         }
                         TopBarIconSlot(onClick = { selectedNoteIds = emptySet() }) {
-                            AppIcon(NoteIcon.Close, contentDescription = "Отменить выделение")
+                            Icon(imageVector = AppIcons.selectionClose(), contentDescription = "Отменить выделение")
                         }
                         TopBarIconSlot(onClick = { showDeleteConfirmation = true }) {
-                            AppIcon(NoteIcon.Trash, contentDescription = "Удалить выбранные заметки")
+                            Icon(imageVector = AppIcons.selectionTrash(), contentDescription = "Удалить выбранные заметки")
                         }
                     } else {
                         Text(screenTitle, style = AppTypography.screenTitleStyle())
