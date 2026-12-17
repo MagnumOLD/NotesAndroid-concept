@@ -36,7 +36,7 @@ internal object AppIcons {
 
                 // Ручка заканчивается на (15, 15); круглый торец даёт границу 16 dp.
                 moveTo(10.5f, 10.5f)
-                lineTo(14.75f, 14.75f)
+                lineTo(15f, 15f)
             }
         }.build()
     }
