@@ -36,7 +36,7 @@ internal object AppIcons {
 
                 // Ручка заканчивается на (15, 15); круглый торец даёт границу 16 dp.
                 moveTo(10.5f, 10.5f)
-                lineTo(15f, 15f)
+                lineTo(14.5f, 14.5f)
             }
         }.build()
     }
@@ -49,27 +49,27 @@ internal object AppIcons {
             viewportWidth = 16f,
             viewportHeight = 16f
         ).apply {
-            // Видимая геометрия ровно 16×16 dp: границы 0..16 на холсте 16×16.
-            // Толщина полосок — ровно 2 dp. Разрывы между концами линий — ровно 5 dp.
+            // Видимая геометрия ровно 16×16 dp при толщине 3 dp.
+            // Свободное пространство между линиями — 3,5 dp; разрывы по горизонтали — 5 dp.
             path(
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = strokeWidthDp,
                 strokeLineCap = StrokeCap.Round
             ) {
-                moveTo(1f, 1f)
-                lineTo(8.125f, 1f)
-                moveTo(13.125f, 1f)
-                lineTo(15f, 1f)
+                moveTo(1.5f, 1.5f)
+                lineTo(8.5f, 1.5f)
+                moveTo(13.5f, 1.5f)
+                lineTo(14.5f, 1.5f)
 
-                moveTo(1f, 8f)
-                lineTo(2.7f, 8f)
-                moveTo(7.7f, 8f)
-                lineTo(15f, 8f)
+                moveTo(1.5f, 8f)
+                lineTo(3.2f, 8f)
+                moveTo(8.2f, 8f)
+                lineTo(14.5f, 8f)
 
-                moveTo(1f, 15f)
-                lineTo(8.125f, 15f)
-                moveTo(13.125f, 15f)
-                lineTo(15f, 15f)
+                moveTo(1.5f, 14.5f)
+                lineTo(8.5f, 14.5f)
+                moveTo(13.5f, 14.5f)
+                lineTo(14.5f, 14.5f)
             }
         }.build()
     }
