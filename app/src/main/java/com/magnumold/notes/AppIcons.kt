@@ -82,13 +82,13 @@ internal object AppIcons {
         moveTo(8f, 12f); lineTo(8.01f, 12f)
     }
 
-    fun selectionArchive(strokeWidthDp: Float = 1.25f): ImageVector = selectionPlaceholder("SelectionArchive", strokeWidthDp) {
-        moveTo(4.25f, 5.25f); lineTo(11.75f, 5.25f)
-        moveTo(4.75f, 6.25f); lineTo(4.75f, 11.5f)
-        lineTo(11.25f, 11.5f); lineTo(11.25f, 6.25f)
-        moveTo(4.75f, 7.5f); lineTo(7f, 7.5f)
-        lineTo(7.5f, 8.5f); lineTo(8.5f, 8.5f)
-        lineTo(9f, 7.5f); lineTo(11.25f, 7.5f)
+    fun selectionPin(strokeWidthDp: Float = 1.25f): ImageVector = selectionPlaceholder("SelectionPin", strokeWidthDp) {
+        moveTo(6f, 4.25f); lineTo(10f, 4.25f)
+        moveTo(6.5f, 4.25f); lineTo(6.5f, 7.25f)
+        moveTo(9.5f, 4.25f); lineTo(9.5f, 7.25f)
+        moveTo(5.25f, 7.25f); lineTo(10.75f, 7.25f)
+        moveTo(8f, 7.25f); lineTo(8f, 12.25f)
+        moveTo(6.5f, 12.25f); lineTo(9.5f, 12.25f)
     }
 
     fun selectionFolder(strokeWidthDp: Float = 1.25f): ImageVector = selectionPlaceholder("SelectionFolder", strokeWidthDp) {
