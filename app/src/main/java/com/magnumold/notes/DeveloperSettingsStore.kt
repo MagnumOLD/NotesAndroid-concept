@@ -21,7 +21,7 @@ internal data class AppCardTypographySettings(
   secondaryTextTopSpacingDp=secondaryTextTopSpacingDp.coerceIn(0,24)
  )
 }
-internal class DeveloperSettingsStore(private val preferences:SharedPreferences){
+internal class DeveloperSettingsStore(internal val preferences:SharedPreferences){
  fun loadEnabled()=preferences.getBoolean(KEY_ENABLED,false)
  fun saveEnabled(enabled:Boolean){preferences.edit().putBoolean(KEY_ENABLED,enabled).apply()}
  fun loadChromeSettings()=AppChromeSettings(topBarFontOffsetSp=preferences.getInt(KEY_TOP_FONT,0),topBarHeightOffsetDp=preferences.getInt(KEY_TOP_HEIGHT,0),secondaryBarFontOffsetSp=preferences.getInt(KEY_SECONDARY_FONT,0),secondaryBarHeightOffsetDp=preferences.getInt(KEY_SECONDARY_HEIGHT,0),topBarLineHeightSp=preferences.getInt(KEY_TOP_LINE_HEIGHT,24),secondaryBarLineHeightSp=preferences.getInt(KEY_SECONDARY_LINE_HEIGHT,24)).normalized()
