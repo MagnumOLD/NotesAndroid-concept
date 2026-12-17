@@ -22,52 +22,52 @@ internal object AppIcons {
             viewportWidth = 24f,
             viewportHeight = 24f
         ).apply {
-            // Геометрия 16×16 dp по видимым границам, центрирована на холсте 24×24 dp.
-            // Толщина линий и диаметр точек пропорционально уменьшены.
+            // Видимая геометрия ровно 18×18 dp: границы 3..21 на холсте 24×24.
+            // Толщина полосок и диаметр круглых точек — ровно 2 dp.
             path(
                 stroke = SolidColor(Color.Black),
-                strokeLineWidth = 1.4545455f,
+                strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round
             ) {
-                moveTo(4.7272725f, 4.7272725f)
-                lineTo(12.227273f, 4.7272725f)
-                moveTo(17.59091f, 4.7272725f)
-                lineTo(19.272728f, 4.7272725f)
+                moveTo(4f, 4f)
+                lineTo(12.25f, 4f)
+                moveTo(17.75f, 4f)
+                lineTo(20f, 4f)
 
-                moveTo(4.7272725f, 12f)
-                lineTo(6.590909f, 12f)
-                moveTo(11.227273f, 12f)
-                lineTo(19.272728f, 12f)
+                moveTo(4f, 12f)
+                lineTo(6.45f, 12f)
+                moveTo(11.15f, 12f)
+                lineTo(20f, 12f)
 
-                moveTo(4.7272725f, 19.272728f)
-                lineTo(12.227273f, 19.272728f)
-                moveTo(17.59091f, 19.272728f)
-                lineTo(19.272728f, 19.272728f)
+                moveTo(4f, 20f)
+                lineTo(12.25f, 20f)
+                moveTo(17.75f, 20f)
+                lineTo(20f, 20f)
             }
-            // Три круглые точки диаметром 1.4545455 dp.
+            // Три круглые точки диаметром ровно 2 dp.
             path(
                 fill = SolidColor(Color.Black),
                 pathFillType = PathFillType.NonZero
             ) {
-                moveTo(15.454545f, 4.7272725f)
-                curveTo(15.454545f, 5.129f, 15.129f, 5.4545455f, 14.727273f, 5.4545455f)
-                curveTo(14.325545f, 5.4545455f, 14f, 5.129f, 14f, 4.7272725f)
-                curveTo(14f, 4.325545f, 14.325545f, 4f, 14.727273f, 4f)
-                curveTo(15.129f, 4f, 15.454545f, 4.325545f, 15.454545f, 4.7272725f)
+                moveTo(16f, 4f)
+                curveTo(16f, 4.552285f, 15.552285f, 5f, 15f, 5f)
+                curveTo(14.447715f, 5f, 14f, 4.552285f, 14f, 4f)
+                curveTo(14f, 3.447715f, 14.447715f, 3f, 15f, 3f)
+                curveTo(15.552285f, 3f, 16f, 3.447715f, 16f, 4f)
                 close()
 
                 moveTo(10f, 12f)
-                curveTo(10f, 12.401727f, 9.674455f, 12.727273f, 9.272727f, 12.727273f)
-                curveTo(8.871f, 12.727273f, 8.545455f, 12.401727f, 8.545455f, 12f)
-                curveTo(8.545455f, 11.598273f, 8.871f, 11.272727f, 9.272727f, 11.272727f)
-                curveTo(9.674455f, 11.272727f, 10f, 11.598273f, 10f, 12f)
+                curveTo(10f, 12.552285f, 9.552285f, 13f, 9f, 13f)
+                curveTo(8.447715f, 13f, 8f, 12.552285f, 8f, 12f)
+                curveTo(8f, 11.447715f, 8.447715f, 11f, 9f, 11f)
+                curveTo(9.552285f, 11f, 10f, 11.447715f, 10f, 12f)
                 close()
 
-                moveTo(15.454545f, 19.272728f)
-                curveTo(15.454545f, 19.674455f, 15.129f, 20f, 14.727273f, 20f)
-                curveTo(14.325545f, 20f, 14f, 19.674455f, 14f, 19.272728f)
-                curveTo(14f, 18.871f, 14.325545f, 18.545455f, 14.727273f, 18.545455f)
-                curveTo(15.129f, 18.545455f, 15.454545f, 18.871f, 15.454545f, 19.272728f)
+                moveTo(16f, 20f)
+                curveTo(16f, 20.552285f, 15.552285f, 21f, 15f, 21f)
+                curveTo(14.447715f, 21f, 14f, 20.552285f, 14f, 20f)
+                curveTo(14f, 19.447715f, 14.447715f, 19f, 15f, 19f)
+                curveTo(15.552285f, 19f, 16f, 19.447715f, 16f, 20f)
                 close()
             }
         }.build()
