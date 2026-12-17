@@ -121,13 +121,37 @@ internal object AppIcons {
         }.build()
     }
 
-    fun selectionTrash(strokeWidthDp: Float = 1.25f): ImageVector = selectionPlaceholder("SelectionTrash", strokeWidthDp) {
-        moveTo(4.5f, 5f); lineTo(11.5f, 5f)
-        moveTo(6f, 3.75f); lineTo(10f, 3.75f)
-        moveTo(5.25f, 6.25f); lineTo(5.75f, 11.75f)
-        lineTo(10.25f, 11.75f); lineTo(10.75f, 6.25f)
-        moveTo(7f, 7.25f); lineTo(7f, 10.5f)
-        moveTo(9f, 7.25f); lineTo(9f, 10.5f)
+    fun selectionTrash(strokeWidthDp: Float = 2f): ImageVector {
+        return ImageVector.Builder(
+            name = "SelectionTrash",
+            defaultWidth = 16.dp,
+            defaultHeight = 16.dp,
+            viewportWidth = 16f,
+            viewportHeight = 16f
+        ).apply {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = strokeWidthDp,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = androidx.compose.ui.graphics.StrokeJoin.Round
+            ) {
+                // Открытая корзина: широкий корпус с лёгким сужением книзу.
+                // Скругление нижних углов — 1 dp; внешний габарит с обводкой — 16×16 dp.
+                moveTo(1f, 1f)
+                lineTo(15f, 1f)
+                lineTo(14f, 14f)
+                arcTo(1f, 1f, 0f, false, true, 13f, 15f)
+                lineTo(3f, 15f)
+                arcTo(1f, 1f, 0f, false, true, 2f, 14f)
+                close()
+
+                // Две симметричные вертикальные полоски внутри корпуса.
+                moveTo(5.5f, 5f)
+                lineTo(5.5f, 11.5f)
+                moveTo(10.5f, 5f)
+                lineTo(10.5f, 11.5f)
+            }
+        }.build()
     }
 
     @Suppress("UNUSED_PARAMETER")
