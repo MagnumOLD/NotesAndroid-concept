@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
  */
 internal object AppIcons {
     fun search(strokeWidthDp: Float = 2f): ImageVector {
-        ImageVector.Builder(
+        return ImageVector.Builder(
             name = "Search",
             defaultWidth = 16.dp,
             defaultHeight = 16.dp,
@@ -42,7 +42,7 @@ internal object AppIcons {
     }
 
     fun settings(strokeWidthDp: Float = 2f): ImageVector {
-        ImageVector.Builder(
+        return ImageVector.Builder(
             name = "Settings",
             defaultWidth = 16.dp,
             defaultHeight = 16.dp,
