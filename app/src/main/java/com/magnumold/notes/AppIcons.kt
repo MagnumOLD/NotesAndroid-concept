@@ -73,4 +73,33 @@ internal object AppIcons {
             }
         }.build()
     }
+
+    fun modules(): ImageVector {
+        return ImageVector.Builder(
+            name = "Modules",
+            defaultWidth = 16.dp,
+            defaultHeight = 16.dp,
+            viewportWidth = 16f,
+            viewportHeight = 16f
+        ).apply {
+            path(fill = SolidColor(Color.Black)) {
+                // Девять заполненных квадратов 3×3 dp, радиус скругления 1 dp.
+                // Координаты 0.5, 6.5 и 12.5 дают одинаковые промежутки по 3 dp.
+                for (y in listOf(0.5f, 6.5f, 12.5f)) {
+                    for (x in listOf(0.5f, 6.5f, 12.5f)) {
+                        moveTo(x + 1f, y)
+                        lineTo(x + 2f, y)
+                        arcTo(1f, 1f, 0f, false, true, x + 3f, y + 1f)
+                        lineTo(x + 3f, y + 2f)
+                        arcTo(1f, 1f, 0f, false, true, x + 2f, y + 3f)
+                        lineTo(x + 1f, y + 3f)
+                        arcTo(1f, 1f, 0f, false, true, x, y + 2f)
+                        lineTo(x, y + 1f)
+                        arcTo(1f, 1f, 0f, false, true, x + 1f, y)
+                        close()
+                    }
+                }
+            }
+        }.build()
+    }
 }
