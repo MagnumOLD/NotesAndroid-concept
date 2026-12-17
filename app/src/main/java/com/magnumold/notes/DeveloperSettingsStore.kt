@@ -1,5 +1,7 @@
 package com.magnumold.notes
 import android.content.SharedPreferences
+import androidx.compose.runtime.staticCompositionLocalOf
+import kotlin.math.roundToInt
 internal data class AppChromeSettings(val topBarFontOffsetSp:Int=0,val topBarHeightOffsetDp:Int=0,val secondaryBarFontOffsetSp:Int=0,val secondaryBarHeightOffsetDp:Int=0,val topBarLineHeightSp:Int=24,val secondaryBarLineHeightSp:Int=24){
  fun normalized()=copy(topBarFontOffsetSp=topBarFontOffsetSp.coerceIn(-4,4),topBarHeightOffsetDp=height(topBarHeightOffsetDp),secondaryBarFontOffsetSp=secondaryBarFontOffsetSp.coerceIn(-4,4),secondaryBarHeightOffsetDp=height(secondaryBarHeightOffsetDp),topBarLineHeightSp=topBarLineHeightSp.coerceIn(18,32),secondaryBarLineHeightSp=secondaryBarLineHeightSp.coerceIn(18,32))
  private fun height(value:Int):Int{val v=value.coerceIn(-8,12);return v-(v+8)%2}
@@ -47,4 +49,25 @@ internal class DeveloperSettingsStore(private val preferences:SharedPreferences)
   const val KEY_CARD_PRIMARY_LINE_HEIGHT="unified_card_primary_line_height_sp";const val KEY_CARD_SECONDARY_LINE_HEIGHT="unified_card_secondary_line_height_sp"
   const val KEY_CARD_SECONDARY_TEXT_TOP_SPACING="unified_card_secondary_text_top_spacing_dp"
  }
+}
+
+internal data class TopBarIconSettings(
+ val slotSizeDp:Int=16,val canvasSizeDp:Int=16,val drawingSizeDp:Int=16,
+ val strokeWidthDp:Float=2f,val spacingDp:Int=24,val touchTargetSizeDp:Int=40
+){
+ fun normalized()=copy(slotSizeDp=slotSizeDp.coerceIn(8,40),canvasSizeDp=canvasSizeDp.coerceIn(8,40),
+  drawingSizeDp=drawingSizeDp.coerceIn(4,32),strokeWidthDp=(strokeWidthDp.coerceIn(1f,4f)*2f).roundToInt()/2f,
+  spacingDp=spacingDp.coerceIn(0,40),touchTargetSizeDp=touchTargetSizeDp.coerceIn(24,64))
+ companion object { val Defaults=TopBarIconSettings() }
+}
+internal val LocalTopBarIconSettings=staticCompositionLocalOf { TopBarIconSettings() }
+internal fun DeveloperSettingsStore.loadTopBarIconSettings()=TopBarIconSettings(
+ slotSizeDp=preferences.getInt("topbar_icon_slot_dp",16),canvasSizeDp=preferences.getInt("topbar_icon_canvas_dp",16),
+ drawingSizeDp=preferences.getInt("topbar_icon_drawing_dp",16),strokeWidthDp=preferences.getFloat("topbar_icon_stroke_dp",2f),
+ spacingDp=preferences.getInt("topbar_icon_spacing_dp",24),touchTargetSizeDp=preferences.getInt("topbar_icon_touch_dp",40)).normalized()
+internal fun DeveloperSettingsStore.saveTopBarIconSettings(settings:TopBarIconSettings){
+ val s=settings.normalized()
+ preferences.edit().putInt("topbar_icon_slot_dp",s.slotSizeDp).putInt("topbar_icon_canvas_dp",s.canvasSizeDp)
+  .putInt("topbar_icon_drawing_dp",s.drawingSizeDp).putFloat("topbar_icon_stroke_dp",s.strokeWidthDp)
+  .putInt("topbar_icon_spacing_dp",s.spacingDp).putInt("topbar_icon_touch_dp",s.touchTargetSizeDp).apply()
 }
