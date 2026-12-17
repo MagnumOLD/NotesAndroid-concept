@@ -48,6 +48,7 @@ internal object AppIcons {
      */
     private fun selectionPlaceholder(
         name: String,
+        strokeWidthDp: Float = 1.25f,
         glyph: androidx.compose.ui.graphics.vector.PathBuilder.() -> Unit
     ): ImageVector {
         return ImageVector.Builder(
@@ -59,7 +60,7 @@ internal object AppIcons {
         ).apply {
             path(
                 stroke = SolidColor(Color.Black),
-                strokeLineWidth = 1.25f,
+                strokeLineWidth = strokeWidthDp,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = androidx.compose.ui.graphics.StrokeJoin.Round
             ) {
@@ -78,13 +79,13 @@ internal object AppIcons {
         }.build()
     }
 
-    fun selectionMore(): ImageVector = selectionPlaceholder("SelectionMore") {
+    fun selectionMore(strokeWidthDp: Float = 1.25f): ImageVector = selectionPlaceholder("SelectionMore", strokeWidthDp) {
         moveTo(8f, 4f); lineTo(8.01f, 4f)
         moveTo(8f, 8f); lineTo(8.01f, 8f)
         moveTo(8f, 12f); lineTo(8.01f, 12f)
     }
 
-    fun selectionArchive(): ImageVector = selectionPlaceholder("SelectionArchive") {
+    fun selectionArchive(strokeWidthDp: Float = 1.25f): ImageVector = selectionPlaceholder("SelectionArchive", strokeWidthDp) {
         moveTo(4.25f, 5.25f); lineTo(11.75f, 5.25f)
         moveTo(4.75f, 6.25f); lineTo(4.75f, 11.5f)
         lineTo(11.25f, 11.5f); lineTo(11.25f, 6.25f)
@@ -93,19 +94,19 @@ internal object AppIcons {
         lineTo(9f, 7.5f); lineTo(11.25f, 7.5f)
     }
 
-    fun selectionFolder(): ImageVector = selectionPlaceholder("SelectionFolder") {
+    fun selectionFolder(strokeWidthDp: Float = 1.25f): ImageVector = selectionPlaceholder("SelectionFolder", strokeWidthDp) {
         moveTo(3.75f, 6f); lineTo(6.6f, 6f)
         lineTo(7.7f, 7.25f); lineTo(12.25f, 7.25f)
         lineTo(11.5f, 11.25f); lineTo(4.5f, 11.25f)
         lineTo(3.75f, 6f)
     }
 
-    fun selectionClose(): ImageVector = selectionPlaceholder("SelectionClose") {
+    fun selectionClose(strokeWidthDp: Float = 1.25f): ImageVector = selectionPlaceholder("SelectionClose", strokeWidthDp) {
         moveTo(5.25f, 5.25f); lineTo(10.75f, 10.75f)
         moveTo(10.75f, 5.25f); lineTo(5.25f, 10.75f)
     }
 
-    fun selectionTrash(): ImageVector = selectionPlaceholder("SelectionTrash") {
+    fun selectionTrash(strokeWidthDp: Float = 1.25f): ImageVector = selectionPlaceholder("SelectionTrash", strokeWidthDp) {
         moveTo(4.5f, 5f); lineTo(11.5f, 5f)
         moveTo(6f, 3.75f); lineTo(10f, 3.75f)
         moveTo(5.25f, 6.25f); lineTo(5.75f, 11.75f)
