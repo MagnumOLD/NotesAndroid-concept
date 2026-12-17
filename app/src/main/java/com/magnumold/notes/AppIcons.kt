@@ -49,28 +49,39 @@ internal object AppIcons {
             viewportWidth = 16f,
             viewportHeight = 16f
         ).apply {
-            // Видимая геометрия ровно 16×16 dp с учётом круглых окончаний.
-            // Толщина — 2,5 dp; вертикальные промежутки — 4,25 dp.
-            // Расстояние между концами сегментов по горизонтали — 5 dp.
-            path(
-                stroke = SolidColor(Color.Black),
-                strokeLineWidth = strokeWidthDp,
-                strokeLineCap = StrokeCap.Round
-            ) {
-                moveTo(1.25f, 1.25f)
-                lineTo(8.5f, 1.25f)
-                moveTo(13.5f, 1.25f)
-                lineTo(14.75f, 1.25f)
+            // Толщина полос — 2,5 dp, радиус всех четырёх углов каждой полосы — 1 dp.
+            // Координаты скорректированы так, чтобы сохранить прежние внешние границы 16×16 dp
+            // и прежние видимые промежутки между сегментами.
+            path(fill = SolidColor(Color.Black)) {
+                fun roundedBar(left: Float, centerY: Float, right: Float) {
+                    val half = strokeWidthDp / 2f
+                    val radius = 1f
+                    val top = centerY - half
+                    val bottom = centerY + half
 
-                moveTo(1.25f, 8f)
-                lineTo(3.2f, 8f)
-                moveTo(8.2f, 8f)
-                lineTo(14.75f, 8f)
+                    moveTo(left + radius, top)
+                    lineTo(right - radius, top)
+                    arcTo(radius, radius, 0f, false, true, right, top + radius)
+                    lineTo(right, bottom - radius)
+                    arcTo(radius, radius, 0f, false, true, right - radius, bottom)
+                    lineTo(left + radius, bottom)
+                    arcTo(radius, radius, 0f, false, true, left, bottom - radius)
+                    lineTo(left, top + radius)
+                    arcTo(radius, radius, 0f, false, true, left + radius, top)
+                    close()
+                }
 
-                moveTo(1.25f, 14.75f)
-                lineTo(8.5f, 14.75f)
-                moveTo(13.5f, 14.75f)
-                lineTo(14.75f, 14.75f)
+                // Первая строка
+                roundedBar(0f, 1.25f, 9.75f)
+                roundedBar(12.25f, 1.25f, 16f)
+
+                // Вторая строка
+                roundedBar(0f, 8f, 4.45f)
+                roundedBar(6.95f, 8f, 16f)
+
+                // Третья строка
+                roundedBar(0f, 14.75f, 9.75f)
+                roundedBar(12.25f, 14.75f, 16f)
             }
         }.build()
     }
