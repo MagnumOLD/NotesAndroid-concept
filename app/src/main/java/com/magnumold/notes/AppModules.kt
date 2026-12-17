@@ -196,7 +196,7 @@ internal fun ModulesScreen(
                         Icon(Icons.Outlined.Close, contentDescription = "Снять выделение")
                     }
                 } else {
-                    IconButton(onClick = onOpenManagement) {
+                    TopBarIconSlot(onClick = onOpenManagement, leadingGap = false) {
                         Icon(AppIcons.modules(), contentDescription = "Управление модулями")
                     }
                 }
