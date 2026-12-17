@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -66,7 +67,7 @@ private fun TopBarIconSlot(
                 ),
             contentAlignment = Alignment.Center
         ) {
-            Box(Modifier.size(iconSettings.canvasSizeDp.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(iconSettings.canvasSizeDp.dp).clipToBounds(), contentAlignment = Alignment.Center) {
                 Box(Modifier.graphicsLayer(scaleX = iconSettings.drawingSizeDp / 16f, scaleY = iconSettings.drawingSizeDp / 16f), contentAlignment = Alignment.Center) { content() }
             }
         }
@@ -305,11 +306,11 @@ internal fun NotesHome(
                             if (searchVisible) {
                                 AppIcon(NoteIcon.Close, contentDescription = "Поиск")
                             } else {
-                                Icon(imageVector = AppIcons.search(topBarIconSettings.strokeWidthDp), contentDescription = "Поиск")
+                                Icon(imageVector = AppIcons.search(topBarIconSettings.strokeWidthDp * 16f / topBarIconSettings.drawingSizeDp), contentDescription = "Поиск")
                             }
                         }
                         TopBarIconSlot(onClick = onOpenSettings) {
-                            Icon(imageVector = AppIcons.settings(topBarIconSettings.strokeWidthDp), contentDescription = "Настройки")
+                            Icon(imageVector = AppIcons.settings(topBarIconSettings.strokeWidthDp * 16f / topBarIconSettings.drawingSizeDp), contentDescription = "Настройки")
                         }
                     }
             }
