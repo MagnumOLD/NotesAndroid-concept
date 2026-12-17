@@ -71,6 +71,7 @@ internal fun NotesApp(
             }
             var developerModeEnabled by remember(developerSettingsStore) { androidx.compose.runtime.mutableStateOf(developerSettingsStore.loadEnabled()) }
             var chromeSettings by remember(developerSettingsStore) { androidx.compose.runtime.mutableStateOf(developerSettingsStore.loadChromeSettings()) }
+            var topBarIconSettings by remember(developerSettingsStore) { androidx.compose.runtime.mutableStateOf(developerSettingsStore.loadTopBarIconSettings()) }
             var cardTypographySettings by remember(developerSettingsStore) {
                 androidx.compose.runtime.mutableStateOf(developerSettingsStore.loadCardTypographySettings())
             }
@@ -309,6 +310,7 @@ internal fun NotesApp(
 
             androidx.compose.runtime.CompositionLocalProvider(
                 LocalAppChromeSettings provides chromeSettings,
+                LocalTopBarIconSettings provides topBarIconSettings,
                 LocalUnifiedCardTypographySettings provides cardTypographySettings
             ) {
             NotesTheme(dark, activeThemeColors) {
