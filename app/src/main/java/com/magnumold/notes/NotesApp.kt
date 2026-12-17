@@ -438,6 +438,11 @@ internal fun NotesApp(
                              chromeSettings = updated.normalized()
                              developerSettingsStore.saveChromeSettings(chromeSettings)
                          },
+                         topBarIconSettings = topBarIconSettings,
+                         onTopBarIconSettingsChange = { updated ->
+                             topBarIconSettings = updated.normalized()
+                             developerSettingsStore.saveTopBarIconSettings(topBarIconSettings)
+                         },
                          cardTypographySettings = cardTypographySettings,
                          onCardTypographySettingsChange = { updated ->
                              cardTypographySettings = updated.normalized()
