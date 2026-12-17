@@ -21,49 +21,24 @@ internal object AppIcons {
             viewportWidth = 24f,
             viewportHeight = 24f
         ).apply {
-            // Видимая геометрия ровно 16×16 dp, как у Settings; толщина обводки — 2 dp.
+            // Полный видимый габарит — 16×16 dp с учётом обводки 2 dp.
             path(
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round
             ) {
-                moveTo(15.9000f, 10.3216f)
-                lineTo(15.7952f, 11.3849f)
-                lineTo(15.4852f, 12.4070f)
-                lineTo(14.9814f, 13.3491f)
-                lineTo(14.3045f, 14.1750f)
-                lineTo(13.4786f, 14.8519f)
-                lineTo(12.5365f, 15.3557f)
-                lineTo(11.5144f, 15.6657f)
-                lineTo(10.4511f, 15.7705f)
-                lineTo(9.3878f, 15.6657f)
-                lineTo(8.3657f, 15.3557f)
-                lineTo(7.4236f, 14.8519f)
-                lineTo(6.5977f, 14.1750f)
-                lineTo(5.9208f, 13.3491f)
-                lineTo(5.4170f, 12.4070f)
-                lineTo(5.1070f, 11.3849f)
-                lineTo(5.0022f, 10.3216f)
-                lineTo(5.1070f, 9.2583f)
-                lineTo(5.4170f, 8.2362f)
-                lineTo(5.9208f, 7.2941f)
-                lineTo(6.5977f, 6.4682f)
-                lineTo(7.4236f, 5.7913f)
-                lineTo(8.3657f, 5.2875f)
-                lineTo(9.3878f, 4.9775f)
-                lineTo(10.4511f, 4.8727f)
-                lineTo(11.5144f, 4.9775f)
-                lineTo(12.5365f, 5.2875f)
-                lineTo(13.4786f, 5.7913f)
-                lineTo(14.3045f, 6.4682f)
-                lineTo(14.9814f, 7.2941f)
-                lineTo(15.4852f, 8.2362f)
-                lineTo(15.7952f, 9.2583f)
-                lineTo(15.9000f, 10.3216f)
-                close()
+                // Настоящая окружность: радиус 5.5 dp, внешние границы 4..17 dp.
+                moveTo(16f, 10.5f)
+                arcTo(
+                    rect = androidx.compose.ui.geometry.Rect(5f, 5f, 16f, 16f),
+                    startAngleDegrees = 0f,
+                    sweepAngleDegrees = 360f,
+                    forceMoveTo = false
+                )
 
-                moveTo(14.4750f, 14.4750f)
-                lineTo(19.0000f, 19.0000f)
+                // Ручка заканчивается на (19, 19); круглый торец даёт границу 20 dp.
+                moveTo(14.5f, 14.5f)
+                lineTo(19f, 19f)
             }
         }.build()
     }
