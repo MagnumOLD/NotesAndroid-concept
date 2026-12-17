@@ -110,6 +110,7 @@ internal fun NotesHome(
     moduleTextBases: ModuleTextBaseConfiguration = ModuleTextBaseConfiguration()
 ) {
     val topBarIconSettings = LocalTopBarIconSettings.current
+    val selectionIconStrokeWidth = 1.25f * 16f / topBarIconSettings.drawingSizeDp
     var selectedNoteIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var showDeleteConfirmation by remember { mutableStateOf(false) }
     var showMoveMenu by remember { mutableStateOf(false) }
@@ -237,7 +238,7 @@ internal fun NotesHome(
                         val allSelectedShownOnHome = selectedRecords.isNotEmpty() && selectedRecords.all { it.showOnHome }
                         Box {
                             TopBarIconSlot(onClick = { showSelectionActionsMenu = true }, leadingGap = false) {
-                                Icon(imageVector = AppIcons.selectionMore(), contentDescription = "Дополнительные действия")
+                                Icon(imageVector = AppIcons.selectionMore(selectionIconStrokeWidth), contentDescription = "Дополнительные действия")
                             }
                             DropdownMenu(
                                 expanded = showSelectionActionsMenu,
@@ -270,10 +271,10 @@ internal fun NotesHome(
                             }
                         }
                         TopBarIconSlot(onClick = { onArchiveSelected(selectedNoteIds); selectedNoteIds = emptySet() }) {
-                            Icon(imageVector = AppIcons.selectionArchive(), contentDescription = "В архив")
+                            Icon(imageVector = AppIcons.selectionArchive(selectionIconStrokeWidth), contentDescription = "В архив")
                         }
                         TopBarIconSlot(onClick = { showMoveMenu = true }, enabled = collectionsAvailable) {
-                            Icon(imageVector = AppIcons.selectionFolder(), contentDescription = "Переместить заметки")
+                            Icon(imageVector = AppIcons.selectionFolder(selectionIconStrokeWidth), contentDescription = "Переместить заметки")
                         }
                         DropdownMenu(expanded = showMoveMenu, onDismissRequest = { showMoveMenu = false }) {
                             if (activeCollectionId != null) DropdownMenuItem(text = { Text("В основной блокнот") }, onClick = {
@@ -289,10 +290,10 @@ internal fun NotesHome(
                             }
                         }
                         TopBarIconSlot(onClick = { selectedNoteIds = emptySet() }) {
-                            Icon(imageVector = AppIcons.selectionClose(), contentDescription = "Отменить выделение")
+                            Icon(imageVector = AppIcons.selectionClose(selectionIconStrokeWidth), contentDescription = "Отменить выделение")
                         }
                         TopBarIconSlot(onClick = { showDeleteConfirmation = true }) {
-                            Icon(imageVector = AppIcons.selectionTrash(), contentDescription = "Удалить выбранные заметки")
+                            Icon(imageVector = AppIcons.selectionTrash(selectionIconStrokeWidth), contentDescription = "Удалить выбранные заметки")
                         }
                     } else {
                         Text(screenTitle, style = AppTypography.screenTitleStyle())
