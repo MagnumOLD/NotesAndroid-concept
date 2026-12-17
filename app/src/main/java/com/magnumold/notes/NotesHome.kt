@@ -310,7 +310,7 @@ internal fun NotesHome(
                             }
                         }
                         TopBarIconSlot(onClick = onOpenSettings) {
-                            Icon(imageVector = AppIcons.settings(3f * 16f / topBarIconSettings.drawingSizeDp), contentDescription = "Настройки")
+                            Icon(imageVector = AppIcons.settings(2f * 16f / topBarIconSettings.drawingSizeDp), contentDescription = "Настройки")
                         }
                     }
             }

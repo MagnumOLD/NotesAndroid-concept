@@ -49,8 +49,8 @@ internal object AppIcons {
             viewportWidth = 16f,
             viewportHeight = 16f
         ).apply {
-            // Видимая геометрия ровно 16×16 dp при толщине 3 dp.
-            // Свободное пространство между линиями — 3,5 dp; разрывы по горизонтали — 5 dp.
+            // Видимая геометрия ровно 16×16 dp при толщине 2 dp.
+            // Свободное пространство между линиями — 4,5 dp; разрывы по горизонтали — 5 dp.
             path(
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = strokeWidthDp,
