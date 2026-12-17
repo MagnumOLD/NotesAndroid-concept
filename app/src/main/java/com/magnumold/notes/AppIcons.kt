@@ -64,17 +64,13 @@ internal object AppIcons {
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = androidx.compose.ui.graphics.StrokeJoin.Round
             ) {
-                // Внешний видимый габарит рамки — ровно 16×16 dp с учётом stroke 1.25 dp.
+                // Простой квадрат: внешний видимый габарит ровно 16×16 dp с учётом stroke 1.25 dp.
                 // Осевая линия обводки проходит по координатам 0.625…15.375 dp.
-                moveTo(3.875f, 0.625f)
-                lineTo(12.125f, 0.625f)
-                arcTo(3.25f, 3.25f, 0f, false, true, 15.375f, 3.875f)
-                lineTo(15.375f, 12.125f)
-                arcTo(3.25f, 3.25f, 0f, false, true, 12.125f, 15.375f)
-                lineTo(3.875f, 15.375f)
-                arcTo(3.25f, 3.25f, 0f, false, true, 0.625f, 12.125f)
-                lineTo(0.625f, 3.875f)
-                arcTo(3.25f, 3.25f, 0f, false, true, 3.875f, 0.625f)
+                moveTo(0.625f, 0.625f)
+                lineTo(15.375f, 0.625f)
+                lineTo(15.375f, 15.375f)
+                lineTo(0.625f, 15.375f)
+                close()
                 glyph()
             }
         }.build()
