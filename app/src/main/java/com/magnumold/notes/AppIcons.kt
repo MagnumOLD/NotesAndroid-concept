@@ -70,7 +70,7 @@ internal object AppIcons {
                 moveTo(1.25f, 14.75f)
                 lineTo(8.5f, 14.75f)
                 moveTo(13.5f, 14.75f)
-                lineTo(14.5f, 14.5f)
+                lineTo(14.75f, 14.75f)
             }
         }.build()
     }
