@@ -27,14 +27,12 @@ internal object AppIcons {
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round
             ) {
-                // Настоящая окружность: радиус 5.5 dp, внешние границы 4..17 dp.
+                // Четыре точные четверти окружности радиусом 5.5 dp.
                 moveTo(16f, 10.5f)
-                arcTo(
-                    rect = androidx.compose.ui.geometry.Rect(5f, 5f, 16f, 16f),
-                    startAngleDegrees = 0f,
-                    sweepAngleDegrees = 360f,
-                    forceMoveTo = false
-                )
+                arcTo(5.5f, 5.5f, 0f, false, true, 10.5f, 16f)
+                arcTo(5.5f, 5.5f, 0f, false, true, 5f, 10.5f)
+                arcTo(5.5f, 5.5f, 0f, false, true, 10.5f, 5f)
+                arcTo(5.5f, 5.5f, 0f, false, true, 16f, 10.5f)
 
                 // Ручка заканчивается на (19, 19); круглый торец даёт границу 20 dp.
                 moveTo(14.5f, 14.5f)
