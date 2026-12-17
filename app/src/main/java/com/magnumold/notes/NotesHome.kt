@@ -233,6 +233,7 @@ internal fun NotesHome(
                         Text("${selectedNoteIds.size} выбрано", style = AppTypography.screenTitleStyle())
                         Spacer(Modifier.weight(1f))
                         val selectedRecords = notes.filter { it.id in selectedNoteIds }
+                        val allSelectedPinned = selectedRecords.isNotEmpty() && selectedRecords.all { it.pinned }
                         val allSelectedFavorite = selectedRecords.isNotEmpty() && selectedRecords.all { it.favorite }
                         val allSelectedShownOnHome = selectedRecords.isNotEmpty() && selectedRecords.all { it.showOnHome }
 
@@ -254,7 +255,7 @@ internal fun NotesHome(
                         }
 
                         TopBarIconSlot(onClick = { onTogglePinned(selectedNoteIds) }) {
-                            Icon(imageVector = AppIcons.selectionPin(selectionIconStrokeWidth), contentDescription = "Закрепить")
+                            Icon(imageVector = AppIcons.selectionPin(selectionIconStrokeWidth), contentDescription = if (allSelectedPinned) "Открепить" else "Закрепить")
                         }
 
                         Box {
