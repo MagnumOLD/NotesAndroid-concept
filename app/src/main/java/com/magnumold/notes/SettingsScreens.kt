@@ -159,6 +159,8 @@ internal fun SettingsScreen(
     onChromeSettingsChange: (AppChromeSettings) -> Unit = {},
     cardTypographySettings: AppCardTypographySettings = AppCardTypographySettings(),
     onCardTypographySettingsChange: (AppCardTypographySettings) -> Unit = {},
+    topBarIconSettings: TopBarIconSettings = TopBarIconSettings(),
+    onTopBarIconSettingsChange: (TopBarIconSettings) -> Unit = {},
     buildVersion: String,
     buildCommit: String,
     isDebugBuild: Boolean,
@@ -287,6 +289,7 @@ internal fun SettingsScreen(
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
             if (developerTopBarVisible) {
+                Column {
                 DeveloperChromeSettingsContent(
                     fontOffset = chromeSettings.topBarFontOffsetSp,
                     lineHeightSp = chromeSettings.topBarLineHeightSp,
@@ -297,6 +300,9 @@ internal fun SettingsScreen(
                     onFontOffsetChange = { onChromeSettingsChange(chromeSettings.copy(topBarFontOffsetSp = it).normalized()) },
                     onHeightOffsetChange = { onChromeSettingsChange(chromeSettings.copy(topBarHeightOffsetDp = it).normalized()) }
                 )
+                HorizontalDivider(color = LocalAppColors.current.divider)
+                DeveloperTopBarIconSettingsContent(topBarIconSettings, onTopBarIconSettingsChange)
+                }
             } else if (developerSecondaryBarVisible) {
                 DeveloperChromeSettingsContent(
                     fontOffset = chromeSettings.secondaryBarFontOffsetSp,
@@ -311,7 +317,7 @@ internal fun SettingsScreen(
             } else if (developerCardTypographyVisible) {
                 DeveloperCardTypographySettingsContent(settings = cardTypographySettings, onSettingsChange = onCardTypographySettingsChange)
             } else if (developerMenuVisible) {
-                SettingsNavigationItem(title = "Top Bar", description = "Размер текста и высота верхней панели", icon = NoteIcon.Modules, showChevron = true, onClick = { developerTopBarVisible = true })
+                SettingsNavigationItem(title = "Top Bar", description = "Размер текста, высота панели и геометрия иконок", icon = NoteIcon.Modules, showChevron = true, onClick = { developerTopBarVisible = true })
                 HorizontalDivider(color = LocalAppColors.current.divider)
                 SettingsNavigationItem(title = "Secondary Bar", description = "Размер текста и высота панели подборок", icon = NoteIcon.Folder, showChevron = true, onClick = { developerSecondaryBarVisible = true })
                 HorizontalDivider(color = LocalAppColors.current.divider)
@@ -656,6 +662,33 @@ private fun DeveloperCardTypographySettingsContent(settings:AppCardTypographySet
   Slider(value=settings.secondaryFontSizeSp.toFloat(),onValueChange={onSettingsChange(settings.copy(secondaryFontSizeSp=it.roundToInt()).normalized())},valueRange=10f..20f,steps=9)
   ListItem(headlineContent={Text("Высота строки")},supportingContent={Text("${settings.secondaryLineHeightSp} sp  (стандарт: 20 sp)")},trailingContent={TextButton(onClick={onSettingsChange(settings.copy(secondaryLineHeightSp=20).normalized())}){Text("Сбросить")}})
   Slider(value=settings.secondaryLineHeightSp.toFloat(),onValueChange={onSettingsChange(settings.copy(secondaryLineHeightSp=it.roundToInt()).normalized())},valueRange=18f..36f,steps=17)
+ }
+}
+
+
+@Composable
+private fun DeveloperTopBarIconSettingsContent(settings:TopBarIconSettings,onSettingsChange:(TopBarIconSettings)->Unit){
+ val defaults=TopBarIconSettings.Defaults
+ Column(Modifier.fillMaxWidth().padding(horizontal=AppSpacing.screenHorizontal)){
+  Text("Иконки",style=AppTypography.sectionHeadingStyle(),modifier=Modifier.padding(top=AppSpacing.md,bottom=AppSpacing.xs))
+  ListItem(headlineContent={Text("Размер слота")},supportingContent={Text("${settings.slotSizeDp} dp  (стандарт: 16 dp)")},trailingContent={TextButton(onClick={onSettingsChange(settings.copy(slotSizeDp=defaults.slotSizeDp))}){Text("Сбросить")}})
+  Slider(value=settings.slotSizeDp.toFloat(),onValueChange={onSettingsChange(settings.copy(slotSizeDp=it.roundToInt()).normalized())},valueRange=8f..40f,steps=31)
+  HorizontalDivider(color=LocalAppColors.current.divider)
+  ListItem(headlineContent={Text("Размер холста")},supportingContent={Text("${settings.canvasSizeDp} dp  (стандарт: 16 dp)")},trailingContent={TextButton(onClick={onSettingsChange(settings.copy(canvasSizeDp=defaults.canvasSizeDp))}){Text("Сбросить")}})
+  Slider(value=settings.canvasSizeDp.toFloat(),onValueChange={onSettingsChange(settings.copy(canvasSizeDp=it.roundToInt()).normalized())},valueRange=8f..40f,steps=31)
+  HorizontalDivider(color=LocalAppColors.current.divider)
+  ListItem(headlineContent={Text("Размер рисунка")},supportingContent={Text("${settings.drawingSizeDp} dp  (стандарт: 16 dp)")},trailingContent={TextButton(onClick={onSettingsChange(settings.copy(drawingSizeDp=defaults.drawingSizeDp))}){Text("Сбросить")}})
+  Slider(value=settings.drawingSizeDp.toFloat(),onValueChange={onSettingsChange(settings.copy(drawingSizeDp=it.roundToInt()).normalized())},valueRange=4f..32f,steps=27)
+  HorizontalDivider(color=LocalAppColors.current.divider)
+  ListItem(headlineContent={Text("Толщина линий поиска и настроек")},supportingContent={Text("${settings.strokeWidthDp} dp  (стандарт: 2 dp)")},trailingContent={TextButton(onClick={onSettingsChange(settings.copy(strokeWidthDp=defaults.strokeWidthDp))}){Text("Сбросить")}})
+  Slider(value=settings.strokeWidthDp,onValueChange={onSettingsChange(settings.copy(strokeWidthDp=it).normalized())},valueRange=1f..4f,steps=5)
+  HorizontalDivider(color=LocalAppColors.current.divider)
+  ListItem(headlineContent={Text("Интервал между иконками")},supportingContent={Text("${settings.spacingDp} dp  (стандарт: 24 dp)")},trailingContent={TextButton(onClick={onSettingsChange(settings.copy(spacingDp=defaults.spacingDp))}){Text("Сбросить")}})
+  Slider(value=settings.spacingDp.toFloat(),onValueChange={onSettingsChange(settings.copy(spacingDp=it.roundToInt()).normalized())},valueRange=0f..40f,steps=39)
+  HorizontalDivider(color=LocalAppColors.current.divider)
+  ListItem(headlineContent={Text("Область нажатия")},supportingContent={Text("${settings.touchTargetSizeDp} dp  (стандарт: 40 dp)")},trailingContent={TextButton(onClick={onSettingsChange(settings.copy(touchTargetSizeDp=defaults.touchTargetSizeDp))}){Text("Сбросить")}})
+  Slider(value=settings.touchTargetSizeDp.toFloat(),onValueChange={onSettingsChange(settings.copy(touchTargetSizeDp=it.roundToInt()).normalized())},valueRange=24f..64f,steps=39)
+  TextButton(onClick={onSettingsChange(defaults)},modifier=Modifier.fillMaxWidth().padding(vertical=AppSpacing.sm)){Text("Сбросить все настройки иконок")}
  }
 }
 
