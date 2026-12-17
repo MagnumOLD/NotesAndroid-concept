@@ -44,7 +44,7 @@ import kotlin.math.abs
  * The visual slot, drawing canvas and clickable target are independently tunable.
  */
 @Composable
-private fun TopBarIconSlot(
+internal fun TopBarIconSlot(
     onClick: () -> Unit,
     enabled: Boolean = true,
     leadingGap: Boolean = true,
