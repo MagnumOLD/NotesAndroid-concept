@@ -53,7 +53,7 @@ internal object AppIcons {
             // Толщина полосок — ровно 2 dp. Разрывы между концами линий — ровно 5 dp.
             path(
                 stroke = SolidColor(Color.Black),
-                strokeLineWidth = 2f,
+                strokeLineWidth = strokeWidthDp,
                 strokeLineCap = StrokeCap.Round
             ) {
                 moveTo(1f, 1f)
