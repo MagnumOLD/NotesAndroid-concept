@@ -302,7 +302,7 @@ internal fun NotesHome(
                             AppIcon(if (searchVisible) NoteIcon.Close else NoteIcon.Search, contentDescription = "Поиск")
                         }
                         TopBarIconSlot(onClick = onOpenSettings) {
-                            AppIcon(NoteIcon.More, contentDescription = "Настройки")
+                            Icon(imageVector = AppIcons.Settings, contentDescription = "Настройки")
                         }
                     }
             }
