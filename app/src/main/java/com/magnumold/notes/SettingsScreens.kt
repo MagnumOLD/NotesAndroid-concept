@@ -177,13 +177,14 @@ internal fun SettingsScreen(
     var moduleCollectionsVisible by remember { mutableStateOf(false) }
     var developerMenuVisible by remember { mutableStateOf(false) }
     var developerTopBarVisible by remember { mutableStateOf(false) }
+    var developerIconsVisible by remember { mutableStateOf(false) }
     var developerSecondaryBarVisible by remember { mutableStateOf(false) }
     var developerCardTypographyVisible by remember { mutableStateOf(false) }
     var versionTapCount by remember { mutableIntStateOf(0) }
     var lastVersionTapAt by remember { mutableLongStateOf(0L) }
     var retentionMenuExpanded by remember { mutableStateOf(false) }
 
-    AppBackHandler(enabled = colorEditorIndex != null || customColorEditorKey != null || dateColorEditorKey != null || personalizationVisible || homePageVisible || cardBehaviorVisible || storageVisible || moduleCollectionsVisible || developerMenuVisible || developerTopBarVisible || developerSecondaryBarVisible || developerCardTypographyVisible) {
+    AppBackHandler(enabled = colorEditorIndex != null || customColorEditorKey != null || dateColorEditorKey != null || personalizationVisible || homePageVisible || cardBehaviorVisible || storageVisible || moduleCollectionsVisible || developerMenuVisible || developerTopBarVisible || developerIconsVisible || developerSecondaryBarVisible || developerCardTypographyVisible) {
         if (colorEditorIndex != null || customColorEditorKey != null || dateColorEditorKey != null) {
             colorEditorIndex = null
             customColorEditorKey = null
@@ -196,6 +197,8 @@ internal fun SettingsScreen(
             cardBehaviorVisible = false
         } else if (storageVisible) {
             storageVisible = false
+        } else if (developerIconsVisible) {
+            developerIconsVisible = false
         } else if (developerTopBarVisible) {
             developerTopBarVisible = false
         } else if (developerSecondaryBarVisible) {
@@ -275,6 +278,7 @@ internal fun SettingsScreen(
                             cardBehaviorVisible -> "Поведение карточек"
                             storageVisible -> "Хранение"
                             moduleCollectionsVisible -> "Подборки"
+                            developerIconsVisible -> "Иконки"
                             developerTopBarVisible -> "Top Bar"
                             developerSecondaryBarVisible -> "Secondary Bar"
                             developerCardTypographyVisible -> "Типографика карточек"
@@ -288,7 +292,9 @@ internal fun SettingsScreen(
         }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
-            if (developerTopBarVisible) {
+            if (developerIconsVisible) {
+                DeveloperTopBarIconSettingsContent(topBarIconSettings, onTopBarIconSettingsChange)
+            } else if (developerTopBarVisible) {
                 Column {
                 DeveloperChromeSettingsContent(
                     fontOffset = chromeSettings.topBarFontOffsetSp,
@@ -301,7 +307,7 @@ internal fun SettingsScreen(
                     onHeightOffsetChange = { onChromeSettingsChange(chromeSettings.copy(topBarHeightOffsetDp = it).normalized()) }
                 )
                 HorizontalDivider(color = LocalAppColors.current.divider)
-                DeveloperTopBarIconSettingsContent(topBarIconSettings, onTopBarIconSettingsChange)
+                SettingsNavigationItem(title = "Иконки", description = "Размеры, толщина линий и расстояние между иконками", icon = NoteIcon.Modules, showChevron = true, onClick = { developerIconsVisible = true })
                 }
             } else if (developerSecondaryBarVisible) {
                 DeveloperChromeSettingsContent(
@@ -317,7 +323,7 @@ internal fun SettingsScreen(
             } else if (developerCardTypographyVisible) {
                 DeveloperCardTypographySettingsContent(settings = cardTypographySettings, onSettingsChange = onCardTypographySettingsChange)
             } else if (developerMenuVisible) {
-                SettingsNavigationItem(title = "Top Bar", description = "Размер текста, высота панели и геометрия иконок", icon = NoteIcon.Modules, showChevron = true, onClick = { developerTopBarVisible = true })
+                SettingsNavigationItem(title = "Top Bar", description = "Размер текста и высота панели", icon = NoteIcon.Modules, showChevron = true, onClick = { developerTopBarVisible = true })
                 HorizontalDivider(color = LocalAppColors.current.divider)
                 SettingsNavigationItem(title = "Secondary Bar", description = "Размер текста и высота панели подборок", icon = NoteIcon.Folder, showChevron = true, onClick = { developerSecondaryBarVisible = true })
                 HorizontalDivider(color = LocalAppColors.current.divider)
