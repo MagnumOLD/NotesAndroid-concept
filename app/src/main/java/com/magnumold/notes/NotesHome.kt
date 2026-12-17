@@ -39,18 +39,21 @@ import androidx.compose.ui.unit.sp
 import kotlin.math.abs
 
 /**
- * A 24.dp visual slot keeps the toolbar layout stable. Its centered 40.dp
- * clickable target extends beyond the slot without changing the Row geometry.
- * Horizontal 12.dp slot insets preserve the previous 48.dp action spacing.
+ * A 24.dp visual slot participates in Row layout. A centered 40.dp clickable
+ * target extends beyond it without changing the slot's measured size.
+ * The first slot has no leading gap; each following slot has 24.dp spacing.
  */
 @Composable
 private fun TopBarIconSlot(
     onClick: () -> Unit,
     enabled: Boolean = true,
+    leadingGap: Boolean = true,
     content: @Composable () -> Unit
 ) {
     Box(
-        modifier = Modifier.padding(horizontal = 12.dp).size(24.dp),
+        modifier = Modifier
+            .padding(start = if (leadingGap) 24.dp else 0.dp)
+            .size(24.dp),
         contentAlignment = Alignment.Center
     ) {
         Box(
@@ -229,7 +232,7 @@ internal fun NotesHome(
                         val allSelectedFavorite = selectedRecords.isNotEmpty() && selectedRecords.all { it.favorite }
                         val allSelectedShownOnHome = selectedRecords.isNotEmpty() && selectedRecords.all { it.showOnHome }
                         Box {
-                            TopBarIconSlot(onClick = { showSelectionActionsMenu = true }) {
+                            TopBarIconSlot(onClick = { showSelectionActionsMenu = true }, leadingGap = false) {
                                 AppIcon(NoteIcon.More, contentDescription = "Дополнительные действия")
                             }
                             DropdownMenu(
@@ -291,11 +294,11 @@ internal fun NotesHome(
                         Text(screenTitle, style = AppTypography.screenTitleStyle())
                         Spacer(Modifier.weight(1f))
                         if (activeButtonLayout == HomeButtonLayout.SEPARATE) {
-                            TopBarIconSlot(onClick = onOpenModules) {
+                            TopBarIconSlot(onClick = onOpenModules, leadingGap = false) {
                                 AppIcon(NoteIcon.Modules, contentDescription = "Модули")
                             }
                         }
-                        TopBarIconSlot(onClick = onToggleSearch) {
+                        TopBarIconSlot(onClick = onToggleSearch, leadingGap = activeButtonLayout != HomeButtonLayout.SEPARATE) {
                             AppIcon(if (searchVisible) NoteIcon.Close else NoteIcon.Search, contentDescription = "Поиск")
                         }
                         TopBarIconSlot(onClick = onOpenSettings) {
