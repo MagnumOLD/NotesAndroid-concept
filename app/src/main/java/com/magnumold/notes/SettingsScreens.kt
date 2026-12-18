@@ -564,36 +564,36 @@ internal fun SettingsScreen(
             } else {
                 SettingsNavigationItem(
                     title = "Главная страница",
-                    description = "Расположение кнопок и действие кнопки «+»",                    showChevron = true,
+                    description = "Расположение кнопок и действие кнопки «+»",                    showChevron = false,
                     onClick = { homePageVisible = true }
                 )
                 HorizontalDivider(color = LocalAppColors.current.divider)
                 SettingsNavigationItem(
                     title = "Персонализация",
-                    description = "Темы и цвета интерфейса и заметок",                    showChevron = true,
+                    description = "Темы и цвета интерфейса и заметок",                    showChevron = false,
                     onClick = { personalizationVisible = true }
                 )
                 HorizontalDivider(color = LocalAppColors.current.divider)
                 SettingsNavigationItem(
                     title = "Поведение карточек",
-                    description = "Интерактивность и состав данных на карточках",                    showChevron = true,
+                    description = "Интерактивность и состав данных на карточках",                    showChevron = false,
                     onClick = { cardBehaviorVisible = true }
                 )
                 HorizontalDivider(color = LocalAppColors.current.divider)
                 SettingsNavigationItem(
                     title = "Подборки",
-                    description = "Доступ между модулями и показ на главной",                    showChevron = true,
+                    description = "Доступ между модулями и показ на главной",                    showChevron = false,
                     onClick = { moduleCollectionsVisible = true }
                 )
                 HorizontalDivider(color = LocalAppColors.current.divider)
                 SettingsNavigationItem(
                     title = "Хранение",
-                    description = "Архив, корзина и срок хранения удалённых записей",                    showChevron = true,
+                    description = "Архив, корзина и срок хранения удалённых записей",                    showChevron = false,
                     onClick = { storageVisible = true }
                 )
                 if (developerModeEnabled) {
                     HorizontalDivider(color = LocalAppColors.current.divider)
-                    SettingsNavigationItem(title = "Для разработчиков", description = "Экспериментальная настройка интерфейса", showChevron = true, onClick = { developerMenuVisible = true })
+                    SettingsNavigationItem(title = "Для разработчиков", description = "Экспериментальная настройка интерфейса", showChevron = false, onClick = { developerMenuVisible = true })
                 }
                 HorizontalDivider(color = LocalAppColors.current.divider)
                 ListItem(headlineContent = { Text("Данные", style = AppTypography.emphasisBodyStyle()) }, modifier = Modifier.padding(horizontal = AppSpacing.settingsListItemOuterInset))
