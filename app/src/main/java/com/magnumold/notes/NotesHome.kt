@@ -111,6 +111,7 @@ internal fun NotesHome(
 ) {
     val topBarIconSettings = LocalTopBarIconSettings.current
     val selectionIconStrokeWidth = 1.25f * 16f / topBarIconSettings.drawingSizeDp
+    val selectionPinStrokeWidth = 2f * 16f / topBarIconSettings.drawingSizeDp
     val selectionMoreStrokeWidth = 2f * 16f / topBarIconSettings.drawingSizeDp
     var selectedNoteIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var showDeleteConfirmation by remember { mutableStateOf(false) }
@@ -256,7 +257,7 @@ internal fun NotesHome(
                         }
 
                         TopBarIconSlot(onClick = { onTogglePinned(selectedNoteIds) }) {
-                            Icon(imageVector = AppIcons.selectionPin(selectionIconStrokeWidth), contentDescription = if (allSelectedPinned) "Открепить" else "Закрепить")
+                            Icon(imageVector = AppIcons.selectionPin(selectionPinStrokeWidth), contentDescription = if (allSelectedPinned) "Открепить" else "Закрепить")
                         }
 
                         Box {
