@@ -130,3 +130,10 @@ private fun FloatingActionCircle(
         content = action.content
     )
 }
+
+
+internal fun homeAddRecordTypeForScreen(
+    isMainHome: Boolean,
+    homeAddRecordType: RecordType,
+    activeModule: AppModule
+): RecordType? = if (isMainHome) homeAddRecordType else activeModule.recordType
