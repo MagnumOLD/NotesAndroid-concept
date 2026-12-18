@@ -13,11 +13,11 @@ val gitCommit = providers.environmentVariable("APP_GIT_COMMIT")
     .orElse(providers.environmentVariable("GITHUB_SHA"))
     .orElse(
         providers.exec {
-            commandLine("git", "rev-parse", "--short=7", "HEAD")
+            commandLine("git", "rev-parse", "HEAD")
         }.standardOutput.asText.map { it.trim() }
     )
     .get()
-    .take(7)
+    .trim()
 
 android {
     namespace = "com.magnumold.notes"
