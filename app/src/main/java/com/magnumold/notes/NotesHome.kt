@@ -110,7 +110,7 @@ internal fun NotesHome(
     moduleTextBases: ModuleTextBaseConfiguration = ModuleTextBaseConfiguration()
 ) {
     val topBarIconSettings = LocalTopBarIconSettings.current
-    val selectionIconStrokeWidth = 1.25f * 16f / topBarIconSettings.drawingSizeDp
+    val selectionIconStrokeWidth = 2f * 16f / topBarIconSettings.drawingSizeDp
     val selectionPinStrokeWidth = 2f * 16f / topBarIconSettings.drawingSizeDp
     val selectionMoreStrokeWidth = 2f * 16f / topBarIconSettings.drawingSizeDp
     var selectedNoteIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
