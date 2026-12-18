@@ -641,16 +641,15 @@ internal fun SettingsScreen(
                     SettingsNavigationItem(title = "Для разработчиков", description = "Экспериментальная настройка интерфейса", showChevron = false, onClick = { developerMenuVisible = true })
                 }
                 HorizontalDivider(color = LocalAppColors.current.divider)
-                ListItem(headlineContent = { Text("Данные", style = AppTypography.emphasisBodyStyle()) }, modifier = Modifier.padding(horizontal = AppSpacing.settingsListItemOuterInset))
                 SettingsNavigationItem(
-                    title = "Экспорт заметок",
-                    description = "Записи, архив, корзина и данные восстановления в JSON-файл",
+                    title = "Экспорт данных",
+                    description = "Сохранить данные приложения в JSON-файл",
                     icon = NoteIcon.Upload,
                     onClick = onExport
                 )
                 SettingsNavigationItem(
-                    title = "Импорт заметок",
-                    description = "Добавить заметки из резервной копии",
+                    title = "Импорт данных",
+                    description = "Загрузить данные приложения из резервной копии",
                     icon = NoteIcon.Download,
                     onClick = onImport
                 )
