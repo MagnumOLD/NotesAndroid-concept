@@ -98,13 +98,33 @@ internal object AppIcons {
         }.build()
     }
 
-    fun selectionPin(strokeWidthDp: Float = 1.25f): ImageVector = selectionPlaceholder("SelectionPin", strokeWidthDp) {
-        moveTo(6f, 4.25f); lineTo(10f, 4.25f)
-        moveTo(6.5f, 4.25f); lineTo(6.5f, 7.25f)
-        moveTo(9.5f, 4.25f); lineTo(9.5f, 7.25f)
-        moveTo(5.25f, 7.25f); lineTo(10.75f, 7.25f)
-        moveTo(8f, 7.25f); lineTo(8f, 12.25f)
-        moveTo(6.5f, 12.25f); lineTo(9.5f, 12.25f)
+    fun selectionPin(strokeWidthDp: Float = 2f): ImageVector {
+        return ImageVector.Builder(
+            name = "SelectionPin",
+            defaultWidth = 16.dp,
+            defaultHeight = 16.dp,
+            viewportWidth = 16f,
+            viewportHeight = 16f
+        ).apply {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = strokeWidthDp,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = androidx.compose.ui.graphics.StrokeJoin.Round
+            ) {
+                // Утверждённый силуэт 8Б: широкая головка, короткий симметричный скос,
+                // центральный стержень. Координаты скорректированы под stroke 2 dp.
+                moveTo(1f, 1f)
+                lineTo(15f, 1f)
+                lineTo(12.63f, 6.04f)
+                lineTo(15f, 8.28f)
+                lineTo(1f, 8.28f)
+                lineTo(3.37f, 6.04f)
+                close()
+                moveTo(8f, 8.28f)
+                lineTo(8f, 15f)
+            }
+        }.build()
     }
 
     fun selectionFolder(strokeWidthDp: Float = 1.25f): ImageVector = selectionPlaceholder("SelectionFolder", strokeWidthDp) {
