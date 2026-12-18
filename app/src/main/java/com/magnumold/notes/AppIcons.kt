@@ -42,40 +42,6 @@ internal object AppIcons {
     }
 
 
-    /**
-     * Временные заглушки действий режима выделения.
-     * Все пять используют одну сетку 16×16 dp, одинаковую рамку и толщину линий.
-     */
-    private fun selectionPlaceholder(
-        name: String,
-        strokeWidthDp: Float = 1.25f,
-        glyph: androidx.compose.ui.graphics.vector.PathBuilder.() -> Unit
-    ): ImageVector {
-        return ImageVector.Builder(
-            name = name,
-            defaultWidth = 16.dp,
-            defaultHeight = 16.dp,
-            viewportWidth = 16f,
-            viewportHeight = 16f
-        ).apply {
-            path(
-                stroke = SolidColor(Color.Black),
-                strokeLineWidth = strokeWidthDp,
-                strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = androidx.compose.ui.graphics.StrokeJoin.Round
-            ) {
-                // Простой квадрат: внешний видимый габарит ровно 16×16 dp с учётом stroke 1.25 dp.
-                // Осевая линия обводки проходит по координатам 0.625…15.375 dp.
-                moveTo(0.625f, 0.625f)
-                lineTo(15.375f, 0.625f)
-                lineTo(15.375f, 15.375f)
-                lineTo(0.625f, 15.375f)
-                close()
-                glyph()
-            }
-        }.build()
-    }
-
     fun selectionMore(strokeWidthDp: Float = 2f): ImageVector {
         return ImageVector.Builder(
             name = "SelectionMore",
@@ -127,11 +93,37 @@ internal object AppIcons {
         }.build()
     }
 
-    fun selectionFolder(strokeWidthDp: Float = 1.25f): ImageVector = selectionPlaceholder("SelectionFolder", strokeWidthDp) {
-        moveTo(3.75f, 6f); lineTo(6.6f, 6f)
-        lineTo(7.7f, 7.25f); lineTo(12.25f, 7.25f)
-        lineTo(11.5f, 11.25f); lineTo(4.5f, 11.25f)
-        lineTo(3.75f, 6f)
+    fun selectionFolder(strokeWidthDp: Float = 2f): ImageVector {
+        return ImageVector.Builder(
+            name = "SelectionFolder",
+            defaultWidth = 16.dp,
+            defaultHeight = 16.dp,
+            viewportWidth = 16f,
+            viewportHeight = 16f
+        ).apply {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = strokeWidthDp,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = androidx.compose.ui.graphics.StrokeJoin.Round
+            ) {
+                // Исходные пропорции варианта 4 сохранены в верхней части.
+                // Верхняя геометрия поднята без растяжения; увеличен только нижний корпус.
+                // Обводка 2 dp даёт видимые границы ровно от 0 до 16 dp.
+                moveTo(1f, 3f)
+                lineTo(1f, 2f)
+                quadraticTo(1f, 1f, 2f, 1f)
+                lineTo(7f, 1f)
+                lineTo(8.5f, 2.5f)
+                lineTo(14f, 2.5f)
+                quadraticTo(15f, 2.5f, 15f, 3.5f)
+                lineTo(15f, 14f)
+                quadraticTo(15f, 15f, 14f, 15f)
+                lineTo(2f, 15f)
+                quadraticTo(1f, 15f, 1f, 14f)
+                close()
+            }
+        }.build()
     }
 
     fun selectionClose(strokeWidthDp: Float = 2f): ImageVector {
