@@ -266,21 +266,6 @@ internal fun PurchaseEditor(
                 )
             }
         },
-        floatingActionButton = {
-            if (note.type == RecordType.PURCHASE && !isPurchaseListItem) {
-                Box(modifier = Modifier.offset(y = PrimaryAddButtonDimensions.verticalOffset)) {
-                    FloatingActionButton(
-                        modifier = Modifier.size(PrimaryAddButtonDimensions.diameter),
-                        onClick = { createChild(RecordType.PURCHASE) },
-                        containerColor = addButtonColor,
-                        contentColor = noteTextColor(addButtonColor),
-                        shape = androidx.compose.foundation.shape.CircleShape
-                    ) {
-                        AppIcon(NoteIcon.AddBlock, contentDescription = "Добавить товар", modifier = Modifier.size(28.dp))
-                    }
-                }
-            }
-        }
     ) { padding ->
         LazyColumn(
             state = listState,

@@ -682,17 +682,17 @@ internal fun NoteEditor(
         },
         floatingActionButton = {
             if (note.type == RecordType.TASK && !isTaskListItem) {
-                Box(modifier = Modifier.offset(y = PrimaryAddButtonDimensions.verticalOffset)) {
-                    FloatingActionButton(
-                        modifier = Modifier.size(PrimaryAddButtonDimensions.diameter),
-                        onClick = { createChild(RecordType.TASK) },
-                        containerColor = addButtonColor,
-                        contentColor = noteTextColor(addButtonColor),
-                        shape = androidx.compose.foundation.shape.CircleShape
-                    ) {
-                        AppIcon(NoteIcon.AddBlock, contentDescription = "Добавить задачу", modifier = Modifier.size(28.dp))
-                    }
-                }
+                AppFloatingActions(
+                    actions = listOf(
+                        AppFloatingActionItem(
+                            containerColor = addButtonColor,
+                            contentDescription = "Добавить подзадачу",
+                            onClick = { createChild(RecordType.TASK) }
+                        ) {
+                            AppIcon(NoteIcon.AddBlock, contentDescription = "Добавить задачу", modifier = Modifier.size(28.dp))
+                        }
+                    )
+                )
             }
         },
         bottomBar = {

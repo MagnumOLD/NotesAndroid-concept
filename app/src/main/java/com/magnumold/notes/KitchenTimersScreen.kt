@@ -249,18 +249,31 @@ internal fun KitchenTimersScreen(
             )
         },
         floatingActionButton = {
-            VerticalHomeActionPanel(
-                addButtonColor = addButtonColor,
-                onOpenModules = onOpenModules,
-                onAddClick = {
-                    selectedTimerId = null
-                    val nextId = newRecordId()
-                    val created = KitchenTimerOperations.create(nextId)
-                    editingTimer = created
-                    editingIsNew = true
-                },
-                onAddLongClick = {},
-                modifier = Modifier.offset(y = PrimaryAddButtonDimensions.verticalOffset)
+            AppFloatingActions(
+                layout = HomeButtonLayout.VERTICAL_PANEL,
+                actions = listOf(
+                    AppFloatingActionItem(
+                        containerColor = LocalAppColors.current.surfaceVariant,
+                        panelContainerColor = LocalAppColors.current.surface,
+                        contentDescription = "Модули",
+                        onClick = onOpenModules
+                    ) {
+                        AppIcon(NoteIcon.Modules, contentDescription = "Модули")
+                    },
+                    AppFloatingActionItem(
+                        containerColor = addButtonColor,
+                        contentDescription = "Создать таймер",
+                        onClick = {
+                            selectedTimerId = null
+                            val nextId = newRecordId()
+                            val created = KitchenTimerOperations.create(nextId)
+                            editingTimer = created
+                            editingIsNew = true
+                        }
+                    ) {
+                        Text("+", fontSize = 34.sp, fontWeight = FontWeight.Light, color = noteTextColor(addButtonColor))
+                    }
+                )
             )
         }
     ) { padding ->

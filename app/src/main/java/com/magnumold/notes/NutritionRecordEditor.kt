@@ -179,35 +179,36 @@ internal fun NutritionRecordEditor(
             }
         },
         floatingActionButton = {
-            if ((!legacyRecord || catalogVisible || addingProducts) && !legacyRecord && selectedNutritionItemIds.isEmpty()) {
-                Box(
-                    Modifier.offset(y = PrimaryAddButtonDimensions.verticalOffset)
-                        .size(PrimaryAddButtonDimensions.diameter)
-                        .shadow(6.dp, CircleShape).clip(CircleShape)
-                        .background(addButtonColor)
-                        .clickable {
-                            if (catalogVisible) {
-                                editingProduct = null
-                                returnToCatalog = true
-                                productFormVisible = true
-                            } else if (addingProducts) {
-                                val line = NutritionDraftLine()
-                                draftLines = draftLines + line
-                                focusDraftId = line.id
-                            } else {
-                                val lastMeal = note.nutritionItems.lastOrNull()
-                                activeMealId = lastMeal?.mealId ?: java.util.UUID.randomUUID().toString()
-                                activeMealName = lastMeal?.mealName ?: "Приём 1"
-                                val line = NutritionDraftLine()
-                                draftLines = listOf(line)
-                                addingProducts = true
-                                focusDraftId = line.id
+            if (!legacyRecord && selectedNutritionItemIds.isEmpty()) {
+                AppFloatingActions(
+                    actions = listOf(
+                        AppFloatingActionItem(
+                            containerColor = addButtonColor,
+                            contentDescription = "Добавить продукты",
+                            onClick = {
+                                if (catalogVisible) {
+                                    editingProduct = null
+                                    returnToCatalog = true
+                                    productFormVisible = true
+                                } else if (addingProducts) {
+                                    val line = NutritionDraftLine()
+                                    draftLines = draftLines + line
+                                    focusDraftId = line.id
+                                } else {
+                                    val lastMeal = note.nutritionItems.lastOrNull()
+                                    activeMealId = lastMeal?.mealId ?: java.util.UUID.randomUUID().toString()
+                                    activeMealName = lastMeal?.mealName ?: "Приём 1"
+                                    val line = NutritionDraftLine()
+                                    draftLines = listOf(line)
+                                    addingProducts = true
+                                    focusDraftId = line.id
+                                }
                             }
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("+", fontSize = 34.sp, fontWeight = FontWeight.Light, color = noteTextColor(addButtonColor))
-                }
+                        ) {
+                            Text("+", fontSize = 34.sp, fontWeight = FontWeight.Light, color = noteTextColor(addButtonColor))
+                        }
+                    )
+                )
             }
         }
     ) { padding ->

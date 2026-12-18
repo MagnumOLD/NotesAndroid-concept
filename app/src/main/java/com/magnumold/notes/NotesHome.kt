@@ -125,7 +125,6 @@ internal fun NotesHome(
     var deleteCollectionId by remember { mutableStateOf<Long?>(null) }
     var sharingCollectionId by remember { mutableStateOf<Long?>(null) }
     var sharingModules by remember { mutableStateOf<Set<AppModule>>(emptySet()) }
-    var createMenuExpanded by remember { mutableStateOf(false) }
     var showDisabledAddModuleDialog by remember { mutableStateOf(false) }
     var draggingIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var dragBaseRows by remember { mutableStateOf<Map<String, DragRow>>(emptyMap()) }
@@ -420,14 +419,6 @@ internal fun NotesHome(
         },
         floatingActionButton = {
             if (!selectionMode && !isDragging) {
-                val buttonDiameter = when (activeButtonLayout) {
-                    HomeButtonLayout.SEPARATE -> PrimaryAddButtonDimensions.diameter
-                    HomeButtonLayout.VERTICAL_PANEL -> 52.dp
-                    else -> 56.dp
-                }
-                val modulesDiameter = buttonDiameter
-                val addDiameter = buttonDiameter
-                val buttonGap = 8.dp
                 val selectedAddRecordType = homeAddRecordTypeForScreen(
                     isMainHome = isMainHome,
                     homeAddRecordType = homeAddRecordType,
@@ -445,62 +436,34 @@ internal fun NotesHome(
                         selectedAddRecordType?.let(onCreate) ?: onOpenModules()
                     }
                 }
-                val addLongAction: () -> Unit = {
-                    if (enabledModules.isEmpty()) onOpenModules()
-                    else createMenuExpanded = true
-                }
-
-                Column(
-                    modifier = Modifier.offset(y = PrimaryAddButtonDimensions.verticalOffset),
-                    horizontalAlignment = Alignment.End,
-                    verticalArrangement = Arrangement.spacedBy(buttonGap)
+                val addItem = AppFloatingActionItem(
+                    containerColor = themeColors.addButton,
+                    contentDescription = "Создать запись",
+                    onClick = addAction
                 ) {
-                    if (activeButtonLayout == HomeButtonLayout.VERTICAL_PANEL) {
-                        VerticalHomeActionPanel(
-                            addButtonColor = themeColors.addButton,
-                            onOpenModules = onOpenModules,
-                            onAddClick = addAction,
-                            onAddLongClick = addLongAction
-                        )
-                    } else if (activeButtonLayout == HomeButtonLayout.VERTICAL) {
-                        Box(
-                            modifier = Modifier.size(modulesDiameter)
-                                .shadow(3.dp, androidx.compose.foundation.shape.CircleShape)
-                                .clip(androidx.compose.foundation.shape.CircleShape)
-                                .background(LocalAppColors.current.surfaceVariant)
-                                .combinedClickable(
-                                    role = Role.Button,
-                                    onClick = onOpenModules,
-                                    onLongClick = {}
-                                ),
-                            contentAlignment = Alignment.Center
+                    Text(
+                        "+",
+                        fontSize = 34.sp,
+                        fontWeight = FontWeight.Light,
+                        color = noteTextColor(themeColors.addButton)
+                    )
+                }
+                val actions = if (activeButtonLayout == HomeButtonLayout.SEPARATE) {
+                    listOf(addItem)
+                } else {
+                    listOf(
+                        AppFloatingActionItem(
+                            containerColor = LocalAppColors.current.surfaceVariant,
+                            panelContainerColor = LocalAppColors.current.surface,
+                            contentDescription = "Модули",
+                            onClick = onOpenModules
                         ) {
                             AppIcon(NoteIcon.Modules, contentDescription = "Модули")
-                        }
-                    }
-
-                    if (activeButtonLayout != HomeButtonLayout.VERTICAL_PANEL) {
-                        PrimaryAddButton(
-                            color = themeColors.addButton,
-                            onClick = addAction,
-                            onLongClick = addLongAction,
-                            modifier = Modifier.size(addDiameter)
-                        )
-                    }
-                    DropdownMenu(
-                        expanded = createMenuExpanded,
-                        onDismissRequest = { createMenuExpanded = false }
-                    ) {
-                        enabledModules.forEach { module ->
-                            module.recordType?.let { recordType ->
-                                DropdownMenuItem(text = { Text(module.title) }, onClick = {
-                                    createMenuExpanded = false
-                                    onCreate(recordType)
-                                })
-                            }
-                        }
-                    }
+                        },
+                        addItem
+                    )
                 }
+                AppFloatingActions(actions = actions, layout = activeButtonLayout)
             }
         }
     ) { padding ->
@@ -879,35 +842,5 @@ private fun homeTimelineDayLabel(day: Long, todayDay: Long): String {
             timeZone = java.util.TimeZone.getTimeZone("UTC")
         }.format(java.util.Date(day * 86_400_000L))
             .replaceFirstChar { if (it.isLowerCase()) it.titlecase(java.util.Locale.getDefault()) else it.toString() }
-    }
-}
-
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-internal fun PrimaryAddButton(
-    color: Color,
-    onClick: () -> Unit,
-    onLongClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier
-            .shadow(6.dp, androidx.compose.foundation.shape.CircleShape)
-            .clip(androidx.compose.foundation.shape.CircleShape)
-            .background(color)
-            .combinedClickable(
-                role = Role.Button,
-                onClick = onClick,
-                onLongClick = onLongClick
-            ),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            "+",
-            fontSize = 34.sp,
-            fontWeight = FontWeight.Light,
-            color = noteTextColor(color)
-        )
     }
 }
