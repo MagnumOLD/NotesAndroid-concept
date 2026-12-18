@@ -708,19 +708,21 @@ private fun DeveloperChromeSettingsContent(fontOffset:Int,heightOffset:Int,baseF
 private fun SettingsNavigationItem(
     title: String,
     description: String,
-    icon: NoteIcon,
+    icon: NoteIcon? = null,
     showChevron: Boolean = false,
     onClick: () -> Unit
 ) {
     ListItem(
         headlineContent = { Text(title) },
         supportingContent = { Text(description) },
-        leadingContent = {
-            Box(
-                modifier = Modifier.fillMaxHeight(),
-                contentAlignment = Alignment.Center
-            ) {
-                AppIcon(icon, contentDescription = null)
+        leadingContent = icon?.let { itemIcon ->
+            {
+                Box(
+                    modifier = Modifier.fillMaxHeight(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    AppIcon(itemIcon, contentDescription = null)
+                }
             }
         },
         trailingContent = if (showChevron) {
