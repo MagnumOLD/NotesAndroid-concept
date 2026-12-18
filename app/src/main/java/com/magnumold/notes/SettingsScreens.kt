@@ -564,41 +564,31 @@ internal fun SettingsScreen(
             } else {
                 SettingsNavigationItem(
                     title = "Главная страница",
-                    description = "Расположение кнопок и действие кнопки «+»",
-                    icon = NoteIcon.Home,
-                    showChevron = true,
+                    description = "Расположение кнопок и действие кнопки «+»",                    showChevron = true,
                     onClick = { homePageVisible = true }
                 )
                 HorizontalDivider(color = LocalAppColors.current.divider)
                 SettingsNavigationItem(
                     title = "Персонализация",
-                    description = "Темы и цвета интерфейса и заметок",
-                    icon = NoteIcon.Palette,
-                    showChevron = true,
+                    description = "Темы и цвета интерфейса и заметок",                    showChevron = true,
                     onClick = { personalizationVisible = true }
                 )
                 HorizontalDivider(color = LocalAppColors.current.divider)
                 SettingsNavigationItem(
                     title = "Поведение карточек",
-                    description = "Интерактивность и состав данных на карточках",
-                    icon = NoteIcon.Modules,
-                    showChevron = true,
+                    description = "Интерактивность и состав данных на карточках",                    showChevron = true,
                     onClick = { cardBehaviorVisible = true }
                 )
                 HorizontalDivider(color = LocalAppColors.current.divider)
                 SettingsNavigationItem(
                     title = "Подборки",
-                    description = "Доступ между модулями и показ на главной",
-                    icon = NoteIcon.Folder,
-                    showChevron = true,
+                    description = "Доступ между модулями и показ на главной",                    showChevron = true,
                     onClick = { moduleCollectionsVisible = true }
                 )
                 HorizontalDivider(color = LocalAppColors.current.divider)
                 SettingsNavigationItem(
                     title = "Хранение",
-                    description = "Архив, корзина и срок хранения удалённых записей",
-                    icon = NoteIcon.Archive,
-                    showChevron = true,
+                    description = "Архив, корзина и срок хранения удалённых записей",                    showChevron = true,
                     onClick = { storageVisible = true }
                 )
                 if (developerModeEnabled) {
