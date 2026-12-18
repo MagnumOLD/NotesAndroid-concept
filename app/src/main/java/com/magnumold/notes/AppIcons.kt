@@ -10,7 +10,7 @@ import androidx.compose.ui.unit.dp
 /**
  * Собственные векторные иконки приложения.
  *
- * Единая сетка: 24×24 dp. Цвет задаётся через tint в Icon.
+ * Единая сетка: 16×16 dp. Цвет задаётся через tint в Icon.
  */
 internal object AppIcons {
     fun search(strokeWidthDp: Float = 2f): ImageVector {
