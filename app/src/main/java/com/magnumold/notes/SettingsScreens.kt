@@ -289,6 +289,51 @@ internal fun SettingsScreen(
                     )
                 }
             )
+        },
+        bottomBar = {
+            if (
+                !personalizationVisible && !homePageVisible && !cardBehaviorVisible &&
+                !storageVisible && !moduleCollectionsVisible && !developerMenuVisible &&
+                !developerTopBarVisible && !developerIconsVisible &&
+                !developerSecondaryBarVisible && !developerCardTypographyVisible
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(LocalAppColors.current.background)
+                        .padding(horizontal = AppSpacing.screenHorizontal, vertical = AppSpacing.md),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "v$buildVersion" + if (isDebugBuild) " · Debug" else "",
+                        style = AppTypography.metadataStyle(),
+                        color = LocalAppColors.current.secondaryText,
+                        modifier = Modifier.combinedClickable(onClick = {
+                            val now = android.os.SystemClock.elapsedRealtime()
+                            if (now - lastVersionTapAt > 2_000L) versionTapCount = 0
+                            lastVersionTapAt = now
+                            versionTapCount += 1
+                            if (versionTapCount >= 10) {
+                                onDeveloperModeToggle()
+                                versionTapCount = 0
+                                Toast.makeText(settingsContext, if (developerModeEnabled) "Режим разработчика отключён" else "Режим разработчика включён", Toast.LENGTH_SHORT).show()
+                            }
+                        })
+                    )
+                    Text(
+                        text = buildCommit.take(7),
+                        style = AppTypography.metadataStyle(),
+                        color = LocalAppColors.current.secondaryText,
+                        modifier = Modifier.clickable {
+                            val visibleCommit = buildCommit.take(7)
+                            val clipboard = settingsContext.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Коммит", visibleCommit))
+                            Toast.makeText(settingsContext, "Коммит скопирован", Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                }
+            }
         }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
@@ -609,35 +654,6 @@ internal fun SettingsScreen(
                     icon = NoteIcon.Download,
                     onClick = onImport
                 )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = AppSpacing.screenHorizontal, vertical = AppSpacing.md),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "v$buildVersion" + if (isDebugBuild) " · Debug" else "",
-                        style = AppTypography.metadataStyle(),
-                        color = LocalAppColors.current.secondaryText,
-                        modifier = Modifier.combinedClickable(onClick = {
-                            val now = android.os.SystemClock.elapsedRealtime()
-                            if (now - lastVersionTapAt > 2_000L) versionTapCount = 0
-                            lastVersionTapAt = now
-                            versionTapCount += 1
-                            if (versionTapCount >= 10) {
-                                onDeveloperModeToggle()
-                                versionTapCount = 0
-                                Toast.makeText(settingsContext, if (developerModeEnabled) "Режим разработчика отключён" else "Режим разработчика включён", Toast.LENGTH_SHORT).show()
-                            }
-                        })
-                    )
-                    Text(
-                        text = buildCommit,
-                        style = AppTypography.metadataStyle(),
-                        color = LocalAppColors.current.secondaryText
-                    )
-                }
             }
         }
     }
