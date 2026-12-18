@@ -593,7 +593,7 @@ internal fun SettingsScreen(
                 )
                 if (developerModeEnabled) {
                     HorizontalDivider(color = LocalAppColors.current.divider)
-                    SettingsNavigationItem(title = "Для разработчиков", description = "Экспериментальная настройка интерфейса", icon = NoteIcon.Modules, showChevron = true, onClick = { developerMenuVisible = true })
+                    SettingsNavigationItem(title = "Для разработчиков", description = "Экспериментальная настройка интерфейса", showChevron = true, onClick = { developerMenuVisible = true })
                 }
                 HorizontalDivider(color = LocalAppColors.current.divider)
                 ListItem(headlineContent = { Text("Данные", style = AppTypography.emphasisBodyStyle()) }, modifier = Modifier.padding(horizontal = AppSpacing.settingsListItemOuterInset))
