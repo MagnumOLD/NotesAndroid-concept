@@ -190,7 +190,7 @@ internal fun ModulesScreen(
                 )
                 Spacer(Modifier.weight(1f))
                 if (selectedModules.isNotEmpty()) {
-                    IconButton(onClick = { selectedModules = emptySet() }) {
+                    TopBarIconSlot(onClick = { selectedModules = emptySet() }, leadingGap = false) {
                         Icon(AppIcons.selectionClose(), contentDescription = "Снять выделение")
                     }
                 } else {
