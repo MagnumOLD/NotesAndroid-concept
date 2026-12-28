@@ -25,7 +25,8 @@ internal object AppIcons {
             path(
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = strokeWidthDp,
-                strokeLineCap = StrokeCap.Round
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = androidx.compose.ui.graphics.StrokeJoin.Round
             ) {
                 // Четыре точные четверти окружности радиусом 5.5 dp.
                 moveTo(12f, 6.5f)
@@ -272,7 +273,6 @@ internal object AppIcons {
         }.build()
     }
 
-    @Suppress("UNUSED_PARAMETER")
     fun settings(strokeWidthDp: Float = 2f): ImageVector {
         return ImageVector.Builder(
             name = "Settings",
@@ -281,35 +281,35 @@ internal object AppIcons {
             viewportWidth = 16f,
             viewportHeight = 16f
         ).apply {
-            path(fill = SolidColor(Color.Black)) {
-                // Та же геометрия, что у квадратов иконки Modules:
-                // радиус 1 dp, высота 3 dp, исходные координаты сетки.
-                // Три выбранных промежутка закрыты объединением соседних квадратов.
-                fun roundedCell(left: Float, top: Float, right: Float) {
-                    val bottom = top + 3f
-                    moveTo(left + 1f, top)
-                    lineTo(right - 1f, top)
-                    arcTo(1f, 1f, 0f, false, true, right, top + 1f)
-                    lineTo(right, bottom - 1f)
-                    arcTo(1f, 1f, 0f, false, true, right - 1f, bottom)
-                    lineTo(left + 1f, bottom)
-                    arcTo(1f, 1f, 0f, false, true, left, bottom - 1f)
-                    lineTo(left, top + 1f)
-                    arcTo(1f, 1f, 0f, false, true, left + 1f, top)
+            // Сохраняем исходную композицию из шести объединённых групп квадратов.
+            // Контуры вписаны в сетку с учётом обводки 2 dp.
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = strokeWidthDp,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = androidx.compose.ui.graphics.StrokeJoin.Round
+            ) {
+                fun roundedOutline(left: Float, top: Float, right: Float, bottom: Float) {
+                    val radius = 0.875f
+                    moveTo(left + radius, top)
+                    lineTo(right - radius, top)
+                    arcTo(radius, radius, 0f, false, true, right, top + radius)
+                    lineTo(right, bottom - radius)
+                    arcTo(radius, radius, 0f, false, true, right - radius, bottom)
+                    lineTo(left + radius, bottom)
+                    arcTo(radius, radius, 0f, false, true, left, bottom - radius)
+                    lineTo(left, top + radius)
+                    arcTo(radius, radius, 0f, false, true, left + radius, top)
                     close()
                 }
 
-                // Верхний ряд: закрыт промежуток между первым и вторым квадратами.
-                roundedCell(0f, 0f, 9.5f)
-                roundedCell(13f, 0f, 16f)
-
-                // Средний ряд: закрыт промежуток между вторым и третьим квадратами.
-                roundedCell(0f, 6.5f, 3f)
-                roundedCell(6.5f, 6.5f, 16f)
-
-                // Нижний ряд: закрыт промежуток между первым и вторым квадратами.
-                roundedCell(0f, 13f, 9.5f)
-                roundedCell(13f, 13f, 16f)
+                // Координаты исходных групп равномерно вписаны в диапазон 1..15 dp.
+                roundedOutline(1f, 1f, 9.3125f, 3.625f)
+                roundedOutline(12.375f, 1f, 15f, 3.625f)
+                roundedOutline(1f, 6.6875f, 3.625f, 9.3125f)
+                roundedOutline(6.6875f, 6.6875f, 15f, 9.3125f)
+                roundedOutline(1f, 12.375f, 9.3125f, 15f)
+                roundedOutline(12.375f, 12.375f, 15f, 15f)
             }
         }.build()
     }
