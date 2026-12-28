@@ -311,7 +311,10 @@ internal fun NotesHome(
                         }
                         TopBarIconSlot(onClick = onToggleSearch, leadingGap = activeButtonLayout == HomeButtonLayout.SEPARATE) {
                             if (searchVisible) {
-                                AppIcon(NoteIcon.Close, contentDescription = "Поиск")
+                                Icon(
+                                    imageVector = AppIcons.selectionClose(2f * 16f / topBarIconSettings.drawingSizeDp),
+                                    contentDescription = "Закрыть поиск"
+                                )
                             } else {
                                 Icon(imageVector = AppIcons.search(topBarIconSettings.strokeWidthDp * 16f / topBarIconSettings.drawingSizeDp), contentDescription = "Поиск")
                             }
