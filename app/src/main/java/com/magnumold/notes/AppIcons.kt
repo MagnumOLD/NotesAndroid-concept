@@ -149,6 +149,45 @@ internal object AppIcons {
         }.build()
     }
 
+
+    fun selectionShare(strokeWidthDp: Float = 2f): ImageVector {
+        return ImageVector.Builder(
+            name = "SelectionShare",
+            defaultWidth = 16.dp,
+            defaultHeight = 16.dp,
+            viewportWidth = 16f,
+            viewportHeight = 16f
+        ).apply {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = strokeWidthDp,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = androidx.compose.ui.graphics.StrokeJoin.Round
+            ) {
+                moveTo(4.5f, 8f)
+                lineTo(11.5f, 4f)
+                moveTo(4.5f, 8f)
+                lineTo(11.5f, 12f)
+            }
+            path(fill = SolidColor(Color.Black)) {
+                moveTo(5.5f, 8f)
+                arcTo(2f, 2f, 0f, false, true, 1.5f, 8f)
+                arcTo(2f, 2f, 0f, false, true, 5.5f, 8f)
+                close()
+
+                moveTo(14.5f, 3.5f)
+                arcTo(2f, 2f, 0f, false, true, 10.5f, 3.5f)
+                arcTo(2f, 2f, 0f, false, true, 14.5f, 3.5f)
+                close()
+
+                moveTo(14.5f, 12.5f)
+                arcTo(2f, 2f, 0f, false, true, 10.5f, 12.5f)
+                arcTo(2f, 2f, 0f, false, true, 14.5f, 12.5f)
+                close()
+            }
+        }.build()
+    }
+
     fun selectionTrash(strokeWidthDp: Float = 2f): ImageVector {
         return ImageVector.Builder(
             name = "SelectionTrash",

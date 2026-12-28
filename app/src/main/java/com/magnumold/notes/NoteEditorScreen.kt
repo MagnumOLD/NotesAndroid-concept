@@ -652,7 +652,12 @@ internal fun NoteEditor(
                             }
                         }
                         if (!isTaskListItem) TopBarIconSlot(onClick = onShare) {
-                            EditorPlaceholderIcon(EditorPlaceholderKind.SHARE, "Поделиться")
+                            Icon(
+                                imageVector = AppIcons.selectionShare(
+                                    2f * 16f / LocalTopBarIconSettings.current.drawingSizeDp
+                                ),
+                                contentDescription = "Поделиться"
+                            )
                         }
                         TopBarIconSlot(onClick = { onDelete(false) }) {
                             Icon(imageVector = AppIcons.selectionTrash(2f * 16f / LocalTopBarIconSettings.current.drawingSizeDp), contentDescription = "Удалить")
@@ -1477,7 +1482,7 @@ private fun NoteInlineStyleButton(
 
  
 private enum class EditorPlaceholderKind {
-    DESCRIPTION, UNDO, REDO, DELETE, SHARE, MORE
+    DESCRIPTION, UNDO, REDO, DELETE, MORE
 }
 
 @Composable
@@ -1537,16 +1542,6 @@ private fun EditorPlaceholderIcon(
                 )
                 drawLine(tint, androidx.compose.ui.geometry.Offset(p(7f), p(7.5f)), androidx.compose.ui.geometry.Offset(p(7f), p(11f)), line)
                 drawLine(tint, androidx.compose.ui.geometry.Offset(p(9f), p(7.5f)), androidx.compose.ui.geometry.Offset(p(9f), p(11f)), line)
-            }
-            EditorPlaceholderKind.SHARE -> {
-                val a = androidx.compose.ui.geometry.Offset(p(5f), p(8f))
-                val b = androidx.compose.ui.geometry.Offset(p(10.5f), p(5f))
-                val c = androidx.compose.ui.geometry.Offset(p(10.5f), p(11f))
-                drawLine(tint, a, b, line)
-                drawLine(tint, a, c, line)
-                drawCircle(tint, p(1.5f), a)
-                drawCircle(tint, p(1.5f), b)
-                drawCircle(tint, p(1.5f), c)
             }
             EditorPlaceholderKind.MORE -> {
                 drawCircle(tint, p(1f), androidx.compose.ui.geometry.Offset(p(8f), p(4.5f)))
