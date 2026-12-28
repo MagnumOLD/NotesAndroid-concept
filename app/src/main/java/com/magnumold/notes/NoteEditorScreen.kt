@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -46,11 +47,17 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.StrokeCap
+import androidx.compose.ui.graphics.drawscope.StrokeJoin
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -561,8 +568,8 @@ internal fun NoteEditor(
                     actions = {
                         if (!isTaskListItem && note.type != RecordType.NOTE) {
                             IconButton(onClick = { onChange(note.copy(descriptionEnabled = !note.descriptionEnabled)) }) {
-                                Icon(
-                                    Icons.Outlined.Description,
+                                EditorPlaceholderIcon(
+                                    kind = EditorPlaceholderKind.DESCRIPTION,
                                     contentDescription = "Описание",
                                     tint = if (note.descriptionEnabled) LocalAppColors.current.accent else LocalAppColors.current.mutedText
                                 )
@@ -581,7 +588,9 @@ internal fun NoteEditor(
                                 }
                             },
                             enabled = if (note.type == RecordType.NOTE) richCanUndo else historyIndex > 0
-                        ) { AppIcon(NoteIcon.Undo, "Отменить") }
+                        ) {
+                            EditorPlaceholderIcon(EditorPlaceholderKind.UNDO, "Отменить")
+                        }
                         IconButton(
                             onClick = {
                                 if (note.type == RecordType.NOTE) {
@@ -595,13 +604,19 @@ internal fun NoteEditor(
                                 }
                             },
                             enabled = if (note.type == RecordType.NOTE) richCanRedo else historyIndex < history.lastIndex
-                        ) { AppIcon(NoteIcon.Redo, "Повторить") }
-                        IconButton(onClick = { onDelete(false) }) { AppIcon(NoteIcon.Trash, "Удалить") }
-                        if (!isTaskListItem) IconButton(onClick = onShare) { AppIcon(NoteIcon.Share, "Поделиться") }
+                        ) {
+                            EditorPlaceholderIcon(EditorPlaceholderKind.REDO, "Повторить")
+                        }
+                        IconButton(onClick = { onDelete(false) }) {
+                            EditorPlaceholderIcon(EditorPlaceholderKind.DELETE, "Удалить")
+                        }
+                        if (!isTaskListItem) IconButton(onClick = onShare) {
+                            EditorPlaceholderIcon(EditorPlaceholderKind.SHARE, "Поделиться")
+                        }
                         if (!isTaskListItem) {
                             Box {
                                 IconButton(onClick = { homeDateMenuExpanded = true }) {
-                                    Icon(Icons.Outlined.MoreVert, contentDescription = "Параметры карточки")
+                                    EditorPlaceholderIcon(EditorPlaceholderKind.MORE, "Параметры карточки")
                                 }
                                 DropdownMenu(
                                     expanded = homeDateMenuExpanded,
@@ -645,7 +660,7 @@ internal fun NoteEditor(
                         if (isTaskListItem) {
                             Box {
                                 IconButton(onClick = { subtaskMenuExpanded = true }) {
-                                    Icon(Icons.Outlined.MoreVert, contentDescription = "Действия")
+                                    EditorPlaceholderIcon(EditorPlaceholderKind.MORE, "Действия")
                                 }
                                 DropdownMenu(
                                     expanded = subtaskMenuExpanded,
@@ -1457,5 +1472,87 @@ private fun NoteInlineStyleButton(
             fontStyle = if (italic) androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal,
             textDecoration = if (type == InlineTextStyleType.STRIKETHROUGH) TextDecoration.LineThrough else TextDecoration.None
         )
+    }
+}
+
+ 
+private enum class EditorPlaceholderKind {
+    DESCRIPTION, UNDO, REDO, DELETE, SHARE, MORE
+}
+
+@Composable
+private fun EditorPlaceholderIcon(
+    kind: EditorPlaceholderKind,
+    contentDescription: String,
+    tint: Color = androidx.compose.material3.LocalContentColor.current
+) {
+    Canvas(
+        modifier = Modifier.size(16.dp)
+            .semantics { this.contentDescription = contentDescription }
+    ) {
+        val scale = size.width / 16f
+        fun p(value: Float) = value * scale
+        val line = 1.dp.toPx()
+        val stroke = Stroke(width = line, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        drawRect(color = tint.copy(alpha = 0.65f), style = Stroke(width = line))
+        when (kind) {
+            EditorPlaceholderKind.DESCRIPTION -> {
+                val path = Path().apply {
+                    moveTo(p(5f), p(3f))
+                    lineTo(p(9f), p(3f))
+                    lineTo(p(11f), p(5f))
+                    lineTo(p(11f), p(13f))
+                    lineTo(p(5f), p(13f))
+                    close()
+                    moveTo(p(9f), p(3f))
+                    lineTo(p(9f), p(5f))
+                    lineTo(p(11f), p(5f))
+                }
+                drawPath(path, tint, style = stroke)
+                drawLine(tint, androidx.compose.ui.geometry.Offset(p(6.5f), p(8f)), androidx.compose.ui.geometry.Offset(p(9.5f), p(8f)), line)
+                drawLine(tint, androidx.compose.ui.geometry.Offset(p(6.5f), p(10f)), androidx.compose.ui.geometry.Offset(p(9.5f), p(10f)), line)
+            }
+            EditorPlaceholderKind.UNDO, EditorPlaceholderKind.REDO -> {
+                val left = kind == EditorPlaceholderKind.UNDO
+                val path = Path().apply {
+                    if (left) {
+                        moveTo(p(11.5f), p(5.5f)); lineTo(p(8f), p(5.5f)); lineTo(p(5f), p(8f)); lineTo(p(8f), p(10.5f))
+                        moveTo(p(5f), p(8f)); lineTo(p(11f), p(8f)); lineTo(p(12f), p(9f)); lineTo(p(12f), p(11f))
+                    } else {
+                        moveTo(p(4.5f), p(5.5f)); lineTo(p(8f), p(5.5f)); lineTo(p(11f), p(8f)); lineTo(p(8f), p(10.5f))
+                        moveTo(p(11f), p(8f)); lineTo(p(5f), p(8f)); lineTo(p(4f), p(9f)); lineTo(p(4f), p(11f))
+                    }
+                }
+                drawPath(path, tint, style = stroke)
+            }
+            EditorPlaceholderKind.DELETE -> {
+                drawLine(tint, androidx.compose.ui.geometry.Offset(p(4f), p(5f)), androidx.compose.ui.geometry.Offset(p(12f), p(5f)), line)
+                drawLine(tint, androidx.compose.ui.geometry.Offset(p(6f), p(3.5f)), androidx.compose.ui.geometry.Offset(p(10f), p(3.5f)), line)
+                drawRoundRect(
+                    color = tint,
+                    topLeft = androidx.compose.ui.geometry.Offset(p(5f), p(6f)),
+                    size = androidx.compose.ui.geometry.Size(p(6f), p(7f)),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(p(0.7f)),
+                    style = stroke
+                )
+                drawLine(tint, androidx.compose.ui.geometry.Offset(p(7f), p(7.5f)), androidx.compose.ui.geometry.Offset(p(7f), p(11f)), line)
+                drawLine(tint, androidx.compose.ui.geometry.Offset(p(9f), p(7.5f)), androidx.compose.ui.geometry.Offset(p(9f), p(11f)), line)
+            }
+            EditorPlaceholderKind.SHARE -> {
+                val a = androidx.compose.ui.geometry.Offset(p(5f), p(8f))
+                val b = androidx.compose.ui.geometry.Offset(p(10.5f), p(5f))
+                val c = androidx.compose.ui.geometry.Offset(p(10.5f), p(11f))
+                drawLine(tint, a, b, line)
+                drawLine(tint, a, c, line)
+                drawCircle(tint, p(1.5f), a)
+                drawCircle(tint, p(1.5f), b)
+                drawCircle(tint, p(1.5f), c)
+            }
+            EditorPlaceholderKind.MORE -> {
+                drawCircle(tint, p(1f), androidx.compose.ui.geometry.Offset(p(8f), p(4.5f)))
+                drawCircle(tint, p(1f), androidx.compose.ui.geometry.Offset(p(8f), p(8f)))
+                drawCircle(tint, p(1f), androidx.compose.ui.geometry.Offset(p(8f), p(11.5f)))
+            }
+        }
     }
 }
