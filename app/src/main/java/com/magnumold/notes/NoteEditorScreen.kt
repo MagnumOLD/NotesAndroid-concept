@@ -608,7 +608,10 @@ internal fun NoteEditor(
                             },
                             enabled = if (note.type == RecordType.NOTE) richCanRedo else historyIndex < history.lastIndex
                         ) {
-                            EditorPlaceholderIcon(EditorPlaceholderKind.REDO, "Повторить")
+                            Icon(
+                                imageVector = AppIcons.editorRedo(2f * 16f / LocalTopBarIconSettings.current.drawingSizeDp),
+                                contentDescription = "Повторить"
+                            )
                         }
                         if (!isTaskListItem) {
                             Box {
