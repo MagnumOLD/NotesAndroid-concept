@@ -164,25 +164,28 @@ internal object AppIcons {
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = androidx.compose.ui.graphics.StrokeJoin.Round
             ) {
-                moveTo(4.5f, 8f)
-                lineTo(11.5f, 4f)
-                moveTo(4.5f, 8f)
-                lineTo(11.5f, 12f)
+                // Соединительные линии заканчиваются под заполненными точками.
+                moveTo(3.75f, 7.1f)
+                lineTo(12.25f, 2.85f)
+                moveTo(3.75f, 8.9f)
+                lineTo(12.25f, 13.15f)
             }
             path(fill = SolidColor(Color.Black)) {
-                moveTo(5.5f, 8f)
-                arcTo(2f, 2f, 0f, false, true, 1.5f, 8f)
-                arcTo(2f, 2f, 0f, false, true, 5.5f, 8f)
+                // Три точки радиусом 2 dp. Их внешние границы задают
+                // полный видимый габарит иконки — ровно 16×16 dp.
+                moveTo(4f, 8f)
+                arcTo(2f, 2f, 0f, false, true, 0f, 8f)
+                arcTo(2f, 2f, 0f, false, true, 4f, 8f)
                 close()
 
-                moveTo(14.5f, 3.5f)
-                arcTo(2f, 2f, 0f, false, true, 10.5f, 3.5f)
-                arcTo(2f, 2f, 0f, false, true, 14.5f, 3.5f)
+                moveTo(16f, 2f)
+                arcTo(2f, 2f, 0f, false, true, 12f, 2f)
+                arcTo(2f, 2f, 0f, false, true, 16f, 2f)
                 close()
 
-                moveTo(14.5f, 12.5f)
-                arcTo(2f, 2f, 0f, false, true, 10.5f, 12.5f)
-                arcTo(2f, 2f, 0f, false, true, 14.5f, 12.5f)
+                moveTo(16f, 14f)
+                arcTo(2f, 2f, 0f, false, true, 12f, 14f)
+                arcTo(2f, 2f, 0f, false, true, 16f, 14f)
                 close()
             }
         }.build()
