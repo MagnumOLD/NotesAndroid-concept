@@ -141,18 +141,18 @@ internal fun ParentRecordHeader(
         },
         actions = {
             if (selectedCount > 0) {
-                IconButton(onClick = onDeleteSelected) {
+                TopBarIconSlot(onClick = onDeleteSelected) {
                     AppIcon(
                         NoteIcon.Trash,
                         if (note.type == RecordType.TASK) "Удалить выбранные подзадачи" else "Удалить выбранные товары",
                         tint = foreground
                     )
                 }
-                IconButton(onClick = onClearSelection) {
+                TopBarIconSlot(onClick = onClearSelection) {
                     AppIcon(NoteIcon.Close, "Отменить выделение", tint = foreground)
                 }
             } else {
-                IconButton(
+                TopBarIconSlot(
                     onClick = {
                         val nextStatus = if (completed) RecordStatus.WAITING else RecordStatus.COMPLETED
                         val resumingMissed = note.recordStatus() == RecordStatus.MISSED &&
@@ -168,11 +168,11 @@ internal fun ParentRecordHeader(
                         imageVector = Icons.Outlined.CheckCircle,
                         contentDescription = if (completed) "Выполнено" else "Не выполнено",
                         tint = statusTint,
-                        modifier = Modifier.size(22.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                 }
                 Box {
-                    IconButton(onClick = { actionsMenuExpanded = true }) {
+                    TopBarIconSlot(onClick = { actionsMenuExpanded = true }) {
                         AppIcon(NoteIcon.More, "Действия", tint = foreground)
                     }
                     DropdownMenu(
