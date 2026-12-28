@@ -42,6 +42,30 @@ internal object AppIcons {
     }
 
 
+    fun editorUndo(strokeWidthDp: Float = 2f): ImageVector {
+        return ImageVector.Builder(
+            name = "EditorUndo",
+            defaultWidth = 16.dp,
+            defaultHeight = 16.dp,
+            viewportWidth = 16f,
+            viewportHeight = 16f
+        ).apply {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = strokeWidthDp,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = androidx.compose.ui.graphics.StrokeJoin.Round
+            ) {
+                // Обычная стрелка влево; видимые границы с обводкой 2 dp — 16×16 dp.
+                moveTo(7f, 1f)
+                lineTo(1f, 8f)
+                lineTo(7f, 15f)
+                moveTo(1f, 8f)
+                lineTo(15f, 8f)
+            }
+        }.build()
+    }
+
     fun selectionMore(strokeWidthDp: Float = 2f): ImageVector {
         return ImageVector.Builder(
             name = "SelectionMore",
