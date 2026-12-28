@@ -607,12 +607,6 @@ internal fun NoteEditor(
                         ) {
                             EditorPlaceholderIcon(EditorPlaceholderKind.REDO, "Повторить")
                         }
-                        TopBarIconSlot(onClick = { onDelete(false) }) {
-                            EditorPlaceholderIcon(EditorPlaceholderKind.DELETE, "Удалить")
-                        }
-                        if (!isTaskListItem) TopBarIconSlot(onClick = onShare) {
-                            EditorPlaceholderIcon(EditorPlaceholderKind.SHARE, "Поделиться")
-                        }
                         if (!isTaskListItem) {
                             Box {
                                 TopBarIconSlot(onClick = { homeDateMenuExpanded = true }) {
@@ -656,6 +650,12 @@ internal fun NoteEditor(
                                     )
                                 }
                             }
+                        }
+                        if (!isTaskListItem) TopBarIconSlot(onClick = onShare) {
+                            EditorPlaceholderIcon(EditorPlaceholderKind.SHARE, "Поделиться")
+                        }
+                        TopBarIconSlot(onClick = { onDelete(false) }) {
+                            EditorPlaceholderIcon(EditorPlaceholderKind.DELETE, "Удалить")
                         }
                         if (isTaskListItem) {
                             Box {
