@@ -610,7 +610,7 @@ internal fun NoteEditor(
                         if (!isTaskListItem) {
                             Box {
                                 TopBarIconSlot(onClick = { homeDateMenuExpanded = true }) {
-                                    EditorPlaceholderIcon(EditorPlaceholderKind.MORE, "Параметры карточки")
+                                    Icon(imageVector = AppIcons.selectionMore(2f * 16f / LocalTopBarIconSettings.current.drawingSizeDp), contentDescription = "Параметры карточки")
                                 }
                                 DropdownMenu(
                                     expanded = homeDateMenuExpanded,
@@ -655,7 +655,7 @@ internal fun NoteEditor(
                             EditorPlaceholderIcon(EditorPlaceholderKind.SHARE, "Поделиться")
                         }
                         TopBarIconSlot(onClick = { onDelete(false) }) {
-                            EditorPlaceholderIcon(EditorPlaceholderKind.DELETE, "Удалить")
+                            Icon(imageVector = AppIcons.selectionTrash(2f * 16f / LocalTopBarIconSettings.current.drawingSizeDp), contentDescription = "Удалить")
                         }
                         if (isTaskListItem) {
                             Box {
