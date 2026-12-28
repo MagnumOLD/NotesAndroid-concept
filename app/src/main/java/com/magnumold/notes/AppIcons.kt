@@ -322,15 +322,12 @@ internal object AppIcons {
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = androidx.compose.ui.graphics.StrokeJoin.Round
             ) {
-                // Девять контурных квадратов. Обводка 2 dp, видимая область — 16×16 dp.
-                // Увеличенные промежутки не дают элементам визуально сливаться.
-                for (y in listOf(1f, 6.75f, 12.5f)) {
-                    for (x in listOf(1f, 6.75f, 12.5f)) {
+                // Девять круглых точек диаметром 2 dp; видимая область — 16×16 dp.
+                // Короткие штрихи с круглыми окончаниями используют ту же обводку, что и settings().
+                for (y in listOf(1f, 8f, 15f)) {
+                    for (x in listOf(1f, 8f, 15f)) {
                         moveTo(x, y)
-                        lineTo(x + 2.5f, y)
-                        lineTo(x + 2.5f, y + 2.5f)
-                        lineTo(x, y + 2.5f)
-                        close()
+                        lineTo(x + 0.01f, y)
                     }
                 }
             }
