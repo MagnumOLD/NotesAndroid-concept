@@ -316,20 +316,20 @@ internal object AppIcons {
             viewportWidth = 16f,
             viewportHeight = 16f
         ).apply {
-            path(fill = SolidColor(Color.Black)) {
-                // Девять заполненных квадратов 3×3 dp, радиус скругления 1 dp.
-                // Координаты 0.5, 6.5 и 12.5 дают одинаковые промежутки по 3 dp.
-                for (y in listOf(0f, 6.5f, 13f)) {
-                    for (x in listOf(0f, 6.5f, 13f)) {
-                        moveTo(x + 1f, y)
-                        lineTo(x + 2f, y)
-                        arcTo(1f, 1f, 0f, false, true, x + 3f, y + 1f)
-                        lineTo(x + 3f, y + 2f)
-                        arcTo(1f, 1f, 0f, false, true, x + 2f, y + 3f)
-                        lineTo(x + 1f, y + 3f)
-                        arcTo(1f, 1f, 0f, false, true, x, y + 2f)
-                        lineTo(x, y + 1f)
-                        arcTo(1f, 1f, 0f, false, true, x + 1f, y)
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = androidx.compose.ui.graphics.StrokeJoin.Round
+            ) {
+                // Девять контурных квадратов. Обводка 2 dp, видимая область — 16×16 dp.
+                // Увеличенные промежутки не дают элементам визуально сливаться.
+                for (y in listOf(1f, 6.75f, 12.5f)) {
+                    for (x in listOf(1f, 6.75f, 12.5f)) {
+                        moveTo(x, y)
+                        lineTo(x + 2.5f, y)
+                        lineTo(x + 2.5f, y + 2.5f)
+                        lineTo(x, y + 2.5f)
                         close()
                     }
                 }
