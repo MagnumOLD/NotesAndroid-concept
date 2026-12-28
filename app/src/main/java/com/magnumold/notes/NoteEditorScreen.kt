@@ -567,7 +567,7 @@ internal fun NoteEditor(
                     title = if (isTaskListItem) "Подзадача" else "Заметка",
                     actions = {
                         if (!isTaskListItem && note.type != RecordType.NOTE) {
-                            IconButton(onClick = { onChange(note.copy(descriptionEnabled = !note.descriptionEnabled)) }) {
+                            TopBarIconSlot(onClick = { onChange(note.copy(descriptionEnabled = !note.descriptionEnabled)) }) {
                                 EditorPlaceholderIcon(
                                     kind = EditorPlaceholderKind.DESCRIPTION,
                                     contentDescription = "Описание",
@@ -575,7 +575,7 @@ internal fun NoteEditor(
                                 )
                             }
                         }
-                        IconButton(
+                        TopBarIconSlot(
                             onClick = {
                                 if (note.type == RecordType.NOTE) {
                                     richEditorView.value?.undo()
@@ -591,7 +591,7 @@ internal fun NoteEditor(
                         ) {
                             EditorPlaceholderIcon(EditorPlaceholderKind.UNDO, "Отменить")
                         }
-                        IconButton(
+                        TopBarIconSlot(
                             onClick = {
                                 if (note.type == RecordType.NOTE) {
                                     richEditorView.value?.redo()
@@ -607,15 +607,15 @@ internal fun NoteEditor(
                         ) {
                             EditorPlaceholderIcon(EditorPlaceholderKind.REDO, "Повторить")
                         }
-                        IconButton(onClick = { onDelete(false) }) {
+                        TopBarIconSlot(onClick = { onDelete(false) }) {
                             EditorPlaceholderIcon(EditorPlaceholderKind.DELETE, "Удалить")
                         }
-                        if (!isTaskListItem) IconButton(onClick = onShare) {
+                        if (!isTaskListItem) TopBarIconSlot(onClick = onShare) {
                             EditorPlaceholderIcon(EditorPlaceholderKind.SHARE, "Поделиться")
                         }
                         if (!isTaskListItem) {
                             Box {
-                                IconButton(onClick = { homeDateMenuExpanded = true }) {
+                                TopBarIconSlot(onClick = { homeDateMenuExpanded = true }) {
                                     EditorPlaceholderIcon(EditorPlaceholderKind.MORE, "Параметры карточки")
                                 }
                                 DropdownMenu(
