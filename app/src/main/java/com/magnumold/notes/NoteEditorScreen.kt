@@ -589,7 +589,10 @@ internal fun NoteEditor(
                             },
                             enabled = if (note.type == RecordType.NOTE) richCanUndo else historyIndex > 0
                         ) {
-                            EditorPlaceholderIcon(EditorPlaceholderKind.UNDO, "Отменить")
+                            Icon(
+                                imageVector = AppIcons.editorUndo(2f * 16f / LocalTopBarIconSettings.current.drawingSizeDp),
+                                contentDescription = "Отменить"
+                            )
                         }
                         TopBarIconSlot(
                             onClick = {
