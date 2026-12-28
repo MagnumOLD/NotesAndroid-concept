@@ -281,35 +281,29 @@ internal object AppIcons {
             viewportWidth = 16f,
             viewportHeight = 16f
         ).apply {
-            // Сохраняем исходную композицию из шести объединённых групп квадратов.
-            // Контуры вписаны в сетку с учётом обводки 2 dp.
+            // Ровно 2 dp: параметр оставлен для совместимости существующего вызова.
+            // Центровые линии 1..15 dp дают видимую область 16×16 dp с учётом обводки.
             path(
                 stroke = SolidColor(Color.Black),
-                strokeLineWidth = strokeWidthDp,
+                strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = androidx.compose.ui.graphics.StrokeJoin.Round
             ) {
-                fun roundedOutline(left: Float, top: Float, right: Float, bottom: Float) {
-                    val radius = 0.875f
-                    moveTo(left + radius, top)
-                    lineTo(right - radius, top)
-                    arcTo(radius, radius, 0f, false, true, right, top + radius)
-                    lineTo(right, bottom - radius)
-                    arcTo(radius, radius, 0f, false, true, right - radius, bottom)
-                    lineTo(left + radius, bottom)
-                    arcTo(radius, radius, 0f, false, true, left, bottom - radius)
-                    lineTo(left, top + radius)
-                    arcTo(radius, radius, 0f, false, true, left + radius, top)
-                    close()
-                }
+                // Композиция исходной иконки: шесть горизонтальных сегментов.
+                moveTo(1f, 1f)
+                lineTo(8f, 1f)
+                moveTo(12f, 1f)
+                lineTo(15f, 1f)
 
-                // Координаты исходных групп равномерно вписаны в диапазон 1..15 dp.
-                roundedOutline(1f, 1f, 9.3125f, 3.625f)
-                roundedOutline(12.375f, 1f, 15f, 3.625f)
-                roundedOutline(1f, 6.6875f, 3.625f, 9.3125f)
-                roundedOutline(6.6875f, 6.6875f, 15f, 9.3125f)
-                roundedOutline(1f, 12.375f, 9.3125f, 15f)
-                roundedOutline(12.375f, 12.375f, 15f, 15f)
+                moveTo(1f, 8f)
+                lineTo(3f, 8f)
+                moveTo(7f, 8f)
+                lineTo(15f, 8f)
+
+                moveTo(1f, 15f)
+                lineTo(8f, 15f)
+                moveTo(12f, 15f)
+                lineTo(15f, 15f)
             }
         }.build()
     }
